@@ -44,6 +44,7 @@ import { copylessKey } from './fact-key.mjs';
 import { looksOfEntry, styleOf } from './skeleton-paint-conservation.mjs';
 import { paintedProps } from './css-families.mjs';
 import { contentParts, partName } from './skeleton-part-content.mjs';
+import { kitShown } from '../../../plugins/sgs-blocks/src/components/kitShown.js';
 
 const NTH = /:nth-of-type\((\d+)\)/g;
 const PSEUDO = /::(before|after)$/;
@@ -1116,12 +1117,37 @@ export function drawnAs( calibration, attributes = {} ) {
 	return { ...calibration, elements, conditionalParts };
 }
 
+// Whether a built-in control (lib/fill-builtin-button.mjs::declaredControls) can be what a draft element is, on a node as
+// the skeleton holds it. A control the block leaves off until a switch is on (a row's arrows) is one only where a rule has
+// switched it on from what the draft's code does: a draft button on its own says nothing of what it does. Any other control
+// is one where the block's mode prints it (a carousel's arrows in a carousel); a text the control needs (`notEmpty`) is
+// what the element itself gives.
+function controlPrints( { showWhen }, attributes ) {
+	const optIn = showWhen.find( ( l ) => 'on' === l.op && false === l.default );
+	if ( optIn ) {
+		return !! attributes?.[ optIn.attr ];
+	}
+	const holds = ( l ) => ( l.any ? l.any.some( holds ) : l.all ? l.all.every( holds ) : 'notEmpty' === l.op || kitShown( { showWhen: [ l ] }, attributes ) );
+	return showWhen.every( holds );
+}
+
+// The block's parts without the built-in controls it cannot print on this node, each with what it holds.
+export function withoutUnprintedControls( calibration, attributes = {} ) {
+	const off = ( calibration?.controls || [] ).filter( ( c ) => ! controlPrints( c, attributes ) );
+	if ( ! off.length ) {
+		return calibration;
+	}
+	const step = new RegExp( `\\.(?:${ off.map( ( c ) => c.className ).join( '|' ) })(?![\\w-])` );
+	const kept = ( record ) => Object.fromEntries( Object.entries( record || {} ).filter( ( [ path ] ) => ! step.test( path ) ) );
+	return { ...calibration, elements: kept( calibration.elements ), conditionalParts: kept( calibration.conditionalParts ) };
+}
+
 // pairCore with a second chance: a draft element no part of the block's default look fits (no candidate at all, not an
 // ambiguous or a flat one) is offered the parts pages that switch a setting on draw (`calibration.conditionalParts`), added to
 // the default parts for that run only, so what the default parts already resolve is never touched. A slot the first run took
 // is kept by it.
 export function pairAbsorbed( given ) {
-	const args = { ...given, calibration: drawnAs( given.calibration, given.attributes ) };
+	const args = { ...given, calibration: withoutUnprintedControls( drawnAs( given.calibration, given.attributes ), given.attributes ) };
 	const first = pairCore( args );
 	const cond = conditionalElements( args.calibration?.conditionalParts );
 	const retry = new Set( first.unmatched.map( ( u ) => u.key ) );

@@ -162,6 +162,15 @@ export function declaredButtons( block ) {
 	return declaredIndex[ block ] || [];
 }
 
+// The controls a block draws itself and declares in its block.json, its built-in buttons and its row or carousel dots:
+// [ { className: the class its printed element carries, showWhen } ].
+export function declaredControls( block ) {
+	const name = String( block ).replace( /^sgs\//, '' );
+	const file = path.join( BLOCKS_DIR, name, 'block.json' );
+	const sgs = fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ).supports?.sgs : null;
+	return [ ...( sgs?.builtinButtons || [] ), ...( sgs?.carouselDots ? [ sgs.carouselDots ] : [] ) ].map( ( b ) => ( { className: `sgs-${ name }__${ b.part }`, showWhen: b.showWhen || [] } ) );
+}
+
 // The instances of a part at each width as the preset matcher's reads: the first instance stands for the part, and `agree` is
 // false where the instances of a width differ in a value a preset compares (the part-look reader refuses to average them).
 export function presetReads( instances, id ) {

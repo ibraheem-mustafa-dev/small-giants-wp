@@ -15,6 +15,7 @@ import { detectReferences } from './references.mjs';
 import { draftLinksFor } from './draft-link.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
 import { flowSale } from './flow-product.mjs';
+import { declaredControls } from './fill-builtin-button.mjs';
 
 const CACHE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'cache' );
 
@@ -43,11 +44,11 @@ export const calSettingsFor = ( client, dir = CACHE ) => ( slug, node = null ) =
 // A block's parts for the general pairing (lib/skeleton-part-pairing.mjs): its default look for the client, with its
 // settings, text fields, the attributes its elements carry (`pathAttrs`, absent when the look records none) and the parts only
 // a page that sets a setting draws (`conditionalParts`, offered after the default parts fail) and what each setting value shows
-// and hides (`presence`, which sets the parts a node in a mode draws: lib/skeleton-part-pairing.mjs::drawnAs). Null for a block with
-// no record.
+// and hides (`presence`, which sets the parts a node in a mode draws: lib/skeleton-part-pairing.mjs::drawnAs), and the controls the
+// block declares it draws itself (`controls`, offered only where the node prints them). Null for a block with no record.
 export const calPartsFor = ( client, dir = CACHE ) => ( slug, node = null ) => {
 	const cal = lookFor( client, dir, slug, node );
-	return cal ? { elements: cal.elements || {}, parts: cal.parts || {}, settings: cal.settings || {}, text: cal.text || {}, ...( cal.pathAttrs ? { pathAttrs: cal.pathAttrs } : {} ), ...( cal.conditionalParts ? { conditionalParts: cal.conditionalParts } : {} ), ...( cal.presence ? { presence: cal.presence } : {} ) } : null;
+	return cal ? { elements: cal.elements || {}, parts: cal.parts || {}, settings: cal.settings || {}, text: cal.text || {}, controls: declaredControls( slug ), ...( cal.pathAttrs ? { pathAttrs: cal.pathAttrs } : {} ), ...( cal.conditionalParts ? { conditionalParts: cal.conditionalParts } : {} ), ...( cal.presence ? { presence: cal.presence } : {} ) } : null;
 };
 
 // A proposed skeleton is written only when every block it uses has a default look for `client`, since calKeysFor reads

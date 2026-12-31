@@ -1,0 +1,26 @@
+[
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! controlPrints( c, attributes ) );",
+		"replace": "! c );",
+		"why": "a stack of filter chips and a side panel's buttons are taken for the row's arrows"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "return !! attributes?.[ optIn.attr ];",
+		"replace": "return false;",
+		"why": "a row a rule switched the arrows on for loses them"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "return showWhen.every( holds );",
+		"replace": "return true;",
+		"why": "a gallery grid is offered a carousel's arrows"
+	},
+	{
+		"file": "lib/skeleton-context.mjs",
+		"find": "controls: declaredControls( slug ),",
+		"replace": "",
+		"why": "a proposal offers every control its block declares"
+	}
+]
