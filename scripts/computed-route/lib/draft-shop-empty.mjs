@@ -6,8 +6,8 @@
 //   - its words are the texts inside it (the first a title when there are two or more, the next the sentence, its button or
 //     link the action's words);
 //   - its look is what the draft states inline. The box's padding, border and corners, and the title's and the sentence's
-//     size, weight, colour (the box's where they state none) and margins are settings; every other declaration, and the
-//     button's whole look, is the block's Custom CSS (lib/written-look.mjs), and what neither takes is named in the notes. A
+//     size, weight, colour (the box's where they state none) and margins are settings; every other declaration, the
+//     button's too, goes to the block's setting where one holds it and to its Custom CSS otherwise (lib/written-look.mjs), and what neither takes is named in the notes. A
 //     button written inside the sentence is a link in it, with the weight and underline the draft states;
 //   - `clears`: the state keys its button sets back, which name the filters it clears;
 //   - a draft with no empty state gets the theme's own sentence.
@@ -149,9 +149,10 @@ export function emptyStateOf( { source, list } ) {
 const NO_RESULTS = 'woocommerce/product-collection-no-results';
 const centre = { desktop: 'center' };
 
-// Gives the empty state's `part` block what no setting holds of the draft's look, and returns the block.
-export function writeEmptyLook( node, state, part ) {
-	return putLook( node, state?.look?.written?.[ part ]?.css, { label: 'Empty list message', why: 'empty list' } );
+// Gives the empty state's `part` block the draft's look that its builder has not already set as a setting (with `ctx`,
+// written-look.mjs::lookContext, each declaration as a setting where the block has one), and returns the block.
+export function writeEmptyLook( node, state, part, ctx = null ) {
+	return putLook( node, state?.look?.written?.[ part ], { ctx, label: 'Empty list message', why: 'empty list' } );
 }
 
 // What the empty state's look states and the blocks are not given, one line per part. A link in a sentence is not given any
@@ -165,15 +166,15 @@ export function emptyLookLeft( state ) {
 
 // Writes the empty state into the `woocommerce/product-collection-no-results` block of each product collection of `tree` that
 // lists the page's own query. `state`: emptyStateOf's answer (null: the theme's own sentence); `address`: the shop's. Mutates
-// `tree`. Returns how many blocks changed.
-export function fillShopEmpty( tree, state, address ) {
+// `tree`. `ctx`: written-look.mjs::lookContext. Returns how many blocks changed.
+export function fillShopEmpty( tree, state, address, ctx = null ) {
 	const { title, text, action, look = {} } = state || PLAIN_EMPTY;
 	const inner = [
-		...( title ? [ writeEmptyLook( { name: 'sgs/heading', attributes: { content: title, level: 'h2', textAlign: centre, ...look.title } }, state, 'title' ) ] : [] ),
-		writeEmptyLook( { name: 'sgs/text', attributes: { text, textAlign: centre, ...look.text } }, state, 'text' ),
-		writeEmptyLook( { name: 'sgs/button', attributes: { label: action, url: address } }, state, 'button' ),
+		...( title ? [ writeEmptyLook( { name: 'sgs/heading', attributes: { content: title, level: 'h2', textAlign: centre, ...look.title } }, state, 'title', ctx ) ] : [] ),
+		writeEmptyLook( { name: 'sgs/text', attributes: { text, textAlign: centre, ...look.text } }, state, 'text', ctx ),
+		writeEmptyLook( { name: 'sgs/button', attributes: { label: action, url: address } }, state, 'button', ctx ),
 	];
-	const box = writeEmptyLook( { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...look.box }, innerBlocks: inner }, state, 'box' );
+	const box = writeEmptyLook( { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...look.box }, innerBlocks: inner }, state, 'box', ctx );
 	let changed = 0;
 	const walk = ( nodes ) => nodes.forEach( ( n ) => {
 		if ( 'woocommerce/product-collection' !== n.name || ! n.attributes?.query?.inherit ) {

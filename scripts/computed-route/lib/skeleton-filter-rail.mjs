@@ -286,7 +286,7 @@ export function filterRail( { m, region, filters, rule, money } ) {
 // The blocks of a filtered list's "nothing matches" message: the draft's sentence and its button, which clears the filters
 // whose state it sets back (every filter where it names none of them). The address is one the plugin turns into the page's own
 // without those filters (includes/product-filter-clear-links.php). A list with no message in the draft gets the plain sentence.
-function emptyWords( state, facets ) {
+function emptyWords( state, facets, ctx ) {
 	const centre = { desktop: 'center' };
 	const esc = ( s ) => String( s ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' );
 	if ( ! state ) {
@@ -296,8 +296,8 @@ function emptyWords( state, facets ) {
 	const url = `#clear-${ cleared.join( ',' ) || 'filters' }`;
 	const text = state.inline ? `${ esc( state.text ) } <a href="${ url }">${ esc( state.action ) }</a>` : esc( state.text );
 	return [
-		writeEmptyLook( { name: 'sgs/text', attributes: { text, textAlign: centre, ...state.look.text, ...state.look.link }, innerBlocks: [] }, state, 'text' ),
-		...( state.inline ? [] : [ writeEmptyLook( { name: 'sgs/button', attributes: { label: state.action, url }, innerBlocks: [] }, state, 'button' ) ] ),
+		writeEmptyLook( { name: 'sgs/text', attributes: { text, textAlign: centre, ...state.look.text, ...state.look.link }, innerBlocks: [] }, state, 'text', ctx ),
+		...( state.inline ? [] : [ writeEmptyLook( { name: 'sgs/button', attributes: { label: state.action, url }, innerBlocks: [] }, state, 'button', ctx ) ] ),
 	];
 }
 
@@ -307,7 +307,7 @@ function emptyWords( state, facets ) {
 // product) and its no-results block (the draft's own "nothing matches" sentence), and the run of sibling blocks from the first
 // filter to the list goes inside one filterable product collection. `rule`: rules.commerceRegion.roles.shop (the collection's
 // block and settings); `source`: the draft file; `facets`: the catalogue's filters. Returns { skeleton, run, notes, problems }; the marks are always removed.
-export function listPass( { skeleton, inventory, source = null, rule, facets = [] } ) {
+export function listPass( { skeleton, inventory, source = null, rule, facets = [], looks = null } ) {
 	const walk = ( list ) => ( list || [] ).flatMap( ( n ) => [ n, ...walk( n.innerBlocks ) ] );
 	const key = walk( skeleton ).find( ( n ) => n.narrowsListing )?.narrowsListing;
 	if ( ! key ) {
@@ -330,7 +330,7 @@ export function listPass( { skeleton, inventory, source = null, rule, facets = [
 	const list = items[ 0 ]?.membership?.find( ( x ) => 'sc-for' === x.kind )?.list ?? null;
 	const state = emptyStateOf( { source, list: list?.replace( /[{}\s]/g, '' ) } );
 	const centre = { desktop: 'center' };
-	const none = { name: 'woocommerce/product-collection-no-results', attributes: {}, innerBlocks: [ writeEmptyLook( { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...state?.look.box }, innerBlocks: emptyWords( state, facets ) }, state, 'box' ) ] };
+	const none = { name: 'woocommerce/product-collection-no-results', attributes: {}, innerBlocks: [ writeEmptyLook( { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...state?.look.box }, innerBlocks: emptyWords( state, facets, looks ) }, state, 'box', looks ) ] };
 	// One card stands for every product the list shows: it names no product of its own (the collection gives it one).
 	const { productId, ...bound } = cards[ 0 ].attributes || {};
 	const card = { ...cards[ 0 ], attributes: bound, itemTemplate: true, eachRecord: true };

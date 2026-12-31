@@ -45,6 +45,7 @@ import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
 import { isCut } from './draft-list.mjs';
 import { emptyLookLeft, emptyStateOf, fillShopEmpty } from './draft-shop-empty.mjs';
+import { lookContext } from './written-look.mjs';
 import { permalinkOf } from './fill-route.mjs';
 import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopHeading, placeShopLine, placeShopSettings, SHOP_COPY, SHOP_SETTINGS } from './site-build-shop-blocks.mjs';
 import { shopFacts } from './draft-shop-query.mjs';
@@ -90,6 +91,8 @@ export function readShopArtefacts( { repo, client } ) {
 	const draft = entry.draftIndex ? path.join( folder, entry.draftIndex ) : null;
 	const catalogue = loadCatalogue( repo, client );
 	return {
+		// Read only where a written look is placed.
+		looks: () => lookContext( { client, repo } ),
 		entry, key,
 		inventory: json( path.join( build, 'skeleton', `${ key }.inventory.json` ) ),
 		proposal: json( path.join( build, 'skeleton', `${ key }.proposal.json` ) ),
@@ -1006,7 +1009,7 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 	// words for its listing, in every template's product collection that lists the page's own query.
 	const state = emptyStateOf( { source: artefacts.source, list: ev.listed } );
 	const address = artefacts.address || '/shop/';
-	if ( fillShopEmpty( work, state, address ) ) {
+	if ( fillShopEmpty( work, state, address, artefacts.looks?.() ) ) {
 		lines.push( `empty shop -> woocommerce/product-collection-no-results with ${ state ? 'the draft\'s words' : 'the theme\'s sentence' } and a button to ${ address }` );
 		notes.push( ...emptyLookLeft( state ).map( ( l ) => `shop options: ${ l }` ) );
 	}

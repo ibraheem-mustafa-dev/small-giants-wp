@@ -64,9 +64,9 @@ export function viewModes( root, idx, tokens ) {
 const HEADING = /^h[1-6]$/;
 
 // The screen the draft shows once a new password is saved, as a container of ordinary blocks shown at that moment (Show to), each carrying
-// its draft element's own literal styles as Custom CSS (lib/written-look.mjs; what it cannot write is named in the notes): { node, notes }.
+// its draft element's own literal styles as the block's settings, the rest as Custom CSS (lib/written-look.mjs; what it cannot write is named in the notes): { node, notes }.
 // No node where the draft draws no heading for that moment, or the framework holds no such Show-to value.
-export function doneScreen( { root, idx, tokens, db } ) {
+export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 	const none = ( note = null ) => ( { node: null, notes: note ? [ note ] : [] } );
 	const mode = idx ? viewModes( root, idx, tokens ).done : null;
 	const panel = mode ? below( root ).find( ( n ) => [ 'sc-if', 'sc-else' ].includes( n.tag ) && modeOf( idx, n )?.mode === mode ) : null;
@@ -82,9 +82,10 @@ export function doneScreen( { root, idx, tokens, db } ) {
 	let at = 0;
 	// `also`: rules for the block's own parts. The hover look is the element's `style-hover`.
 	const styled = ( node, el, also = '' ) => {
-		const { css, left } = writtenLook( el );
+		const look = writtenLook( el );
+		const { left } = look;
 		left.length && notes.push( `the new-password-saved screen's ${ el.tag } is not given ${ left.join( ', ' ) }` );
-		return putLook( node, [ css, also ].filter( Boolean ).join( ' ' ), { label: 'New password saved screen', index: `done${ at++ }`, why: 'done screen' } );
+		return putLook( node, look, { ctx: looks, also, label: 'New password saved screen', index: `done${ at++ }`, why: 'done screen' } );
 	};
 	const attrOf = ( name, role ) => db.prepare( 'SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = ? AND attr_type = ? ORDER BY id' ).all( name, role, 'string' )[ 0 ]?.attr_name ?? null;
 	const blockOf = ( name, role, words, extra = {} ) => {

@@ -37,6 +37,7 @@ import { openDb } from './db.mjs';
 import { loadDraft } from './intake-ast.mjs';
 import { applySignedOutBand } from './template-piece-account-band.mjs';
 import { applyModeBand, doneScreen, modeBandPlan, placeDoneScreen } from './template-piece-account-mode-band.mjs';
+import { lookContext } from './written-look.mjs';
 import { applyGreeting, customerSourceOf, fieldProperties, greetingPlan } from './template-piece-account-greeting.mjs';
 import { SUPPORT_FILE, supportedAttributesOf } from './template-piece-order-plugin.mjs';
 import { below, formWords, hasPassword, inventoryTree, looseLines, plain, promptParts, signedInWords, tabWords, templateTree } from './template-piece-account-read.mjs';
@@ -254,7 +255,7 @@ export function place( ctx, piece ) {
 		const db = ctx.db || openDb();
 		const supported = supportedAttributesOf( fs.readFileSync( SUPPORT_FILE, 'utf8' ) );
 		// The screen after a new password, where the draft draws one (the account block stands its forms down at that moment).
-		const screen = doneScreen( { root, idx, tokens: parts.tokens, db } );
+		const screen = doneScreen( { root, idx, tokens: parts.tokens, db, looks: lookContext( { client: ctx.client, repo: ctx.repo, db } ) } );
 		const placedScreen = Boolean( screen.node ) && placeDoneScreen( tree, node, screen.node );
 		placedScreen && modeBand.push( { id: piece.id, block: 'sgs/container', at: 'beside the account block: the screen after a new password', settings: screen.node.innerBlocks.map( ( b ) => b.name ) } );
 		gaps.push( ...screen.notes );
