@@ -14,16 +14,17 @@ created: 2026-12-25
 - **Fixes:** all 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed. The clone chain `go-g3.sh` has ended; the clones read database `A:\sgs-tmp\reseed-1219h\fw23.db`, which stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
 
-## The foundations (31 December, 13:55)
+## The foundations (31 December, 14:45)
 
 Bean's rulings: no decision about a part may be made at desktop width only (settings are responsive, and where one is not, the draft's value is the same at that width anyway); animation numbers come from the handoff, and where it has a blind spot from the browser's own animation CSS for that instance, never from timing; a button's look comes from the button tokens; Continue stays on the list; the reading must be as deep for icons, typed symbols, pictures and form boxes as for words. After the clone: save, push, stop helpers, message the "Radeon 7900 XTX local AI" session and wait for it.
 
-- **Animations:** Fill reads our own re-derived list (`intake.json`), which leaves the element blank where the draft's script picks it; the handoff's `animations.json` names it for the same source line. Four Indus intro texts and the hero picture's reveal (22 reports) are lost. Rule: take the handoff's element. The better stopwatch (STAGES-26) should then not be needed.
-- **Button tokens:** Eye Care's token files state height, ground, words colour and lift, never a side padding, and its code never uses them; Indus's state only a shadow. Mama's has a `Button.dc.html` with presets, which we take. For a handoff without that component, the missing value is the one most of its main buttons write in the code (Eye Care `0 26px` 10 times, `0 28px` 2), not the home page's.
+- **Animations:** Fill reads our own re-derived list (`intake.json`), which leaves the element blank where the draft's script picks it; the handoff's `animations.json` names it for the same source line, so Fill takes the handoff's element (93 guesses by first pose fall to 0, nothing lost). The stopwatch fix (STAGES-26) comes out. The hero picture's reveal on Indus's inner pages has a second cause: the background drawing's entrances belong to the block's own drawing setting, but Fill also put them in the motion setting, where one that grows past our limit refused the whole setting. All drawing parts go to the drawing setting, and a refused part no longer refuses the others.
+- **Button tokens:** no Eye Care or Indus token file states a side padding. Mama's `Button.dc.html` was never read (its settings stand in single quotes); it draws 5 blog buttons against 100 drawn by hand. Order: the button component where it draws most main buttons, a value a token file states, the value most main buttons write in the code. Eye Care's side padding becomes 26px (9 of 12), Indus's text 16px (7 of 8), Mama's stays.
 - **Widths:** 111 of 5,935 draft elements are not shown at 1440.
-- **Hover holds:** a hold is written only for a part this block instance draws; the price's hold also comes from the gradient marker's side effect in the block's record.
+- **Hover holds:** a hold is written only for a part this block instance draws, and never for a colour change the gradient marker itself causes: 4,413 holds fall to 1,665. Not yet proved on a page.
 - **Kinds:** about 25 functions in `scripts/computed-route/lib/` each read one sort of typed symbol; 11 past faults (F14, F23, F73, GB17, MM-BUY-15, MM-REST-5, MM-REST-16, MM-REST-18, EC-BUY-11, EC-REST-20, IN-FORM-1) are that one gap. Being mapped, not built.
 - **Matching wordless parts:** of 3,645 pairs, 12 were wrong (Eye Care swatches at 375); pairing by accessible name first cures them. Pairing by our own record first is worse and is dropped.
+- **The combined trial** is `A:/sgs-tmp/b30/join/rehearse` at `903df0ece`, not approved and not joined. Next: the hover proof on pages, the record `.claude/causes/2026-12-31-foundations.json`, a verifier, then Bean's one list.
 - **Lens pictures:** no setting is missing; Fit to screen shrinks each card alone, so the step's pictures share one height (EC-REST-21, held).
 
 ## What Eye Care's `g2c` clone showed (29 December, 07:05)
