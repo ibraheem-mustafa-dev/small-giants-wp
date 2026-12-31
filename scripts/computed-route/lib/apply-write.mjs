@@ -3,7 +3,7 @@
 // re-read sees another surface's unfinished write. The turn is freed however the half ends.
 import { restoreOf } from './apply-ops.mjs';
 import { withBuildTurn } from './build-turn.mjs';
-import { closePending, openPending, pendingProblem, recordChecks } from './apply-run-files.mjs';
+import { closePending, keepOps, openPending, pendingProblem, recordChecks } from './apply-run-files.mjs';
 import { heldForWrite } from './apply-hold.mjs';
 import { nameDifferences } from './apply-ledger.mjs';
 import path from 'node:path';
@@ -55,6 +55,7 @@ export async function writeAndCheck( { site, label, outDir, stamp, ops, patches,
 		nameDifferences( path.join( outDir, '..', 'divergences.json' ), kept.map( ( op ) => op.names ).filter( Boolean ) );
 		const fresh = judged.flatMap( ( { op, results } ) => results.map( ( r ) => ( { surface: op.surface, record: op.record ?? null, target: op.ref, state: op.state ?? 'rest', ok: r.ok, measured: r.got ?? null, want: r.want } ) ) ).filter( ( r ) => r.record );
 		recordChecks( { outDir, stamp, fresh, undone: failed.map( keyOf ) } );
+		keepOps( outDir, judged.filter( ( j ) => j.ok ).map( ( j, i ) => ( { ...kept[ i ], checked: ! j.unchecked } ) ) );
 		closePending( outDir );
 		return judged;
 	} );

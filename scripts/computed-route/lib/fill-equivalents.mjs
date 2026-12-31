@@ -113,7 +113,7 @@ export function fillEquivalent( st, rec, target, prop, draft, h ) {
 			const before = st.out.writes.length;
 			h.apply( st, at, refOf( st.flat[ at.index ] ), { slot: res.slot }, prop, { ...res, how: `equivalent:${ row.hop }` }, res.slot );
 			// Confirmed on the element that asked for the property (lib/fill-confirm.mjs::confirmRecords).
-			st.out.writes.slice( before ).forEach( ( w ) => Object.assign( w, { from: { index: rec.index, slot: target.slot } } ) );
+			st.out.writes.slice( before ).forEach( ( w ) => Object.assign( w, { from: { index: rec.index, node: refOf( st.flat[ rec.index ] ), slot: target.slot } } ) );
 		}
 		return { ...res, condition: row.condition };
 	}

@@ -57,6 +57,7 @@ import { sampleTimeline, collectChrome } from './lib/chrome-walk.mjs';
 import { withAutoScroll, collectAutoOn, collectTextOn, collectMovesOn, markClipped, liftedExclusions, SPACER_ATTR } from './lib/auto-walk.mjs';
 import closeOnExit from '../lib/close-browser-on-exit.js';
 import { REF_PROPS, elementPath, traceRef, loadUnmatched, loadMispaired, appendUnmatchedReport } from './lib/ref-trace.mjs';
+import { readSavedInPage } from './lib/read-saved.mjs';
 import { loadDivergences } from './lib/divergences.mjs';
 import { widthLanes } from './lib/width-lanes.mjs';
 import { laneCount, stateChains, stateBoard, inLanes, enterWalk, otherWalkers } from './lib/state-lanes.mjs';
@@ -103,6 +104,8 @@ const widths = ( flag( '--widths' ) || ( cfg.widths || [ 1440, 768, 375, 1920 ] 
 const accept = argv.includes( '--no-accept' ) ? [] : cfg.accept || [];
 const lean = argv.includes( '--lean' );
 const draftCache = flag( '--draft-cache' );
+// --read: saved values to read on the live page at the first state, at each width (lib/read-saved.mjs).
+const savedWanted = flag( '--read' ) ? JSON.parse( fs.readFileSync( flag( '--read' ), 'utf8' ) ) : null;
 const draftDir = flag( '--draft-dir' );
 const injectCss = flag( '--inject-live-css' );
 const injectJs = flag( '--inject-live-js' );
@@ -387,6 +390,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 					snap[ p.name ].declaredPath = declaredAt( snap[ p.name ] );
 				}
 			}
+			const saved = savedWanted && 'live' === side && state.name === firstState ? await page.evaluate( readSavedInPage, savedWanted ) : null;
 			// Layout rows proven inert on the live page in this state (GAP-CHECKLIST 8), before any scroll moves it.
 			const inert = 'live' === side && drafted && ! partsOnly ? await neutralisePass( page, pairs, drafted.snap, snap, RESOLVE, PAINT_SRC, refPrefix ) : null;
 			// The page's own zero point for positions (the outermost <main>), so a pair's place on the page is compared
@@ -458,7 +462,7 @@ async function walkSide( browser, side, width, { board = null, draftBoard = null
 			const glyphs = header && ! lean && ! partsOnly && false !== cfg.glyphContrast ? await ( 'live' === side ? collectGlyphs : collectDraftGlyphs )( page ) : null;
 			// Everything that moves on hover, read once: the first state at the widest desktop width.
 			const moves = autoOn && header && ! lean && ! partsOnly && ! phone.isMobile && state.name === firstState && width === Math.max( ...widths.filter( ( w ) => w <= 1440 ) ) ? await collectMovesOn( page, side, cfg, lifted ) : null;
-			states[ state.name ] = { start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, text, links, ...( moves ? { moves } : {} ), mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( boxes ? { boxes } : {} ), ...( glyphs ? { glyphs } : {} ) };
+			states[ state.name ] = { ...( saved ? { saved } : {} ), start: start.how, ...( start.moved ? { restMoved: start.moved } : {} ), ...( missed ? { untriggered: missed } : {} ), snap, shot, log, structure, auto, text, links, ...( moves ? { moves } : {} ), mainY, region: h.region, entrances: state.name === firstState ? entrances : null, ...( settled.settled ? {} : { unsettled: settled } ), ...( findings.length ? { findings } : {} ), ...( inert ? { inert } : {} ), ...( boxes ? { boxes } : {} ), ...( glyphs ? { glyphs } : {} ) };
 			board?.set( state.name, states[ state.name ] );
 			if ( state.autoScrolled ) {
 				await page.evaluate( ( attr ) => {
@@ -603,6 +607,8 @@ for ( const { width, draft, live } of walked ) {
 		continue;
 	}
 	results.errors[ width ] = { draft: draft.errors, live: live.errors };
+	const saved = live.states[ cfg.states[ 0 ]?.name ]?.saved;
+	saved && ( ( results.saved ??= {} )[ width ] = saved );
 	// What each pair moves in any state at this width, on either side (lib/state-changes.mjs), for the transition rows. A
 	// partial run (`--states`) walks only some states, so what the others move is unknown: no map.
 	const everyState = everyStateMap( cfg.states, draft.states, live.states, pairsFor, { partial: !! onlyStates } );

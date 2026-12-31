@@ -105,6 +105,7 @@ import { isContentOnlySurface, isUnwalkedWooPage, wooContentRole } from './lib/s
 import { completenessOf, freshWalk, leftOver } from './lib/run-result.mjs';
 import { failureClass, failureCounts } from './lib/failure-class.mjs';
 import { walkArgs, walkNone } from './lib/site-run-walk.mjs';
+import { savedShown } from './lib/saved-shown.mjs';
 import { openerRow, openersUnrecorded, needsShopAddresses } from './lib/site-run-opener-row.mjs';
 import { pageMapKeys, surfaceKey } from './lib/manifest-build.mjs';
 import { rowKey, treeHash } from './lib/site-build-map.mjs';
@@ -1114,10 +1115,15 @@ async function siteRun( argv, openRecord ) {
 		const parity = path.join( build, 'qa', 'parity' );
 		// The page's earlier report goes before the walk starts, so only this walk's own report is read; a walk whose live element is absent fails
 		// (lib/run-result.mjs::freshWalk, lib/site-check-openers.mjs::walkAbsent).
-		await step( 'walk', async () => freshWalk( {
-			reportFile: path.join( parity, 'out', key, 'report.json' ),
-			walk: async () => exec( 'walk', 'node', walkArgs( { build, key, parity, walkerFull: entry.walkerFull, draftDir: path.join( REPO, entry.draftDir ), widths, headless: headlessFlag(), fresh: freshDraft } ), { SGS_DRAFT_URL: await liveDraftUrl( entry, ctx.walkUrl ), SGS_LIVE_ORIGIN: new URL( base ).origin, NODE_EXTRA_CA_CERTS: certs } ),
-		} ) );
+		// The values Fill, Solve and Apply saved are read by this walk and compared (lib/saved-shown.mjs).
+		await step( 'walk', async () => {
+			const saved = savedShown( { build, key, site } );
+			const said = await freshWalk( {
+				reportFile: path.join( parity, 'out', key, 'report.json' ),
+				walk: async () => exec( 'walk', 'node', [ ...walkArgs( { build, key, parity, walkerFull: entry.walkerFull, draftDir: path.join( REPO, entry.draftDir ), widths, headless: headlessFlag(), fresh: freshDraft } ), ...saved.args ], { SGS_DRAFT_URL: await liveDraftUrl( entry, ctx.walkUrl ), SGS_LIVE_ORIGIN: new URL( base ).origin, NODE_EXTRA_CA_CERTS: certs } ),
+			} );
+			return `${ said }; ${ saved.report() }`;
+		} );
 	}
 
 	// The apply stage of one surface: apply.mjs --surfaces <key> --write, on the surface's post or, for a template copy that builds its own

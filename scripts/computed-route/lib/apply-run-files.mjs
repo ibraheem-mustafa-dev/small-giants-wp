@@ -3,6 +3,7 @@
 //   no-effect.json  the writes a re-read took back ({ op key: render stamp }), which later runs leave out until --retry or until
 //                   what they were judged on changes (the key ends in judgedOn)
 //   pending.json    the ops of a write that is not judged yet
+//   kept/           the writes each re-read kept, one file per write and surface
 // Several appliers run at once, so verify.json and no-effect.json are read, merged and replaced under one lock file and no process writes
 // over what another added. pending.json belongs to the process that holds the site's turn (lib/apply-write.mjs).
 import crypto from 'node:crypto';
@@ -94,3 +95,18 @@ export function openPending( outDir, ops ) {
 }
 
 export const closePending = ( outDir ) => fs.rmSync( path.join( outDir, PENDING ), { force: true } );
+
+// The writes a re-read kept, which the walk after Apply reads again (lib/saved-shown.mjs).
+export function keepOps( outDir, ops, at = Date.now() ) {
+	fs.mkdirSync( path.join( outDir, 'kept' ), { recursive: true } );
+	for ( const surface of new Set( ops.map( ( o ) => o.surface ) ) ) {
+		replace( path.join( outDir, 'kept', `${ at }-${ surface }.json` ), ops.filter( ( o ) => o.surface === surface ) );
+	}
+}
+
+// One surface's writes kept after `since` (ms), oldest first.
+export function keptOps( outDir, surface, since ) {
+	const dir = path.join( outDir, 'kept' );
+	const names = ( fs.existsSync( dir ) ? fs.readdirSync( dir ) : [] ).filter( ( f ) => f.slice( f.indexOf( '-' ) + 1 ) === `${ surface }.json` && parseInt( f, 10 ) > since );
+	return names.sort().flatMap( ( f ) => read( path.join( dir, f ) ) );
+}
