@@ -235,8 +235,9 @@ function fillerSide( place, prop, answered ) {
 	return !! answered && ! answered.has( prop ) && /^(top|right|bottom|left)/.test( side ) && prop.includes( `-${ side }` );
 }
 
-// Whether a measured instance leaves its line to its font at every width, or holds a line of its own, which outranks the host's.
-const leavesLine = ( st, m, d ) => Object.values( d ).every( ( v ) => 'normal' === String( v ).trim() ) ||
+// Whether a measured instance leaves its line to its font at every width it was read at, or holds a line of its own, which
+// outranks the host's. An instance whose line was not read says neither: it may take the line of the block around it.
+export const leavesLine = ( st, m, d ) => ( Object.keys( d ).length > 0 && Object.values( d ).every( ( v ) => 'normal' === String( v ).trim() ) ) ||
 	st.out.writes.some( ( w ) => w.index === m.rec.index && 'line-height' === w.prop && LOOSE( w.slot ) === LOOSE( m.target.slot ) );
 
 // One host path: the hop's proof and guard, then Fill's resolver for the write. Returns { settled, reason, attr, detail } or { outcome }.

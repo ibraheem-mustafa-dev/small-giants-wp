@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-ancestor.mjs",
-		"find": "d ).every( ( v ) => 'normal' === String( v ).trim() ) ||",
-		"replace": "d ).every( () => true ) ||",
+		"find": "d ).every( ( v ) => 'normal' === String( v ).trim() ) )",
+		"replace": "d ).every( () => true ) )",
 		"why": "a field stating its own line is painted over with `normal`"
 	},
 	{
@@ -34,5 +34,11 @@
 		"find": "prop: p.prop, draft: p.draft, natural: p.natural,",
 		"replace": "prop: p.prop, draft: p.draft,",
 		"why": "the host writes the pixels instead of the word"
+	},
+	{
+		"file": "lib/fill-ancestor.mjs",
+		"find": "Object.keys( d ).length > 0 && ",
+		"replace": "",
+		"why": "a field whose line was never read is painted over with `normal`"
 	}
 ]

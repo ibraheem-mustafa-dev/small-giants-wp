@@ -8,6 +8,7 @@ import { fillTree } from '../lib/fill-resolve.mjs';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { openDb } from '../lib/db.mjs';
+import { leavesLine } from '../lib/fill-ancestor.mjs';
 
 const db = openDb();
 const THREE = [ 375, 768, 1440 ];
@@ -35,6 +36,13 @@ const FIELD = {
 };
 const snap = ( line ) => ( { styles: { display: 'block', 'line-height': line, 'font-size': '15px', color: INK }, pseudo: {}, rect: { x: 0, y: 0, w: 300, h: 49 }, inFlow: true, words: '', href: null, normalLineHeight: 'normal' === line ? 21 : null } );
 
+// A control whose line height was not read at any width (a message box stating none of its own).
+const unread = () => {
+	const s = snap( 'normal' );
+	delete s.styles[ 'line-height' ];
+	return s;
+};
+
 // The label's line height, calibrated at the label alone: with it a control's line is refused as another part's.
 const LABEL_LINE = { ...at( [ LABEL ], 'line-height' ), reaches: [ LABEL ] };
 
@@ -44,7 +52,7 @@ function run( lines, { partWide, labelLine } = {} ) {
 	const nodes = skeletonNodes( skeleton );
 	const tree = cleanTree( skeleton );
 	addRefs( tree, 'fm' );
-	const widths = Object.fromEntries( [ 375, 768, 1024, 1440, 1920 ].map( ( w ) => [ w, { '0:': snap( 'normal' ), ...Object.fromEntries( lines.flatMap( ( l, i ) => [ [ `${ i + 1 }:`, snap( l ) ], [ `${ i + 1 }:${ INPUT }`, snap( l ) ] ] ) ) } ] ) );
+	const widths = Object.fromEntries( [ 375, 768, 1024, 1440, 1920 ].map( ( w ) => [ w, { '0:': snap( 'normal' ), ...Object.fromEntries( lines.flatMap( ( l, i ) => [ [ `${ i + 1 }:`, snap( l ?? 'normal' ) ], [ `${ i + 1 }:${ INPUT }`, null === l ? unread() : snap( l ) ] ] ) ) } ] ) );
 	const reads = { widths, declared: Object.fromEntries( Object.keys( widths ).map( ( w ) => [ w, {} ] ) ), sweep: {}, origin: 'http://127.0.0.1:1' };
 	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: ( b ) => ( 'sgs/form' === b ? HOST : field ), ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1', partWide } );
 	return { tree, out };
@@ -81,4 +89,18 @@ test( 'negative control: with the hop removed every field keeps its row', () => 
 	const { tree, out } = run( [ 'normal', 'normal' ], { partWide: { hop: () => null } } );
 	assert.equal( tree[ 0 ].attributes.fieldLineHeightUnit, undefined );
 	assert.equal( rows( out, 'line-height' ).length, 2 );
+} );
+
+test( 'MUST FAIL: a field whose line was never read keeps the form from writing the word', () => {
+	const { tree, out } = run( [ 'normal', 'normal', null ] );
+	assert.equal( tree[ 0 ].attributes.fieldLineHeightUnit, undefined );
+	assert.equal( rows( out, 'line-height' ).length, 2 );
+} );
+
+test( 'a field whose line was never read counts only where it holds a line of its own on that part', () => {
+	const m = { rec: { index: 5 }, target: { slot: INPUT } };
+	const holding = ( slot ) => ( { out: { writes: [ { index: 5, slot, prop: 'line-height' } ] } } );
+	assert.equal( leavesLine( { out: { writes: [] } }, m, {} ), false );
+	assert.equal( leavesLine( holding( INPUT ), m, {} ), true );
+	assert.equal( leavesLine( holding( LABEL ), m, {} ), false );
 } );
