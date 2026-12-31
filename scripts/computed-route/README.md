@@ -426,6 +426,7 @@ menu id the site no longer holds (a menu deleted and rebuilt) is not carried: `c
 | `answer-sheet.mjs` | Answer-sheet scorer (route-accuracy R1): `--client <slug> --surface <s>[,<s>...] [--report f] [--triage f] [--solve f] [--sheet f] [--baseline f] [--write-baseline] [--detail]`; scores the frozen hand-labelled rows of `<build>/qa/answer-sheet.json` against each surface's walk, triage and Solve report (by default the files its baseline entry was written from, else its triage and the walk and Solve report that names; `none` leaves one out), prints the pass counts per label (false alarms per pattern) with the outcomes behind them, exits 1 when a row that passed in `<build>/qa/answer-sheet-baseline.json` fails now, and exits 2 when a file it names is missing (walks under `qa/solve/` are not in git). |
 | `lib/db.mjs` | Read-only `block_attributes` queries. |
 | `lib/normalise.mjs` | Value parsing and token snapping from `theme-snapshot.json`, with the snap log. |
+| `lib/stylesheet-state.mjs` | FR-33-12: what a client's `theme-snapshot.json` is made from and which values a page was filled under. A client with a `theme-snapshot.hand.json` has its snapshot made as the extraction plus those values (`theme-extractor/hand_values.py`): the foundation remakes it when the draft, the extractor or the hand file changes, the run's input check refuses a stale one and names each page filled while the file held other values. |
 | `lib/snapshot-freshness.mjs` | FR-33-12 freshness gate (called by `lib/normalise.mjs::loadSnapshot`): refuses a `theme-snapshot.json` whose recorded MANIFEST hashes are absent or differ from the export's current `handoff/MANIFEST.json`. |
 | `lib/resolve.mjs` | The one property-to-setting engine. A button preset choice (`role` `button-preset` in `block_attributes`) is never a candidate for a property's value, alone or in a tie: it holds a preset's name, which `lib/fill-preset.mjs` picks (`tests/resolve-preset-tie.test.mjs`: the Back button's 1px border goes to `backBorderWidth`, and the draft's 1.25px letter spacing is never written into `backStyle`). |
 | `lib/resolve-mode-part.mjs` | `inMode(rows, { db, block, current, widths })`: of tied settings that paint one property on one element in different ways of drawing it (a basket trigger drawn as an icon or a pill), keeps those whose `css_element` is a value the node holds on a choice setting whose `enum_values` list every tied part (an unset choice holds its default). The choice is taken per read width (1440 the desktop setting, 768 the Tablet one, 375 the Mobile one, each falling back to the wider device's), so a tie read at 1440 keeps the pill's setting and one read at 375 the icon's; with no width given, or none it maps, every device's choice counts. Called by `resolveUnowned` with the widths the tie was read at; rows stay as they were when no choice tells them apart or none would remain. `tests/resolve-mode-part.test.mjs`. |
@@ -4260,13 +4261,21 @@ FR-48-57: the words of a multi-step form's own buttons. The draft's Next and Bac
 
 ### `lib/origin-file.mjs`
 - `draftHashOf(manifest)` → sha256 over every `.dc.html` file's path and hash in a handoff manifest, in path order; null when it lists no template.
-- `stampOrigin(origin, hash)` → the origin with every entry stamped with the draft hash; the input is not changed.
+- `stampOrigin(origin, hash, sheet)` → the origin with every entry stamped with the draft hash and, when given, the mark of the snapshot's values; the input is not changed.
 - `originVerdict(origin, hash)` → `{ ok, stamped, why }`: ok false when any entry names another hash, stamped false when no entry carries one.
 - `readOrigin(originFile, manifestFile)` → reads an origin file and checks it against `MANIFEST.json`; throws when it is from another export; returns `{ origin, verdict }`.
 
 ### `lib/resolve-nearest.mjs`
 - `encloses(home, slot)` → whether the element at path `home` is the element at `slot` or one of its ancestors; an undefined home encloses nothing.
 - `nearestHome(rows, homeOf, slot)` → the tied rows whose home is nearest the read element, or null when no row's home can be compared.
+
+### `lib/stylesheet-state.mjs`
+- `hasHandFile(repo, client)` → whether the client has a `theme-snapshot.hand.json`.
+- `stylesheetInputs(repo, client)` → the extractor's fingerprint and the hand file's hash, for the foundation's tokens step; empty without a hand file.
+- `stylesheetStale(repo, client)` → why the saved snapshot was not made from today's extractor and hand file, or null.
+- `sheetMark(snapshot)` → a mark of the snapshot's values (`_sgsExtractor` aside).
+- `savedSheetMark(repo, client)` → the mark of the saved snapshot, or null when there is none.
+- `filledUnderAnother(origin, mark)` → whether a Fill's origin names another mark than the saved one.
 
 ### `lib/slot-key.mjs`
 - `LOOSE(path)` → the path with its `:nth-of-type` steps dropped.

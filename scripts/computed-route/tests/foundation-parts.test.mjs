@@ -78,6 +78,8 @@ test( 'MUST FAIL: the extraction goes to the client\'s snapshot only when it has
 	assert.equal( tokenOutput( { committedExists: false, replace: true, mainCheckout: false } ).to, 'committed' );
 	assert.throws( () => tokenOutput( { committedExists: true, replace: true, mainCheckout: true } ), /from a worktree, not the main checkout/ );
 	assert.equal( tokenOutput( { committedExists: true, mainCheckout: true } ).to, 'scratch', 'negative control: the main checkout keeps its snapshot without the flag' );
+	assert.equal( tokenOutput( { committedExists: true, derived: true } ).to, 'committed', 'a client with a hand file has its snapshot made again' );
+	assert.equal( tokenOutput( { committedExists: true, derived: true, mainCheckout: true } ).to, 'scratch', 'the main checkout is never written' );
 	assert.match( tokenOutput( { committedExists: true } ).why, /keeps its committed theme-snapshot\.json/ );
 } );
 

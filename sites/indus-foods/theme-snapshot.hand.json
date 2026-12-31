@@ -1,0 +1,110 @@
+{
+ "_readme": "Values set by hand for this site, each with its reason. theme-snapshot.json is extract.py's reading of the draft with these on top; never edit it directly. Change a value here, then run extract.py again (python plugins/sgs-blocks/scripts/theme-extractor/hand_values.py --check names a stale file).",
+ "values": [
+  {
+   "path": "settings.custom.focus.width",
+   "value": "1px",
+   "why": "Bean's decision 1: the browser's own focus ring, 1px, with no framework glow (f437eb60d)."
+  },
+  {
+   "path": "settings.custom.focus.offset",
+   "value": "1px",
+   "why": "Bean's decision 1: the browser's own focus ring, 1px, with no framework glow (f437eb60d)."
+  },
+  {
+   "path": "settings.custom.focus.style",
+   "value": "auto",
+   "why": "Bean's decision 1: the browser's own focus ring, 1px, with no framework glow (f437eb60d)."
+  },
+  {
+   "path": "settings.custom.focus.ring",
+   "value": "#101010",
+   "why": "Bean's decision 1: the browser's own focus ring, 1px, with no framework glow (f437eb60d)."
+  },
+  {
+   "path": "settings.custom.focus.bloom",
+   "value": "0",
+   "why": "Bean's decision 1: the browser's own focus ring, 1px, with no framework glow (f437eb60d)."
+  },
+  {
+   "path": "settings.custom.focus.ringOnly",
+   "value": "1",
+   "why": "Bean's decision 1: the browser's own focus ring, 1px, with no framework glow (f437eb60d)."
+  },
+  {
+   "path": "settings.custom.focus.source",
+   "value": "draft",
+   "why": "Bean's decision 1: the browser's own focus ring, 1px, with no framework glow (f437eb60d)."
+  },
+  {
+   "path": "settings.custom.focus.ringOnDark",
+   "value": "var(--wp--preset--color--brand-gold)",
+   "why": "Round 4, R4-14: the ring on dark is brand gold, 8:1 on the navy accordion bar (3d2a52377)."
+  },
+  {
+   "path": "settings.custom.scrollbar.thumb",
+   "value": "var(--wp--preset--color--primary-dark)",
+   "why": "The site's branded scroll bar (8ee1e5564)."
+  },
+  {
+   "path": "settings.custom.scrollbar.thumbOnDark",
+   "value": "#e7d768",
+   "why": "The site's branded scroll bar (8ee1e5564)."
+  },
+  {
+   "path": "settings.custom.transition.fast",
+   "value": "250ms cubic-bezier(0.25, 0.1, 0.25, 1)",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.transition.medium",
+   "value": "300ms cubic-bezier(0.25, 0.1, 0.25, 1)",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.duration.slow",
+   "value": "560ms",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.duration.extra-slow",
+   "value": "1000ms",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.distance.md",
+   "value": "6px",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.distance.lg",
+   "value": "22px",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.distance.xl",
+   "value": "40px",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.easing.emphasised",
+   "value": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+   "why": "The draft's --ease-out curve, set by hand (60e58fc71)."
+  },
+  {
+   "path": "settings.custom.easing.default",
+   "value": "ease",
+   "why": "The draft's transitions use the keyword ease, set by hand (c6d460ce5). The tool writes no default curve when the draft's most used curve is a keyword, so without this the framework curve stands."
+  },
+  {
+   "path": "settings.custom.sgs.headerPattern",
+   "value": "sgs/framework-header-default",
+   "why": "The site's header and footer patterns (add2aa791)."
+  },
+  {
+   "path": "settings.custom.sgs.footerPattern",
+   "value": "sgs/framework-footer-default",
+   "why": "The site's header and footer patterns (add2aa791)."
+  }
+ ]
+}

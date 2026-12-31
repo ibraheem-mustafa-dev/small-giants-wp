@@ -32,6 +32,7 @@ import { keptByRef, withKept } from './lib/fill-kept.mjs';
 import { glyphMarkWrites, floorHeld } from './lib/fill-glyph-mark.mjs';
 import { withEchoes } from './lib/fill-colour-echo.mjs';
 import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
+import { sheetMark } from './lib/stylesheet-state.mjs';
 import { markFill, clearFill } from './lib/stage-mark.mjs';
 import { openReadCache, readCacheDir, isLocalOrigin, readDraftCached, sampleMotionCached, menuShowsBackdropCached } from './lib/fill-read-cache.mjs';
 import { fillLaps } from './lib/fill-laps.mjs';
@@ -295,10 +296,11 @@ export async function fillSurface( o ) {
 		withKept( origin, keptByRef( writes, flat, nodes, refOf ) );
 		// The colours a colour setting took from the parts it reaches (lib/fill-colour-echo.mjs::withEchoes): Solve reads the same choice.
 		withEchoes( origin, echoes );
-		// FR-48-10: each entry carries the draft hash of the export it was derived from, so pairing refuses it after a re-export.
+		// FR-48-10: each entry carries the draft hash of the export it was derived from, so pairing refuses it after a re-export,
+		// and the mark of the stylesheet read, so the run's input check names a page filled with another one.
 		const manifestFile = path.join( buildDir, '..', 'handoff', 'MANIFEST.json' );
 		const hash = fs.existsSync( manifestFile ) ? draftHashOf( JSON.parse( fs.readFileSync( manifestFile, 'utf8' ) ) ) : null;
-		fs.writeFileSync( path.join( buildDir, `${ o.surface }.origin.json` ), `${ JSON.stringify( hash ? stampOrigin( origin, hash ) : origin, null, 2 ) }\n` );
+		fs.writeFileSync( path.join( buildDir, `${ o.surface }.origin.json` ), `${ JSON.stringify( stampOrigin( origin, hash, sheetMark( rawSnapshot ) ), null, 2 ) }\n` );
 	};
 	const laps = fillLaps();
 	const served = o.draftDir ? await serveDraft( assertDraftPage( o.draftDir, o.draftIndex || null ), { index: o.draftIndex || null } ) : null;

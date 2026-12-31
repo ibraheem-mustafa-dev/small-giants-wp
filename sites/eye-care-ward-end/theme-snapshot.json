@@ -232,7 +232,7 @@
           "fontFace": [
             {
               "fontFamily": "Roboto",
-              "fontWeight": "100 900",
+              "fontWeight": "400 500",
               "fontStyle": "normal",
               "fontDisplay": "swap",
               "src": [
@@ -413,6 +413,42 @@
           "name": "Diffuse",
           "slug": "diffuse",
           "shadow": "0px 18px 44px 0px color-mix(in srgb, var(--wp--custom--shadow-colour) 9%, transparent)"
+        },
+        {
+          "slug": "card-hover",
+          "name": "Card Hover",
+          "shadow": "0 18px 44px rgba(20,20,20,.09)",
+          "_source": "declared"
+        },
+        {
+          "slug": "option-hover",
+          "name": "Option Hover",
+          "shadow": "0 14px 32px rgba(20,20,20,.09)",
+          "_source": "declared"
+        },
+        {
+          "slug": "mega",
+          "name": "Mega",
+          "shadow": "0 24px 48px rgba(20,20,20,.12)",
+          "_source": "declared"
+        },
+        {
+          "slug": "modal",
+          "name": "Modal",
+          "shadow": "0 30px 70px rgba(0,0,0,.3)",
+          "_source": "declared"
+        },
+        {
+          "slug": "drawer",
+          "name": "Drawer",
+          "shadow": "-20px 0 60px rgba(0,0,0,.2)",
+          "_source": "declared"
+        },
+        {
+          "slug": "wa-fab",
+          "name": "Wa Fab",
+          "shadow": "0 10px 30px rgba(13,110,53,.32)",
+          "_source": "declared"
         }
       ]
     },
@@ -421,10 +457,10 @@
         "width": "2px",
         "inner": "var(--wp--preset--color--surface)",
         "ink": "var(--wp--preset--color--text)",
-        "ring": "var(--wp--preset--color--acc)",
+        "ring": "var(--wp--preset--color--accent)",
         "near": "var(--wp--preset--color--accent)",
         "far": "var(--wp--preset--color--accent)",
-        "ringOnDark": "var(--wp--preset--color--acc)",
+        "ringOnDark": "var(--wp--preset--color--accent)",
         "nearOnDark": "var(--wp--preset--color--accent)",
         "farOnDark": "var(--wp--preset--color--accent)",
         "signatureA": "var(--wp--preset--color--primary)",
@@ -432,6 +468,7 @@
         "signatureC": "var(--wp--preset--color--accent-light)",
         "offset": "2px",
         "style": "solid",
+        "blockLinkRing": "outside",
         "bloom": "0",
         "ringOnly": "1",
         "source": "draft"
@@ -439,7 +476,8 @@
       "scrollbar": {
         "thumb": "var(--wp--preset--color--primary)",
         "thumbOnDark": "var(--wp--preset--color--accent)",
-        "track": "transparent"
+        "track": "transparent",
+        "thinWidth": "10px"
       },
       "highlight": {
         "colour": "var(--wp--preset--color--accent)",
@@ -481,13 +519,16 @@
           "padding": "0px 28px 0px 28px",
           "font-size": "13px",
           "font-weight": "400",
-          "letter-spacing": "1.3px",
-          "text-transform": "uppercase",
           "min-height": "52px",
           "hover-background": "#2a2a2a",
           "hover-text": "var(--wp--preset--color--primary-text)",
           "hover-border": "var(--wp--preset--color--primary-text)",
-          "hover-transform": "matrix(1, 0, 0, 1, 0, -3)"
+          "letter-spacing": "1.3px",
+          "text-transform": "uppercase",
+          "hover-transform": "matrix(1, 0, 0, 1, 0, -3)",
+          "hover-transition": "0.25s",
+          "hover-easing": "ease",
+          "hover-easing-colour": "ease"
         },
         "secondary": {
           "background": "var(--wp--preset--color--surface)",
@@ -502,7 +543,12 @@
           "hover-background": "var(--wp--preset--color--surface-alt)",
           "hover-text": "var(--wp--preset--color--text)",
           "hover-border": "var(--wp--preset--color--primary)",
-          "hover-transform": "matrix(1, 0, 0, 1, 0, -3)"
+          "letter-spacing": "1.3px",
+          "text-transform": "uppercase",
+          "hover-transform": "matrix(1, 0, 0, 1, 0, -3)",
+          "hover-transition": "0.25s",
+          "hover-easing": "ease",
+          "hover-easing-colour": "ease"
         },
         "outline": {
           "background": "transparent",
@@ -517,7 +563,12 @@
           "hover-background": "rgba(250, 248, 245, 0.14)",
           "hover-text": "currentColor",
           "hover-border": "currentColor",
-          "hover-transform": "matrix(1, 0, 0, 1, 0, -3)"
+          "letter-spacing": "1.3px",
+          "text-transform": "uppercase",
+          "hover-transform": "matrix(1, 0, 0, 1, 0, -3)",
+          "hover-transition": "0.25s",
+          "hover-easing": "ease",
+          "hover-easing-colour": "ease"
         },
         "default": {
           "hover-transform": "matrix(1, 0, 0, 1, 0, -3)",
@@ -585,40 +636,17 @@
       },
       "header": {},
       "footer": {},
-      "linkSweep": {
-        "thickness": "1px"
+      "selection": {
+        "background": "var(--wp--preset--color--accent)",
+        "colour": "var(--wp--preset--color--surface-alt)"
       },
-      "accentSets": {
-        "navy": {
-          "accent": "#3A4A6B",
-          "accent-light": "#E4E7EE",
-          "accent-text": "#2B3A55"
+      "headingSizes": {
+        "h1": {
+          "mobile": "34px"
         },
-        "sage": {
-          "accent": "#8A9A86",
-          "accent-light": "#E8ECE6",
-          "accent-text": "#55654F"
-        },
-        "taupe": {
-          "accent": "#9C8B78",
-          "accent-light": "#EFEAE2",
-          "accent-text": "#6F6152"
+        "h2": {
+          "mobile": "32px"
         }
-      },
-      "measuredDiagramPresets": {
-        "default": {
-          "line": "var(--wp--preset--color--accent)",
-          "extension": "var(--wp--preset--color--border-strong)",
-          "value": "var(--wp--preset--color--text)",
-          "caption": "var(--wp--preset--color--text-muted)",
-          "line-width": "1.4px",
-          "extension-width": "1px"
-        }
-      },
-      "choiceControls": {
-        "size": "16px",
-        "accent": "#141414",
-        "labelLayout": "row"
       },
       "colourRoles": {
         "primary": "ink",
@@ -684,13 +712,35 @@
         "size-h2",
         "size-h2-mobile",
         "text-base"
-      ]
+      ],
+      "linkSweep": {
+        "thickness": "1px"
+      },
+      "measuredDiagramPresets": {
+        "default": {
+          "line": "var(--wp--preset--color--accent)",
+          "extension": "var(--wp--preset--color--border-strong)",
+          "value": "var(--wp--preset--color--text)",
+          "caption": "var(--wp--preset--color--text-muted)",
+          "line-width": "1.4px",
+          "extension-width": "1px"
+        }
+      },
+      "choiceControls": {
+        "size": "16px",
+        "accent": "#141414",
+        "labelLayout": "row"
+      }
     },
     "appearanceTools": true,
     "useRootPaddingAwareAlignments": true,
     "lightbox": {
       "enabled": false,
       "allowEditing": false
+    },
+    "viewport": {
+      "mobile": "767px",
+      "tablet": "1023px"
     }
   },
   "styles": {
@@ -734,14 +784,14 @@
       },
       "h1": {
         "typography": {
-          "fontSize": "clamp(34px, 29.0704px + 1.3146vw, 48px)",
+          "fontSize": "48px",
           "fontFamily": "var:preset|font-family|heading",
           "lineHeight": "1.05"
         }
       },
       "h2": {
         "typography": {
-          "fontSize": "clamp(32px, 27.0704px + 1.3146vw, 46px)",
+          "fontSize": "46px",
           "fontFamily": "var:preset|font-family|heading",
           "lineHeight": "1.05"
         }
@@ -942,6 +992,9 @@
       "tokens/spacing.css": "19292f9488f8b5f36a3d370db327fed73ba00d58752c07ec8af97b6a579d31ac",
       "tokens/typography.css": "10afddb7990718dee4942ef9abbd139dc2b38d26ae4416415cab54901cba3eff"
     },
-    "source_draft": "Eye Care Birmingham.dc.html"
+    "source_draft": "Eye Care Birmingham.dc.html",
+    "tool_sha256": "8c0f5bc78e6060a24f00cea9c2a1c5ae02c9a95e84926a2cc51b2ee382fc22fb",
+    "hand_sha256": "942e9f480f0c212dce9bf1fd9e88b74eda3b11de757a399d444ed51f6ef9e5de",
+    "sheet_sha256": "4734bf85e797c744100babe35b243c75b4c9c77b176aee10a9151f36d51afb48"
   }
 }

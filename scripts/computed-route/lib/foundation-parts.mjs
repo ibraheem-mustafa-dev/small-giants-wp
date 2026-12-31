@@ -9,7 +9,8 @@
 //   - pageMapBuilt: whether every page-map row already has its WordPress id on the site (page-map.site names the site the ids belong to).
 //   - tokenOutput: where the token extraction is written. A client with no theme-snapshot.json gets the extraction as its snapshot; a client
 //     that has one keeps it (the extraction goes to a scratch file and is compared), unless `--replace-snapshot` is given and the checkout is
-//     a worktree, never the main checkout.
+//     a worktree, never the main checkout. A client with a theme-snapshot.hand.json has no snapshot of its own to keep: in a worktree the
+//     extraction, which lays those values on top, is written over it.
 //   - snapshotDiff: the leaves two theme snapshots hold equal, differently, and only on one side (a list of named entries is keyed by slug).
 //   - wslPath: a Windows drive path as WSL sees it.
 import { LAYOUT_TYPES, builtTemplate } from './site-build-map.mjs';
@@ -87,15 +88,19 @@ export function pageMapBuilt( { rows, siteFile, site, targets } ) {
 }
 
 // Where the token extraction goes: { to: 'committed' | 'scratch', why }. Throws when --replace-snapshot is asked in the main checkout.
-export function tokenOutput( { committedExists, replace = false, mainCheckout = false } ) {
+export function tokenOutput( { committedExists, replace = false, mainCheckout = false, derived = false } ) {
 	if ( replace && mainCheckout ) {
 		throw new Error( '--replace-snapshot overwrites sites/<client>/theme-snapshot.json: run the command from a worktree, not the main checkout, so the committed snapshot is replaced where nothing else reads it' );
 	}
 	if ( ! committedExists ) {
 		return { to: 'committed', why: 'the client has no theme-snapshot.json, so the extraction is its snapshot' };
 	}
-	return replace
-		? { to: 'committed', why: '--replace-snapshot: the extraction replaces the committed snapshot in this worktree' }
+	if ( replace ) {
+		return { to: 'committed', why: '--replace-snapshot: the extraction replaces the committed snapshot in this worktree' };
+	}
+	// `derived`: the client has a theme-snapshot.hand.json, so its snapshot is nothing but the extraction with those values on top.
+	return derived && ! mainCheckout
+		? { to: 'committed', why: 'the client has a hand file, so its snapshot is made again from the extraction and those values' }
 		: { to: 'scratch', why: 'the client keeps its committed theme-snapshot.json; the extraction is written beside the run and compared with it' };
 }
 

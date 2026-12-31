@@ -14,6 +14,7 @@ import { applyReadDir, keepable } from '../lib/apply-read-cache.mjs';
 import { openRunRecord } from '../lib/site-run-timing.mjs';
 import { sourcesOf } from '../lib/freshness.mjs';
 import { draftHashOf, stampOrigin } from '../lib/origin-file.mjs';
+import { sheetMark } from '../lib/stylesheet-state.mjs';
 import { recordReader, readerAfterRun } from '../lib/record-reader.mjs';
 import { stageMarks, stageMark, markFill, clearFill, unfinishedFill } from '../lib/stage-mark.mjs';
 import { walkFolder, sha256 } from '../lib/handoff.mjs';
@@ -157,6 +158,29 @@ test( 'skeleton files and a Fill reused from an earlier export are refused', asy
 	assert.ok( ( await f.old( { stages: [ 'fill' ] } ) ).includes( 'skeleton files' ) );
 	assert.ok( ( await f.old( { stages: [ 'build', 'apply' ] } ) ).includes( 'reused Fill' ) );
 	assert.ok( ! ( await f.old() ).includes( 'reused Fill' ), 'a run that Fills reuses none' );
+} );
+
+test( 'MUST FAIL: a page filled while the stylesheet held other values is refused until it is filled again', async ( t ) => {
+	const f = fixture( t );
+	const sheet = JSON.parse( fs.readFileSync( path.join( f.client, 'theme-snapshot.json' ), 'utf8' ) );
+	const filledUnder = ( values ) => write( path.join( f.client, 'build', 'home.origin.json' ), stampOrigin( { 'cr-1': {} }, draftHashOf( JSON.parse( fs.readFileSync( path.join( f.handoff, 'MANIFEST.json' ), 'utf8' ) ) ), sheetMark( values ) ) );
+	filledUnder( sheet );
+	assert.ok( ! ( await f.old( { stages: [ 'build', 'apply' ] } ) ).includes( 'reused Fill' ), 'filled under today\'s values' );
+	filledUnder( { ...sheet, styles: { elements: { heading: { typography: { letterSpacing: '-1.24px' } } } } } );
+	const problem = ( await f.check( { stages: [ 'build', 'apply' ] } ) ).problems.find( ( p ) => 'reused Fill' === p.input );
+	assert.match( problem.why, /held other values: home/ );
+} );
+
+test( 'MUST FAIL: a client with a hand file is refused when its stylesheet was not made from it by this extractor', async ( t ) => {
+	const f = fixture( t );
+	const hand = path.join( f.client, 'theme-snapshot.hand.json' );
+	write( hand, { values: [ { path: 'settings.custom.focus.width', value: '1px', why: 'ruled' } ] } );
+	assert.ok( ( await f.old() ).includes( 'theme snapshot' ), 'never stamped' );
+	execFileSync( 'python', [ '-c', 'import sys,json,pathlib; sys.path.insert(0, sys.argv[1]); import hand_values as h; r=pathlib.Path(sys.argv[2]); s=r/"sites/acme/theme-snapshot.json"; d=json.loads(s.read_text()); h.stamp(d, r/"sites/acme/theme-snapshot.hand.json", r); s.write_text(json.dumps(d))', path.join( ROUTE, '..', '..', 'plugins', 'sgs-blocks', 'scripts', 'theme-extractor' ), f.repo ] );
+	assert.ok( ! ( await f.old() ).includes( 'theme snapshot' ), 'made from today\'s two inputs' );
+	write( hand, { values: [ { path: 'settings.custom.focus.width', value: '2px', why: 'ruled' } ] } );
+	const problem = ( await f.check() ).problems.find( ( p ) => 'theme snapshot' === p.input );
+	assert.match( problem.why, /theme-snapshot\.hand\.json has changed/ );
 } );
 
 test( 'a checkout behind origin/main is refused unless the change is here or --allow-old-code is given', async ( t ) => {

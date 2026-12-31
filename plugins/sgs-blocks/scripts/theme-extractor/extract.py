@@ -53,6 +53,7 @@ import declared_sources
 import derive as derive_mod
 import button_components
 import entry_buttons
+import hand_values
 import font_weights
 import heading_weight
 import motion_tokens
@@ -811,6 +812,8 @@ def main(argv=None) -> int:
     ap.add_argument("--patch", action="append", default=[],
                     help="a snapshot-shaped JSON patch (Fill's theme-snapshot.patch.json), deep-merged onto the "
                          "result after the declared-token step; repeatable, later patches win")
+    ap.add_argument("--no-hand", action="store_true",
+                    help="leave out sites/<client>/theme-snapshot.hand.json (the extractor's own answer, to compare with)")
     args = ap.parse_args(argv)
 
     repo = _repo_root(args.repo_root)
@@ -917,6 +920,19 @@ def main(argv=None) -> int:
     # FR-32-29: every other draft token family is one entry per token and the framework slots are hidden pointers.
     token_families.apply(snap, draft_tokens, draft.parent, baseline, motion_tokens.overall_timing(html, draft_tokens), trace)
     token_extras.apply(snap, draft_tokens, draft.parent, usage_census.census_colours(html), trace)
+
+    # The values set by hand for this site, each with its reason, win over the whole answer above.
+    hand_file = None if args.no_hand else hand_values.hand_path(args.client, repo)
+    if hand_file and hand_file.is_file():
+        entries = hand_values.load_hand(hand_file)
+        idle = hand_values.apply_hand(snap, entries)
+        trace.extend({"kind": "hand", "what": e["path"], "_source": "hand-file", "reason": e["why"]} for e in entries)
+        for path_ in idle:
+            print(f"NOTE: {hand_file.name}: `{path_}` changes nothing now; the extractor answers it, so it can go",
+                  file=sys.stderr)
+    else:
+        hand_file = None
+    hand_values.stamp(snap, hand_file, repo)
     for role in unresolved_roles:
         print(f"WARNING: role {role} has no value (no alias, mark, reading or related role gives one); the roster gate "
               "will refuse the snapshot", file=sys.stderr)

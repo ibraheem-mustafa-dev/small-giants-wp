@@ -6,8 +6,8 @@
 //   intake      intake.json and facts.json against the draft and against the code that reads them (lib/record-reader.mjs); the
 //               site run reads facts.json again itself when only that code changed
 //   inventories saved inventories and skeleton files a run reuses, against the draft
-//   fill        a Fill a run reuses, against the draft (its origin stamp)
-//   snapshot    theme-snapshot.json against the export
+//   fill        a Fill a run reuses, against the draft and theme-snapshot.json (its origin stamp)
+//   snapshot    theme-snapshot.json against the export, the extractor and theme-snapshot.hand.json
 //   page map    against today's reader (lib/page-map-fresh.mjs)
 //   brand pages catalogue.json records the page of every brand it lists (the catalogue step), for the stages that write links
 //   database    each block's settings and setting record against the framework database the run reads
@@ -27,6 +27,7 @@ import { walkFolder, sha256 } from './handoff.mjs';
 import { changedSources, sourcesOf } from './freshness.mjs';
 import { draftHashOf, originVerdict } from './origin-file.mjs';
 import { assertSnapshotFresh } from './snapshot-freshness.mjs';
+import { filledUnderAnother, savedSheetMark, stylesheetStale } from './stylesheet-state.mjs';
 import { pageMapStaleProblem, pageMapCommand, PAGE_MAP_STAGES } from './page-map-fresh.mjs';
 import { factsFile } from './fact-record.mjs';
 import { runtimeParts } from './foundation-ports.mjs';
@@ -164,8 +165,13 @@ function reusedFillCheck( { repo, client, keys } ) {
 	const hash = draftHash( { repo, client } );
 	const held = keys.map( ( k ) => [ k, path.join( repo, 'sites', client, 'build', `${ k }.origin.json` ) ] ).filter( ( [ , f ] ) => fs.existsSync( f ) );
 	const bad = held.filter( ( [ , f ] ) => hash && ! originVerdict( readJson( f ), hash ).ok ).map( ( [ k ] ) => k );
-	return bad.length
-		? old( 'reused Fill', `filled from another export of the draft: ${ some( bad ) }`, 'add fill to --stages' )
+	if ( bad.length ) {
+		return old( 'reused Fill', `filled from another export of the draft: ${ some( bad ) }`, 'add fill to --stages' );
+	}
+	const mark = savedSheetMark( repo, client );
+	const other = held.filter( ( [ , f ] ) => filledUnderAnother( readJson( f ), mark ) ).map( ( [ k ] ) => k );
+	return other.length
+		? old( 'reused Fill', `filled while theme-snapshot.json held other values: ${ some( other ) }`, 'add fill to --stages' )
 		: ok( 'reused Fill', `${ held.length } surface(s) filled from export ${ hash }` );
 }
 
@@ -178,6 +184,10 @@ function snapshotCheck( { repo, client } ) {
 		assertSnapshotFresh( file );
 	} catch ( e ) {
 		return old( 'theme snapshot', e.message, `python plugins/sgs-blocks/scripts/theme-extractor/extract.py (for ${ client })` );
+	}
+	const stale = stylesheetStale( repo, client );
+	if ( stale ) {
+		return old( 'theme snapshot', stale, `from a worktree, python plugins/sgs-blocks/scripts/theme-extractor/extract.py (for ${ client }), then commit sites/${ client }/theme-snapshot.json` );
 	}
 	return ok( 'theme snapshot', `${ md5( lfText( fs.readFileSync( file ) ) ).slice( 0, 12 ) }, extracted from this export` );
 }

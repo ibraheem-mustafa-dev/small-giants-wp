@@ -8,6 +8,7 @@ import os from 'os';
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { fillSurface, calibrationLoader } from '../fill.mjs';
+import { sheetMark } from '../lib/stylesheet-state.mjs';
 import { writeRecordFixture } from '../lib/setting-record.mjs';
 import { lintConfig } from '../../parity/lib/lint.mjs';
 
@@ -173,7 +174,8 @@ test( 'a tpl-finder skeleton writes the origin map: cr-ref to tpl key, fingerpri
 	const r = await fillSurface( { repo: repo2, client: 'acme', surface: 'about', skeleton: path.join( work, 'tpl-skeleton.json' ), draftDir: draft, draftIndex: 'About.dc.html', liveUrl: 'http://127.0.0.1:9/about/', out: path.join( work, 'out2' ), cache: path.join( work, 'cache' ), sweep: false } );
 	const origin = JSON.parse( fs.readFileSync( path.join( build, 'about.origin.json' ), 'utf8' ) );
 	assert.deepEqual( Object.keys( origin ), [ 'cr-ref-about-0', 'cr-ref-about-1' ] );
-	assert.deepEqual( origin[ 'cr-ref-about-1' ], { tpl: 'Root/2#1', fingerprint: { tag: 'p', cls: '', styleHash: '0' } } );
+	const sheet = sheetMark( JSON.parse( fs.readFileSync( path.join( repo2, 'sites', 'acme', 'theme-snapshot.json' ), 'utf8' ) ) );
+	assert.deepEqual( origin[ 'cr-ref-about-1' ], { tpl: 'Root/2#1', fingerprint: { tag: 'p', cls: '', styleHash: '0' }, sheet }, 'and the mark of the stylesheet values it was filled under' );
 	assert.ok( ! /draftFingerprint|draftRef|"tpl"/.test( JSON.stringify( r.tree ) ) );
 	assert.ok( ! fs.existsSync( path.join( path.dirname( treeFile ), 'home.origin.json' ) ), 'a skeleton with no tpl finder leaves no origin file' );
 } );

@@ -2,7 +2,8 @@
 // element by the runtime's tpl numbers, which a new export renumbers, so every entry carries the draft hash of the export
 // it was derived from (`draft`): the hash of every `.dc.html` template the handoff's MANIFEST.json lists. Pairing refuses
 // an origin whose entries name another export's hash. An entry written without one (an origin from before the stamp)
-// is unstamped: reported, never trusted as current.
+// is unstamped: reported, never trusted as current. A Fill's entries also name the stylesheet it read (`sheet`,
+// lib/stylesheet-state.mjs::sheetMark): what a Fill leaves out depends on the values that stylesheet already gives.
 import crypto from 'crypto';
 import fs from 'fs';
 
@@ -13,8 +14,9 @@ export function draftHashOf( manifest ) {
 	return drafts.length ? crypto.createHash( 'sha256' ).update( drafts.join( '\n' ) ).digest( 'hex' ).slice( 0, 16 ) : null;
 }
 
-// The origin with every entry stamped with the draft hash. The input is not changed.
-export const stampOrigin = ( origin, hash ) => Object.fromEntries( Object.entries( origin ).map( ( [ ref, o ] ) => [ ref, { ...o, draft: hash } ] ) );
+// The origin with every entry stamped with the draft hash (when there is one) and the stylesheet's mark (when given). The
+// input is not changed.
+export const stampOrigin = ( origin, hash, sheet = null ) => Object.fromEntries( Object.entries( origin ).map( ( [ ref, o ] ) => [ ref, { ...o, ...( hash ? { draft: hash } : {} ), ...( sheet ? { sheet } : {} ) } ] ) );
 
 // Whether an origin belongs to the current export. Returns { ok, stamped, why }: ok false when any entry names another
 // hash (or the current manifest names none), stamped false when no entry carries a hash (ok then, with why saying so).

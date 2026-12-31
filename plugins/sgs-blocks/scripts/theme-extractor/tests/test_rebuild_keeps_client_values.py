@@ -72,13 +72,15 @@ def test_must_fail_a_confirmed_custom_colour_keeps_the_client_slug_the_snapshot_
 
 def test_must_fail_values_this_run_did_not_derive_keep_the_clients():
     snap = copy.deepcopy(BASELINE)  # a run that derived no radius, accent set or page padding
-    merged = extract.merge_onto(snap, copy.deepcopy(COMMITTED), [], BASELINE)
-    assert merged["settings"]["custom"]["borderRadius"] == COMMITTED["settings"]["custom"]["borderRadius"]
-    assert merged["settings"]["custom"]["accentSets"] == COMMITTED["settings"]["custom"]["accentSets"]
-    assert merged["styles"]["spacing"] == COMMITTED["styles"]["spacing"]
+    client = copy.deepcopy(COMMITTED)
+    client["settings"]["custom"]["accentSets"] = {"navy": {"accent": "#3A4A6B"}}  # whether or not this site's draft has sets
+    merged = extract.merge_onto(snap, copy.deepcopy(client), [], BASELINE)
+    assert merged["settings"]["custom"]["borderRadius"] == client["settings"]["custom"]["borderRadius"]
+    assert merged["settings"]["custom"]["accentSets"] == client["settings"]["custom"]["accentSets"]
+    assert merged["styles"]["spacing"] == client["styles"]["spacing"]
     derived = copy.deepcopy(BASELINE)
     derived["settings"]["custom"]["borderRadius"] = {"small": "2px", "medium": "2px", "large": "2px"}
-    out = extract.merge_onto(derived, copy.deepcopy(COMMITTED), [], BASELINE)
+    out = extract.merge_onto(derived, copy.deepcopy(client), [], BASELINE)
     assert out["settings"]["custom"]["borderRadius"]["medium"] == "2px", "a radius this run derived wins"
 
 

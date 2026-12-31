@@ -14,6 +14,8 @@
 //   apply-review     intake.mjs --apply-review --go-through (Bean's marks optional); held when the state says intake.json is as it left it.
 //   tokens           extract.py to sites/<client>/theme-snapshot.json when the client has none, else to a scratch file beside the state, compared with
 //                    the committed one (lib/foundation-parts.mjs::tokenOutput); re-extracted when the handoff or intake.json is newer than the output.
+//                    A client with a theme-snapshot.hand.json is written to sites/<client>/theme-snapshot.json in a worktree, and again when the
+//                    extractor or the hand file changes (lib/stylesheet-state.mjs).
 //   plugin-build     npm run build (PowerShell, execution policy bypassed for this process so npm.ps1 runs) when the checkout's plugin build is missing or older than its sources; a local copy only.
 //   sync             sync-build.sh: the plugin, the theme and the snapshot's theme.json onto a local copy; held when the copy's blocks equal the build
 //                    and every part the sync copies (ports.syncDigest) is what the last sync copied.
@@ -41,6 +43,7 @@ import { applyPicksFile, cloneSurfaces } from './clone-surface.mjs';
 import { distroOf, runPreflight } from './foundation-preflight.mjs';
 import { heldByState } from './foundation-run.mjs';
 import { intakeCurrent, layoutSurfaces, pageMapBuilt, rowsWithoutSurface, snapshotDiff, tokenOutput, wslPath } from './foundation-parts.mjs';
+import { hasHandFile, stylesheetInputs } from './stylesheet-state.mjs';
 import { runsShop, lookJobs } from './setting-record.mjs';
 import { FIXTURE_SITES } from './shop-fixture-sites.mjs';
 import { fixtureDefs } from './shop-fixtures.mjs';
@@ -128,7 +131,9 @@ export function buildSteps( ctx ) {
 	let wrote = null;
 	const out = () => ( 'committed' === ( wrote ?? state.steps.tokens?.to ) && ! options.replaceSnapshot
 		? { to: 'committed', why: 'the extraction wrote this snapshot on an earlier run' }
-		: tokenOutput( { committedExists: fs.existsSync( p.snapshot ), replace: options.replaceSnapshot, mainCheckout: fs.existsSync( at( '.git' ) ) && fs.statSync( at( '.git' ) ).isDirectory() } ) );
+		: tokenOutput( { committedExists: fs.existsSync( p.snapshot ), replace: options.replaceSnapshot, mainCheckout: fs.existsSync( at( '.git' ) ) && fs.statSync( at( '.git' ) ).isDirectory(), derived: hasHandFile( repo, client ) } ) );
+	// What the tokens step's answer depends on: the handoff, intake.json, the file it wrote and, with a hand file, the extractor and that file.
+	const tokensFp = ( file ) => joinFp( fileSha( p.manifest ), fileSha( p.intake ), fileSha( file ), ...stylesheetInputs( repo, client ) );
 	const entryDraft = () => readJson( p.manifest )?.entry_drafts?.[ 0 ];
 	const snapshotSha = () => fileSha( p.snapshot );
 	// The looks' inputs: the snapshot, the block build, the fixtures the looks are drawn from and the builder (site_look.py keeps
@@ -218,12 +223,12 @@ export function buildSteps( ctx ) {
 		},
 		{
 			id: 'tokens', deps: [ 'apply-review' ], title: 'extract.py: the draft\'s tokens as a theme snapshot',
-			fingerprint: () => joinFp( fileSha( p.manifest ), fileSha( p.intake ), fileSha( out().to === 'committed' ? p.snapshot : p.scratchSnapshot ) ),
+			fingerprint: () => tokensFp( out().to === 'committed' ? p.snapshot : p.scratchSnapshot ),
 			record: () => ( { to: wrote } ),
 			holds: () => {
 				const to = out().to;
 				const file = 'committed' === to ? p.snapshot : p.scratchSnapshot;
-				if ( heldByState( state, 'tokens', joinFp( fileSha( p.manifest ), fileSha( p.intake ), fileSha( file ) ) ) ) {
+				if ( heldByState( state, 'tokens', tokensFp( file ) ) ) {
 					return `${ path.relative( repo, file ) } is current for this handoff and intake`;
 				}
 				const newest = Math.max( mtime( p.manifest ), mtime( p.intake ) );

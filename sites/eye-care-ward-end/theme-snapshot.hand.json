@@ -1,0 +1,145 @@
+{
+ "_readme": "Values set by hand for this site, each with its reason. theme-snapshot.json is extract.py's reading of the draft with these on top; never edit it directly. Change a value here, then run extract.py again (python plugins/sgs-blocks/scripts/theme-extractor/hand_values.py --check names a stale file).",
+ "values": [
+  {
+   "path": "settings.custom.buttonPresets.default.hover-transform",
+   "value": "matrix(1, 0, 0, 1, 0, -3)",
+   "why": "The draft's button lift on hover, set by hand (c7d292638)."
+  },
+  {
+   "path": "settings.custom.buttonPresets.default.hover-transition",
+   "value": "0.25s",
+   "why": "The draft's button lift on hover, set by hand (c7d292638)."
+  },
+  {
+   "path": "settings.custom.buttonPresets.outline.text",
+   "value": "currentColor",
+   "why": "Bean: an outline button takes the text colour of the ground it sits on (0a3685268)."
+  },
+  {
+   "path": "settings.custom.buttonPresets.outline.border",
+   "value": "color-mix(in srgb, currentColor 75%, transparent)",
+   "why": "Bean: an outline button takes the text colour of the ground it sits on (0a3685268)."
+  },
+  {
+   "path": "settings.custom.buttonPresets.outline.hover-text",
+   "value": "currentColor",
+   "why": "Bean: an outline button takes the text colour of the ground it sits on (0a3685268)."
+  },
+  {
+   "path": "settings.custom.buttonPresets.outline.hover-border",
+   "value": "currentColor",
+   "why": "Bean: an outline button takes the text colour of the ground it sits on (0a3685268)."
+  },
+  {
+   "path": "settings.custom.transition.fast",
+   "value": "250ms cubic-bezier(0.25, 0.1, 0.25, 1)",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.transition.medium",
+   "value": "300ms cubic-bezier(0.25, 0.1, 0.25, 1)",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.duration.slow",
+   "value": "400ms",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.distance.xl",
+   "value": "26px",
+   "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
+  },
+  {
+   "path": "settings.custom.easing.default",
+   "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+   "why": "The draft's transitions use the keyword ease, set by hand (c6d460ce5). The tool writes no default curve when the draft's most used curve is a keyword, so without this the framework curve stands."
+  },
+  {
+   "path": "settings.custom.entrance.distance",
+   "value": "18px",
+   "why": "The draft's entrance values, set by hand (235d54de0)."
+  },
+  {
+   "path": "settings.custom.entrance.duration",
+   "value": "500ms",
+   "why": "The draft's entrance values, set by hand (235d54de0)."
+  },
+  {
+   "path": "settings.custom.colourRoles.info",
+   "value": "acc-ink",
+   "why": "EC-BUY-17: information notices use the accent tones, not the framework blue (e9a45dd01)."
+  },
+  {
+   "path": "settings.custom.colourRoles.info-light",
+   "value": "acc-soft",
+   "why": "EC-BUY-17: information notices use the accent tones, not the framework blue (e9a45dd01)."
+  },
+  {
+   "path": "styles.spacing.padding.left",
+   "value": "52px",
+   "why": "The draft's 52px sides from tablet up (a8a813bdc)."
+  },
+  {
+   "path": "styles.spacing.padding.right",
+   "value": "52px",
+   "why": "The draft's 52px sides from tablet up (a8a813bdc)."
+  },
+  {
+   "path": "settings.custom.linkSweep.thickness",
+   "value": "1px",
+   "why": "The draft's link underline sweep (a04e63ebd)."
+  },
+  {
+   "path": "settings.custom.measuredDiagramPresets.default.line",
+   "value": "var(--wp--preset--color--accent)",
+   "why": "The frame measurement diagrams' colours and line weights (ed5af2458)."
+  },
+  {
+   "path": "settings.custom.measuredDiagramPresets.default.extension",
+   "value": "var(--wp--preset--color--border-strong)",
+   "why": "The frame measurement diagrams' colours and line weights (ed5af2458)."
+  },
+  {
+   "path": "settings.custom.measuredDiagramPresets.default.value",
+   "value": "var(--wp--preset--color--text)",
+   "why": "The frame measurement diagrams' colours and line weights (ed5af2458)."
+  },
+  {
+   "path": "settings.custom.measuredDiagramPresets.default.caption",
+   "value": "var(--wp--preset--color--text-muted)",
+   "why": "The frame measurement diagrams' colours and line weights (ed5af2458)."
+  },
+  {
+   "path": "settings.custom.measuredDiagramPresets.default.line-width",
+   "value": "1.4px",
+   "why": "The frame measurement diagrams' colours and line weights (ed5af2458)."
+  },
+  {
+   "path": "settings.custom.measuredDiagramPresets.default.extension-width",
+   "value": "1px",
+   "why": "The frame measurement diagrams' colours and line weights (ed5af2458)."
+  },
+  {
+   "path": "settings.custom.choiceControls.size",
+   "value": "16px",
+   "why": "The site's tick box look, set per site (Spec 32 FR-32-31)."
+  },
+  {
+   "path": "settings.custom.choiceControls.accent",
+   "value": "#141414",
+   "why": "The site's tick box look, set per site (Spec 32 FR-32-31)."
+  },
+  {
+   "path": "settings.custom.choiceControls.labelLayout",
+   "value": "row",
+   "why": "The site's tick box look, set per site (Spec 32 FR-32-31)."
+  },
+  {
+   "path": "styles.css",
+   "value": "@media (max-width: 1159px) { .sgs-site-header .sgs-business-info-wrap--phone { display: none; } }",
+   "why": "The header's rule below 1160px, set by hand (1c6b7a6dc)."
+  }
+ ]
+}

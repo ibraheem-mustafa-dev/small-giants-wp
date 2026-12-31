@@ -171,20 +171,11 @@
           "fontFace": [
             {
               "fontFamily": "Montserrat",
-              "fontWeight": "100 900",
+              "fontWeight": "500 800",
               "fontStyle": "normal",
               "fontDisplay": "swap",
               "src": [
                 "file:./assets/fonts/montserrat/montserrat-variable-latin.woff2"
-              ]
-            },
-            {
-              "fontFamily": "Montserrat",
-              "fontWeight": "800",
-              "fontStyle": "normal",
-              "fontDisplay": "swap",
-              "src": [
-                "file:./assets/fonts/montserrat/montserrat-wght800-outline-latin.woff2"
               ]
             }
           ]
@@ -196,20 +187,11 @@
           "fontFace": [
             {
               "fontFamily": "Montserrat",
-              "fontWeight": "100 900",
+              "fontWeight": "500 800",
               "fontStyle": "normal",
               "fontDisplay": "swap",
               "src": [
                 "file:./assets/fonts/montserrat/montserrat-variable-latin.woff2"
-              ]
-            },
-            {
-              "fontFamily": "Montserrat",
-              "fontWeight": "800",
-              "fontStyle": "normal",
-              "fontDisplay": "swap",
-              "src": [
-                "file:./assets/fonts/montserrat/montserrat-wght800-outline-latin.woff2"
               ]
             }
           ],
@@ -269,7 +251,7 @@
           "fontFace": [
             {
               "fontFamily": "Geist Mono",
-              "fontWeight": "100 900",
+              "fontWeight": "400 500",
               "fontStyle": "normal",
               "fontDisplay": "swap",
               "src": [
@@ -467,7 +449,7 @@
       "focus": {
         "width": "1px",
         "inner": "var(--wp--preset--color--surface)",
-        "ink": "var(--wp--preset--color--ink)",
+        "ink": "var(--wp--preset--color--text)",
         "ring": "#101010",
         "near": "var(--wp--preset--color--accent)",
         "far": "var(--wp--preset--color--accent)",
@@ -478,15 +460,16 @@
         "signatureB": "var(--wp--preset--color--accent)",
         "signatureC": "var(--wp--preset--color--accent-light)",
         "offset": "1px",
-        "bloom": "0",
-        "source": "draft",
         "style": "auto",
-        "ringOnly": "1"
+        "bloom": "0",
+        "ringOnly": "1",
+        "source": "draft"
       },
       "scrollbar": {
         "thumb": "var(--wp--preset--color--primary-dark)",
         "thumbOnDark": "#e7d768",
-        "track": "transparent"
+        "track": "transparent",
+        "thinWidth": "10px"
       },
       "highlight": {
         "colour": "var(--wp--preset--color--accent)",
@@ -588,7 +571,7 @@
       },
       "hover": {
         "duration": "350ms",
-        "easing": "var(--wp--custom--easing--default)"
+        "easing": "var(--wp--custom--easing--spring)"
       },
       "duration": {
         "instant": "60ms",
@@ -599,7 +582,7 @@
         "extra-slow": "1000ms"
       },
       "easing": {
-        "default": "cubic-bezier(.34,1.56,.64,1)",
+        "default": "ease",
         "ease": "ease",
         "ease-in": "ease-in",
         "ease-out": "ease-out",
@@ -609,6 +592,7 @@
         "linear": "linear",
         "spring-gentle": "linear(0, 0.06, 0.197, 0.365, 0.532, 0.68, 0.801, 0.894, 0.959, 1.001, 1.026, 1.037, 1.04, 1.037, 1.031, 1.025, 1.018, 1.012, 1.007, 1.004, 1.001, 1, 0.999, 0.998, 1)",
         "spring-bouncy": "linear(0, 0.062, 0.216, 0.418, 0.629, 0.822, 0.98, 1.094, 1.163, 1.194, 1.192, 1.169, 1.132, 1.091, 1.051, 1.016, 0.99, 0.973, 0.964, 0.961, 0.964, 0.971, 0.979, 0.987, 0.994, 1, 1.004, 1.007, 1.008, 1.007, 1.006, 1.005, 1)",
+        "out": "cubic-bezier(0.16, 0.84, 0.32, 1)",
         "button": "cubic-bezier(0.2, 0.8, 0.2, 1)",
         "in-out": "cubic-bezier(0.65, 0, 0.35, 1)"
       },
@@ -664,9 +648,9 @@
       },
       "header": {},
       "footer": {},
-      "sgs": {
-        "headerPattern": "sgs/framework-header-default",
-        "footerPattern": "sgs/framework-footer-default"
+      "selection": {
+        "background": "var(--wp--preset--color--brand-gold)",
+        "colour": "var(--wp--preset--color--ink)"
       },
       "colourRoles": {
         "primary": "brand-blue",
@@ -717,7 +701,6 @@
         }
       },
       "defaultTokens": [
-        "ease-spring",
         "font-body",
         "font-heading",
         "fs-body",
@@ -744,9 +727,9 @@
           "fontSize": "17px"
         }
       },
-      "selection": {
-        "background": "var(--wp--preset--color--brand-gold)",
-        "colour": "var(--wp--preset--color--ink)"
+      "sgs": {
+        "headerPattern": "sgs/framework-header-default",
+        "footerPattern": "sgs/framework-footer-default"
       }
     },
     "appearanceTools": true,
@@ -793,8 +776,7 @@
         "typography": {
           "fontFamily": "var:preset|font-family|heading",
           "fontWeight": "700",
-          "lineHeight": "1.08",
-          "letterSpacing": "-1.24px"
+          "lineHeight": "1.08"
         },
         "color": {
           "text": "var:preset|color|heading"
@@ -805,21 +787,24 @@
           "fontSize": "clamp(36px,5vw,62px)",
           "fontFamily": "var:preset|font-family|heading",
           "lineHeight": "1.08",
-          "fontWeight": "800"
+          "fontWeight": "800",
+          "letterSpacing": "-0.02em"
         }
       },
       "h2": {
         "typography": {
           "fontSize": "clamp(28px,3.4vw,40px)",
           "fontFamily": "var:preset|font-family|heading",
-          "lineHeight": "1.08"
+          "lineHeight": "1.08",
+          "letterSpacing": "-0.01em"
         }
       },
       "h3": {
         "typography": {
           "fontSize": "22px",
           "fontFamily": "var:preset|font-family|heading",
-          "lineHeight": "1.08"
+          "lineHeight": "1.08",
+          "letterSpacing": "-0.01em"
         }
       },
       "h4": {
@@ -1011,6 +996,9 @@
       "tokens/spacing.css": "c0cfd3066854f7649bd32b1867e99aa498dd6de9eb895a5b514d0a6f3ff2b702",
       "tokens/typography.css": "9dcdef1dd3f8e3830a78e14b472900536cebcf3f17a08b945981d2a65816f64b"
     },
-    "source_draft": "Indus Foods Website v2.dc.html"
+    "source_draft": "Indus Foods Website v2.dc.html",
+    "tool_sha256": "8c0f5bc78e6060a24f00cea9c2a1c5ae02c9a95e84926a2cc51b2ee382fc22fb",
+    "hand_sha256": "0af86a81e68a3c9a820f27abb8e5d19c0bc8ebc35c165882161a283aa4222540",
+    "sheet_sha256": "cd47d4d77cb624cb98edd2f91a2c6037774264941153dc17de9846cdc025ef6a"
   }
 }
