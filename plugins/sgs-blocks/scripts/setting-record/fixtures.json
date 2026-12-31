@@ -4282,6 +4282,19 @@
 				}
 			]
 		},
+		"paintStates": [
+			{
+				"name": "list",
+				"when": {
+					"equals": {
+						"layout": "list"
+					}
+				},
+				"attributes": {
+					"layout": "list"
+				}
+			}
+		],
 		"notes": "Seeded by seed_fixtures.py from calibration's fixture file (retired 2026-11-23) and render-paths.json."
 	},
 	"sgs/product-card": {

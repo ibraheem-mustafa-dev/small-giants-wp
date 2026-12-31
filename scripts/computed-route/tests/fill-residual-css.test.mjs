@@ -681,3 +681,22 @@ test( 'MUST FAIL: align-items is written where the draft\'s box and the block\'s
 	run( w, [ row( { property: 'justify-content', value: 'center' } ) ], { calFor: () => ( { settings: {}, elements: { ...paint, '.f__input': perW( { display: 'grid' } ) } } ) } );
 	assert.equal( css( w ), undefined );
 } );
+
+test( 'MUST FAIL: the every-copy note is raised by the write: a row refused after its copies were paired says nothing', () => {
+	const noted = ( block ) => {
+		const w = world();
+		for ( const x of W ) {
+			const at = w.reads.widths[ x ];
+			Object.assign( at[ '0:.f__input' ], { styles: { display: 'flex', 'flex-direction': 'row', 'align-items': 'baseline' }, layoutDisplay: 'flex' } );
+			at[ '1:.f__input:nth-of-type(2)' ] = at[ '0:.f__input' ];
+		}
+		const { targets } = w.nodes[ 0 ];
+		targets[ 1 ].slot = '.f__input:nth-of-type(1)';
+		targets.push( { id: '1:.f__input:nth-of-type(2)', index: 0, slot: '.f__input:nth-of-type(2)', finder: 'c' } );
+		const cal = { settings: {}, elements: { ...paint, '.f__input:nth-of-type(1)': perW( block ), '.f__input:nth-of-type(2)': perW( block ) } };
+		const out = run( w, [ row( { property: 'align-items', value: 'baseline', slot: '.f__input:nth-of-type(1)' } ) ], { calFor: () => cal } );
+		return [ Boolean( css( w ) ), out.notes.filter( ( n ) => n.includes( 'written as a rule on every copy' ) ).length ];
+	};
+	assert.deepEqual( noted( { display: 'grid' } ), [ true, 1 ] );
+	assert.deepEqual( noted( { display: 'flex', 'flex-direction': 'column' } ), [ false, 0 ] );
+} );
