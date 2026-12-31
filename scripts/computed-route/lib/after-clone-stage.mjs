@@ -1,4 +1,4 @@
-// The last stage of a site run: the check after a clone (after-clone.mjs), run as its own process so that nothing it does can end the run.
+// The check after a clone, the stage of a site run before its site check (after-clone.mjs), run as its own process so that nothing it does can end the run.
 import fs from 'fs';
 import path from 'path';
 

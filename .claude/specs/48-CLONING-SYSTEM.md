@@ -1,13 +1,14 @@
 ---
 doc_type: spec
 spec_id: 48
-spec_version: 0.6.56
+spec_version: 0.6.57
 title: "Cloning system: Claude Design handoff to a working SGS site"
 project: small-giants-wp
 created: 2026-10-11
 last_verified: 2026-12-24
 status: active
 status_history:
+  - 2026-12-30: v0.6.57, the check after a clone (FR-48-138)
   - 2026-12-25: v0.6.56, layout no setting holds is listed (FR-48-135), controls under 44px are listed after a clone (FR-48-136)
   - 2026-12-24: v0.6.54, cut to the rules in force and the work not built; the history is in git
 supersedes: Spec 47, computed route draft to tree (spec_version 0.18.0)
@@ -458,6 +459,23 @@ A draft's control size is copied even under 44px (Bean, 15 December 2026), and t
 **Done when:** a full clone's folder holds the list and its result prints the count.
 
 Status: built (`lib/small-targets.mjs`; `tests/small-targets.test.mjs`); not yet run on a whole clone.
+
+### FR-48-138 -- The check after a clone
+
+A finished clone is compared with its draft as a visitor sees it, as the run's stage before its site check (`check`) and as a command of its own (`scripts/computed-route/after-clone.mjs`; how to run it: the route README, "The check after a clone").
+
+- **Every difference once, on the thing whose own value is wrong** (Bean, 29 December 2026: "I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else"). A thing pushed by something outside it is counted, never listed. Where nothing accounts for a changed place, it is said once, on the first thing where it starts.
+- **Every width and state that applies:** 375, 768, 1440 and the draft's own breakpoints; pressed, pointed at, reached by keyboard, a form filled and sent, the basket filled, signed in.
+- **Dropped values:** a value the walk (§3.6) finds different and no visible difference explains is listed apart.
+- **Agreed differences** come from FR-48-137, the site's `divergences.json`, and, for what only this check needs to know, `data/agreed-everywhere.json` and `sites/<client>/build/qa/after-clone-agreed.json`. A ruling is recorded in FR-48-137 or `divergences.json` first; an entry names its reason, what it covers and what it must leave.
+- **The register and the cause lists:** each item is cured, partly, not cured or could not be checked, with both values, and is never guessed. "Cured" needs the thing measured on both sides in the state the item is about, found alike, with no other difference open on it; a row that a rule left out is no measurement, so its item could not be checked.
+- **Got worse:** compared with the last clone, and with a fixed one where kept, only between readings of the same page state.
+- **What it could not check** is listed with the reason, for a person or another agent to work through, and everything a rule leaves out is named there by thing, page and width: long spaces, estimated places, each agreed thing, and the look of a part whose presence alone is agreed. A page that was not read, or read half, answers for nothing.
+- **A stage that crashed, was refused or never ran** is said apart from the differences. The check never fails a run for a difference, only when it could compare too little to say anything.
+
+**Done when:** a whole clone run ends in this stage, and an independent examiner finds the differences planted and known on the three finished clones in its list, with no knock-on row.
+
+Status: built (`after-clone.mjs`, `lib/after-clone-*.mjs`; `tests/after-clone.test.mjs`, `tests/after-clone-pictures.test.mjs`) and run on the three finished clones; not yet run inside a whole clone run.
 
 ### FR-48-6 -- Skeleton rules
 
@@ -1197,6 +1215,7 @@ All in `scripts/computed-route/`. The README lists every file and every exported
 | `tools/presentational-hints.mjs`, `data/presentational-hints.json` | Maps presentational attributes to CSS, from the WHATWG Rendering section. | FR-48-34, FR-48-79 |
 | `tools/route-sweep.mjs`, `lib/route-sweep.mjs` | The all-client regression sweep: proposes every surface from frozen records (`E:\sgs-tmp\general-cloning\records\`), counts live-only hand-overs apart from route faults and exits 1 on a new fault; route work goes one surface type at a time, each fix proved on all three clients, and a hand-built site's finished surface checks block shape, never values. | — |
 | `tools/value-check.mjs`, `lib/value-run.mjs`, `lib/fill-diff.mjs`, `lib/value-judge.mjs`, `lib/value-needs.mjs`, `lib/value-agreed.mjs`, `lib/value-steady.mjs` | The check before a clone: lists every value a route change alters in what Fill writes on every page and site part of every client, offline from the records the last clones left, and passes only when each is one the change's intent file names and none moves away from the draft. A change to code Fill's values cannot show is NOT JUDGED, never a pass. | — |
+| `after-clone.mjs`, `lib/after-clone-*.mjs`, `data/agreed-everywhere.json` | The check after a clone, a site run's stage before its site check: every visible difference between draft and clone once, on the thing whose own value is wrong; the register and cause lists answered; what got worse; what could not be checked. | FR-48-138 |
 | `package.json`, `package-lock.json` | The route's pinned dependencies (`npm ci` in `scripts/computed-route`; `node_modules` is gitignored, so a fresh worktree runs it first). | FR-48-75 |
 | Code readers (partly built: FR-48-7's Status) | Reads declared values, recorded motion, logic as data and the skeleton from code. | §3.4 FR-48-7, FR-48-8, §9 |
 | Site-build script | Builds pages, CPT posts, menus, pointers and options from the confirmed page map. | §12, R-48-2 |

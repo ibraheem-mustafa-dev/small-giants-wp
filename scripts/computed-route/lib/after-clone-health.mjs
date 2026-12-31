@@ -19,7 +19,7 @@ const readJson = ( f ) => {
 };
 
 // The runs a finished clone stands on, oldest first: the run named, or the newest whole run of the site and every run after it. `going`:
-// the run named has not ended yet, this check being its last stage.
+// the run named has not ended yet, this check being one of its stages.
 export function runsOf( buildDir, { run = null, site = null, going = false } = {} ) {
 	const root = path.join( buildDir, 'qa', 'site-run' );
 	const all = ( fs.existsSync( root ) ? fs.readdirSync( root ) : [] ).filter( ( n ) => /^\d{4}-\d\d-\d\dT/.test( n ) ).sort()

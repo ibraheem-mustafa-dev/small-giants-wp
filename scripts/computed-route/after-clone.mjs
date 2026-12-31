@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The check after a clone: every visible difference between the finished clone and its draft, each once, on the thing whose own value is
 // wrong; which register items are matched; what got worse since the last clone; what could not be checked; and which stages of the run
-// crashed, were refused or never ran. The last stage of site-run.mjs, and a command of its own on a finished clone (README.md).
+// crashed, were refused or never ran. The stage of site-run.mjs before its site check, and a command of its own on a finished clone (README.md).
 //
 //   node scripts/computed-route/after-clone.mjs <client> --out <folder> [--repo <checkout that ran the clone>] [--was <last result folder>]
 //        [--open <address of the clone>] [--surfaces a,b] [--widths 375,768,1440] [--rest] [--signed-in <cookie file>] [--jobs n|auto]
@@ -9,7 +9,7 @@
 //
 // --was compares with the last clone's result, --reference with one kept fixed, so a thing that got worse is still said after the clone it
 // first got worse in. --at opens a page at another address than the one recorded (a thank-you page whose order is not on this copy), signed in where
-// a sign-in is given. --run answers for one run's stages (--within: that run is still going, this being its last stage); without it, for the
+// a sign-in is given. --run answers for one run's stages (--within: that run is still going, this being one of its stages); without it, for the
 // newest whole run and every run since. --rejudge judges the saved views again, without a browser. Exit 0: the check
 // worked and answers for the whole run, whatever it found. Exit 3: it worked, and part of the run or of the pages has no answer (`partly`: a stage
 // that crashed, was refused or never ran, a view that was not compared). Exit 2: it could compare too little to say anything (`broken`).
