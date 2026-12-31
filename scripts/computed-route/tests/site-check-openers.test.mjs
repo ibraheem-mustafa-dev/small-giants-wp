@@ -138,7 +138,7 @@ test( 'MUST FAIL: the walk step fails on an absent live element and passes its a
 	fs.writeFileSync( file, JSON.stringify( { runs: [ run( { 'gen-x-0': { draft: shown, live: shown } } ), { state: 'auto-scrolled', width: 768, refused: { draft: null, live: 'not at rest after a fresh load: scroll: 0,4 at rest, 0,0 now' }, pairs: { '(state)': { diffs: [] } } } ] } ) );
 	assert.equal( walkChecked( file, 'report written' ), 'report written; 1 state run not measured, left as open rows: auto-scrolled @ 768 (live not at rest after a fresh load: scroll: 0,4 at rest, 0,0 now)' );
 	const siteRun = fs.readFileSync( path.join( HERE, '..', 'site-run.mjs' ), 'utf8' );
-	assert.ok( siteRun.includes( "await step( 'walk', async () => freshWalk( {" ) );
+	assert.ok( /await step\( 'walk', async \(\) => \{[\s\S]{0,200}?const said = await freshWalk\( \{/.test( siteRun ) );
 	const siteCheck = fs.readFileSync( path.join( HERE, '..', 'site-check.mjs' ), 'utf8' );
 	assert.ok( siteCheck.includes( 'for ( const r of missingModalRows( rows, loaded.flatMap( ( x ) => x.parts.modals ) ) ) {' ) );
 	assert.ok( siteCheck.includes( 'loaded.filter( ( x ) => x.openers ).forEach( ( x ) => items.push( ...deadOpeners( rows, { key: x.key, url: x.finalUrl, ...x.openers } ) ) );' ) );

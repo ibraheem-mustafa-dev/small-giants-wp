@@ -20,7 +20,7 @@ const reply = ( over = {} ) => () => `Notice: noise\nSGS-MAIL-HELD ${ JSON.strin
 
 test( 'MUST FAIL: a whole-site run ends with the site check, and a run of a few pages records it too', () => {
 	const run = source( 'site-run.mjs' );
-	assert.match( run, /const ALL_STAGES = \[[^\]]*'walk', SITE_CHECK \];/ );
+	assert.match( run, /const ALL_STAGES = \[[^\]]*'walk',[^\]]*SITE_CHECK \];/ );
 	assert.match( run, /await siteCheckStage\( \{ repo: REPO, client, site, base, keys, only, dir, run \} \)/ );
 	assert.ok( run.indexOf( 'siteCheckStage( {' ) > run.indexOf( 'custom-css-log.mjs' ), 'after the ranking, the last stage' );
 	assert.equal( SURFACE_STAGES.at( -1 ), 'site-check', 'the surface command takes it' );

@@ -72,7 +72,7 @@ test( 'MUST FAIL: completeness takes each page\'s newest Fill whether or not thi
 } );
 
 test( 'MUST FAIL: the site run walks through freshWalk, checks every page it reached and prints what is left over', () => {
-	assert.ok( SOURCE.includes( "await step( 'walk', async () => freshWalk( {" ) );
+	assert.ok( /await step\( 'walk', async \(\) => \{[\s\S]{0,200}?const said = await freshWalk\( \{/.test( SOURCE ) );
 	assert.match( SOURCE, /\n\t\treachedPages\.push\( \{ key, out, states: entry\.states, url: liveUrl \} \);/ );
 	assert.match( SOURCE, /completenessOf\( \{ stages, pages: reachedPages \} \)/ );
 	assert.match( SOURCE, /const left = leftOver\( status \);/ );
