@@ -41,11 +41,11 @@ test( 'MUST FAIL: the footer takes the draft\'s ground and padding, keeping the 
 	const inst = ( looks, styles = {} ) => ( { text: '', styles, box: { x: 0, y: 0, w: 375, h: 79 }, looks } );
 	const read = ( part, instances ) => Object.keys( instances[ 375 ][ 0 ].looks ).map( ( property ) => ( { property, draft: Object.fromEntries( Object.entries( instances ).map( ( [ w, l ] ) => [ w, l[ 0 ].looks[ property ] ] ) ) } ) );
 	const reads = {
-		'filter-footer': every( [ inst( { 'background-color': '#ffffff', padding: '14px 24px', 'border-top-width': '1px' } ) ] ),
+		'filter-footer': every( [ inst( { 'background-color': '#ffffff', padding: { top: 14, right: 24, bottom: 14, left: 24 }, 'border-top-width': '1px' } ) ] ),
 		'filter-footer-button': every( [ { ...inst( { 'background-color': '#111111' }, { 'decl:min-height': '50px' } ), box: { x: 0, y: 0, w: 90, h: 50 } } ] ),
 	};
 	const written = ( part ) => beyondLooks( { part, entry: ENTRIES[ part ], reads, read } ).map( ( l ) => [ l.property, l.draft[ 375 ] ] );
-	assert.deepEqual( written( 'filter-footer' ), [ [ 'background-color', '#ffffff' ], [ 'padding', '14px 24px' ], [ 'padding-bottom', 'calc(14px + env(safe-area-inset-bottom, 0px))' ] ] );
+	assert.deepEqual( written( 'filter-footer' ), [ [ 'background-color', '#ffffff' ], [ 'padding', { top: 14, right: 24, bottom: 14, left: 24 } ], [ 'padding-bottom', 'calc(14px + env(safe-area-inset-bottom, 0px))' ] ] );
 	assert.deepEqual( written( 'filter-footer-button' ), [ [ 'min-height', 50 ] ] );
 } );
 

@@ -89,10 +89,14 @@ function sizesOf( { sized, instances } ) {
 	} ).filter( Boolean ) ];
 }
 
-// The padding under a box from its `padding` shorthand, with the device's safe area added.
+// The padding under a box, with the device's safe area added: from its four sides as the reader gives them, or from a `padding` shorthand.
 const safeBottom = ( padding ) => {
-	const sides = clean( padding ).split( /\s+(?![^(]*\))/ );
-	return sides[ 0 ] ? `calc(${ sides[ 2 ] ?? sides[ 0 ] } + env(safe-area-inset-bottom, 0px))` : null;
+	let under = padding?.bottom;
+	if ( 'object' !== typeof padding ) {
+		const sides = clean( padding ).split( /\s+(?![^(]*\))/ );
+		under = sides[ 2 ] ?? sides[ 0 ];
+	}
+	return under || 0 === under ? `calc(${ 'number' === typeof under ? `${ under }px` : under } + env(safe-area-inset-bottom, 0px))` : null;
 };
 
 // `read( part, instances )` gives a part's looks ({ property, draft: { width: value }, conflicts }) as no setting held any of them.
