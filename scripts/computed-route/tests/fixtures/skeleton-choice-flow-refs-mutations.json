@@ -25,8 +25,8 @@
  },
  {
   "file": "lib/skeleton-choice-flow-tree.mjs",
-  "find": "\t\t\treturn read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, e, slot ? { [ slot ]: finder( e ) } : {} );",
-  "replace": "\t\t\treturn read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, undefined, slot ? { [ slot ]: finder( e ) } : {} );",
+  "find": "\t\t\treturn read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, e, { ...( slot ? { [ slot ]: finder( e ) } : {} ), ...drawn.slots }, drawn.reveals );",
+  "replace": "\t\t\treturn read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, undefined, { ...( slot ? { [ slot ]: finder( e ) } : {} ), ...drawn.slots }, drawn.reveals );",
   "why": "a field reads nothing"
  },
  {
