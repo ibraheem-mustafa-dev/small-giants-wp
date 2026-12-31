@@ -12,26 +12,10 @@ import {
 	PICTURE_PROPERTY,
 } from '../../src/blocks/choice-flow/fit-guard';
 
-const rect = ( top, bottom ) => ( {
-	top,
-	bottom,
-	width: 100,
-	height: bottom - top,
-} );
+const rect = ( top, bottom ) => ( { top, bottom, width: 100, height: bottom - top } );
 
-/**
- * One option button whose parts carry the given [top, bottom] rects; its box ends at `boxBottom`.
- * @param parts
- * @param boxBottom
- * @param root0
- * @param root0.rowGap
- * @param root0.paddingBottom
- */
-function button(
-	parts,
-	boxBottom,
-	{ rowGap = '5px', paddingBottom = '18px' } = {}
-) {
+/** One option button whose parts carry the given [top, bottom] rects; its box ends at `boxBottom`. */
+function button( parts, boxBottom, { rowGap = '5px', paddingBottom = '18px' } = {} ) {
 	const el = document.createElement( 'button' );
 	el.style.rowGap = rowGap;
 	el.style.paddingBottom = paddingBottom;
@@ -45,57 +29,16 @@ function button(
 }
 
 test( 'content that clears its bottom padding and keeps the row gap is not squeezed', () => {
-	expect(
-		isOptionSqueezed(
-			button(
-				[
-					[ 0, 100 ],
-					[ 110, 130 ],
-				],
-				150
-			)
-		)
-	).toBe( false );
+	expect( isOptionSqueezed( button( [ [ 0, 100 ], [ 110, 130 ] ], 150 ) ) ).toBe( false );
 } );
 
 test( 'content running into the bottom padding is squeezed', () => {
-	expect(
-		isOptionSqueezed(
-			button(
-				[
-					[ 0, 100 ],
-					[ 110, 140 ],
-				],
-				150
-			)
-		)
-	).toBe( true );
+	expect( isOptionSqueezed( button( [ [ 0, 100 ], [ 110, 140 ] ], 150 ) ) ).toBe( true );
 } );
 
 test( 'two rows closer than the row gap are squeezed; parts sharing a row are not', () => {
-	expect(
-		isOptionSqueezed(
-			button(
-				[
-					[ 0, 100 ],
-					[ 102, 120 ],
-				],
-				150
-			)
-		)
-	).toBe( true );
-	expect(
-		isOptionSqueezed(
-			button(
-				[
-					[ 0, 100 ],
-					[ 110, 128 ],
-					[ 112, 126 ],
-				],
-				150
-			)
-		)
-	).toBe( false );
+	expect( isOptionSqueezed( button( [ [ 0, 100 ], [ 102, 120 ] ], 150 ) ) ).toBe( true );
+	expect( isOptionSqueezed( button( [ [ 0, 100 ], [ 110, 128 ], [ 112, 126 ] ], 150 ) ) ).toBe( false );
 } );
 
 describe( 'initFitGuard', () => {
@@ -119,19 +62,9 @@ describe( 'initFitGuard', () => {
 		document.body.innerHTML = '';
 		flow = document.createElement( 'div' );
 		flow.classList.add( FIT_CLASS );
-		Object.defineProperty( flow, 'clientWidth', {
-			value: 1200,
-			configurable: true,
-		} );
-		flow.innerHTML =
-			'<div class="sgs-choice-flow__inner"><div class="sgs-form-step"></div></div>';
-		option = button(
-			[
-				[ 0, 100 ],
-				[ 110, 140 ],
-			],
-			150
-		);
+		Object.defineProperty( flow, 'clientWidth', { value: 1200, configurable: true } );
+		flow.innerHTML = '<div class="sgs-choice-flow__inner"><div class="sgs-form-step"></div></div>';
+		option = button( [ [ 0, 100 ], [ 110, 140 ] ], 150 );
 		const media = document.createElement( 'span' );
 		media.className = 'sgs-choice-flow-question__option-media';
 		media.getBoundingClientRect = () => rect( 0, 100 );
@@ -172,13 +105,7 @@ describe( 'initFitGuard', () => {
 		first.hidden = true;
 		const second = document.createElement( 'div' );
 		second.className = 'sgs-form-step';
-		const roomy = button(
-			[
-				[ 0, 100 ],
-				[ 110, 130 ],
-			],
-			200
-		);
+		const roomy = button( [ [ 0, 100 ], [ 110, 130 ] ], 200 );
 		roomy.className = 'sgs-choice-flow-question__option-button';
 		const media = document.createElement( 'span' );
 		media.className = 'sgs-choice-flow-question__option-media';
@@ -192,10 +119,7 @@ describe( 'initFitGuard', () => {
 	} );
 
 	test( 'a stacked flow is never guarded', () => {
-		Object.defineProperty( flow, 'clientWidth', {
-			value: 500,
-			configurable: true,
-		} );
+		Object.defineProperty( flow, 'clientWidth', { value: 500, configurable: true } );
 		window.innerHeight = 570;
 		initFitGuard( flow );
 		flush();
@@ -211,10 +135,7 @@ describe( 'initFitGuard', () => {
 	} );
 } );
 
-/**
- * A flow whose visible step holds one pictured option per [top, height] given.
- * @param {...any} boxes
- */
+/** A flow whose visible step holds one pictured option per [top, height] given. */
 function pictured( ...boxes ) {
 	const flow = document.createElement( 'div' );
 	flow.innerHTML = '<div class="sgs-form-step"></div>';
@@ -233,9 +154,7 @@ const cap = ( flow ) => {
 };
 
 test( "unequal pictures share the room: the mean of each row's shortest", () => {
-	expect(
-		cap( pictured( [ 0, 118 ], [ 0, 150 ], [ 250, 150 ], [ 250, 150 ] ) )
-	).toBe( '134px' );
+	expect( cap( pictured( [ 0, 118 ], [ 0, 150 ], [ 250, 150 ], [ 250, 150 ] ) ) ).toBe( '134px' );
 } );
 
 test( 'one row of unequal pictures takes the shortest', () => {
