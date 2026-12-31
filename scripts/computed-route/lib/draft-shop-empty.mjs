@@ -134,8 +134,9 @@ export function emptyStateOf( { source, list } ) {
 			const look = { box: { ...( padding ? { padding: { desktop: padding } } : {} ), ...frameOf( box ) }, ...( inline ? { link: linkLookOf( action.element ) } : {} ), title: title ? lookOf( title.element, box.color ) : {}, text: lookOf( text.element, box.color ) };
 			const written = writtenOf( {
 				box: [ boxElement, heldBy( look.box ) ],
-				title: [ title?.element, heldBy( look.title ) ],
-				text: [ text.element, heldBy( look.text ) ],
+				// A sentence written straight into the box is the box's own element: its look is written once, on the box.
+				title: [ title?.element === boxElement ? null : title?.element, heldBy( look.title ) ],
+				text: [ text.element === boxElement ? null : text.element, heldBy( look.text ) ],
 				[ inline ? 'link' : 'button' ]: [ action?.element, inline ? linkHolds : undefined ],
 			} );
 			return { title: title?.text || null, text: text.text, action: action?.text || PLAIN_EMPTY.action, inline, clears: clearsOf( L, action?.element ),

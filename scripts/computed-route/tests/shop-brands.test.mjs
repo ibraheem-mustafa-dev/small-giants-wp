@@ -188,6 +188,16 @@ test( 'MUST FAIL: a look the logic fills, a draft variable and movement are name
 	] );
 } );
 
+test( 'negative control: a sentence written straight into a framed box states its frame once, on the box', () => {
+	const source = `<x-dc><sc-if value="{{ none }}"><div style="border:2px dashed #333;padding:28px">Nothing here. <button style="border:0;background:none">Again</button></div></sc-if><sc-for list="{{ shown }}" as="p">{{ p.name }}</sc-for></x-dc>
+<script type="text/x-dc" data-dc-script>class Component extends DCLogic { renderVals() { const shown = M.products.filter( ( p ) => p.price < 9 ); return { shown, none: shown.length === 0 }; } }</script>`;
+	const tree = listing();
+	fillShopEmpty( tree, emptyStateOf( { source, list: '{{ shown }}' } ), '/shop/' );
+	const [ sentence ] = findBlocks( tree, 'sgs/text' );
+	assert.equal( sentence.attributes.sgsCustomCss, undefined );
+	assert.equal( findBlocks( tree, 'sgs/container' )[ 0 ].attributes.borderStyle, 'dashed' );
+} );
+
 const listing = ( inherit = true, inner = [ { name: 'woocommerce/product-template' }, { name: 'woocommerce/product-collection-no-results', innerBlocks: [ { name: 'sgs/text', attributes: { text: 'theme' } } ] } ] ) => [ { name: 'woocommerce/product-collection', attributes: { query: { inherit } }, innerBlocks: inner } ];
 
 test( 'MUST FAIL: the built shop template says the draft\'s words where its list is empty, with a button to the shop, brands or none', () => {
