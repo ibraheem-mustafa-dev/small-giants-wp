@@ -11,6 +11,8 @@ python site_look.py ... --check-parts      the completeness check: every part of
 python -m pytest tests                     each mechanism has a test that fails with SITE_LOOK_MUTATE=<mechanism>
 ```
 
+`--defaults-at 767,768` prints `{block: elements}` of each block's default look read at those screen widths and writes no look (`--out` and `--site` are not needed). Fill asks it for a width the look does not keep, just below a step of the draft's (`scripts/computed-route/lib/fill-below-step.mjs`).
+
 ## When a look is built again
 
 A look is built again only when something it can depend on changes. Most of that is known before a build and hashed into the look's key (`site_look.py::look_key`, `look_inputs.py`):

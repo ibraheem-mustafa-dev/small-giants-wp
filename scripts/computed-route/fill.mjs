@@ -61,6 +61,7 @@ import { confirmRecords, defectIndex } from './lib/fill-confirm.mjs';
 import { imageRecords } from './lib/fill-media.mjs';
 import { logoSizeWrites } from './lib/fill-logo-size.mjs';
 import { widthLadderWrites } from './lib/fill-width-ladder.mjs';
+import { belowStepWrites } from './lib/fill-below-step.mjs';
 import { residualCssWrites, PAGE_CAP_BYTES, PASS as PASS_RESIDUAL } from './lib/fill-residual-css.mjs';
 import { partCssWrites, PASS as PASS_PART_CSS } from './lib/fill-part-css.mjs';
 import { signedInWidthWrites, HOW as PASS_SIGNED_IN } from './lib/fill-signed-in-width.mjs';
@@ -514,10 +515,14 @@ export async function fillSurface( o ) {
 		result.notes.push( ...holds.notes );
 		const ladder = widthLadderWrites( { nodes, flat, refOf, reads, db, unmapped: result.unmapped, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, earlier: result.writes } );
 		divergenceLedger.add( ladder.ledger );
+		// A value the block's default holds at the read widths only is checked just below the draft's step (lib/fill-below-step.mjs).
+		const steps = sweepSteps( reads.sweep, ( id ) => ( { node: refOf( flat[ Number( id.split( ':' )[ 0 ] ) ] ), slot: id.slice( id.indexOf( ':' ) + 1 ) } ) );
+		const belowStep = belowStepWrites( { nodes, flat, refOf, db, settled: result.settled, steps, client: o.client, calFor: nodeCal, facts, rootComponent: intakeParts.rootComponent } );
+		result.notes.push( ...belowStep.notes );
 		const dims = dimensionWrites( { nodes, flat, refOf, reads, db, unmapped: ladder.unmapped, calFor: nodeCal, snapshot } );
 		// A margin the draft states on a part only at some widths, where the part is the block's only visible element there, is the block's own margin (lib/fill-part-margin.mjs).
 		const partMargins = partMarginWrites( { nodes, flat, refOf, reads, db, unmapped: dims.unmapped, calFor: nodeCal, snapshot } );
-		result.writes.push( ...ladder.writes, ...dims.writes, ...partMargins.writes );
+		result.writes.push( ...belowStep.writes, ...ladder.writes, ...dims.writes, ...partMargins.writes );
 		// A declared height whose content fits is the block's minimum where the block holds both (lib/fill-height-floor.mjs).
 		const floors = heightFloorWrites( { nodes, flat, refOf, reads, db, writes: result.writes, calFor: nodeCal, snapshot } );
 		result.writes = [ ...result.writes.filter( ( w ) => ! floors.dropped.includes( w ) ), ...floors.writes ];
@@ -954,7 +959,6 @@ export async function fillSurface( o ) {
 		// FR-48-8: a declaration that asks the device safe-area inset is named once per element and property.
 		result.notes.push( ...[ ...new Set( result.confirm.filter( ( r ) => r.safeArea ).map( ( r ) => `${ r.node } ${ r.block } ${ r.property }: ${ r.safeArea.note }` ) ) ] );
 		result.confirm.push( ...imageRecords( { images: result.images } ) );
-		const steps = sweepSteps( reads.sweep, ( id ) => ( { node: refOf( flat[ Number( id.split( ':' )[ 0 ] ) ] ), slot: id.slice( id.indexOf( ':' ) + 1 ) } ) );
 		// A value part-look read that neither reader kept stops Fill once its outputs are written.
 		const lost = [ ...partModes.lost, ...unansweredByFill( { kept: partModes.kept, writes: result.writes, rows: [ ...result.settled, ...result.unmapped, ...( result.alreadyHeld || [] ), ...( result.held || [] ), ...states.ledger, ...states.held ], calOf: calFor } ) ];
 		result.partLook = { kept: partModes.kept, lost };

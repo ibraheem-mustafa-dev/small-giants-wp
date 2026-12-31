@@ -206,6 +206,26 @@ export function siteLook( block, client, { dir = SITE_LOOK_DIR, repo = REPO, bui
 	}
 }
 
+// The block's default paint at widths the site look does not keep, measured on demand (site_look.py --defaults-at; no look
+// is written): { elements: { path: { width: { prop: value } } } }, or { missing: why }. It reads no site, so it runs
+// whatever SGS_NO_SITE says. Kept for this process; `run` stands in for spawnSync (tests).
+const measured = new Map();
+export function defaultsAt( block, client, widths, { repo = REPO, run = lookRunner } = {} ) {
+	const key = `${ repo }|${ client }|${ block }|${ widths.join( ',' ) }`;
+	const answer = () => {
+		const snapshot = path.join( repo, 'sites', String( client ), 'theme-snapshot.json' );
+		if ( ! client || ! fs.existsSync( snapshot ) ) {
+			return { missing: `${ client } has no theme snapshot` };
+		}
+		const args = [ BUILDER, '--snapshot', snapshot, '--blocks', block, '--defaults-at', widths.join( ',' ), ...( runsShop( client, repo ) ? [ '--woocommerce' ] : [] ) ];
+		const r = run( 'python', args, { encoding: 'utf8', cwd: REPO, maxBuffer: 1 << 26 } );
+		const elements = json( String( r.stdout || '' ).trim().split( /\r?\n/ ).at( -1 ), {} )?.[ block ];
+		return elements ? { elements } : { missing: `the default of ${ block } at ${ widths.join( ', ' ) }px was not measured: ${ String( r.stderr || r.error?.message || 'no output' ).slice( -300 ) }` };
+	};
+	measured.has( key ) || measured.set( key, answer() );
+	return measured.get( key );
+}
+
 // ---------------------------------------------------------------- record parts as the route's element paths
 
 // The site look's element paths whose element a record part names: `ROOT` the root, a class every element carrying it,

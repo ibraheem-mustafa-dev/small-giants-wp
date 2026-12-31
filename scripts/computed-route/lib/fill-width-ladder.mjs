@@ -129,7 +129,7 @@ export function holdsValue( db, block, attr, value ) {
 	return ! numeric || values.every( ( v ) => '' !== String( v ).trim() && Number.isFinite( Number( v ) ) );
 }
 
-const paints = ( cal, attr, slot ) => {
+export const paints = ( cal, attr, slot ) => {
 	const c = cal?.settings?.[ attr ];
 	return !! c && [ ...( c.slots || ( undefined !== c.slot ? [ c.slot ] : [] ) ), ...( c.reaches || [] ) ].some( ( p ) => LOOSE( p ) === LOOSE( slot ) );
 };

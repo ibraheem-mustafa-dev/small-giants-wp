@@ -302,7 +302,7 @@ def read_element(page, el, width: int, props: list, own_props: list, with_own: b
     return out
 
 
-def collect(page, top, prefix: str, els: dict, props: dict, with_own: bool, only=None) -> None:
+def collect(page, top, prefix: str, els: dict, props: dict, with_own: bool, only=None, widths=WIDTHS) -> None:
     """Every element of `top` (itself included) at every width, keyed as the route keys it, with its drawn pseudo-elements;
     a key already read (by an earlier variant) is kept. `only`: ({paths}, [longhands]) reads just those paths and those of the
     longhands the full read would have taken (a choice setting's own placements), the values exactly as the full read gives them."""
@@ -318,7 +318,7 @@ def collect(page, top, prefix: str, els: dict, props: dict, with_own: bool, only
         pseudo_props = props['pseudo'] if only is None else [q for q in only[1] if q in props['pseudo']]
         if only is None or key in only[0]:
             byw = {}
-            for w in WIDTHS:
+            for w in widths:
                 parent_vals = None
                 if isinstance(el.parent, Tag) and el.parent.name != '[document]' and (only is None or any(q in EXTRA_INHERITED for q in read_props)):
                     parent_vals = {q: _value(page, el.parent, None, q, w, None) for q in EXTRA_INHERITED}
@@ -327,11 +327,11 @@ def collect(page, top, prefix: str, els: dict, props: dict, with_own: bool, only
         for ps in ('before', 'after'):
             if only is not None and f'{key}::{ps}' not in only[0]:
                 continue
-            if all(page.computed(el, ps, w).get('_absent') for w in WIDTHS):
+            if all(page.computed(el, ps, w).get('_absent') for w in widths):
                 continue
-            els[f'{key}::{ps}'] = {str(w): {q: v for q in pseudo_props if (v := _value(page, el, ps, q, w, None)) is not None} for w in WIDTHS}
+            els[f'{key}::{ps}'] = {str(w): {q: v for q in pseudo_props if (v := _value(page, el, ps, q, w, None)) is not None} for w in widths}
         if only is None and el.name in ('input', 'textarea'):
-            els[f'{key}::placeholder'] = {str(w): {q: v for q in props['text'] if (v := _value(page, el, 'placeholder', q, w, None)) is not None} for w in WIDTHS}
+            els[f'{key}::placeholder'] = {str(w): {q: v for q in props['text'] if (v := _value(page, el, 'placeholder', q, w, None)) is not None} for w in widths}
 
 
 def path_classes(page, out: dict) -> None:
@@ -440,13 +440,13 @@ def path_attrs(page, out: dict, names: set) -> None:
         walk(t, '@controls' if n == 1 else f'@controls:{n}')
 
 
-def read_page(page, els: dict, props: dict, with_own: bool, only=None) -> None:
+def read_page(page, els: dict, props: dict, with_own: bool, only=None, widths=WIDTHS) -> None:
     root = page.root
     if root is None:
         return
-    collect(page, root, '', els, props, with_own, only)
+    collect(page, root, '', els, props, with_own, only, widths)
     for n, t in enumerate(controlled(page, root), 1):
-        collect(page, t, '@controls' if n == 1 else f'@controls:{n}', els, props, with_own, only)
+        collect(page, t, '@controls' if n == 1 else f'@controls:{n}', els, props, with_own, only, widths)
     uid = next((c for c in (root.get('class') or []) if UID_CLASS.match(c)), None)
     if uid:
         k = 0
@@ -454,10 +454,10 @@ def read_page(page, els: dict, props: dict, with_own: bool, only=None) -> None:
             if c is root or _inside(c, root) or _inside(root, c):
                 continue
             k += 1
-            collect(page, c, '@companion' if k == 1 else f'@companion:{k}', els, props, with_own, only)
+            collect(page, c, '@companion' if k == 1 else f'@companion:{k}', els, props, with_own, only, widths)
         scrim = page.soup.select_one(f'.{uid}-scrim')
         if scrim is not None and not _inside(scrim, root):
-            collect(page, scrim, '@scrim', els, props, with_own, only)
+            collect(page, scrim, '@scrim', els, props, with_own, only, widths)
 
 
 SECTION_MARK = '<!--sgs-site-look-block-->'
@@ -570,16 +570,11 @@ def look_plan(short: str, fixtures: dict) -> dict:
     return I.plan_block({'name': H.slug_of(short), 'attributes': {}}, fixture, places={}, shapes={}, extensions={}, plugin=PLUGIN)
 
 
-def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, shared=None) -> dict:
-    """The block's look under the snapshot. `parts` (default ALL_PARTS) names what is read here: CLIENT_PARTS reads all but
-    the value forms and the content facts, which come from `shared` (shared_facts, assembled by with_forms and
-    with_content); SHARED_PARTS reads only those two and returns the shared document (shared_doc)."""
-    parts = ALL_PARTS if parts is None else parts
-    C.Cascade.memo = C.SelectMemo()  # shared between this block's pages only
+def drawn(short: str, snapshot_file: Path, woocommerce: bool, marked=()) -> tuple:
+    """(plan, renderer, outside, {job: render}, pages): the block's default-look renders under the snapshot, with a render
+    of each extra instance of `marked` (job `b:<key>`)."""
     snapshot = json.loads(snapshot_file.read_text(encoding='utf-8'))
-    props = load_props()
-    fixtures = json.loads(FIXTURES.read_text(encoding='utf-8'))
-    pl = look_plan(short, fixtures)
+    pl = look_plan(short, json.loads(FIXTURES.read_text(encoding='utf-8')))
     fixture = pl['fixture']
     outside = LI.Outside(PLUGIN)
     rn = LI.LookRenderer(PLUGIN, fixture, FIXTURES_DIR, short, outside)
@@ -587,10 +582,7 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
     if not fixture.get('inner') and fixture.get('content'):
         content = fixture['content']
     children = LI.children_of(fixture)
-    insts = pl['instances']
-    bridge = bridge_plan(H.slug_of(short), snapshot_file)
-    marked = bridge.get('discover', []) + bridge.get('content', []) + bridge.get('forms', []) + bridge.get('states', []) + bridge.get('enums', [])
-    jobs = {i['key']: RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in insts}
+    jobs = {i['key']: RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in pl['instances']}
     jobs.update({f'b:{i["key"]}': RN.with_defaults(PLUGIN, short, RN.fill(i['attrs'])) for i in marked})
     results = rn.render_many(H.slug_of(short), jobs, content, inner)
     # A paint state with its own `harness` stand-ins (a product with options beside the simple one) is drawn under them.
@@ -605,6 +597,32 @@ def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, 
            'plan': pl, 'renderer': rn, 'theme_css': '\n'.join(p for p in (host_css(short), site_css(snapshot, woocommerce)) if p), 'layout': site_layout(snapshot)}
     pages = PF.Pages(short, run)
     LI.check_sheets(PLUGIN, short, fixture, run['proofSheetFiles'])
+    return pl, rn, outside, results, pages
+
+
+def default_elements(short: str, snapshot_file: Path, woocommerce: bool, widths) -> dict:
+    """{path: {width: {property: value}}}: the block's default look (a look's `elements`) read at `widths`, any screen
+    widths (--defaults-at)."""
+    props = load_props()
+    pl, _rn, _outside, results, pages = drawn(short, snapshot_file, woocommerce)
+    reader, elements = Reader(pages, results, props), {}
+    for i in sorted((i for i in pl['instances'] if i['isDefault']), key=lambda i: i['variant']):
+        if results[i['key']].get('ok'):
+            read_page(reader.page(i['key']), elements, props, True, widths=widths)
+    return resting(elements, props)
+
+
+def build_block(short: str, snapshot_file: Path, woocommerce: bool, parts=None, shared=None) -> dict:
+    """The block's look under the snapshot. `parts` (default ALL_PARTS) names what is read here: CLIENT_PARTS reads all but
+    the value forms and the content facts, which come from `shared` (shared_facts, assembled by with_forms and
+    with_content); SHARED_PARTS reads only those two and returns the shared document (shared_doc)."""
+    parts = ALL_PARTS if parts is None else parts
+    C.Cascade.memo = C.SelectMemo()  # shared between this block's pages only
+    props = load_props()
+    bridge = bridge_plan(H.slug_of(short), snapshot_file)
+    marked = bridge.get('discover', []) + bridge.get('content', []) + bridge.get('forms', []) + bridge.get('states', []) + bridge.get('enums', [])
+    pl, rn, outside, results, pages = drawn(short, snapshot_file, woocommerce, marked)
+    fixture, insts = pl['fixture'], pl['instances']
     errors = {k: (r.get('error') or '')[:300] for k, r in results.items() if not r.get('ok')}
     reader = Reader(pages, results, props)
     elements, classes, attrs = {}, {}, {}
@@ -1791,9 +1809,10 @@ def all_blocks() -> list:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--snapshot', required=True, type=Path)
-    ap.add_argument('--site', required=True)
-    ap.add_argument('--out', required=True, type=Path)
+    ap.add_argument('--site', default='')
+    ap.add_argument('--out', type=Path)
     ap.add_argument('--blocks')
+    ap.add_argument('--defaults-at', help="print {block: elements} of each block's default look at these widths (comma-separated); no look is written")
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--woocommerce', action='store_true')
     # A quarter of the logical CPUs, at least 2: each block's render takes its own CPU-count of render workers (setting-record/render.py::WORKERS)
@@ -1807,6 +1826,12 @@ def main(argv=None) -> int:
     if not blocks:
         ap.error('name --blocks or --all')
     snap = a.snapshot.resolve()
+    if a.defaults_at:
+        widths = [int(w) for w in a.defaults_at.split(',')]
+        print(json.dumps({H.slug_of(b): default_elements(b, snap, a.woocommerce, widths) for b in blocks}))
+        return 0
+    if not (a.out and a.site):
+        ap.error('name --out and --site')
     jobs = [(b, snap, a.woocommerce, str(a.out / a.site), a.site, a.per_client_facts) for b in blocks]
     jobs = still_due(jobs)
     failed = 0
