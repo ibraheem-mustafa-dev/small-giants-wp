@@ -1,0 +1,3 @@
+[
+	{ "file": "lib/fill-scrollbar.mjs", "find": "const sb = reads.widths?.[ 1440 ]?.[ t.id ]?.scrollbar;", "replace": "const sb = reads.widths?.[ readWidth( reads, t.id ) ]?.[ t.id ]?.scrollbar;", "why": "a drawer's bar, read on its gradient ground, is written as the whole site's light-page thumb" }
+]
