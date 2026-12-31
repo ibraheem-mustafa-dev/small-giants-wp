@@ -43,7 +43,7 @@
 	},
 	{
 		"file": "lib/catalogue-texts.mjs",
-		"find": "found && ( row.part = { ...found, meta: `${ row.meta }_part` } );",
+		"find": "found && ( row.part = found );",
 		"replace": "",
 		"why": "no product has the sentence's changing run"
 	},

@@ -690,7 +690,7 @@ Output as `<script type="application/ld+json">` in render.php — enables Google
 **Rendering:**
 - Lines come from one geometry function twinned in `src/utils/diagram-geometry.js` and `includes/helpers-diagram-geometry.php` (gate `diagram-geometry-twin`, fixtures proven against a real draft's SVG). The SVG carries geometry attributes only; every stroke, width and dash is in the stylesheets.
 - The labels are the accessible text (caption then value in reading order, `aria-live` for a size change).
-- A product value follows the size picker through `@sgs/bound-sync` (`includes/class-product-field-variations.php`).
+- A product value follows the size picker through `@sgs/bound-sync` (`includes/class-product-field-variations.php::FOLLOW_TARGETS`: text, heading, label, button, diagram value and list line). A list line and a description are followed only where the product's variations give different values; the description is the variation's own once any variation saves one.
 - Colours default through `--wp--custom--measured-diagram-presets--default--<role>` (Spec 32 FR-32-9 component roles).
 
 

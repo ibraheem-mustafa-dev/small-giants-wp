@@ -49,6 +49,8 @@ import { fileURLToPath } from 'node:url';
 import { catalogueFile, loadCatalogue, productAddress } from './catalogue-read.mjs';
 import { catalogueProblems } from './intake-catalogue-run.mjs';
 import { textsOf } from './catalogue-texts.mjs';
+import { variationTextsOf } from './catalogue-choices.mjs';
+import { variationTextKeys, variationTextPlan } from './site-build-catalogue-variation-texts.mjs';
 import { composedEntry, imageKey } from './catalogue-picture.mjs';
 import { PHOTO_TO_COME, catalogueApplyPhp, catalogueStatePhp, productBaseFlushPhp } from './site-build-catalogue-php.mjs';
 import { stockFileName, stockKey } from './media-stock.mjs';
@@ -102,8 +104,11 @@ export function catalogueImages( repo, catalogue ) {
 // catalogue's `no-variesby` gap row). It is made and kept a draft.
 export const heldDraft = ( p ) => 'variable' === p.type && p.attributes.length > 0 && ! p.attributes.some( ( a ) => a.variesBy );
 // The catalogue's products the step makes: every product the review did not drop (catalogue.json `dropped`).
-// A product carries `texts` ({ meta key: text }, catalogue.json's `texts` for its draft id) when the catalogue holds any for it (lib/catalogue-texts.mjs).
-export const catalogueProducts = ( catalogue ) => catalogue.products.filter( ( p ) => ! ( catalogue.dropped || [] ).includes( p.draftId ) ).map( ( p ) => {
+// A product carries `texts` ({ meta key: text }, catalogue.json's `texts` for its draft id) when the catalogue holds any for it (lib/catalogue-texts.mjs),
+// and `variationTexts` ({ sku: { meta key: text } }) for those that change with the chosen option (lib/catalogue-choices.mjs).
+export const catalogueProducts = ( catalogue ) => catalogue.products.filter( ( p ) => ! ( catalogue.dropped || [] ).includes( p.draftId ) ).map( ( record ) => {
+	const variationTexts = variationTextsOf( catalogue, record.draftId );
+	const p = Object.keys( variationTexts ).length ? { ...record, variationTexts } : record;
 	const texts = textsOf( catalogue, p.draftId );
 	return Object.keys( texts ).length ? { ...p, texts } : p;
 } );
@@ -167,6 +172,7 @@ function missing( p, s, state, catalogue ) {
 	// A text the product already holds with no record of it takes one, so a later change to it reads as a person's.
 	const unrecorded = ours ? Object.entries( p.texts || {} ).filter( ( [ k, v ] ) => ( s.texts || {} )[ k ] === v && ! ( s.textsRecorded || [] ).includes( k ) ) : [];
 	unrecorded.length && out.push( `a record of ${ unrecorded.length } product page text${ 1 === unrecorded.length ? '' : 's' }` );
+	ours && s.type === p.type && out.push( ...variationTextPlan( p, s ).lack );
 	if ( 'variable' === p.type && s.type === p.type && ( ours || ! s.variations.length ) ) {
 		const lack = p.variations.filter( ( v ) => ! s.variations.includes( v.sku ) );
 		lack.length && out.push( `${ lack.length } of ${ p.variations.length } variations` );
@@ -217,6 +223,8 @@ export function planCatalogue( catalogue, state ) {
 		notes.push( ...pickNotes( p, s, route ) );
 		const kept = Object.entries( p.texts || {} ).filter( ( [ k, v ] ) => ( s.textsChanged || [] ).includes( k ) && ( s.texts || {} )[ k ] !== v ).map( ( [ k ] ) => k );
 		kept.length && notes.push( `${ p.draftId }: product ${ s.id } page text ${ kept.join( ', ' ) } was changed on the site since the catalogue step wrote it, so it is left` );
+		const own = s.sku === p.sku ? variationTextPlan( p, s ).kept : [];
+		own.length && notes.push( `${ p.draftId }: product ${ s.id } variation text ${ own.join( ', ' ) } was written on the site, not by the catalogue step, so it is left` );
 		// An old variation does not hold its SKU's place (the write skips it too).
 		const missed = route && axes ? new Set( [ ...axes.trash, ...axes.priv, ...axes.kept ].map( ( r ) => r.sku ) ) : null;
 		const lack = [ ...( route && axes ? axisLacks( axes ) : [] ), ...( route ? [ ...pickLacks( p, s ), ...packTileLacks( p, s ) ] : [] ), ...missing( p, missed ? { ...s, variations: s.variations.filter( ( k ) => ! missed.has( k ) ) } : s, state, catalogue ) ];
@@ -282,7 +290,7 @@ const parseJson = ( text, what ) => {
 	return JSON.parse( s.slice( start ) );
 };
 
-export const readCatalogueState = ( runPhp, catalogue, images ) => parseJson( runPhp( catalogueStatePhp( catalogueProducts( catalogue ).map( ( p ) => ( { draftId: p.draftId, sku: p.sku, slug: p.slug, categories: p.categories || [], texts: Object.keys( p.texts || {} ), plain: p.picture ? [ p.image, ...p.gallery ].filter( Boolean ).map( ( i ) => images[ imageKey( i, p.picture ) ]?.plain ).filter( Boolean ) : [] } ) ), images, catalogue ) ), 'the catalogue read' );
+export const readCatalogueState = ( runPhp, catalogue, images ) => parseJson( runPhp( catalogueStatePhp( catalogueProducts( catalogue ).map( ( p ) => ( { draftId: p.draftId, sku: p.sku, slug: p.slug, categories: p.categories || [], texts: Object.keys( p.texts || {} ), variationTexts: variationTextKeys( p ), plain: p.picture ? [ p.image, ...p.gallery ].filter( Boolean ).map( ( i ) => images[ imageKey( i, p.picture ) ]?.plain ).filter( Boolean ) : [] } ) ), images, catalogue ) ), 'the catalogue read' );
 
 // The uploads an apply needs: every image the site does not hold, with its bytes (an asset) or address.
 function uploadsFor( repo, images, state ) {

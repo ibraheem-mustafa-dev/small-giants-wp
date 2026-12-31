@@ -14,6 +14,8 @@
 // option's identity, `_sgs_opt_<attribute>_<option>_caption`, not from the draft's element number: the number changes when the draft is
 // exported again, and the option picker (`subLabelSource` product-meta) finds the caption by the option's own slug. Such a text drawn at
 // only some products (a product without that size) is still written for the products that draw it.
+// A text that changes with a product's chosen option (lib/catalogue-choices.mjs) is `meta` whatever field prints it at the
+// default, and also carries `variations`: each draft id's text per variation SKU.
 const norm = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 
 // The product meta key for a draft element: `Root/432#2` gives `_sgs_pt_432_2`.
@@ -92,9 +94,28 @@ export function varyingPart( values ) {
 	return { before: first.slice( Math.max( 0, head - 3 ), head ), after: first.slice( end, end + 3 ), values: Object.fromEntries( split.map( ( [ id, w ] ) => [ id, w.slice( head, w.length - tail ).join( ' ' ) ] ) ) };
 }
 
-// reads: { [elementKey]: [ text per id, null where the element is not drawn ] }, in the order of `ids` (draft ids).
+// { [id]: { [sku]: text } } for the products whose text at some variation differs from the text at their default options, or null.
+function choiceTexts( ids, texts, said = {} ) {
+	const changed = ids.map( ( id, i ) => [ String( id ), said[ String( id ) ], norm( texts[ i ] ) ] ).filter( ( [ , per, at ] ) => Object.values( per || {} ).some( ( t ) => norm( t ) !== at ) );
+	return changed.length ? Object.fromEntries( changed.map( ( [ id, per ] ) => [ id, Object.fromEntries( Object.entries( per ).map( ( [ sku, t ] ) => [ sku, norm( t ) ] ) ) ] ) ) : null;
+}
+
+// The changing run of a meta text that holds other elements, at each product and (where it changes with the choice) each variation.
+function partOf( { values, variations, meta } ) {
+	const all = Object.entries( variations || {} ).flatMap( ( [ id, per ] ) => Object.entries( per ).map( ( [ sku, t ] ) => [ `${ id }\u0000${ sku }`, t ] ) );
+	const found = varyingPart( { ...values, ...Object.fromEntries( all.filter( ( [ , t ] ) => t ) ) } );
+	if ( ! found ) {
+		return null;
+	}
+	const run = ( id ) => found.values[ id ] ?? '';
+	const per = variations && Object.fromEntries( Object.entries( variations ).map( ( [ id, v ] ) => [ id, Object.fromEntries( Object.keys( v ).map( ( sku ) => [ sku, run( `${ id }\u0000${ sku }` ) ] ) ) ] ) );
+	return { ...found, values: Object.fromEntries( Object.keys( values ).map( ( id ) => [ id, run( id ) ] ) ), ...( per ? { variations: per } : {} ), meta: `${ meta }_part` };
+}
+
+// reads: { [elementKey]: [ text per id, null where the element is not drawn ] }, in the order of `ids` (draft ids), each product
+// at its default options; choices: { [elementKey]: { [id]: { [sku]: text } } }, the same texts at each variation.
 // Returns the rows of the texts that are not the same at every product: { key, kind: 'bound' | 'meta' | 'partial', field?, meta?, values: { [id]: text } }.
-export function classifyTexts( { ids, reads, products, elements = null } ) {
+export function classifyTexts( { ids, reads, products, elements = null, choices = {} } ) {
 	const byId = new Map( products.map( ( p ) => [ String( p.draftId ), p ] ) );
 	const shown = ids.map( ( id ) => ( { id: String( id ), say: new Map( renderings( byId.get( String( id) ) || {} ).map( ( r ) => [ r.key, r.text ] ) ) } ) );
 	const rows = [];
@@ -111,25 +132,33 @@ export function classifyTexts( { ids, reads, products, elements = null } ) {
 			continue;
 		}
 		const words = texts.map( norm );
+		const variations = choiceTexts( ids, texts, choices[ key ] );
 		if ( new Set( words ).size < 2 ) {
-			continue;
+			if ( ! variations ) {
+				continue;
+			}
 		}
+		// The words that are each product's own short description follow the variation's description too.
+		const describes = variations && ids.every( ( id, i ) => norm( byId.get( String( id ) )?.shortDescription ) === words[ i ] );
 		const fields = [ ...new Set( shown.flatMap( ( s ) => [ ...s.say.keys() ] ) ) ];
 		const field = fields.find( ( f ) => shown.every( ( s, i ) => s.say.get( f ) === words[ i ] ) );
-		rows.push( field ? { key, kind: 'bound', field, values } : { key, kind: 'meta', meta: metaKeyOf( key ), values } );
+		const own = { key, kind: 'meta', meta: metaKeyOf( key ), values, ...( variations ? { variations } : {} ), ...( describes ? { describes: 'short_description' } : {} ) };
+		rows.push( field && ! variations ? { key, kind: 'bound', field, values } : own );
 	}
 	for ( const row of rows ) {
 		const holds = 'meta' === row.kind && ! row.option && [ ...( elements?.values() || [] ) ].some( ( e ) => e.parentKey === row.key );
-		const found = holds ? varyingPart( row.values ) : null;
-		found && ( row.part = { ...found, meta: `${ row.meta }_part` } );
+		const found = holds ? partOf( row ) : null;
+		found && ( row.part = found );
 	}
 	return rows;
 }
 
-// catalogue.json's `texts` from the rows that are `meta`: a product meta key to its element and each draft id's text (and a row's `part` under its own key).
+// catalogue.json's `texts` from the rows that are `meta`: a product meta key to its element, each draft id's text and, where it
+// changes with the choice, each variation's (`variations`); a row's `part` under its own key.
 export function textsFromRows( rows ) {
-	const entry = ( key, meta, values ) => [ meta, { element: key, values: Object.fromEntries( Object.entries( values ).map( ( [ id, t ] ) => [ id, norm( t ) ] ) ) } ];
-	return Object.fromEntries( rows.filter( ( r ) => 'meta' === r.kind ).flatMap( ( r ) => [ entry( r.key, r.meta, r.values ), ...( r.part ? [ entry( r.key, r.part.meta, r.part.values ) ] : [] ) ] ) );
+	const clean = ( values ) => Object.fromEntries( Object.entries( values ).map( ( [ k, t ] ) => [ k, norm( t ) ] ) );
+	const entry = ( element, meta, { values, variations }, describes ) => [ meta, { element, values: clean( values ), ...( variations ? { variations: Object.fromEntries( Object.entries( variations ).map( ( [ id, per ] ) => [ id, clean( per ) ] ) ) } : {} ), ...( describes ? { describes } : {} ) } ];
+	return Object.fromEntries( rows.filter( ( r ) => 'meta' === r.kind ).flatMap( ( r ) => [ entry( r.key, r.meta, r, r.describes ), ...( r.part ? [ entry( r.key, r.part.meta, r.part ) ] : [] ) ] ) );
 }
 
 // The catalogue with its `texts` replaced by those of `rows` (every other key as it was); an empty set removes the key.

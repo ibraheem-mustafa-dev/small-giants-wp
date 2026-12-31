@@ -56,7 +56,9 @@
         "additionalProperties": false,
         "properties": {
           "element": { "type": "string", "description": "The inventory key of the draft element that shows the text." },
-          "values": { "type": "object", "additionalProperties": { "type": "string" } }
+          "values": { "type": "object", "additionalProperties": { "type": "string" } },
+          "variations": { "type": "object", "description": "For a text that changes with the chosen option: each draft id's text per variation SKU, saved on the variation under the same meta key.", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } } },
+          "describes": { "const": "short_description", "description": "The text is the product's short description, so each variation's text is also saved as its description." }
         }
       }
     },

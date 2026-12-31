@@ -104,12 +104,15 @@ final class Product_Bindings {
 			// A variable product paints the selected variation's value; every
 			// other key and product resolves the parent as before.
 			$selected = Product_Field_Variations::selected_value( $product_id, $key );
-			$value    = null !== $selected ? \esc_html( $selected ) : self::resolve_wc_field( $product_id, $key );
+			if ( null !== $selected && ! \in_array( $key, Product_Field_Variations::DESCRIPTION_KEYS, true ) ) {
+				$selected = \esc_html( $selected );
+			}
+			$value = null !== $selected ? $selected : self::resolve_wc_field( $product_id, $key );
 			if ( '' === $value ) {
 				return self::empty_value( $source_args );
 			}
 			// A text value follows the size picker: only the value is wrapped, never the block's own markup.
-			if ( Product_Field_Variations::follows( $block, (string) $attribute ) && Product_Field_Variations::varies( $key ) ) {
+			if ( Product_Field_Variations::follows( $block, (string) $attribute ) && Product_Field_Variations::wraps( $block, $product_id, $key ) ) {
 				Product_Field_Variations::request( $product_id, $key );
 				$value = Product_Field_Variations::wrap( $value, $product_id, $key );
 			}

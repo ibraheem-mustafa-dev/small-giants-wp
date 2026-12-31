@@ -9,7 +9,8 @@
  * product, using the per-variation values the server published through core's
  * script-module data channel (includes/class-product-field-variations.php).
  *
- * Only the span's text changes, so the block around it (an icon, a link, an
+ * Only the span's text changes (a description's markup, which the server
+ * filtered to post HTML), so the block around it (an icon, a link, an
  * input) is never touched. An unavailable combination dispatches nothing, so
  * the last valid size's values stay. A value that is empty for the picked
  * variation hides its span (`data-sgs-bound-empty`); the server-rendered value
@@ -17,6 +18,9 @@
  */
 
 const SOURCE = 'sgs-product/field';
+
+/** Keys whose value is post HTML (Product_Field_Variations::DESCRIPTION_KEYS). */
+const MARKUP_KEYS = [ 'short_description', 'description' ];
 
 /**
  * Read the data core printed for this module.
@@ -97,12 +101,8 @@ function handleVariationChange( event ) {
 			`.sgs-bound[data-sgs-bound-source="${ SOURCE }"][data-sgs-bound-scope="${ productId }"]`
 		)
 		.forEach( ( el ) => {
-			const next = valueFor(
-				entry,
-				el.getAttribute( 'data-sgs-bound-key' ) || '',
-				variationId,
-				attributes
-			);
+			const key = el.getAttribute( 'data-sgs-bound-key' ) || '';
+			const next = valueFor( entry, key, variationId, attributes );
 			if ( next === undefined ) {
 				return;
 			}
@@ -111,8 +111,11 @@ function handleVariationChange( event ) {
 				return;
 			}
 			el.removeAttribute( 'data-sgs-bound-empty' );
-			if ( el.textContent !== next ) {
-				el.textContent = next;
+			const property = MARKUP_KEYS.includes( key )
+				? 'innerHTML'
+				: 'textContent';
+			if ( el[ property ] !== next ) {
+				el[ property ] = next;
 				markChanged( el );
 			}
 		} );

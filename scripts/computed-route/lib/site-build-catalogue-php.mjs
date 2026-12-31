@@ -7,6 +7,7 @@
 // `sgs-draft-*`) is brought into line with its record: its choices and their terms, its prices and the variations it lacks,
 // each variation the record does not have trashed, or set private when an order holds it (lib/site-build-catalogue-axes.mjs). A product left with no image gets the photo-to-come
 // image (the catalogue image keyed PHOTO_TO_COME) and `_sgs_photo_to_come`, which goes once it shows another image.
+import { VARIATION_TEXT_APPLY_PHP, VARIATION_TEXT_STATE_PHP } from './site-build-catalogue-variation-texts.mjs';
 import { SKU_PREFIX } from './catalogue-read.mjs';
 import { categoryApplyPhp, categoryStatePhp, facetApplyPhp, facetStatePhp } from './site-build-catalogue-facets.mjs';
 import { brandApplyPhp, brandStatePhp } from './site-build-catalogue-brands.mjs';
@@ -170,6 +171,7 @@ foreach ( $in as $p ) {
 		$wrote = (array) json_decode( (string) get_post_meta( $id, '_sgs_draft_texts', true ), true );
 		$row['textsRecorded'] = array_keys( $wrote );
 		$row['textsChanged'] = array_values( array_filter( array_keys( $texts ), static function ( $k ) use ( $wrote, $texts ) { return isset( $wrote[ $k ] ) && hash( 'sha256', $texts[ $k ] ) !== $wrote[ $k ]; } ) );
+		${ VARIATION_TEXT_STATE_PHP }
 		$row['card'] = (object) array( 'badge' => (string) get_post_meta( $id, '_sgs_card_badge', true ), 'note' => (string) get_post_meta( $id, '_sgs_card_price_note', true ), 'label' => (string) get_post_meta( $id, '_sgs_card_cta_label', true ), 'action' => (string) get_post_meta( $id, '_sgs_card_cta_action', true ) );
 	}
 	$out[] = $row;
@@ -642,6 +644,7 @@ foreach ( $steps as $s ) {
 		}
 		WC_Product_Variable::sync( $id );
 	}
+	${ VARIATION_TEXT_APPLY_PHP }
 	$sgs_assign_facets( $id, $p, $ours );
 	if ( ! empty( $s['hold'] ) ) {
 		$done[] = $p['draftId'] . ': product ' . $id . ' kept a draft (no choice is a Google variesBy axis)';

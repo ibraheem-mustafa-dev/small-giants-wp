@@ -14,7 +14,9 @@
  * Only the (block, attribute) pairs in FOLLOW_TARGETS are wrapped, because
  * they print the value as text; a plain-string attribute (alt, placeholder,
  * URL) is never wrapped and does not follow. An empty value renders nothing,
- * as it always has.
+ * as it always has. A list's line (sgs/icon-list) and a description are wrapped
+ * only when the product's variations give different values, so a product that
+ * saves nothing per variation prints them as the parent's own text.
  *
  * Which keys follow:
  *   meta.<key>                 per variation, once any variation carries the
@@ -23,8 +25,12 @@
  *                              the parent's value where a variation has none)
  *   attribute.<taxonomy>       the picked term's label, resolved in the browser
  *                              from the event's slugs
- * Every other key (title, brand, price, stock, description, images) is
- * product-level and never varies here; the buybox store owns price and stock.
+ *   short_description,         the variation's own description once any
+ *   description                variation saves one (a variation without one
+ *                              takes the parent's value of the key); while
+ *                              none does, the parent's value stands
+ * Every other key (title, brand, price, stock, images) is product-level and
+ * never varies here; the buybox store owns price and stock.
  *
  * The per-variation values reach the browser through core's
  * `script_module_data_@sgs/bound-sync` channel, built from the cached product
@@ -60,7 +66,14 @@ final class Product_Field_Variations {
 		'sgs/label'             => array( 'text' ),
 		'sgs/button'            => array( 'label' ),
 		'sgs/diagram-dimension' => array( 'value' ),
+		'sgs/icon-list'         => array( 'text' ),
 	);
+
+	/** Keys whose value is post HTML, read from the variation's own description. */
+	public const DESCRIPTION_KEYS = array( 'short_description', 'description' );
+
+	/** Blocks wrapped only where the product's variations give different values. */
+	private const ONLY_WHERE_DIFFERENT = array( 'sgs/icon-list' );
 
 	/**
 	 * Keys requested on this page: product id => key => true.
@@ -82,6 +95,13 @@ final class Product_Field_Variations {
 	 * @var array<string, bool>
 	 */
 	private static $carried = array();
+
+	/**
+	 * Per-request variation descriptions: product id => variation id => text.
+	 *
+	 * @var array<int, array<int, string>>
+	 */
+	private static $descriptions = array();
 
 	/**
 	 * Whether the shared CSS has been collected on this page.
@@ -133,6 +153,35 @@ final class Product_Field_Variations {
 	}
 
 	/**
+	 * Whether a followed block's value is wrapped for this product and key.
+	 *
+	 * @param \WP_Block $block      Block instance that follows.
+	 * @param int       $product_id Product ID.
+	 * @param string    $key        Field key.
+	 * @return bool
+	 */
+	public static function wraps( $block, int $product_id, string $key ): bool {
+		if ( ! self::varies( $key ) ) {
+			return false;
+		}
+		if ( ! \in_array( $key, self::DESCRIPTION_KEYS, true ) && ! \in_array( $block->name, self::ONLY_WHERE_DIFFERENT, true ) ) {
+			return true;
+		}
+		$manifest = self::manifest( $product_id );
+		if ( null === $manifest ) {
+			return false;
+		}
+		if ( 0 === \strpos( $key, 'attribute.' ) ) {
+			return true;
+		}
+		$values = array();
+		foreach ( self::variation_ids( $manifest ) as $vid ) {
+			$values[] = self::variation_value( $product_id, $manifest, $vid, $key );
+		}
+		return \count( \array_unique( $values ) ) > 1;
+	}
+
+	/**
 	 * Whether a field key can differ between a product's variations.
 	 *
 	 * @param string $key Field key.
@@ -141,7 +190,41 @@ final class Product_Field_Variations {
 	public static function varies( string $key ): bool {
 		$dot    = \strpos( $key, '.' );
 		$prefix = false === $dot ? $key : \substr( $key, 0, $dot );
-		return \in_array( $prefix, array( 'meta', 'sku', 'attribute', 'dimensions', 'weight' ), true );
+		return \in_array( $prefix, array( 'meta', 'sku', 'attribute', 'dimensions', 'weight' ), true )
+			|| \in_array( $key, self::DESCRIPTION_KEYS, true );
+	}
+
+	/**
+	 * A variation's description for a description key: its own, else the parent's
+	 * value of the key, or null while no variation of the product saves one.
+	 *
+	 * @param int    $product_id   Parent product ID.
+	 * @param array  $manifest     Product manifest.
+	 * @param int    $variation_id Variation ID.
+	 * @param string $key          One of DESCRIPTION_KEYS.
+	 * @return string|null Post HTML, filtered.
+	 */
+	private static function description_value( int $product_id, array $manifest, int $variation_id, string $key ): ?string {
+		if ( ! isset( self::$descriptions[ $product_id ] ) ) {
+			self::$descriptions[ $product_id ] = array();
+			foreach ( self::variation_ids( $manifest ) as $vid ) {
+				$variation = \wc_get_product( $vid );
+				self::$descriptions[ $product_id ][ $vid ] = $variation ? \trim( (string) $variation->get_description() ) : '';
+			}
+		}
+		$own = self::$descriptions[ $product_id ];
+		if ( '' === \implode( '', $own ) ) {
+			return null;
+		}
+		$value = $own[ $variation_id ] ?? '';
+		if ( '' === $value ) {
+			$product = \wc_get_product( $product_id );
+			if ( ! $product ) {
+				return null;
+			}
+			$value = (string) ( 'description' === $key ? $product->get_description() : $product->get_short_description() );
+		}
+		return \wp_kses_post( $value );
 	}
 
 	/**
@@ -209,9 +292,12 @@ final class Product_Field_Variations {
 	 * @param array  $manifest     Product manifest.
 	 * @param int    $variation_id Variation ID.
 	 * @param string $key          Field key (not attribute.*).
-	 * @return string|null Plain text, not yet escaped.
+	 * @return string|null Plain text, not yet escaped; a description key's value is filtered post HTML.
 	 */
 	private static function variation_value( int $product_id, array $manifest, int $variation_id, string $key ): ?string {
+		if ( \in_array( $key, self::DESCRIPTION_KEYS, true ) ) {
+			return self::description_value( $product_id, $manifest, $variation_id, $key );
+		}
 		if ( 0 === \strpos( $key, 'meta.' ) ) {
 			$meta_key = \sanitize_key( \substr( $key, 5 ) );
 			if ( '' === $meta_key || ! \sgs_product_field_meta_allowed( $meta_key ) || ! self::variations_carry( $product_id, $manifest, $meta_key ) ) {
@@ -252,7 +338,7 @@ final class Product_Field_Variations {
 	 *
 	 * @param int    $product_id Product ID.
 	 * @param string $key        Field key.
-	 * @return string|null Plain text, not yet escaped.
+	 * @return string|null Plain text, not yet escaped; a description key's value is filtered post HTML.
 	 */
 	public static function selected_value( int $product_id, string $key ): ?string {
 		if ( ! self::varies( $key ) ) {

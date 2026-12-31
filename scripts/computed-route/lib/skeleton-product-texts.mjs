@@ -3,10 +3,12 @@
 // (the state key its id lookup compares with, catalogue.json `source.stateKey`) in the opening state and in each state a tab or
 // other control reveals, and lib/catalogue-texts.mjs::classifyTexts sorts what differs. The rows go into the inventory as
 // `productTexts` for the product-text piece (lib/template-piece-product-text.mjs) and into catalogue.json's `texts` for the site build.
+// A product with options is also read at each of its variations (lib/catalogue-choices.mjs), each product otherwise at its defaults.
 import { setDraftState, snapshotDraftState, restoreDraftState, readDraftState } from './intake-state.mjs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import fs from 'node:fs';
 import { classifyTexts, withTexts } from './catalogue-texts.mjs';
+import { choiceAxes, defaultKeys, variationChoices } from './catalogue-choices.mjs';
 import { catalogueFile, loadCatalogue } from './catalogue-read.mjs';
 import { catalogueProblems } from './intake-catalogue-run.mjs';
 import { mountedComponents } from './skeleton-reveal.mjs';
@@ -25,43 +27,69 @@ export function stateSet( states, component, stateKey ) {
 	return [ { keys: {} }, ...own.map( ( s ) => ( { keys: s.keys } ) ) ].filter( ( s ) => ! seen.has( JSON.stringify( s.keys ) ) && seen.add( JSON.stringify( s.keys ) ) );
 }
 
-// Reads the page at each product in each state. `read` returns the inventory records of the page as it is now. Returns
+// Reads the page at each product, and each of its variations, in each state. `read` returns the inventory records of the page as it is now. Returns
 // { stateKey, component, ids, rows } (rows: lib/catalogue-texts.mjs::classifyTexts), or null when the page holds no component with
 // the key. The page is back in its opening state.
 export async function readProductTexts( { page, stateKey, products, states, read, log = () => {} } ) {
 	const mounted = await page.evaluate( mountedComponents );
-	const component = mounted.find( ( m ) => m.keys.includes( stateKey ) )?.name;
+	const host = mounted.find( ( m ) => m.keys.includes( stateKey ) );
+	const component = host?.name;
 	if ( ! component || products.length < 2 ) {
 		return null;
 	}
 	const ids = products.map( ( p ) => String( p.draftId ) );
-	const current = ( await readDraftState( page, { component, key: stateKey } ) )[ 0 ];
+	const valueOf = async ( key ) => ( await readDraftState( page, { component, key } ) )[ 0 ];
+	const current = await valueOf( stateKey );
+	const axes = products.map( ( p ) => choiceAxes( p, host.keys ) );
+	const opening = {};
+	for ( const axis of axes.flat() ) {
+		axis.key in opening || ( opening[ axis.key ] = await valueOf( axis.key ) );
+	}
 	await snapshotDraftState( page, SLOT );
 	const reads = {};
+	const choices = {};
 	const elements = new Map();
+	const readAt = async ( id, keys ) => {
+		if ( ! await setDraftState( page, { component, keys: { ...keys, [ stateKey ]: asState( id, current ) } } ) ) {
+			throw new Error( `the key ${ stateKey } cannot be set on ${ component }` );
+		}
+		await settleAnimations( page, { floor: 250, cap: 2500 } );
+		const records = ( await read() ).filter( ( r ) => 'string' === typeof r.words && r.words.trim() );
+		records.forEach( ( r ) => elements.has( r.key ) || elements.set( r.key, { parentKey: r.parentKey ?? null, words: r.words } ) );
+		return new Map( records.map( ( r ) => [ `${ r.key }`, r.words ] ) );
+	};
 	try {
 		for ( const st of stateSet( states, component, stateKey ) ) {
 			const perId = [];
-			for ( const id of ids ) {
-				if ( ! await setDraftState( page, { component, keys: { ...st.keys, [ stateKey ]: asState( id, current ) } } ) ) {
-					throw new Error( `the key ${ stateKey } cannot be set on ${ component }` );
-				}
-				await settleAnimations( page, { floor: 250, cap: 2500 } );
-				const records = ( await read() ).filter( ( r ) => 'string' === typeof r.words && r.words.trim() );
-				records.forEach( ( r ) => elements.has( r.key ) || elements.set( r.key, { parentKey: r.parentKey ?? null, words: r.words } ) );
-				perId.push( new Map( records.map( ( r ) => [ `${ r.key }`, r.words ] ) ) );
+			for ( const [ i, id ] of ids.entries() ) {
+				perId.push( await readAt( id, { ...defaultKeys( axes[ i ], opening ), ...st.keys } ) );
 			}
+			const fresh = [];
 			for ( const key of new Set( perId.flatMap( ( m ) => [ ...m.keys() ] ) ) ) {
 				const texts = perId.map( ( m ) => m.get( key ) ?? null );
-				key in reads || ( reads[ key ] = texts );
+				key in reads || ( reads[ key ] = texts, fresh.push( key ) );
+			}
+			// A state that sets an option itself holds its texts at that option, so its variations are not driven.
+			if ( ! fresh.length || Object.keys( st.keys ).some( ( k ) => k in opening ) ) {
+				continue;
+			}
+			for ( const [ i, id ] of ids.entries() ) {
+				const seen = new Map( [ [ JSON.stringify( defaultKeys( axes[ i ], opening ) ), perId[ i ] ] ] );
+				for ( const { sku, keys } of variationChoices( products[ i ], axes[ i ], opening ) ) {
+					const at = JSON.stringify( keys );
+					seen.has( at ) || seen.set( at, await readAt( id, { ...keys, ...st.keys } ) );
+					for ( const key of fresh ) {
+						( ( choices[ key ] ||= {} )[ id ] ||= {} )[ sku ] = seen.get( at ).get( key ) ?? '';
+					}
+				}
 			}
 		}
 	} finally {
 		await restoreDraftState( page, SLOT );
 		await settleAnimations( page, { floor: 120, cap: 2500 } );
 	}
-	const rows = classifyTexts( { ids, reads, products, elements } );
-	log( `product texts: ${ Object.keys( reads ).length } texts read at ${ ids.length } products, ${ rows.filter( ( r ) => 'bound' === r.kind ).length } printed by a catalogue field, ${ rows.filter( ( r ) => 'meta' === r.kind ).length } of their own, ${ rows.filter( ( r ) => 'partial' === r.kind ).length } at some products only` );
+	const rows = classifyTexts( { ids, reads, products, elements, choices } );
+	log( `product texts: ${ Object.keys( reads ).length } texts read at ${ ids.length } products, ${ rows.filter( ( r ) => 'bound' === r.kind ).length } printed by a catalogue field, ${ rows.filter( ( r ) => 'meta' === r.kind ).length } of their own, ${ rows.filter( ( r ) => 'partial' === r.kind ).length } at some products only, ${ rows.filter( ( r ) => r.variations ).length } that change with a choice` );
 	return { stateKey, component, ids, rows };
 }
 

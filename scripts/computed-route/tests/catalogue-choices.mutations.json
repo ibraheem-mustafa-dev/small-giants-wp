@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/catalogue-choices.mjs",
+		"find": "return Number( axis.default ) === opening ? Number( option.value ) : index;",
+		"replace": "return index;",
+		"why": "a key holding the option's own number is driven by its position"
+	},
+	{
+		"file": "lib/catalogue-choices.mjs",
+		"find": "return Number( axis.default ) === opening ? Number( option.value ) : index;",
+		"replace": "return Number( option.value );",
+		"why": "a swatch index is driven by the option's words"
+	},
+	{
+		"file": "lib/catalogue-choices.mjs",
+		"find": "t.describes && ( out[ sku ]._variation_description = text );",
+		"replace": "",
+		"why": "the variation gets no description of its own"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "( ( choices[ key ] ||= {} )[ id ] ||= {} )[ sku ] = seen.get( at ).get( key ) ?? '';",
+		"replace": "",
+		"why": "no text is read at a colour or size"
+	},
+	{
+		"file": "lib/site-build-catalogue-variation-texts.mjs",
+		"find": "( '_variation_description' === key && ! ( at.recorded || [] ).includes( key ) && '' !== ( at.values?.[ key ] ?? '' ) )",
+		"replace": "false",
+		"why": "a description a person wrote is planned over"
+	},
+	{
+		"file": "lib/site-build-catalogue-variation-texts.mjs",
+		"find": "update_post_meta( $vid, $k, sanitize_text_field( (string) $v ) );",
+		"replace": "",
+		"why": "no variation text is written"
+	},
+	{
+		"file": "lib/site-build-catalogue-variation-texts.mjs",
+		"find": "if ( isset( $wrote[ $k ] ) ? hash( 'sha256', $have ) !== $wrote[ $k ] : ( '_variation_description' === $k && '' !== $have ) ) { continue; }",
+		"replace": "",
+		"why": "a person's text on a variation is written over"
+	}
+]
