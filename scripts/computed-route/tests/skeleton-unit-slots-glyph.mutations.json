@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/skeleton-child-slots.mjs",
-		"find": "return marks.find( ( x ) => ! marks.some( ( k ) => k.parentKey === x.key ) ) ?? null;",
-		"replace": "return marks[ 0 ] ?? null;",
+		"find": "marks.find( ( x ) => ! marks.some( ( k ) => k.parentKey === x.key ) )",
+		"replace": "marks[ 0 ]",
 		"why": "the outermost mark is the glyph, not the innermost"
 	},
 	{

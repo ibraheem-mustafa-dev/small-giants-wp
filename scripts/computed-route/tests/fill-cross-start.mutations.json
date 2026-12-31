@@ -25,20 +25,20 @@
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "if ( own.w < line.to - line.from - TOL ) {",
-		"replace": "if ( own.w <= line.to - line.from ) {",
+		"find": "if ( stands.room > TOL ) {",
+		"replace": "if ( stands.room >= 0 ) {",
 		"why": "a stretched sibling counts as narrow and escapes the text-leaf test"
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "Math.abs( offset( own ) ) <= TOL",
-		"replace": "true",
+		"find": "byParent && Math.abs( stands.off ) <= TOL &&",
+		"replace": "byParent &&",
 		"why": "an item the draft centres or ends is started"
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "const offset = ( b ) => ( 'rtl' === s.direction ? line.to - ( b.x + b.w ) : b.x - line.from );",
-		"replace": "const offset = ( b ) => ( b.x - line.from );",
+		"find": "const off = 'rtl' === s.direction ? line.to - ( own.x + own.w ) : own.x - line.from;",
+		"replace": "const off = own.x - line.from;",
 		"why": "a right-to-left line's start is taken as its left"
 	},
 	{
@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "if ( ! own ) {\n\t\t\treturn false;\n\t\t}\n\t\tif ( false === snap.inFlow || own.w <= 0 ) {",
-		"replace": "if ( ! own ) {\n\t\t\tcontinue;\n\t\t}\n\t\tif ( false === snap.inFlow || own.w <= 0 ) {",
+		"find": "if ( ! own ) {\n\t\t\treturn false;\n\t\t}\n\t\tconst stands",
+		"replace": "if ( ! own ) {\n\t\t\tcontinue;\n\t\t}\n\t\tconst stands",
 		"why": "a sibling the draft did not read is passed over"
 	},
 	{
@@ -115,8 +115,8 @@
 	},
 	{
 		"file": "lib/fill-cross-start.mjs",
-		"find": "return kept > 0;\n}\n\n// Whether node `index` had its root's declared height",
-		"replace": "return true;\n}\n\n// Whether node `index` had its root's declared height",
+		"find": "return kept > 0;\n}\n\n// Whether, at width `w`, the draft shows",
+		"replace": "return true;\n}\n\n// Whether, at width `w`, the draft shows",
 		"why": "a column keeping no child narrow is started"
 	},
 	{
