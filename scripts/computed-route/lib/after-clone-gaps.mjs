@@ -66,6 +66,9 @@ export const gapLines = ( g ) => Object.entries( SAID ).flatMap( ( [ kind, [ sta
 	return { surface, state, width: null, widths, why: `${ why }: ${ text }` };
 } ) );
 
+// How many boxes were given their room by something else (`stretched`), each counted once a page.
+export const stretchedSaid = ( stretched ) => `${ new Set( stretched.map( ( s ) => JSON.stringify( [ s.surface, s.name, s.end, s.by ] ) ) ).size } boxes have other room in them only because something beside or in them is taller or shorter, so they are no faults of their own (stretched)`;
+
 // What one agreed entry took out, by page: things with the kinds of difference and the widths.
 export function noteAgreed( pages, r ) {
 	into( pages, r.surface, `"${ cut( r.name || r.part || r.kind || 'a thing with no words', 40 ) }" (${ r.what })`, r.width );

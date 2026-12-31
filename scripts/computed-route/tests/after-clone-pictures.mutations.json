@@ -30,5 +30,9 @@
 	{"file": "lib/after-clone-browsers.mjs", "find": "if ( set.gone( browser ) ) {", "replace": "if ( got.error ) {", "why": "work that fails by itself is done twice", "test": "work that fails in a browser"},
 	{"file": "lib/after-clone-looks.mjs", "find": "size[ 1 ] > H - 1.01", "replace": "size[ 1 ] > H - 1", "why": "a picture whose own height was rounded down is a pixel short of its element"},
 	{"file": "lib/after-clone-looks.mjs", "find": "size[ 1 ] > H - 1.01", "replace": "size[ 1 ] > H - 8", "why": "a picture a good deal flatter than its element fills it"},
-	{"file": "lib/after-clone-act.mjs", "find": "await both( ( s ) => quiet( pages[ s ].page, 250 ) );\n\t\tconst on = await both( ( s ) => spot(", "replace": "await both( ( s ) => quiet( pages[ s ].page, 60 ) );\n\t\tconst on = await both( ( s ) => spot(", "why": "a menu a script opens a little after the keyboard reaches its link is read before it is there, or half faded in"}
+	{"file": "lib/after-clone-act.mjs", "find": "await both( ( s ) => quiet( pages[ s ].page, 250 ) );\n\t\tconst on = await both( ( s ) => spot(", "replace": "await both( ( s ) => quiet( pages[ s ].page, 60 ) );\n\t\tconst on = await both( ( s ) => spot(", "why": "a menu a script opens a little after the keyboard reaches its link is read before it is there, or half faded in"},
+	{"file": "lib/after-clone-read.mjs", "find": "while ( ran.some( ends ) && performance.now() < till ) {", "replace": "while ( false ) {", "why": "a part is read before the movement it opens with has ended"},
+	{"file": "lib/after-clone-read.mjs", "find": "same < 2 && performance.now() < end;", "replace": "false;", "why": "a part a script moves is read on its way"},
+	{"file": "lib/after-clone-read.mjs", "find": "const carried = document.getAnimations().some( loops );", "replace": "const carried = false;", "why": "a part carried by an endless movement is waited for to the limit"},
+	{"file": "lib/after-clone-act.mjs", "find": "\t\tawait both( ( s ) => still( pages[ s ].page ) );\n", "replace": "", "why": "a panel is read before its heading is squeezed by what arrives in it"}
 ]

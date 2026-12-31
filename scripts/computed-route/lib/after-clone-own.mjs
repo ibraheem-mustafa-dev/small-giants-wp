@@ -1198,7 +1198,9 @@ export function ownFaults( draft, clone, leave = null ) {
 		const top = r.n.pair[ 0 ];
 		const starts = ( m ) => [ 'd', 'c' ].every( ( s ) => near( m.n[ s ].y, r.n[ s ].y, 1 ) && holds( r.n[ s ], m.n[ s ] ) );
 		const said1 = ( o ) => ( o.of === top && 'height' === o.what ) || ( 'space above' === o.what && ( o.of === r.last[ 0 ] || ( holds( top, o.of ) && near( o.of.y - o.draft, top.y, 2 ) ) ) );
-		if ( r.by || headroom.some( ( m ) => same( off( m.room ) ) && starts( m ) ) || rows.some( ( o ) => said1( o ) && same( o.clone - o.draft ) ) ) {
+		// Or for the same change but for what one side alone draws over that thing, which is listed itself.
+		const besideLost = ( o ) => 'height' !== o.what && r.last.some( ( i, s ) => ! pairs.some( ( p ) => p[ s ] === i ) && near( [ o.clone, o.draft ][ s ], r.room[ 1 - s ], 1 ) );
+		if ( r.by || headroom.some( ( m ) => same( off( m.room ) ) && starts( m ) ) || rows.some( ( o ) => said1( o ) && ( same( o.clone - o.draft ) || besideLost( o ) ) ) ) {
 			knockOn++;
 			continue;
 		}

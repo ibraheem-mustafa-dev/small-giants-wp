@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { choiceOf, measuresOf, ownFaults } from '../lib/after-clone-own.mjs';
 import { changed, shares } from '../lib/after-clone-act.mjs';
+import { gapLines, gaps, noteGaps, stretchedSaid } from '../lib/after-clone-gaps.mjs';
 import { actedFaults, agreed, drifts, noteGrowth, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
 import { gotWorse, worsened } from '../lib/after-clone-worse.mjs';
 import { joinWalk } from '../lib/after-clone-walk.mjs';
@@ -1308,7 +1309,7 @@ test( 'a part read as its whole page on one side and by itself on the other is n
 
 test( 'a box of another height with nothing in it that says why says it itself; not where what it grew by lies under a band both sides show', () => {
 	const bar = ( y, h, ...more ) => page1( boxed( 'Bar', 0, y, 1400, h, { ground: 'red' } ), at( text( 'Shop', 64 ), 490, 39 ), ...more );
-	assert.deepEqual( kinds( bar( 32, 85 ), bar( 0, 117 ) ), [ 'height Bar 85 > 117' ] );
+	assert.deepEqual( kinds( bar( 32, 85 ), bar( 0, 117 ) ), [ 'space above what is in it Bar 32 > 64' ] );
 	const band = ( ground ) => ( { ...text( 'Free delivery', 8 ), h: 15, ground } );
 	assert.deepEqual( kinds( bar( 32, 85, band( 'gold' ) ), bar( 0, 117, band( 'gold' ) ) ), [] );
 	assert.ok( kinds( bar( 32, 85, band( 'red' ) ), bar( 0, 117, band( 'red' ) ) ).includes( 'height Bar 85 > 117' ) );
@@ -1643,7 +1644,7 @@ const topSaid = ( r ) => r.rows.filter( ( v ) => /^space above/.test( v.what ) )
 
 test( 'room at the top of a box is said where its topmost thing is on one side only, and once: two real readings', () => {
 	const door = reading( 'account-door.1023' );
-	assert.deepEqual( topSaid( door ), [ [ 'space above what is in it', 23.6, 32 ] ], 'a heading in the draft, two tabs on the clone' );
+	assert.deepEqual( topSaid( door ).filter( ( [ w ] ) => 'space above what is in it' === w ), [ [ 'space above what is in it', 23.6, 32 ] ], 'a heading in the draft, two tabs on the clone' );
 	assert.deepEqual( footSaid( door ).map( ( [ , ...v ] ) => v ), [ [ 24, 34 ] ], 'and the room under it beside that' );
 	assert.deepEqual( topSaid( reading( 'back-bar.768' ) ), [ [ 'space above what is in it', 17, 9 ] ] );
 } );
@@ -1655,9 +1656,108 @@ test( 'room at the top of a box: more or less of it, and nothing said twice or f
 	const said = ( d, c ) => topSaid( ownFaults( d, c ) );
 	// The badge is 8 from the top; without it the words stand 40 from the top, or 20.
 	assert.deepEqual( said( card( 120, ...words( 140, 'Popular!' ) ), card( 120, ...words( 140 ) ) ), [], 'the words stand where they did: only the badge went' );
-	assert.deepEqual( said( card( 120, ...words( 140, 'Popular!' ) ), card( 130, ...words( 150 ) ) ).map( ( [ , ...v ] ) => v ), [ [ 8, 50 ] ], 'the words went down with the box: its room is measured' );
+	assert.deepEqual( said( card( 120, ...words( 140, 'Popular!' ) ), card( 130, ...words( 150 ) ) ), [ [ 'space above', 40, 50 ] ], 'the words went down with the box: the space above them says it, and the badge is listed itself' );
 	assert.deepEqual( said( card( 110, ...words( 120 ) ), card( 130, ...words( 140 ) ) ), [ [ 'space above', 20, 40 ] ], 'where the space above the words says it, that row stands alone' );
-	assert.deepEqual( said( card( 80, ...words( 120 ) ), card( 100, ...words( 130 ) ) ), [], 'things in the middle of a taller box: its height says it' );
+	assert.deepEqual( said( card( 100, ...words( 120 ) ), card( 120, ...words( 130 ) ) ), [], 'things in the middle of a taller box: its height says it' );
 	const onFoot = ( h, ...l ) => card( h, ...l );
 	assert.deepEqual( said( onFoot( 200, at( 'Family plan', 220 ), at( 'Sent every month', 260 ) ), onFoot( 200, at( 'Family plan', 200 ), at( 'Sent every month', 220, 60 ) ) ).filter( ( [ w ] ) => 'space above what is in it' === w ), [], 'what stands on the foot of a box of one height leaves the rest over it' );
+} );
+
+const FIXTURES = path.join( HERE, 'fixtures', 'after-clone' );
+const savedPage = ( name ) => readView( path.join( FIXTURES, `${ name }.json.gz` ) );
+const boxCalled = ( view, name ) => ownFaults( view.draft, view.clone ).pairs.filter( ( [ d ] ) => 'box' === d.kind && d.name.startsWith( name ) ).sort( ( a, b ) => b[ 0 ].w * b[ 0 ].h - a[ 0 ].w * a[ 0 ].h )[ 0 ];
+
+test( 'the room in a box with something that scrolls in it is measured to what shows of it: three real readings', () => {
+	for ( const [ name, box, ...room ] of [ [ 'reviews-row.1280', 'Google Reviews', 29, 46 ], [ 'filter-list.1440', 'Material', 19.8, 36.8 ], [ 'filter-pills.375', 'fresh from', 30, 47 ] ] ) {
+		const view = savedPage( name );
+		const said = () => footSaid( ownFaults( view.draft, view.clone ) ).filter( ( [ n ] ) => n.startsWith( box ) ).map( ( [ , ...v ] ) => v );
+		const [ , clone ] = boxCalled( view, box );
+		assert.deepEqual( said(), [], `${ name } as it was read` );
+		clone.h += 17;
+		assert.deepEqual( said(), [ room ], `${ name } with 17 more under what is in it` );
+	}
+} );
+
+// Every box both sides draw in full, with the answers it has.
+const answersOf = ( view ) => {
+	const f = ownFaults( view.draft, view.clone );
+	return { f, boxes: f.pairs.filter( ( p ) => 'box' === p[ 0 ].kind && 'box' === p[ 1 ].kind && ! p.some( ( i ) => i.roughly || 'all' === i.cut ) ).map( ( pair ) => ( { pair, said: f.rooms.filter( ( r ) => r.n.pair[ 0 ] === pair[ 0 ] ) } ) ) };
+};
+const handList = ( f, view = {} ) => {
+	const g = gaps();
+	noteGaps( g, { surface: 'shop', width: 1440 }, view, f );
+	return gapLines( g ).filter( ( l ) => 'the room in a box' === l.state ).map( ( l ) => l.why ).join( ' ' );
+};
+
+test( 'every box compared ends measured, stretched or named at its foot and at its top, whatever is in it', () => {
+	let [ boxes, named ] = [ 0, 0 ];
+	for ( const file of fs.readdirSync( FIXTURES ).filter( ( n ) => n.endsWith( '.json.gz' ) ) ) {
+		const view = readView( path.join( FIXTURES, file ) );
+		if ( ! view?.draft?.items || ! view.clone?.items ) {
+			continue;
+		}
+		const all = answersOf( view );
+		const list = handList( all.f );
+		for ( const { pair, said } of all.boxes ) {
+			boxes++;
+			assert.deepEqual( said.map( ( r ) => r.end ).sort(), [ 'foot', 'top' ], `${ file }: "${ pair[ 0 ].name }" at ${ pair[ 0 ].y }` );
+			for ( const r of said ) {
+				assert.ok( [ 'same', 'own', 'stretched', 'unknown' ].includes( r.is ), `${ file }: "${ pair[ 0 ].name }" ends as ${ r.is }` );
+				if ( 'unknown' === r.is ) {
+					named++;
+					const u = all.f.unmeasured.find( ( o ) => o.i === pair[ 1 ] && o.end === r.end );
+					assert.ok( r.why && u && list.includes( `at its ${ r.end } (${ r.why })` ), `${ file }: "${ pair[ 0 ].name }" is on the hand list` );
+				}
+			}
+		}
+	}
+	assert.ok( boxes > 100 && named > 0, `${ boxes } boxes, ${ named } named` );
+} );
+
+test( 'a box the check cannot measure is named on the hand list with its two heights, the page moving or a bar over it', () => {
+	const card = ( h, ...over ) => page1( text( 'Our plans', 10 ), boxed( 'Plan', 0, 100, 300, h ), text( 'Family plan', 120 ), text( 'Sent every month', 200 ), ...over );
+	const bar = ( h ) => [ boxed( 'Offer', 0, 190, 300, h, { ground: 'white' } ), text( 'Ends soon', 230 ) ];
+	const f = ownFaults( card( 130, ...bar( 60 ) ), card( 160, ...bar( 90 ) ) );
+	assert.match( handList( f ), /"Plan" at its foot \(something else lies over its edge\) height 130 > 160/ );
+	const moving = ( h ) => { const p = card( h ); p.items[ 1 ].moving = true; return p; };
+	assert.match( handList( ownFaults( moving( 130 ), moving( 160 ) ) ), /"Plan" at its foot \(it was moving\) height 130 > 160/ );
+	// Pressed, the page is judged only for what is fixed over it: such a box is still named.
+	const held = ( h ) => { const p = card( h, ...bar( h - 70 ) ); p.items.forEach( ( i ) => { i.held = true; } ); return p; };
+	assert.match( handList( viewFaults( { state: 'rest', held: true, draft: held( 130 ), clone: held( 160 ) } ), { held: true } ), /"Plan" at its foot/ );
+	assert.equal( handList( ownFaults( card( 130 ), card( 160 ) ) ), '', 'one that is measured is not' );
+} );
+
+test( 'a mark whose place is only estimated is what gives a box its height where it stands as near the foot as the other side\'s last thing', () => {
+	const quotes = ( h, last, dots ) => page1( text( 'Our plans', 10 ), boxed( 'What people say', 0, 100, 600, h ), text( 'Lovely', 120 ), { ...text( last, 160 ) }, ...( dots ? [ { ...boxed( '', 280, dots, 40, 10 ), roughly: true } ] : [] ) );
+	const f = ownFaults( quotes( 110, 'Read more' ), quotes( 160, 'Read more', 220 ) );
+	assert.deepEqual( footSaid( f ), [] );
+	assert.deepEqual( f.stretched.filter( ( s ) => 'foot' === s.end ).map( ( s ) => [ s.name, s.draft, s.clone, s.by ] ), [ [ 'What people say', 30, 80, 'box' ] ] );
+	assert.deepEqual( footSaid( ownFaults( quotes( 110, 'Read more' ), quotes( 160, 'Read more', 190 ) ) ).map( ( [ , ...v ] ) => v ), [ [ 30, 80 ] ], 'dots further up do not account for it' );
+} );
+
+test( 'under a band one side alone has, the last thing in a box is in its middle only by chance: its room is said', () => {
+	const bar = ( y, h, ...band ) => page1( ...band, boxed( 'Shop bar', 0, y, 1400, h ), { ...text( 'Bag', y + h - 55 ), x: 1300, h: 40, lead: 40, w: 40 } );
+	const offer = { ...text( 'Free delivery', 12 ), h: 16, lead: 16 };
+	assert.deepEqual( footSaid( ownFaults( bar( 40, 70 ), ( ( p ) => { p.items.find( ( i ) => 'box' === i.kind ).h += 40; return p; } )( bar( 0, 110, offer ) ) ) ).map( ( [ , ...v ] ) => v ), [ [ 15, 55 ] ] );
+} );
+
+test( 'words that run past the edge of a round shape are not in it, so a person looks', () => {
+	const shape = ( y, corners, h = 240 ) => page1( text( 'Top', 0 ), boxed( '', 100, 100, 240, h, { ground: 'white', corners } ), { ...text( 'Trade partners', y ), x: 90, w: 290 }, { ...text( 'Trade', y - 40 ), x: 180, w: 60 } );
+	const round = '120 120 120 120';
+	assert.ok( ! topSaid( ownFaults( shape( 210, round ), shape( 202, round ) ) ).some( ( [ w ] ) => 'space above what is in it' === w ) );
+	assert.match( handList( ownFaults( shape( 210, round ), shape( 202, round ) ) ), /at its top \(it is a round shape and the words on it run past its edge\)/ );
+} );
+
+test( 'a button that lifts when it is pressed is not more room under the row it stands alone in', () => {
+	const pill = ( name, x, y, o = {} ) => [ boxed( name, x, y, 100, 44, { ground: 'white', ...o } ), { ...text( name, y + 12 ), x: x + 20, w: 60, ...o } ];
+	const top = ( h, ...pills ) => page1( text( 'Top', 0 ), boxed( 'The shop', 0, 90, 375, h ), text( 'The shop', 110 ), ...pills.flat() );
+	const wrapped = ( h ) => top( h, pill( 'All', 20, 146 ), pill( 'Gifts', 20, 194 ) );
+	assert.deepEqual( footSaid( ownFaults( top( 130, pill( 'All', 20, 146 ), pill( 'Gifts', 130, 144 ) ), wrapped( 180 ) ) ), [] );
+	assert.deepEqual( footSaid( ownFaults( top( 130, pill( 'All', 20, 146 ), pill( 'Gifts', 130, 144 ) ), wrapped( 190 ) ) ).map( ( [ , ...v ] ) => v ), [ [ 30, 42 ] ], 'more room is' );
+} );
+
+test( 'the summary says how many boxes only follow something else, each once a page', () => {
+	const s = ( surface, name, width ) => ( { surface, name, width, end: 'foot', draft: 20, clone: 40, by: 'Plan' } );
+	assert.match( stretchedSaid( [ s( 'home', 'A', 375 ), s( 'home', 'A', 767 ), s( 'shop', 'A', 375 ), s( 'home', 'B', 375 ) ] ), /^3 boxes .*\(stretched\)$/ );
+	assert.match( fs.readFileSync( path.join( HERE, '..', 'after-clone.mjs' ), 'utf8' ), /log\( stretchedSaid\( result\.stretched \) \)/ );
 } );

@@ -94,6 +94,13 @@ function overLast( box, items ) {
 	return null;
 }
 
+// A round shape laid behind the page holds none of the words on it, which run past its edge.
+const isRound = ( box ) => Math.abs( box.w - box.h ) <= 1 && String( box.corners ?? '' ).split( ' ' ).every( ( v ) => Number( v ) >= box.w / 2 - 1 );
+function behind( box, items ) {
+	const from = ( x, y ) => Math.hypot( x - box.x - box.w / 2, y - box.y - box.h / 2 ) - box.w / 2;
+	return items.some( ( i ) => 'words' === i.kind && 'all' !== i.cut && ! i.held === ! box.held && over( i, box, 'x', 'w' ) > 4 && over( i, box, 'y', 'h' ) > 4 && [ i.x, i.x + i.w ].some( ( x ) => [ i.y, foot( i ) ].some( ( y ) => from( x, y ) > 4 ) ) );
+}
+
 // Every one of the boxes (`n.pair`) with its answer at one end, `is`:
 //   'same'       its room there does not differ, or only as its size says already;
 //   'own'        it differs, and is the box's own: room: [ draft, clone ], last: what it is measured to;
@@ -152,6 +159,16 @@ export function roomsAt( end, boxes, draft, clone, pairs = [] ) {
 			answer( n, 'unknown', { why: `what stands at its ${ end } on one side stands outside it on the other` } );
 			continue;
 		}
+		// What is measured to on one side is as near the edge on the other, in the last row or scrolled out of sight there, beside things of its size that
+		// reach a little further: a pressed button that lifts, alone in a row that wraps here.
+		const asNear = ( r, s ) => {
+			const [ m, box, there ] = [ mates[ s ].get( real( r.last ) ), n.pair[ 1 - s ], rooms[ 1 - s ].last ];
+			return m && ( ( m.rolls && m.away ) || ( kept( [ m.h, there.h ] ) && over( m, there, 'y', 'h' ) > m.h / 2 ) ) && kept( [ r.letters, atFoot ? foot( box ) - foot( m ) : m.y - box.y ] );
+		};
+		if ( rooms.some( asNear ) ) {
+			answer( n, 'same' );
+			continue;
+		}
 		// A ground drawn round one line of words and no more is no box to have room in.
 		if ( rooms.some( ( r, s ) => 'words' === r.last.kind && r.last.h > n.pair[ s ].h * 0.9 ) ) {
 			answer( n, 'same' );
@@ -161,7 +178,10 @@ export function roomsAt( end, boxes, draft, clone, pairs = [] ) {
 		const others = [ d, c ].map( ( box, s ) => roomOf( box, [ draft, clone ][ s ].items, atFoot ? 'top' : 'foot', through ) );
 		const readable = others.every( ( r ) => r && ! r.none );
 		const middle = ( other ) => [ 0, 1 ].every( ( s ) => Math.abs( other( s ) - rooms[ s ].letters ) <= 2 );
-		if ( ( readable && middle( ( s ) => others[ s ].letters ) ) || middle( ( s ) => ( atFoot ? rooms[ s ].last.y - n.pair[ s ].y : foot( n.pair[ s ] ) - foot( rooms[ s ].last ) ) ) ) {
+		// Under a band one side alone has over it in a box in full view, the last thing is in the middle only by chance.
+		const inBoth = ( i, s ) => { const m = mates[ s ].get( real( i ) ); return m && holds( n.pair[ 1 - s ], m ); };
+		const alone = ! atFoot || rooms.every( ( r, s ) => ( n.pair[ s ].cut && '0 0 0 0' !== n.pair[ s ].cut ) || ! inside( n.pair[ s ], [ draft, clone ][ s ].items )?.some( ( i ) => foot( i ) <= r.last.y && ! inBoth( i, s ) ) );
+		if ( ( readable && middle( ( s ) => others[ s ].letters ) ) || ( alone && middle( ( s ) => ( atFoot ? rooms[ s ].last.y - n.pair[ s ].y : foot( n.pair[ s ] ) - foot( rooms[ s ].last ) ) ) ) ) {
 			answer( n, 'same' );
 			continue;
 		}
@@ -207,6 +227,10 @@ export function roomsAt( end, boxes, draft, clone, pairs = [] ) {
 			return null === own || null === its ? 0 : own - its;
 		};
 		const heldOver = atFoot && then && ! apart ? spareOver( 1 - more, then ) : 0;
+		if ( n.pair.every( isRound ) && n.pair.some( ( box, s ) => behind( box, views[ s ] ) ) ) {
+			answer( n, 'unknown', { why: 'it is a round shape and the words on it run past its edge' } );
+			continue;
+		}
 		const by = apart || ( heldOver > 1 && Math.abs( heldOver - spareOver( more, taller ) - Math.abs( off( letters ) ) ) <= 1 ) ? null : taller;
 		answer( n, by ? 'stretched' : 'own', { room: lines, last: rooms.map( ( r ) => real( r.last ) ), ...( by ? { by, side: [ 'draft', 'clone' ][ more ] } : {} ) } );
 	}
