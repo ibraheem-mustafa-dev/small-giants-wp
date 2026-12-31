@@ -10,14 +10,14 @@
  * switched at and lets the fit back in only when the window is taller than that or another step becomes visible. The two-column layout is the only
  * one that fits, so a stacked flow (narrower than the showcase container breakpoint) is never guarded.
  *
- * While the fit holds, it also keeps the visible step's option pictures one height (`levelPictures`).
+ * While the fit holds, it also gives the visible step's option pictures one height (`levelPictures`).
  *
  * @package
  */
 
 export const FIT_CLASS = 'sgs-choice-flow--fit-screen';
 export const GUARD_CLASS = 'sgs-choice-flow--fit-guarded';
-/** Custom property capping every option picture of the visible step at one height. */
+/** Custom property holding the one height of the visible step's option pictures. */
 export const PICTURE_PROPERTY = '--sgs-choice-flow-fit-picture';
 
 const OPTION_BUTTON = '.sgs-choice-flow-question__option-button';
@@ -98,9 +98,10 @@ export function isStepSqueezed( flowRoot ) {
 }
 
 /**
- * Cap the visible step's option pictures at the shortest of them. Shrinking takes its height from each card's
- * picture, so a card with more text would otherwise show a shorter picture than its neighbours and put its title
- * higher. Call it on the uncapped layout; equal pictures are left uncapped.
+ * Give the visible step's option pictures one height. Shrinking takes its height from each card's picture, so a card
+ * with more text would otherwise show a shorter picture than its neighbours and put its title higher. The one height
+ * is the room left once each row has its tallest text, shared between the rows: the mean of each row's shortest
+ * picture, so the rows still fill the same room. Call it on the uncapped layout; equal pictures are left uncapped.
  *
  * @param {Element} flowRoot The flow root.
  */
@@ -109,16 +110,24 @@ export function levelPictures( flowRoot ) {
 	if ( ! step ) {
 		return;
 	}
-	const heights = Array.from( step.querySelectorAll( OPTION_MEDIA ) )
-		.map( ( media ) => media.getBoundingClientRect().height )
-		.filter( ( height ) => height > 0 );
-	if ( ! heights.length ) {
+	const boxes = Array.from( step.querySelectorAll( OPTION_MEDIA ) )
+		.map( ( media ) => media.getBoundingClientRect() )
+		.filter( ( box ) => box.height > 0 );
+	const heights = boxes.map( ( box ) => box.height );
+	if ( Math.max( ...heights ) - Math.min( ...heights ) <= TOLERANCE ) {
 		return;
 	}
-	const shortest = Math.min( ...heights );
-	if ( Math.max( ...heights ) - shortest > TOLERANCE ) {
-		flowRoot.style.setProperty( PICTURE_PROPERTY, `${ shortest }px` );
-	}
+	const rows = new Map();
+	boxes.forEach( ( { top, height } ) => {
+		const row = Math.round( top );
+		rows.set( row, Math.min( rows.get( row ) ?? height, height ) );
+	} );
+	const shared =
+		Array.from( rows.values() ).reduce(
+			( sum, height ) => sum + height,
+			0
+		) / rows.size;
+	flowRoot.style.setProperty( PICTURE_PROPERTY, `${ shared }px` );
 }
 
 /**
