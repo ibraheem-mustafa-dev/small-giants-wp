@@ -1,8 +1,8 @@
 [
 	{
 		"file": "lib/part-look-run.mjs",
-		"find": "waitUntil: 'domcontentloaded', timeout: 60000",
-		"replace": "waitUntil: 'load', timeout: 60000",
+		"find": "page.goto( url, { waitUntil: 'domcontentloaded', timeout: 60000",
+		"replace": "page.goto( url, { waitUntil: 'load', timeout: 60000",
 		"why": "the read waits for the load event again: a hanging other-host request stalls it"
 	},
 	{
