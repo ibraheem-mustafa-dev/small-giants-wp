@@ -220,5 +220,22 @@
     },
     "reason": "Bean: \"The colour is correct, we banned that weird light grey from being cloned because it's awful to read.\" \"I just hate those muted text colours because they make it so hard to read the text\". Chosen: a one-off for this site; the two tones the draft's token file labels as its pale reading text are not copied and that text takes the main text colour. The disabled and faint tones stay as the draft has them.",
     "decided": "2026-12-30 Bean's ruling"
+  },
+  {
+    "id": "B-14",
+    "scope": "Header bag, basket and checkout: the picture tile of an item whose product has no photo",
+    "node": "*",
+    "surfaces": [
+      "header",
+      "cart",
+      "checkout"
+    ],
+    "state": "*",
+    "property": "stand-in picture",
+    "expected": {
+      "rule": "real-data"
+    },
+    "reason": "The draft writes the brand name where a product has no photo; the bag and checkout keep the stand-in picture until real photos replace it.",
+    "decided": "2026-12-30 Bean's ruling (EC-BUY-21)"
   }
 ]
