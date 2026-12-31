@@ -100,7 +100,7 @@ export function controlsOf( rootSelector ) {
 // default action prevented, so a link never navigates), and records what it did: [ { label, deltas: [ { component, key, before,
 // after } ], added: [ signature ], removed } ]. The logic state and the address are put back after every click.
 export async function probeToggles( { rootSelector, max, choices = false } ) {
-	const root = document.querySelector( rootSelector );
+	let root = document.querySelector( rootSelector );
 	if ( ! root ) {
 		return { error: `no element matches ${ rootSelector }` };
 	}
@@ -161,7 +161,14 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 	const out = [];
 	const hash = location.hash;
 	const n = Math.min( list().length, max );
+	// A click that takes the root out of the page (a modal's close button) leaves a redrawn root once the state is put back, without
+	// the mark the selector names: it is found again by its template and component, so the controls after it are still clicked.
+	const own = root.dataset.dcTpl;
+	const hostOf = ( e ) => e.closest( '.sc-host' )?.dataset.scName;
+	const name = hostOf( root );
+	const again = () => document.querySelector( rootSelector ) || [ ...document.querySelectorAll( `[data-dc-tpl="${ own }"]` ) ].find( ( e ) => hostOf( e ) === name );
 	for ( let i = 0; i < n; i++ ) {
+		root = root.isConnected ? root : again() || root;
 		const el = list()[ i ];
 		if ( ! el ) {
 			break;

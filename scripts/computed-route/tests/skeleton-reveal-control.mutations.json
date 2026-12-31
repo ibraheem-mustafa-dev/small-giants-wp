@@ -1,4 +1,5 @@
 [
 	{ "file": "lib/skeleton-reveal.mjs", "find": "if ( shown.length ) {", "replace": "if ( false ) {", "why": "the state that shows the unread button is not kept" },
-	{ "file": "lib/skeleton-reveal.mjs", "find": "if ( ! t.removed || t.swap || ! unread.length || ! goesBack", "replace": "if ( ! t.removed || t.swap || ! unread.length || goesBack", "why": "the step back is passed over" }
+	{ "file": "lib/skeleton-reveal.mjs", "find": "if ( ! t.removed || t.swap || ! unread.length || ! goesBack", "replace": "if ( ! t.removed || t.swap || ! unread.length || goesBack", "why": "the step back is passed over" },
+	{ "file": "lib/skeleton-reveal.mjs", "find": "root = root.isConnected ? root : again() || root;", "replace": "", "why": "a closed root is never found again" }
 ]
