@@ -84,7 +84,7 @@ export const declaredArrowRow = ( block ) => declared( block )?.arrows ?? null;
 export const declaredDotsRow = ( block ) => declared( block )?.dots ?? null;
 
 // A target's slot names the part when its last step is that part's class element (an arrow's `:nth-of-type` position is allowed).
-const atPart = ( slot, block, part ) => String( slot ?? '' ).split( ' > ' ).pop().replace( /:nth-of-type\(\d+\)$/, '' ) === `.sgs-${ block.replace( /^sgs\//, '' ) }__${ part }`;
+export const atPart = ( slot, block, part ) => String( slot ?? '' ).split( ' > ' ).pop().replace( /:nth-of-type\(\d+\)$/, '' ) === `.sgs-${ block.replace( /^sgs\//, '' ) }__${ part }`;
 
 const drawn = ( s ) => !! s && ! s.missing && Number( s.rect?.w ) > 0 && Number( s.rect?.h ) > 0;
 

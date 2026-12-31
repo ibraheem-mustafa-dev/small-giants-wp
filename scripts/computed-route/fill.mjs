@@ -91,6 +91,7 @@ import { megaAlignWrites } from './lib/fill-mega-align.mjs';
 import { HOST_FILE, hostSurfaceKey, savedHostPaint, hostPaintFor } from './lib/fill-host-paint.mjs';
 import { burgerTriggerWrites } from './lib/fill-burger-trigger.mjs';
 import { arrowIconWrites, sliderArrowRowWrites } from './lib/fill-slider-arrow-row.mjs';
+import { sliderStepWrites } from './lib/fill-slider-step.mjs';
 import { caretStrokeWrites } from './lib/fill-caret-stroke.mjs';
 import { scrollbarPatch, mergePatch } from './lib/fill-scrollbar.mjs';
 import { pageClipPatch } from './lib/fill-page-clip.mjs';
@@ -815,6 +816,9 @@ export async function fillSurface( o ) {
 		} } );
 		result.writes.push( ...arrowRow.writes );
 		result.notes.push( ...arrowRow.notes );
+		// A slider moves on by the cards the draft's own arrow press does, per device (lib/fill-slider-step.mjs).
+		const sliderStep = await sliderStepWrites( { cache: readCache, nodes, flat, refOf, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } );
+		result.writes.push( ...sliderStep.writes );
 		const arrowIcons = arrowIconWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => {
 			const row = db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a );
 			try {
