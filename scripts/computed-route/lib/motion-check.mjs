@@ -20,21 +20,28 @@ export const borrowTolerance = ( ms ) => Math.max( 2 * FRAME_MS, 0.05 * ms );
 
 // The lines where a measured entrance disagrees with the timing of the record matched to it by pose (an empty list when it
 // agrees): the duration always, the delay when the record states a number and the measured delay is exact (a held jump or
-// a load entrance; a scroll entrance's measured delay is only an upper bound). Where the render read the times off the
-// element's own Animation object (lib/fill-entrance.mjs: `playDuration`, `playDelay`), those are compared, not the frames,
-// which run late on a busy machine. A time only the frames give (a script stepping the style, a CSS transition) is as exact
-// as the two frames it was read between (`frameGapMs`), so it may sit that far out where they came further apart than usual.
+// a load entrance; a scroll entrance's measured delay is only an upper bound). The entrance already carries the time the
+// browser states where it states one (lib/fill-entrance.mjs::shapeEntrance). A time only the frames give (a script stepping
+// the style, a CSS transition) is as exact as the two frames it was read between (`frameGapMs`): further out than that is
+// another animation, and where the frames came more than one written step apart, a time inside that span cannot be told
+// from the record's, so it says so instead of agreeing.
 export function timingDisagreements( record, measured ) {
 	const out = [];
-	const got = measured.playDuration ?? measured.durationRawMs ?? measured.durationMs;
-	const allowed = ( stated, ms ) => Math.max( borrowTolerance( ms ), null == stated ? measured.frameGapMs ?? 0 : 0 );
-	if ( 'number' === typeof record.duration_ms && Number.isFinite( got ) && Math.abs( got - record.duration_ms ) > allowed( measured.playDuration, record.duration_ms ) ) {
-		out.push( `the render plays it for ${ got }ms, the record says ${ record.duration_ms }ms` );
-	}
-	const exact = true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] );
-	const delay = measured.playDelay ?? measured.delayRawMs ?? measured.delayMs;
-	if ( exact && 'number' === typeof record.delay_ms && Number.isFinite( delay ) && Math.abs( delay - record.delay_ms ) > allowed( measured.playDelay, record.delay_ms ) ) {
-		out.push( `the render starts it after ${ delay }ms, the record says ${ record.delay_ms }ms` );
+	const judge = ( what, got, stated, want ) => {
+		if ( 'number' !== typeof want || ! Number.isFinite( got ) ) {
+			return;
+		}
+		const gap = null === ( stated ?? null ) ? measured.frameGapMs ?? 0 : 0;
+		const allowed = borrowTolerance( want );
+		if ( Math.abs( got - want ) > Math.max( allowed, gap ) ) {
+			out.push( `the render ${ what } ${ got }ms, the record says ${ want }ms` );
+		} else if ( gap > Math.max( allowed, STEP_MS ) ) {
+			out.push( `the render ${ what } ${ got }ms read between frames ${ gap }ms apart, too far apart to tell whether that is the record's ${ want }ms` );
+		}
+	};
+	judge( 'plays it for', measured.durationRawMs ?? measured.durationMs, measured.playDuration, record.duration_ms );
+	if ( true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] ) ) {
+		judge( 'starts it after', measured.delayRawMs ?? measured.delayMs, measured.playDelay, record.delay_ms );
 	}
 	return out;
 }

@@ -63,9 +63,9 @@ export async function sampleWidths( { jobs, ...opts } ) {
 // Entrances and loops from the same page loads: { entrances (as sampleWidths), loops: { '<job id>': { 375, 768, 1440:
 // { loops, box, marquee, smil, words } } } }, a job and width present in `loops` only when the element runs an endless
 // animation, is a <marquee> or holds SVG animation elements there. `opened` is the opener's verdict at each width where
-// the state was set ({ [width]: { ok, reason, ... } }); a width whose verdict is not ok sampled nothing. An entrance whose
-// measured time disagrees with the draft's own number is sampled again on a page opened afresh (settledTimes); `unsettled` names
-// each time that still disagreed.
+// the state was set ({ [width]: { ok, reason, ... } }); a width whose verdict is not ok sampled nothing. An entrance only
+// the frames can time, read between frames too far apart (tooCoarse), is sampled again on a page opened afresh and the
+// finer reading kept; `unsettled` names each one that stayed too coarse.
 export async function sampleMotion( { jobs, ...opts } ) {
 	const unsettled = [];
 	const entrances = Object.fromEntries( jobs.map( ( j ) => [ j.id, {} ] ) );
@@ -82,12 +82,16 @@ export async function sampleMotion( { jobs, ...opts } ) {
 			entrances[ j.id ][ width ] = shapeEntrance( r );
 			found[ j.id ] = { ...( found[ j.id ] || {} ), [ width ]: r };
 		}
-		const again = jobs.filter( ( j ) => offItsCode( entrances[ j.id ][ width ] ).length );
+		const again = jobs.filter( ( j ) => tooCoarse( entrances[ j.id ][ width ] ) );
 		const second = again.length ? await sampleEntrances( { ...opts, jobs: again, width } ) : {};
 		for ( const { id } of again ) {
-			const { entrance, said } = settledTimes( entrances[ id ][ width ], shapeEntrance( second[ id ] ) );
-			entrances[ id ][ width ] = entrance;
-			unsettled.push( ...said.map( ( line ) => `${ id } at ${ width }px: ${ line }` ) );
+			const next = shapeEntrance( second[ id ] );
+			if ( next && next.frameGapMs < entrances[ id ][ width ].frameGapMs ) {
+				entrances[ id ][ width ] = next;
+			}
+			if ( tooCoarse( entrances[ id ][ width ] ) ) {
+				unsettled.push( `${ id } at ${ width }px: only the frames time its entrance and they came ${ entrances[ id ][ width ].frameGapMs }ms apart on two readings, so the time is not exact` );
+			}
 		}
 	}
 	unsettled.forEach( ( line ) => console.log( `motion sample: ${ line }` ) );
@@ -101,23 +105,9 @@ export async function sampleMotion( { jobs, ...opts } ) {
 	return { entrances, loops, opened, unsettled };
 }
 
-// The lines where an entrance's measured times disagree with the numbers the draft's code gave its animation by more than the
-// render check allows (lib/motion-check.mjs::tolerance), so a value would be written from them. A delay is comparable only where a
-// held jump marks its start: any other is timed from the first sight of the element, which the page's script comes after.
-const offItsCode = ( e ) => [ [ 'plays it for', e?.durationRawMs, e?.playDuration ], [ 'starts it after', e?.delayRawMs, e?.held ? e.playDelay : null ] ]
-	.filter( ( [ , got, own ] ) => null !== ( own ?? null ) && Math.abs( got - own ) > tolerance( own ) ).map( ( [ what, got, own ] ) => `the render ${ what } ${ got }ms, its code says ${ own }ms` );
-
-// One entrance after its second reading: { entrance, said }. A second reading that agrees with the draft's numbers is the one
-// kept. Where it still disagrees the measured time is named and not kept: the entrance carries the numbers its code states.
-export function settledTimes( first, second ) {
-	const lines = offItsCode( second );
-	if ( second && ! lines.length ) {
-		return { entrance: second, said: [] };
-	}
-	const e = second ?? first;
-	const own = { ...( null === e.playDuration ? {} : { durationMs: toStep( e.playDuration ), durationRawMs: Math.round( e.playDuration ) } ), ...( e.held && null !== e.playDelay ? { delayMs: e.playDelay <= JITTER_MS ? 0 : toStep( e.playDelay ), delayRawMs: Math.round( e.playDelay ) } : {} ) };
-	return { entrance: { ...e, ...own }, said: ( second ? lines : offItsCode( first ) ).map( ( line ) => `${ line }${ second ? ' on two readings' : ', and a second reading shows no entrance' }; the measured time is not used` ) };
-}
+// An entrance whose running time only the frames give (the browser states none), read between frames further apart than
+// one written step, so it cannot tell two timings a step apart.
+const tooCoarse = ( e ) => !! e && null === e.playDuration && e.frameGapMs > STEP_MS;
 
 // Sampling every frame resolves a time to about +-17ms at 60Hz, so a duration or delay is rounded to the 50ms an
 // author would set, and a delay of two frames or less is the 0 it measures as.
@@ -151,7 +141,10 @@ const atRest = ( p ) => p.opacity >= 0.95 && 0 === translationOf( p ).x && 0 ===
 
 // One probe result as an entrance, or null when the element did not move (static) or is still moving at the end (a loop,
 // not an entrance). An element that was off-screen when first seen and started moving once it met the viewport is a
-// `scroll` entrance timed from that moment; any other is a `load` entrance timed from first sight. delayMs and
+// `scroll` entrance timed from that moment; any other is a `load` entrance timed from first sight. This is the one place
+// that decides an entrance's time: the number the browser states on the element's own Animation object (`playDuration`,
+// `playDelay`), else what the frames give, which run late on a busy machine. A stated delay counts where the frames would
+// time the same start (a held jump, or a load entrance): a scroll entrance's script may start it later. delayMs and
 // durationMs are rounded to STEP_MS, and a delay of two frames or less (JITTER_MS) is the 0 it measures as; the raw times
 // are kept for a caller that knows the step the code uses. The distance is read from the pose at the first sampled
 // frame; when that frame is already at rest (an entrance with no backwards fill, or a scroll entrance first seen at rest)
@@ -177,15 +170,17 @@ export function shapeEntrance( raw ) {
 	// or, for a scroll entrance, from the first frame the element met the viewport (the draft's own start line is later,
 	// so that delay is an upper bound: `exactDelay` false).
 	const delayRaw = Math.max( 0, moveStart - ( held ? raw.start : base ) );
+	const delay = ( held || 'load' === trigger ? raw.playDelay : null ) ?? delayRaw;
+	const duration = raw.playDuration ?? raw.end - moveStart;
 	return {
 		trigger,
-		delayMs: delayRaw <= JITTER_MS ? 0 : toStep( delayRaw ),
-		durationMs: Math.max( 0, toStep( raw.end - moveStart ) ),
-		delayRawMs: Math.round( delayRaw ),
+		delayMs: delay <= JITTER_MS ? 0 : toStep( delay ),
+		durationMs: Math.max( 0, toStep( duration ) ),
+		delayRawMs: Math.round( delay ),
 		playDelay: raw.playDelay ?? null,
 		playDuration: raw.playDuration ?? null,
 		frameGapMs: raw.frameGapMs ?? null,
-		durationRawMs: Math.round( raw.end - moveStart ),
+		durationRawMs: Math.round( duration ),
 		distancePx: Math.round( Math.hypot( x, y ) * 100 ) / 100,
 		x,
 		y,

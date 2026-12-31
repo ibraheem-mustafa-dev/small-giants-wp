@@ -153,8 +153,10 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 		lastScroll = t0;
 	};
 	window.__fillProbe = new Promise( ( done ) => {
-		// `gap`: how long since the last frame, which is how exact a time read off this frame is.
+		// `gap`: how long since the last frame. A stalled page runs its animations and scripts late, and the first frame after it can
+		// still be read before they catch up, so a time read off a frame is only as exact as the longer of the two gaps before it.
 		let last = performance.now();
+		let gapBefore = 0;
 		const tick = () => {
 			const now = performance.now();
 			const gap = now - last;
@@ -186,17 +188,18 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 					if ( null !== s.start && null === s.secondAt ) {
 						s.secondAt = now;
 					}
-					s.startGap ??= gap;
+					s.startGap ??= Math.max( gap, gapBefore );
 					s.start ??= now;
 					if ( ! s.firstChange ) {
 						s.firstChange = p;
 						s.easing = easingOf( s.el );
 					}
 					s.end = now;
-					s.endGap = gap;
+					s.endGap = Math.max( gap, gapBefore );
 					s.lastKey = p.key;
 				}
 			}
+			gapBefore = gap;
 			if ( ! scrolledToEnd && now - t0 >= sweep.afterMs && now - lastScroll >= sweep.everyMs ) {
 				const before = scrollY;
 				scrollBy( 0, Math.round( innerHeight * sweep.step ) );

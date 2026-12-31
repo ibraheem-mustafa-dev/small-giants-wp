@@ -1,36 +1,46 @@
 // A run-time entrance borrowed by its from-pose is checked against the times of the element's own animation where the
-// render read them, so late frames never drop it (lib/motion-check.mjs::timingDisagreements).
+// render read them, so late frames never drop it, and frames too far apart to tell say so (lib/motion-check.mjs::timingDisagreements).
 // Run: node --test scripts/computed-route/tests/entrance-borrow-timing.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { timingDisagreements } from '../lib/motion-check.mjs';
+import { shapeEntrance } from '../lib/fill-entrance.mjs';
 
 const record = { trigger: { type: 'mount' }, duration_ms: 900, delay_ms: 0 };
-const shown = ( over ) => ( { trigger: 'load', durationRawMs: 900, delayRawMs: 0, playDuration: 900, playDelay: 0, ...over } );
+const pose = ( opacity ) => ( { opacity, transform: 'none', translate: 'none', scale: 'none', rotate: 'none', filter: 'none', clipPath: 'none' } );
+// What the render check is given for one probe reading: a load fade first seen at 0 that moves from `delay` for `frames` ms.
+const shown = ( { frames = 900, delay = 0, playDuration = 900, playDelay = 0, gap = 33 } = {} ) => shapeEntrance( { seenAt: 0, visibleAt: 0, first: pose( 0 ), firstChange: pose( 0.1 ), start: delay, secondAt: delay + 16, end: delay + frames, frameGapMs: gap, playDuration, playDelay, loop: false } );
+const none = { playDuration: null, playDelay: null };
 
 test( 'late frames do not refuse an animation whose own times are the record\'s', () => {
-	assert.deepEqual( timingDisagreements( record, shown( { durationRawMs: 946 } ) ), [] );
-	assert.deepEqual( timingDisagreements( record, shown( { delayRawMs: 47 } ) ), [] );
+	assert.deepEqual( timingDisagreements( record, shown( { frames: 946 } ) ), [] );
+	assert.deepEqual( timingDisagreements( record, shown( { delay: 47 } ) ), [] );
+	assert.deepEqual( timingDisagreements( record, shown( { frames: 1400, gap: 500 } ) ), [] );
 } );
 
 test( 'another animation is refused by its own times, even where the frames happen to agree', () => {
-	assert.equal( timingDisagreements( record, shown( { playDuration: 800, durationRawMs: 800 } ) ).length, 1 );
-	assert.equal( timingDisagreements( record, shown( { playDuration: 1600 } ) ).length, 1 );
+	assert.equal( timingDisagreements( record, shown( { playDuration: 800, frames: 800 } ) ).length, 1 );
+	assert.equal( timingDisagreements( record, shown( { playDuration: 1600, gap: 500 } ) ).length, 1 );
 	assert.equal( timingDisagreements( record, shown( { playDelay: 200 } ) ).length, 1 );
 } );
 
 test( 'with no animation to read, such as a transition, the frames are compared', () => {
-	const none = { playDuration: null, playDelay: null };
-	assert.equal( timingDisagreements( record, shown( { ...none, durationRawMs: 946 } ) ).length, 1 );
-	assert.deepEqual( timingDisagreements( record, shown( { ...none, durationRawMs: 930 } ) ), [] );
+	assert.equal( timingDisagreements( record, shown( { ...none, frames: 960 } ) ).length, 1 );
+	assert.deepEqual( timingDisagreements( record, shown( { ...none, frames: 930 } ) ), [] );
 } );
 
 // A reveal the draft steps with a script or a CSS transition has no Animation object to read, so only the frames time it.
-test( 'a time only the frames give may sit as far out as the frames it was read between', () => {
-	const rec = { id: 'J', duration_ms: 460, delay_ms: 0, trigger: { type: 'scroll-into-view' } };
-	const seen = { durationRawMs: 397, playDuration: null, delayRawMs: 0, playDelay: null };
-	assert.deepEqual( timingDisagreements( rec, { ...seen, frameGapMs: 80 } ), [], 'a busy machine: the frames came 80ms apart' );
-	assert.equal( timingDisagreements( rec, { ...seen, frameGapMs: 33 } ).length, 1, 'a quiet machine: 63ms out is another animation' );
-	assert.equal( timingDisagreements( rec, { ...seen, durationRawMs: 6083, frameGapMs: 80 } ).length, 1, 'far out is refused however busy' );
-	assert.equal( timingDisagreements( rec, { ...seen, playDuration: 700, frameGapMs: 400 } ).length, 1, 'a stated time is never widened' );
+test( 'frames too far apart to tell two timings a step apart never agree silently and are never called another animation', () => {
+	const said = ( over ) => timingDisagreements( record, shown( { ...none, ...over } ) );
+	for ( const over of [ { frames: 960, gap: 80 }, { frames: 450, gap: 500 }, { frames: 1800, gap: 900 }, { frames: 900, gap: 80 } ] ) {
+		assert.match( said( over ).join( ' ' ), /too far apart to tell/, JSON.stringify( over ) );
+	}
+	assert.match( timingDisagreements( { ...record, delay_ms: 0 }, shown( { ...none, delay: 200, gap: 250 } ) ).join( ' ' ), /starts it after 200ms read between frames 250ms apart, too far apart to tell/ );
+} );
+
+test( 'MUST FAIL: a half length, a double length and a late start are refused on a stalled machine', () => {
+	assert.equal( timingDisagreements( record, shown( { ...none, frames: 450, gap: 250 } ) ).length >= 1, true );
+	assert.equal( timingDisagreements( record, shown( { ...none, frames: 1800, gap: 500 } ) ).length >= 1, true );
+	assert.equal( timingDisagreements( record, shown( { ...none, delay: 200, gap: 220 } ) ).length >= 1, true );
+	assert.match( timingDisagreements( record, shown( { ...none, frames: 6083, gap: 80 } ) ).join( ' ' ), /the render plays it for 6083ms, the record says 900ms/, 'far out is another animation however busy' );
 } );
