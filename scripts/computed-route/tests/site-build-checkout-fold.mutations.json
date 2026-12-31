@@ -7,7 +7,7 @@
 	},
 	{
 		"file": "lib/site-build-checkout-fold.mjs",
-		"find": "if ( ! drawn( 'subtotal' ) && ! drawn( 'delivery' ) ) {",
+		"find": "if ( ! drawn( 'subtotal' ) && ! drawn( 'delivery' ) && ! drawn( 'giftCard' ) ) {",
 		"replace": "if ( true ) {",
 		"why": "a totals row the opened panel draws is hidden with the rest"
 	},
@@ -34,5 +34,23 @@
 		"find": "return at && 'sc-if' === next?.tag &&",
 		"replace": "return at && next &&",
 		"why": "any part after the bar is taken for the opened panel"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "drawn( 'giftCard' ) || rows.push(",
+		"replace": "rows.push(",
+		"why": "a gift card row the opened panel draws is hidden"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "&& ! giftCard( t ) ) && draws.unshift( 'discount' );",
+		"replace": ") && draws.unshift( 'discount' );",
+		"why": "a gift card field is read as a discount box"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "&& ! drawn( 'giftCard' ) ) {",
+		"replace": ") {",
+		"why": "the totals block is hidden with a gift card box inside it"
 	}
 ]

@@ -55,6 +55,15 @@ test( 'a row the opened panel draws is not hidden, and the rest of the rows are'
 	assert.match( PHONE.exec( part.css )[ 1 ], /sgs-gift-card-panel.*totals-item__description/ );
 } );
 
+test( 'MUST FAIL: a gift card box or line the opened panel draws is not hidden, and its field is not read as the discount box', () => {
+	const field = setsOf( { source: inPanel( '<input placeholder="Gift card code">' ) } );
+	assert.deepEqual( Object.keys( field.hidden ).sort(), [ 'coupon-form', 'shipping', 'subtotal' ] );
+	assert.doesNotMatch( field.css, /gift-card/ );
+	const line = setsOf( { source: inPanel( ROW( 'Gift card' ) + ROW( 'Delivery' ) ) } );
+	assert.doesNotMatch( line.css, /gift-card/ );
+	assert.match( setsOf( { source: inPanel( ROW( 'Delivery' ) + ROW( 'Gift note' ) ) } ).css, /sgs-gift-card-panel/ );
+} );
+
 test( 'a bar drawn at 768 too folds the summary on a tablet, so the rows are hidden there as well', () => {
 	const elements = FOLDS.inventory.elements.map( ( e ) => ( 'button' === e.tag && /order summary/.test( e.allText || '' ) ? { ...e, visible: { ...e.visible, 768: true } } : e ) );
 	const { css, hidden } = setsOf( { inventory: { ...FOLDS.inventory, elements } } );

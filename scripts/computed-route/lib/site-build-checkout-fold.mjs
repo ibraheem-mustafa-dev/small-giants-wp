@@ -12,6 +12,8 @@ import { AMOUNT_IN, WC, elementKids, ownText, templateBelow } from './site-build
 
 const NAMES = { subtotal: /^sub-?\s?total\b/i, delivery: /^(delivery|shipping|postage)\b/i, total: /^(order |grand )?total\b/i };
 const FREE = /^free$/i;
+// A gift card box or line, by the words the draft gives it.
+const GIFT_CARD = /\bgift[\s-]?(card|voucher|certificate)/i;
 const live = ( s ) => /\{\{/.test( s );
 const COUPON = 'woocommerce/checkout-order-summary-coupon-form-block';
 const rowBlock = ( name ) => `woocommerce/checkout-order-summary-${ name }-block`;
@@ -34,7 +36,7 @@ function panelOf( tpl, onClick ) {
 }
 
 // What the draft's summary draws: { deliveryNameless: the delivery line holds its label and its price only, fold: null or { at:
-// 'mobile' | 'tablet', draws: [ 'discount' | 'subtotal' | 'delivery' | 'total' ] }, gaps }. `summary` is the wide summary's inventory
+// 'mobile' | 'tablet', draws: [ 'discount' | 'subtotal' | 'delivery' | 'total' | 'giftCard' ] }, gaps }. `summary` is the wide summary's inventory
 // node, `rendered( n )` a node's shown words, `bar` the folding bar (null: the draft folds nothing) as { onClick, tablet }, `tpl` the
 // draft's template elements.
 export function summaryRead( { summary, rendered, bar, tpl } ) {
@@ -60,7 +62,10 @@ export function summaryRead( { summary, rendered, bar, tpl } ) {
 		return { deliveryNameless, fold: null, gaps };
 	}
 	const draws = Object.keys( NAMES ).filter( ( k ) => texts.some( ( s ) => NAMES[ k ].test( s ) ) );
-	parts.some( ( t ) => 'input' === t.tag && ! /^(checkbox|radio|hidden)$/i.test( String( t.attrs?.type || '' ) ) ) && draws.unshift( 'discount' );
+	// A field worded as a gift card (on itself or on the label round it) is the gift card box, not the discount box.
+	const giftCard = ( t ) => [ ownText( t ), t.attrs?.placeholder, t.attrs?.[ 'aria-label' ], 'input' === t.tag ? ownText( t.parent ) : '' ].some( ( s ) => GIFT_CARD.test( String( s || '' ) ) );
+	parts.some( ( t ) => 'input' === t.tag && ! /^(checkbox|radio|hidden)$/i.test( String( t.attrs?.type || '' ) ) && ! giftCard( t ) ) && draws.unshift( 'discount' );
+	parts.some( giftCard ) && draws.push( 'giftCard' );
 	return { deliveryNameless, fold: { at: bar.tablet ? 'tablet' : 'mobile', draws }, gaps };
 }
 
@@ -76,12 +81,13 @@ export function summarySets( read ) {
 		const hide = ( block, what ) => sets.push( { block, attrs: { ...hidden }, why: `the draft's folded summary draws no ${ what }` } );
 		const rows = [];
 		drawn( 'discount' ) || hide( COUPON, 'discount box' );
-		if ( ! drawn( 'subtotal' ) && ! drawn( 'delivery' ) ) {
+		// The totals block also holds the gift card row (WooCommerce's discounts slot), so a panel that draws one keeps the block.
+		if ( ! drawn( 'subtotal' ) && ! drawn( 'delivery' ) && ! drawn( 'giftCard' ) ) {
 			hide( WC.summaryTotals, 'subtotal or delivery line' );
 		} else {
 			drawn( 'subtotal' ) || hide( rowBlock( 'subtotal' ), 'subtotal' );
 			drawn( 'delivery' ) || hide( rowBlock( 'shipping' ), 'delivery line' );
-			rows.push( `${ OPENED } .wc-block-components-totals-wrapper:has(.sgs-gift-card-panel)` );
+			drawn( 'giftCard' ) || rows.push( `${ OPENED } .wc-block-components-totals-wrapper:has(.sgs-gift-card-panel)` );
 			read.deliveryNameless && rows.push( `${ OPENED } ${ DELIVERY_NAME }` );
 		}
 		drawn( 'total' ) || rows.push( `${ OPENED } .wc-block-components-totals-wrapper:has(> .wc-block-components-totals-footer-item)` );
