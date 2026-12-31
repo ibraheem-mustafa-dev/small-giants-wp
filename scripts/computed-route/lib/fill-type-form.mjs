@@ -1,6 +1,7 @@
 // The look of a product type's own form (Spec 48 FR-48-109). The shared product template is read in one view of the draft; another
 // view of the same page may draw a product type the buy box hands to WooCommerce (data/type-forms.json). That view's choices, their
 // heading and box, and its add button are read at every width, and written as the buy box's Custom CSS on the parts the type prints.
+// A view of a handed-over product (the catalogue says which) that no entry reads is listed as unread, never passed over.
 // The fields that form prints and the view does not draw take the look of the fields the draft's pages draw, found by the shop
 // look's own field locator (data/part-locators.json, FR-48-87).
 import fs from 'node:fs';
@@ -26,6 +27,37 @@ export function otherViews( record ) {
 	const own = String( record?.route || '' ).replace( /^[^?]*/, '' );
 	const queries = ( record?.states || [] ).map( ( s ) => String( s.how_to_reach || '' ).split( '|' )[ 0 ].trim() );
 	return [ ...new Set( queries.filter( ( q ) => q.startsWith( '?' ) && q !== own ) ) ];
+}
+
+// The views of a surface that show a product the buy box hands to its own WooCommerce form, as the catalogue records it: a
+// product with no picker type, or one whose shopper picks the amount paid. A state may list several values ('?id=a | b').
+export function handedOverViews( record, catalogue ) {
+	const handed = ( p ) => ! [ 'simple', 'variable' ].includes( p.type ) || ( catalogue.gaps || [] ).some( ( g ) => g.draftId === p.draftId && 'open-amount' === g.kind );
+	const products = new Map( ( catalogue?.products || [] ).filter( handed ).map( ( p ) => [ String( p.draftId ), p ] ) );
+	const own = String( record?.route || '' ).replace( /^[^?]*/, '' );
+	const out = new Map();
+	for ( const state of record?.states || [] ) {
+		const [ first, ...rest ] = String( state.how_to_reach || '' ).split( '|' ).map( ( q ) => q.trim() );
+		const key = first.match( /^\?([^=&]+)=/ )?.[ 1 ];
+		if ( ! key ) {
+			continue;
+		}
+		for ( const query of [ first, ...rest.map( ( r ) => ( r.startsWith( '?' ) ? r : `?${ key }=${ r }` ) ) ] ) {
+			const product = [ ...new URLSearchParams( query ).values() ].map( ( v ) => products.get( v ) ).find( Boolean );
+			product && query !== own && out.set( query, product );
+		}
+	}
+	return [ ...out ].map( ( [ query, product ] ) => ( { query, product } ) );
+}
+
+// The unread rows for the handed-over views whose form no entry read: one per view, on the surface's buy box.
+export function unreadTypeViews( { nodes, flat, refOf, record, catalogue, read } ) {
+	const seen = new Set( read.flatMap( ( r ) => [ r.query, ...( r.also || [] ) ] ) );
+	const unread = handedOverViews( record, catalogue ).filter( ( v ) => ! seen.has( v.query ) );
+	return nodes.filter( ( r ) => 'sgs/buybox' === r.name ).flatMap( ( rec ) => unread.map( ( { query, product } ) => ( {
+		node: refOf( flat[ rec.index ] ), block: rec.name, kind: 'type form', slot: query, settings: [ 'sgsCustomCss' ],
+		reason: `the draft view ${ query } shows "${ product.name }", which the buy box hands to its own WooCommerce form, and no entry in data/type-forms.json read that form, so its look is not written`,
+	} ) ) );
 }
 
 // In the draft page: the set of choices whose words all match, with its heading, box and add button. Null when the view draws none.
@@ -57,7 +89,15 @@ export function readChoices( [ choiceWords, submitWords, props ] ) {
 	const chosen = 1 === odd.length || ( 2 === odd.length && 2 === list.length ) ? odd[ 0 ] : null;
 	const rest = list.find( ( e ) => e !== chosen );
 	rest.setAttribute( 'data-sgs-type-form', 'choice' );
-	const add = buttons.find( ( b ) => submit.test( b.textContent.trim() ) && group.compareDocumentPosition( b ) & Node.DOCUMENT_POSITION_FOLLOWING );
+	// The add button: in the nearest box round the choices that draws one after them, the submit control, else the one whose
+	// words say so, else the tallest painted one. A toggle and an icon button are neither.
+	const painted = ( e ) => ! /^(transparent|rgba\(.*, 0\))$/.test( getComputedStyle( e ).backgroundColor ) || parseFloat( getComputedStyle( e ).borderTopWidth ) > 0;
+	const later = buttons.filter( ( b ) => ! group.contains( b ) && group.compareDocumentPosition( b ) & Node.DOCUMENT_POSITION_FOLLOWING && ! b.matches( '[aria-pressed],[aria-expanded]' ) && b.textContent.trim().length > 1 );
+	let add = null;
+	for ( let e = group.parentElement; e && ! add; e = e.parentElement ) {
+		const near = later.filter( ( b ) => e.contains( b ) );
+		add = near.find( ( b ) => 'submit' === b.getAttribute( 'type' ) ) || near.find( ( b ) => submit.test( b.textContent.trim() ) ) || near.filter( painted ).sort( ( a, b ) => b.getBoundingClientRect().height - a.getBoundingClientRect().height )[ 0 ] || null;
+	}
 	add?.setAttribute( 'data-sgs-type-form', 'submit' );
 	// The box round the choices: the nearest ancestor that paints a fill or an edge and holds no other control.
 	let box = null;
@@ -341,20 +381,25 @@ async function readPages( urls, read, opener, atOnce = 4 ) {
 	return out;
 }
 
-// The type forms the draft draws in other views of this surface: [ { form, query, views, fields } ]. Read only where the surface
+// The type forms the draft draws in other views of this surface: [ { form, query, views, fields, also? } ]. Read only where the surface
 // holds a buy box, which prints the type's own form. `records` are the draft's handoff records, whose pages give the field look.
-export async function discoverTypeForms( { nodes, record, records = [], read, opener = null, cache = null, log = () => {}, withPage = null } ) {
+export async function discoverTypeForms( { nodes, record, records = [], catalogue = null, read, opener = null, cache = null, log = () => {}, withPage = null } ) {
 	const out = [];
 	if ( opener || ! read?.url || ! nodes.some( ( r ) => 'sgs/buybox' === r.name ) ) {
 		return out;
 	}
 	const withDraftPage = withPage || ( await import( './fill-read.mjs' ) ).withDraftPage;
-	for ( const query of otherViews( record ) ) {
+	const handed = handedOverViews( record, catalogue ).map( ( v ) => v.query );
+	for ( const query of new Set( [ ...otherViews( record ), ...handed ] ) ) {
 		const url = new URL( query, read.url ).href;
-		for ( const form of TYPE_FORMS.filter( ( f ) => ! out.some( ( o ) => o.form === f ) ) ) {
+		// A handed-over view is tried against every entry, so a second view of a type already found counts as read.
+		for ( const form of TYPE_FORMS.filter( ( f ) => handed.includes( query ) || ! out.some( ( o ) => o.form === f ) ) ) {
 			const readIt = () => withDraftPage( { ...read, url }, ( page ) => readTypeView( page, form ) );
 			const views = cache ? await cache.run( 'type form view', { inputs: { ...pageInputs( { ...read, url } ), form, read: 1 }, read: readIt } ) : await readIt();
-			if ( views ) {
+			const known = out.find( ( o ) => o.form === form );
+			if ( views && known ) {
+				( known.also ||= [] ).push( query );
+			} else if ( views ) {
 				out.push( { form, query, views } );
 				log( `type form: the ${ form.type }'s own form read in the draft view ${ query }` );
 			}

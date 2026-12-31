@@ -812,7 +812,7 @@ if ( null !== $margin_mob_val ) {
 // existing buybox keeps rendering exactly as before.
 $buybox_sticky          = sgs_buybox_sticky_data( $attributes );
 $buybox_bar             = sgs_buybox_sticky_bar_data( $attributes );
-$buybox_bar_on          = array_sum( $buybox_bar ) > 0 && $buybox_can_buy;
+$buybox_bar_on          = array_sum( $buybox_bar ) > 0 && ( $buybox_can_buy || $buybox_own_form );
 $buybox_wrapper_classes = 'sgs-buybox ' . $uid;
 if ( $buybox_sticky['enabled'] ) {
 	$buybox_wrapper_classes .= ' sgs-buybox--sticky-config';
@@ -1780,7 +1780,8 @@ if ( $buybox_side_cart ) {
 	<?php if ( $buybox_own_form ) : ?>
 		<?php
 		// ── 8d (own form). The product type's own WooCommerce form, where the pickers and add button stand.
-		echo sgs_buybox_type_form_html( $buybox_core_fallback_parts['cart'], $buybox_post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core block markup, pre-sanitised.
+		$buybox_type_form = sgs_buybox_type_form_html( $buybox_core_fallback_parts['cart'], $buybox_post_id );
+		echo $buybox_type_form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core block markup, pre-sanitised.
 		?>
 	<?php elseif ( $buybox_can_buy && $add_to_cart_opens_modal ) : ?>
 		<?php
@@ -1925,7 +1926,16 @@ if ( $buybox_side_cart ) {
 		if ( '' !== $add_to_cart_style_class ) {
 			$buybox_bar_button_classes .= ' buybox__add-to-cart--' . $add_to_cart_style_class;
 		}
-		echo sgs_buybox_sticky_bar_html( $manifest, null !== $buybox_qty ? $buybox_qty['total'] : $price_display, $add_to_cart_label, $buybox_bar_button_classes, null !== $buybox_qty ? 'context.totalDisplay' : 'context.priceDisplay' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside sgs_buybox_sticky_bar_html().
+		if ( ! $buybox_own_form ) {
+			echo sgs_buybox_sticky_bar_html( $manifest, null !== $buybox_qty ? $buybox_qty['total'] : $price_display, $add_to_cart_label, $buybox_bar_button_classes, null !== $buybox_qty ? 'context.totalDisplay' : 'context.priceDisplay' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside sgs_buybox_sticky_bar_html().
+		} elseif ( '' !== $buybox_type_form ) {
+			// A type's own form: its button does the buying, and its chosen price (data-sgs-price), where it states one, is the bar's.
+			$buybox_bar_price = preg_match( '/\sdata-sgs-price="([^"]*)"/', $buybox_type_form, $buybox_bar_match )
+				? html_entity_decode( $buybox_bar_match[1], ENT_QUOTES, 'UTF-8' )
+				: ( '' === (string) $product->get_price() ? '' : $price_display );
+			$buybox_bar_label = $product->is_type( 'external' ) ? esc_html( $product->single_add_to_cart_text() ) : $add_to_cart_label;
+			echo sgs_buybox_sticky_bar_html( $manifest, $buybox_bar_price, $buybox_bar_label, $buybox_bar_button_classes, 'context.priceDisplay', $product->get_name() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside sgs_buybox_sticky_bar_html().
+		}
 	}
 	?>
 

@@ -5,6 +5,9 @@
  * shopper picks another amount tile or types an amount. It never touches aria-live, so a screen reader reads the button
  * as it stands when focus reaches it, not on every keystroke. Without JavaScript the printed wording stays.
  *
+ * The chosen amount is also kept on the form as `data-sgs-price` (empty when none is valid), which the buy box's
+ * add-to-basket bar shows.
+ *
  * The form carries the label template (`data-label-template`, with an `{amount}` placeholder), the shop's currency symbol
  * and position, and the custom range in pence, so the script needs no other configuration.
  */
@@ -134,7 +137,9 @@
 
 		function update() {
 			var pence = chosenPence();
-			var text = buildLabel( template, null === pence ? null : formatPrice( pence, symbol, position, decimal, thousand ) );
+			var price = null === pence ? null : formatPrice( pence, symbol, position, decimal, thousand );
+			var text = buildLabel( template, price );
+			form.setAttribute( 'data-sgs-price', price || '' );
 			if ( button.textContent !== text ) {
 				button.textContent = text;
 			}

@@ -119,6 +119,10 @@ if ( ! function_exists( 'sgs_buybox_sticky_bar_html' ) ) {
 	/**
 	 * The add-to-basket bar's markup (hidden until sticky-bar.js shows it).
 	 *
+	 * With `$own_form_line`, the bar belongs to a product type's own WooCommerce
+	 * form: that line stands under the price, and nothing is bound to the
+	 * Interactivity context, which holds neither that form's price nor its state.
+	 *
 	 * The price is bound to the same `context.priceDisplay` the price row reads;
 	 * the variant line is seeded with the default variation's option labels and
 	 * rebuilt by sticky-bar.js when the shopper picks another option; the whole
@@ -131,9 +135,10 @@ if ( ! function_exists( 'sgs_buybox_sticky_bar_html' ) ) {
 	 * @param string $label           The Add button's label.
 	 * @param string $button_classes  The button's classes (the shared add-to-cart classes).
 	 * @param string $price_path      The context key the bar's price follows: the total where a quantity control is printed.
+	 * @param ?string $own_form_line  The line under the price of an own-form bar; null for every other product.
 	 * @return string Escaped HTML.
 	 */
-	function sgs_buybox_sticky_bar_html( array $manifest, string $price_display, string $label, string $button_classes, string $price_path = 'context.priceDisplay' ): string {
+	function sgs_buybox_sticky_bar_html( array $manifest, string $price_display, string $label, string $button_classes, string $price_path = 'context.priceDisplay', ?string $own_form_line = null ): string {
 		$parts = array();
 		foreach ( (array) ( $manifest['axes'] ?? array() ) as $axis ) {
 			$taxonomy = (string) ( $axis['taxonomy'] ?? '' );
@@ -145,15 +150,17 @@ if ( ! function_exists( 'sgs_buybox_sticky_bar_html' ) ) {
 			}
 		}
 
+		$bound = null === $own_form_line;
+
 		return sprintf(
-			'<div class="sgs-buybox__bar" data-sgs-bar hidden role="region" aria-label="%1$s" data-wp-bind--hidden="!context.inStock">'
-			. '<div><span class="sgs-buybox__bar-price" data-wp-text="%6$s">%2$s</span>'
+			'<div class="sgs-buybox__bar" data-sgs-bar hidden role="region" aria-label="%1$s"' . ( $bound ? ' data-wp-bind--hidden="!context.inStock"' : '' ) . '>'
+			. '<div><span class="sgs-buybox__bar-price"' . ( $bound ? ' data-wp-text="%6$s"' : '' ) . '>%2$s</span>'
 			. '<span class="sgs-buybox__bar-variant" data-sgs-bar-variant>%3$s</span></div>'
-			. '<button type="button" class="%4$s" data-wp-bind--disabled="context.pending" data-wp-bind--aria-busy="context.pending">'
+			. '<button type="button" class="%4$s"' . ( $bound ? ' data-wp-bind--disabled="context.pending" data-wp-bind--aria-busy="context.pending"' : '' ) . '>'
 			. '<span class="buybox__cart-label">%5$s</span></button></div>',
 			esc_attr__( 'Quick add to basket', 'sgs-blocks' ),
 			esc_html( $price_display ),
-			esc_html( implode( ' / ', array_filter( $parts ) ) ),
+			esc_html( $bound ? implode( ' / ', array_filter( $parts ) ) : $own_form_line ),
 			esc_attr( $button_classes ),
 			sgs_rich_text_kses( $label, false ),
 			esc_attr( $price_path )

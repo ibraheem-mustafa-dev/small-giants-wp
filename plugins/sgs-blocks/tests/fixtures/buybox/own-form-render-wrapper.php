@@ -2,7 +2,7 @@
 /**
  * Renders the buy box through flow-render-wrapper.php with WooCommerce's parts drawn as stand-ins: a `form.type-form` naming
  * the product the block context pinned for Add to Cart, and a `div.core-head` where the bare fallback prints the gallery and
- * price. SGS_TYPE_FORM=empty stands for a product type whose form prints nothing.
+ * price. SGS_TYPE_FORM=empty stands for a product type whose form prints nothing, `priced` for one stating its chosen price.
  *
  * @package SGS\Blocks\Tests
  */
@@ -31,7 +31,8 @@ function do_blocks( string $content ): string {
 	foreach ( $GLOBALS['sgs_test_filters']['render_block_context'] ?? array() as $filter ) {
 		$context = $filter( $context );
 	}
-	$form = 'empty' === getenv( 'SGS_TYPE_FORM' ) ? '' : '<form class="type-form" data-post="' . (int) $context['postId'] . '"></form>';
+	$priced = 'priced' === getenv( 'SGS_TYPE_FORM' ) ? ' data-sgs-price="&pound;15.00"' : '';
+	$form   = 'empty' === getenv( 'SGS_TYPE_FORM' ) ? '' : '<form class="type-form"' . $priced . ' data-post="' . (int) $context['postId'] . '"></form>';
 	return $head . $form;
 }
 

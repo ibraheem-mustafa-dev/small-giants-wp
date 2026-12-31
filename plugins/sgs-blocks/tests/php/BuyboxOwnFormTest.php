@@ -104,6 +104,31 @@ final class BuyboxOwnFormTest extends TestCase {
 		$this->assertSame( '<div class="core-head"></div><form class="type-form" data-post="0"></form>', trim( self::render( array( 'type' => 'sgs_gift_card', 'status' => 'draft' ) ) ) );
 	}
 
+	private const BAR = array( 'stickyBar' => array( 'mobile' => 'after-button' ), 'addToCartLabel' => 'Add to basket' );
+
+	public function test_the_add_to_basket_bar_stands_over_a_types_own_form(): void {
+		$html = self::render( array( 'type' => 'sgs_gift_card', 'name' => 'Money card' ), self::BAR, 'priced' );
+		$this->assertStringContainsString( 'data-sgs-bar="{', html_entity_decode( $html ), 'the root carries the tiers' );
+		$this->assertSame( 1, preg_match( '#<div class="sgs-buybox__bar"[^>]*>.*?</button></div>#s', $html, $bar ) );
+		$this->assertStringContainsString( '<span class="sgs-buybox__bar-price">&pound;15.00</span>', str_replace( '£', '&pound;', $bar[0] ), 'the form\'s own chosen price' );
+		$this->assertStringContainsString( '<span class="sgs-buybox__bar-variant" data-sgs-bar-variant>Money card</span>', $bar[0] );
+		$this->assertStringContainsString( '<span class="buybox__cart-label">Add to basket</span>', $bar[0] );
+		$this->assertStringNotContainsString( 'data-wp-', $bar[0], 'nothing bound to a price or state the form does not share' );
+		$this->assertStringNotContainsString( 'buybox__cart-form', $html );
+	}
+
+	public function test_a_type_with_no_stated_price_shows_none_and_a_form_that_prints_nothing_has_no_bar(): void {
+		$html = self::render( array( 'type' => 'grouped', 'price' => '', 'price_html' => '' ), self::BAR );
+		$this->assertStringContainsString( '<span class="sgs-buybox__bar-price"></span>', $html );
+		$this->assertStringNotContainsString( 'class="sgs-buybox__bar"', self::render( array( 'type' => 'grouped' ), self::BAR, 'empty' ) );
+	}
+
+	public function test_a_simple_products_bar_stays_bound_to_the_buy_box(): void {
+		$html = self::render( array( 'type' => 'simple' ), self::BAR );
+		$this->assertStringContainsString( '<span class="sgs-buybox__bar-price" data-wp-text="context.priceDisplay">', $html );
+		$this->assertStringContainsString( 'data-wp-bind--hidden="!context.inStock"', $html );
+	}
+
 	public function test_a_simple_product_keeps_the_buy_boxs_own_add_to_cart(): void {
 		$html = self::render( array( 'type' => 'simple' ) );
 		$this->assertStringContainsString( 'buybox__cart-form', $html );

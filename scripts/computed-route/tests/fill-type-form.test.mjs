@@ -4,7 +4,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { TYPE_FORMS, otherViews, readChoices, readDraftFields, drawnFields, draftPages, discoverTypeForms, typeFormCss, typeFormWrites } from '../lib/fill-type-form.mjs';
+import { TYPE_FORMS, otherViews, handedOverViews, unreadTypeViews, readChoices, readDraftFields, drawnFields, draftPages, discoverTypeForms, typeFormCss, typeFormWrites } from '../lib/fill-type-form.mjs';
 
 const VIEWS = JSON.parse( fs.readFileSync( new URL( './fixtures/fill-type-form/money-view.json', import.meta.url ), 'utf8' ) );
 const FORM = TYPE_FORMS[ 0 ];
@@ -163,4 +163,51 @@ test( 'the room between a label and its box, and between two fields, is read and
 	assert.match( rules( FORM.label ), /margin-bottom: 0px;/ );
 	assert.match( rules( FORM.form ), /row-gap: 13px;/ );
 	assert.equal( drawnFields( [ await fieldPage( '<input>' ) ] ).desktop.space, undefined, 'one field shows no spacing' );
+} );
+
+const CATALOGUE = {
+	products: [
+		{ draftId: 'aaa', type: 'variable', name: 'Picked' },
+		{ draftId: 'bbb', type: 'variable', name: 'Money Card' },
+		{ draftId: 'ccc', type: 'simple', name: 'Plain' },
+		{ draftId: 'ddd', type: 'grouped', name: 'Bundle' },
+		{ draftId: 'eee', type: 'variable', name: 'Sized' },
+	],
+	gaps: [ { draftId: 'bbb', kind: 'open-amount' }, { draftId: 'eee', kind: 'switch' } ],
+};
+const SHOP = { route: 'P.dc.html?id=aaa', states: [ { how_to_reach: '?id=aaa' }, { how_to_reach: '?id=bbb' }, { how_to_reach: '?id=ccc | ddd | eee' }, { how_to_reach: 'press Add' } ] };
+const BUYBOX = { nodes: [ { index: 0, name: 'sgs/buybox' } ], flat: [ { name: 'sgs/buybox', attributes: {} } ], refOf: ( n ) => n.name };
+
+test( 'the handed-over views are those of a shopper-priced or picker-less product, from any listed value', () => {
+	assert.deepEqual( handedOverViews( SHOP, CATALOGUE ).map( ( v ) => [ v.query, v.product.name ] ), [ [ '?id=bbb', 'Money Card' ], [ '?id=ddd', 'Bundle' ] ] );
+	assert.deepEqual( handedOverViews( SHOP, null ), [] );
+} );
+
+test( 'a handed-over view no entry read is listed as unread by name; a read one is not', () => {
+	const rows = unreadTypeViews( { ...BUYBOX, record: SHOP, catalogue: CATALOGUE, read: [] } );
+	assert.deepEqual( rows.map( ( r ) => [ r.kind, r.slot, r.block ] ), [ [ 'type form', '?id=bbb', 'sgs/buybox' ], [ 'type form', '?id=ddd', 'sgs/buybox' ] ] );
+	assert.match( rows[ 1 ].reason, /view \?id=ddd shows "Bundle"/ );
+	assert.deepEqual( unreadTypeViews( { ...BUYBOX, record: SHOP, catalogue: CATALOGUE, read: [ { query: '?id=bbb', also: [ '?id=ddd' ] } ] } ), [] );
+	assert.deepEqual( unreadTypeViews( { nodes: [ { index: 0, name: 'sgs/container' } ], flat: BUYBOX.flat, refOf: BUYBOX.refOf, record: SHOP, catalogue: CATALOGUE, read: [] } ), [] );
+} );
+
+test( 'a second handed-over view of a type already read counts as read', async () => {
+	const record = { route: 'P.dc.html?id=aaa', states: [ { how_to_reach: '?id=bbb | ddd' } ] };
+	const out = await discoverTypeForms( { nodes: [ { name: 'sgs/buybox' } ], record, catalogue: CATALOGUE, read: { url: 'http://draft.invalid/P.dc.html?id=aaa' }, withPage: async () => VIEWS } );
+	assert.equal( out.length, 1 );
+	assert.deepEqual( [ out[ 0 ].query, out[ 0 ].also ], [ '?id=bbb', [ '?id=ddd' ] ] );
+} );
+
+const CHOICES = '<div class="g"><button style="height:60px;background:#eee">40 €</button><button style="height:60px;background:#000;color:#fff">60 €</button></div>';
+const submitOf = async ( after ) => ( await readPage( `<div><div style="background:#fcc">${ CHOICES }</div>${ after }</div><footer><button type="submit" style="height:90px">Sign up</button></footer>` ) ).submit;
+
+test( 'the add button is the view\'s own control, not only the word add', async () => {
+	const icon = '<button style="height:80px;background:#000">+</button><button aria-expanded="false" style="height:80px;background:#000">Delivery</button>';
+	const link = '<button style="height:70px;background:none;border:0">Size guide</button>';
+	// Untyped and saying add, after a text link and a toggle.
+	assert.equal( ( await submitOf( `${ icon }${ link }<button style="height:64px;background:#fc0">Add to basket</button>` ) )[ 'min-height' ], '64px' );
+	// The submit control, whatever it says.
+	assert.equal( ( await submitOf( `<button style="height:30px;background:#eee">Add a note</button><button type="submit" style="height:52px">Send gift</button>` ) )[ 'min-height' ], '52px' );
+	// Neither: the tallest painted button beside the choices, not the footer's.
+	assert.equal( ( await submitOf( `${ icon }${ link }<button style="height:58px;background:#fc0">Give this card</button><button style="height:40px;background:#eee">Save</button>` ) )[ 'min-height' ], '58px' );
 } );

@@ -1,9 +1,9 @@
 {
-	"_doc": "A product type whose own form the buy box hands to WooCommerce, and how the draft's view of it is recognised. choiceWords: the words every choice of that view matches. submitWords: the words of the view's own add button. The selectors are the parts of the form that type prints; input, textarea and label are its fields, which take the look of the fields the draft's pages draw.",
+	"_doc": "A product type whose own form the buy box hands to WooCommerce, and how the draft's view of it is recognised. choiceWords: the words every choice of that view matches. submitWords: the words that pick the add button where the view marks none as its submit control. The selectors are the parts of the form that type prints; input, textarea and label are its fields, which take the look of the fields the draft's pages draw.",
 	"forms": [
 		{
 			"type": "gift card",
-			"choiceWords": "^\\p{Sc}\\s?\\d[\\d,]*(\\.\\d{2})?$",
+			"choiceWords": "^(?:\\p{Sc}\\s?\\d[\\d,]*(?:\\.\\d{2})?|\\d[\\d.\\s]*(?:,\\d{2})?\\s?\\p{Sc})$",
 			"submitWords": "^add\\b",
 			"form": ".sgs-gift-card-form",
 			"group": ".sgs-gift-card-form__amounts",

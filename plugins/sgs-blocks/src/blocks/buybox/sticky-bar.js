@@ -7,6 +7,11 @@
  * the viewport (or, with `w` in the map, is out of it either way), and the current device tier is switched on in the root's
  * `data-sgs-bar` map ({"d":0,"t":0,"m":1}, from sgs_buybox_sticky_bar_data).
  *
+ * A product type's own WooCommerce form (`.sgs-buybox__type-form`) keeps its
+ * own submit button: the bar clicks it, so the form's own checks and messages
+ * run, and copies the form's `data-sgs-price`, where it states one, as it
+ * changes.
+ *
  * The bar owns no purchase logic. Its button forwards to the in-page control,
  * so the add-to-cart action, the guided-layout guard and the toast all run as
  * they do for the in-page button: `form.requestSubmit()` in cart mode, a click
@@ -72,9 +77,13 @@ function initStickyBar( root ) {
 		return;
 	}
 	const bar = root.querySelector( '.sgs-buybox__bar' );
+	const ownSubmit = root.querySelector(
+		'.sgs-buybox__type-form [type="submit"], .sgs-buybox__type-form .single_add_to_cart_button'
+	);
 	const control =
 		root.querySelector( '.buybox__cart-form' ) ||
-		root.querySelector( '[data-sgs-modal-open]' );
+		root.querySelector( '[data-sgs-modal-open]' ) ||
+		ownSubmit;
 	if (
 		! bar ||
 		! control ||
@@ -199,9 +208,26 @@ function initStickyBar( root ) {
 		);
 	}
 
+	const priced = ownSubmit && ownSubmit.closest( '[data-sgs-price]' );
+	const priceEl = bar.querySelector( '.sgs-buybox__bar-price' );
+	if ( priced && priceEl && 'function' === typeof window.MutationObserver ) {
+		const followPrice = () => {
+			priceEl.textContent = priced.getAttribute( 'data-sgs-price' );
+		};
+		new window.MutationObserver( followPrice ).observe( priced, {
+			attributes: true,
+			attributeFilter: [ 'data-sgs-price' ],
+		} );
+		followPrice();
+	}
+
 	const button = bar.querySelector( 'button' );
 	if ( button ) {
 		button.addEventListener( 'click', () => {
+			if ( ownSubmit && control === ownSubmit ) {
+				ownSubmit.click();
+				return;
+			}
 			const opener = root.querySelector(
 				'.buybox__cart-form [data-sgs-modal-open]'
 			);
