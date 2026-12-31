@@ -138,6 +138,18 @@
    "where": "Eye Care home and shop, 1440, on scroll",
    "to": "not a fault",
    "proof": "the delays are on the running clone's home and shop cards; Apply writes what Fill leaves out"
+  },
+  {
+   "what": "Plus signs on the product page's fold-out rows",
+   "where": "Eye Care product page, 1440, closed and open",
+   "to": "not a fault",
+   "proof": "same colour, and both turn 45 degrees when opened (A:/sgs-tmp/b30/found/sym/last.mjs)"
+  },
+  {
+   "what": "Product cards show star ratings in the draft and none on the clone",
+   "where": "Eye Care home and shop cards, 1440, at rest",
+   "to": "not a fault",
+   "proof": "the products have no reviews, and the finished site shows none either; settled in 2026-12-30-after-results.json"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -161,7 +173,7 @@
     "P1"
    ],
    "what": "Whether the handoff's animation file covers everything",
-   "why": "It states the element and the numbers for every animation on the three sites except two random values (both Indus) and some delays worked out by a formula. So one look per element stays, and it reads the browser's own animation record, not a stopwatch"
+   "why": "It states the element and the numbers for every animation on the three sites except two random values (both Indus) and some delays worked out by a formula. So one look per element stays: its times come from the browser's own animation record, and drawn frames only say whether it plays"
   }
  ],
  "faults": [
@@ -211,7 +223,7 @@
     "rollback": "93 entrances rest on a guess again, and the 17 go back to unplaced"
    },
    "fix": {
-    "rule": "An animation whose element our own reading leaves blank takes the element the handoff's animations.json names for the same file, line and mechanism, only where every such record agrees. Its numbers are the ones the draft and the handoff state; for one element's own times the browser's own animation record is read (its Animation object: delay and running time), and frames give a time only where the browser states none, which the run lists by name. An element of a form that is built on its own surface never hands its movement to the section around it. A per-instance look stays for what the handoff cannot state: whether the element really plays it, two random values, and delays worked out by a formula.",
+    "rule": "An animation whose element our own reading leaves blank takes the element the handoff's animations.json names for the same file, line and mechanism, only where every such record agrees. Its numbers are the ones the draft and the handoff state; for one element's own times the browser's own animation record is read (its Animation object: delay and running time), and frames give a time only where the browser states none, which the run lists by name. An element of a form that is built on its own surface never hands its movement to the section around it. A look at each element stays for what the handoff cannot state: whether the element really plays it, two random values, and delays worked out by a formula.",
     "reuses": "lib/intake-inventory-diff.mjs record pairing; lib/fill-motion.mjs::adoptDrawnBehaviours; scripts/parity/lib/entrances.mjs, which already read the Animation objects as a cross-check only",
     "home": {
      "kind": "step",
@@ -231,8 +243,8 @@
     "today": "on the code before the trial the stalled page needs a second reading, the form section takes the movement, and 93 fill notes read \"render's from-pose matched it\""
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "The counts add up (93 + 16 + 1) and the background movement is on the running clone; two movements first listed as gains were wrong ones that the form rule stops, and were taken out"
    },
    "after": {
     "onPage": "",
@@ -273,7 +285,7 @@
    "lastFix": "d699ef505 holds a look only for a part the block has, but judges parts by child blocks only. EC-REST-22 (f57450337) then skipped colours a box's hover recolours, which treats the symptom in one setting and depends on the box.",
    "layer": "filling",
    "faultPoint": "qa/fill/<surface>/filled.tree.json: textColourHover written by lib/fill-state.mjs::holdDefaults",
-   "cause": "The clone holds a hover colour so that a block's own default hover cannot show where the draft has none. Two shortcuts made it hold far more than that. To learn what a block does by itself, the reader marks a gradient on it and looks at what changes, and the marker itself changes the colour, so nearly every block looked as if it recolours on hover. To learn whether a block has a link, it asked only whether the block can hold one, because it was built for blocks made of child blocks (d699ef505) and plain words have none to look at. A hold too many was thought harmless, because it repeats the resting colour; it is not, inside a row that recolours its words when hovered.",
+   "cause": "The clone holds a hover colour so that a block's own default hover cannot show where the draft has none. Two shortcuts made it hold far more than that. To learn what a block does by itself, the reader marks a gradient on it and looks at what changes, and the marker itself changes the colour, so nearly every block looked as if it recolours on hover. To learn whether a part is there, it checked only for child blocks (d699ef505), so a link inside plain words always counted as present, whether or not those words held one. A hold too many does harm inside a row that recolours its words when hovered.",
    "twin": {
     "where": "words that do hold a link, on the same blocks",
     "difference": "the link is really drawn there, so holding its colour is right and stays"
@@ -306,8 +318,8 @@
     "today": "12 on the current code, 0 with the patch"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "4,413 holds before and 1,665 after recounted in Fill's reports; why the part check misses a link reworded from the code; the hover proof is at 1440"
    },
    "after": {
     "onPage": "",
@@ -382,8 +394,8 @@
     "today": "fails on the code before the trial: the form does not offer the three"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "6 refusals recounted, the commit and all three effects on 8083 and 8132 and none on 8179 seen; the rule narrowed to the form"
    },
    "after": {
     "onPage": "",
@@ -400,8 +412,8 @@
    ],
    "seen": "A part the draft shows only on phones or tablets was judged by how it looks at desktop width, where it is not there. In the reading steps its icon or look came out empty and the block's default showed: the Indus trade form's row (IN-FORM-1). In the last correction step it was left untested for hover and form parts, and nothing said so.",
    "measured": {
-    "draft": "155 of 8,275 saved parts on the three sites are not shown at 1440; 10 of them have a hover",
-    "clone": "one visible fault, the trade form's row (24px for 18px). Of the 10 hovers 9 match the draft on the clone at 375 and 768 (measured by pointing at them), 1 inside Eye Care's lens steps was not reached",
+    "draft": "155 of 8,275 saved parts on the three sites are not shown at 1440; 8 of them have a hover of their own",
+    "clone": "one visible fault, the trade form's row (24px for 18px). Of those hovers all but one match the draft on the clone at 375 and 768 (measured by pointing at them); the one inside Eye Care's lens steps was not reached",
     "finished": "iconSize 18 saved on the Indus trade form's row"
    },
    "since": {
@@ -431,14 +443,14 @@
     "difference": "they have a box and styles at 1440, so the direct read finds them"
    },
    "reach": {
-    "how": "count over the saved skeleton inventories of the three sites: elements shown at some width, and those never shown at 1440",
-    "places": 25697,
-    "right": 25231,
-    "wrong": 466,
+    "how": "every saved draft part of the three sites (sites/<client>/build/skeleton/*.inventory.json): places = parts shown at some width, wrong = those never shown at 1440",
+    "places": 8275,
+    "right": 8120,
+    "wrong": 155,
     "rollback": "narrower-only parts return to unread; parts shown at 1440 are unaffected either way"
    },
    "fix": {
-    "rule": "Every step judges a part at the widest width the draft shows it, reads its hover and form parts at that width, and keeps its values per width. A part it cannot look at is named in the run's report, never skipped in silence. A check refuses any new decision taken at one width.",
+    "rule": "Every step judges a part at the widest width the draft shows it, reads its hover and form parts at that width, and keeps its values per width. A part it cannot look at is named in the run's report, never skipped in silence. A check refuses any new decision taken at one width, including a comparison with one width such as Apply's own, which today's check does not catch.",
     "reuses": "per-width.mjs shownWidth and widestRead, extended with judgedWidth, judgedCopies, copiesWidth, readWidth",
     "home": {
      "kind": "step",
@@ -458,8 +470,8 @@
     "today": "203 single-width reads before; the converted tree holds 155 and any rise is refused"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "155 of 8,275 recounted; found that Apply still judged at 1440 and that today's check misses it; both are now in the rule"
    },
    "after": {
     "onPage": "",
@@ -531,8 +543,8 @@
     "today": "without the fix they fail: an arrow drawn from a hole gets no glyph slot, a part shown only on narrow screens gets none, and a leading icon would be taken for the toggle"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "confirmed",
+    "said": "Code read and its tests pass; the reach was not recounted"
    },
    "after": {
     "onPage": "",
@@ -575,11 +587,11 @@
    "faultPoint": "theme-snapshot settings.custom.buttonPresets and trace.json, written by presets.py::build_button_presets (\"a further look named primary; the first one met is the preset\"); button_components.py::_PROPS_RE finds no component in a single-quoted handoff",
    "cause": "No token file in the two handoffs states a side padding (Eye Care's gives heights, ground, words' colour and lift; Indus's only a shadow), so the token has to be read from the buttons in the draft's pages. The step that does it took the first button met of each kind, on the assumption that every main button is drawn the same. The drafts draw a few differently, and the first one met happened to be one of those. The reader that looks for the draft's own button component had a second assumption, that its settings stand in double quotes; Mama's handoff uses single quotes, so its component was never seen and nothing said so. The reason no button settings were there to read: both drafts were exported (11 and 28 October) before 19 November, when our instructions to Claude Design began asking for one button component with its presets written out (3aed77f89). Drafts made since carry it.",
    "twin": {
-    "where": "Mama's main button (24px sides) and Eye Care's button heights",
-    "difference": "the first button met there states what most main buttons state, so the token is right; for Eye Care's sides (9 of 12 write 26px) and Indus's words (7 of 8 write 16px) the first one met was one of the few that differ"
+    "where": "Mama's main button (30px sides, the commonest, 8 of 17) and Eye Care's button heights",
+    "difference": "the first button met there states the commonest value, so the token is right; for Eye Care's sides (9 of 12 write 26px) and Indus's words (7 of 8 write 16px) the first one met was one of the few that differ"
    },
    "reach": {
-    "how": "the token values of the three sites before and after (237 compared); wrong = Eye Care's side padding and Indus's words size. Two values rest on the first button met because the draft's buttons do not agree (Indus's sides, written by 1 of 8; Eye Care's outline sides, 1 of 9): kept as they are and named in the run's report, and each button that differs keeps its own setting",
+    "how": "the token values of the three sites before and after (237 compared); wrong = Eye Care's side padding and Indus's words size. Two values rest on the first button met because the draft's buttons do not agree (Indus's sides, written by 1 of 8; Eye Care's outline sides, 1 of 9): kept as they are; the run does not name them today, and each button that differs keeps its own setting",
     "places": 237,
     "right": 235,
     "wrong": 2,
@@ -606,8 +618,8 @@
     "today": "fails without the change (function and single-quote match absent); passes with 1-button-tokens.patch"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "9 of 12 and 7 of 8 recounted and no token file states a side padding; the working twin replaced, and the 19 November instruction added as the reason"
    },
    "after": {
     "onPage": "",
@@ -680,8 +692,8 @@
     "today": "fails without the change; passes with 3b-pairing-name-only.patch"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "24 of 3,669 recounted: 12 met another colour, 12 met nothing; the rule matches the code"
    },
    "after": {
     "onPage": "",
@@ -758,8 +770,8 @@
     "today": "8 of the 12 tests fail on the code before the change; on df9c8fd09 two fail (the picture under its frame's corner, and another row's moved word); 12 of 12 pass, and 724 of 724 apply tests"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "The counts now match the record's own table (24 and 44); tests pass"
    },
    "after": {
     "onPage": "nothing written to any site; replays only, and the ten replays of the final code give the same rules and measures as before the any-word step was taken out. Replayed: Mama's home and Help, Eye Care home, Indus home, careers, trade form at 375 and 768, catalogue, contact, enquiry, and Eye Care shop and lens flow at 375 with the drawer open. Other pages not replayed; the recount under reach covers their pairings, not the rules they would write.",
@@ -828,8 +840,8 @@
     "today": "without the fix they fail: a field reads no normal line, a normal line never reaches the form, and a field whose line was never read would be painted over"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "confirmed",
+    "said": "The form stylesheet's line height of 1.5 seen and tests pass; the boxes were not measured again"
    },
    "points": [
     "P8"
@@ -911,8 +923,8 @@
     "today": "fails without the fix: question 2 pictures 118.7 / 149.7 at 1440x900"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "confirmed",
+    "said": "The rule read in the trial and its arithmetic checked; not measured again"
    },
    "after": {
     "onPage": "tab only (built code injected into 8189), not a rebuilt clone",
@@ -984,8 +996,8 @@
     "today": "part null question blocks 4 writes [[],[],[],[]]"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "confirmed",
+    "said": "Ruling B-1 reads as stated in the register"
    },
    "after": {
     "onPage": "",
@@ -993,5 +1005,6 @@
     "newlyLost": ""
    }
   }
- ]
+ ],
+ "proposed": "2026-12-31T15:59:07.000Z"
 }
