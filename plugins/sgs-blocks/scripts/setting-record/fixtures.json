@@ -1565,7 +1565,8 @@
 					},
 					"helpText": "Uses the main line of your prescription. This is what most people want in sunglasses — sharp vision looking ahead and into the distance.",
 					"description": "Driving, walking about, everyday wear.",
-					"summaryText": "Distance lenses"
+					"summaryText": "Distance lenses",
+					"badge": "Most people pick this"
 				},
 				{
 					"label": "Reading",
