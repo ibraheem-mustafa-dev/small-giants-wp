@@ -36,7 +36,7 @@ const CASES = [
 	{ slug: 'sheen', html: (a) => `<div data-test-host data-sgs-fx="sheen" ${a}><span class="sgs-motion-layer" data-sgs-layer="sheen"></span></div>`, probe: { sel: '.sgs-motion-layer', prop: 'display', off: 'none' } },
 	{ slug: 'glare', html: (a) => `<div data-test-host data-sgs-fx="glare" ${a}><span class="sgs-motion-layer" data-sgs-layer="glare"></span></div>`, probe: { sel: '.sgs-motion-layer', prop: 'display', off: 'none' } },
 	{ slug: 'curtain', html: (a) => `<div data-test-host data-sgs-fx="curtain" ${a}><span class="sgs-motion-layer" data-sgs-layer="curtain"></span></div>`, probe: { sel: '.sgs-motion-layer', prop: 'display', off: 'none' } },
-	{ slug: 'ripple', html: (a) => `<div data-test-host data-sgs-fx="ripple" data-sgs-mc="::after" ${a}></div>`, probe: { sel: null, pseudo: '::after', prop: 'display', off: 'none' } },
+	{ slug: 'ripple', html: (a) => `<div data-test-host data-sgs-fx="ripple" ${a}><sgs-ripple></sgs-ripple></div>`, probe: { sel: 'sgs-ripple', prop: 'display', off: 'none' } },
 	{ slug: 'scroll-progress', html: (a) => `<div data-test-host data-sgs-fx="scroll-progress" style="--sgs-scroll-progress:0.5" ${a}></div>`, probe: { sel: null, prop: '--sgs-scroll-progress-value', off: '0' } },
 	{ slug: 'parallax', html: (a) => `<div data-test-host data-sgs-fx="parallax" style="--sgs-fx-parallax-travel:100px;--sgs-fx-parallax-ratio:0.5" ${a}></div>`, probe: { sel: null, prop: '--sgs-plx-y', off: '0px' } },
 	{ slug: 'magnet', html: (a) => `<div data-test-host data-sgs-fx="magnet" style="--sgs-mag-x:12px" ${a}></div>`, probe: { sel: null, prop: '--sgs-mag-x', off: '0px' } },

@@ -5,6 +5,7 @@ import { fillVisible, nextStep, sendForm } from '../../parity/lib/visitor-steps.
 import { pairReadings } from './after-clone-own.mjs';
 import { answered, markMoving, quiet, readPage, setLock, still } from './after-clone-read.mjs';
 import { whyNotPressed } from './after-clone-reach.mjs';
+import { loadDraft } from './draft-boot.mjs';
 
 const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
 const LAST = /^(submit|send|continue|next|save|sign in|log ?in|create|apply|subscribe|join|register|get|request|notify)/i;
@@ -559,7 +560,7 @@ export async function signInDraft( pages, address ) {
 		if ( ! to || new URL( to ).origin !== new URL( address ).origin ) {
 			return false;
 		}
-		await page.goto( to, { waitUntil: 'load' } );
+		await loadDraft( page, () => page.goto( to, { waitUntil: 'load' } ), { what: 'the sign-in page' } );
 		await page.waitForFunction( () => [ ...document.querySelectorAll( 'input[type=password]' ) ].some( ( e ) => e.checkVisibility() ), null, { timeout: 10000 } ).catch( () => {} );
 		if ( ! await page.evaluate( draftSignIn ) ) {
 			return false;

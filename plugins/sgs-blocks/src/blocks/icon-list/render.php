@@ -140,6 +140,7 @@ $icon_size                  = $attributes['iconSize'] ?? 'medium';
 // Icon background circle — empty colour keeps today's output (no circle,
 // no size override). Sanitised as a single CSS length (shared sanitiser).
 $icon_bg_colour     = trim( (string) ( $attributes['iconBackgroundColour'] ?? '' ) );
+$icon_bg_hover      = trim( (string) ( $attributes['iconBackgroundColourHover'] ?? '' ) );
 $icon_box_size      = sgs_css_length_value( $attributes['iconBoxSize'] ?? '' );
 $item_padding_block = sgs_css_length_value( $attributes['itemPaddingBlock'] ?? '' );
 $item_padding_inline = sgs_css_length_value( $attributes['itemPaddingInline'] ?? '' );
@@ -463,11 +464,16 @@ $icon_box_ring = sgs_border_element_decls(
 	)
 );
 $icon_box_has_ring = ! empty( $icon_box_ring['facts']['has_width'] );
-if ( '' !== $icon_bg_colour || $icon_box_has_ring ) {
+// A circle is drawn for a fill at rest, a hover fill or a ring.
+$icon_box_drawn = '' !== $icon_bg_colour || '' !== $icon_bg_hover || $icon_box_has_ring;
+if ( $icon_box_drawn ) {
 	$icon_box_size_value = '' !== $icon_box_size ? $icon_box_size : '26px';
 	$icon_box_fill       = '' !== $icon_bg_colour ? 'background-color:' . sgs_colour_value( $icon_bg_colour ) . ';' : '';
 	$icon_box_ring_css   = $icon_box_has_ring ? 'box-sizing:border-box;' . implode( ';', $icon_box_ring['base'] ) . ';' : '';
 	$scoped_css[]        = "{$icon_sel}{{$icon_box_fill}border-radius:50%;width:{$icon_box_size_value};height:{$icon_box_size_value};{$icon_box_ring_css}}";
+	if ( '' !== $icon_bg_hover ) {
+		$scoped_css[] = sgs_hover_state_rules( $icon_sel, 'background-color:' . sgs_colour_value( $icon_bg_hover ), ':focus-visible' );
+	}
 	if ( $icon_box_has_ring ) {
 		foreach ( array( 'tablet', 'mobile' ) as $icon_box_tier ) {
 			if ( array() !== $icon_box_ring[ $icon_box_tier ] ) {
@@ -728,7 +734,7 @@ if ( $sgs_ilist_num_drawn ) {
 // one text line tall, from the row's and the words' own size and line height.
 if ( 'first-line' === ( $attributes['markerAlign'] ?? '' ) ) {
 	$list_visual_classes .= ' sgs-icon-list--first-line';
-	if ( '' === $icon_bg_colour && ! $icon_box_has_ring ) {
+	if ( ! $icon_box_drawn ) {
 		$list_visual_classes .= ' sgs-icon-list--line-icons';
 		foreach ( array( 'item', 'textEl' ) as $sgs_ilist_strut_prefix ) {
 			$scoped_css[] = sgs_typography_css_rule( $attributes, $sgs_ilist_strut_prefix, $icon_sel . '::before', '', false, false, sgs_object_attr_keys( $block ), array(), array( 'FontSize', 'LineHeight' ) );
@@ -980,11 +986,15 @@ foreach ( $resolved_items as $item ) {
 		$item_icon_bg = isset( $item['iconBackgroundColour'] ) && is_string( $item['iconBackgroundColour'] ) ? trim( $item['iconBackgroundColour'] ) : '';
 		if ( '' !== $item_icon_bg ) {
 			$item_icon_bg_decl = 'background-color:' . sgs_colour_value( $item_icon_bg ) . ';';
-			if ( '' === $icon_bg_colour && ! $icon_box_has_ring ) {
+			if ( ! $icon_box_drawn ) {
 				$item_icon_box      = '' !== $icon_box_size ? $icon_box_size : '26px';
 				$item_icon_bg_decl .= "border-radius:50%;width:{$item_icon_box};height:{$item_icon_box};";
 			}
 			$scoped_css[] = "{$item_sel}{{$item_icon_bg_decl}}";
+			// The item's own fill outranks the block's hover rule, so the hover fill is repeated at the item's selector.
+			if ( '' !== $icon_bg_hover ) {
+				$scoped_css[] = sgs_hover_state_rules( $item_sel, 'background-color:' . sgs_colour_value( $icon_bg_hover ), ':focus-visible' );
+			}
 		}
 		$marker_html = sgs_list_marker_render( $marker_type, $svg );
 	}

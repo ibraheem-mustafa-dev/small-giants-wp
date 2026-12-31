@@ -3567,5 +3567,13 @@
     "added_commit": null,
     "budget_ms": 4000,
     "order": 406
+  },
+  {
+    "id": "drawn-buttons-unread",
+    "cmd": "python scripts/lib/drawn_buttons.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 8000,
+    "order": 407
   }
 ]

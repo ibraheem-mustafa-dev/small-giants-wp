@@ -1287,6 +1287,10 @@
 				"iconBoxBorderColourHover": {
 					"property": "border-color",
 					"always": false
+				},
+				"iconBackgroundColourHover": {
+					"property": "background-color",
+					"always": false
 				}
 			},
 			"entries": []

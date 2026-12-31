@@ -62,6 +62,11 @@ REVIEWED: Dict[str, Tuple[int, str]] = {
     S + "lib/part-look-run.mjs": (1, "openOnce, whose caller proves the boot with draftUp"),
     S + "lib/ledger-page.mjs": (1, "the timeout's second try inside the load that loadDraft is given"),
     S + "tools/act-check.mjs": (1, "inside load(), which the draft side runs through loadDraft"),
+    S + "lib/after-clone-read.mjs": (1, "openSide's own load, through h.goto, which it wraps in guardDraft on a draft page"),
+    S + "lib/after-clone-act.mjs": (2, "the draft's h.goto, which openSide guards, and the clone's"),
+    S + "lib/after-clone-site.mjs": (2, "the draft's h.goto, which openSide guards, and the clone's product page"),
+    S + "lib/after-clone-surface.mjs": (1, "h.goto of a side from openSide, which guards the draft's"),
+    S + "lib/apply-space-states.mjs": (1, "the local clone copy"),
     # The loaders themselves.
     S + "lib/draft-boot.mjs": (1, "the blank page between two tries"),
     S + "lib/goto-retry.mjs": (2, "the retry helper; its callers are counted"),

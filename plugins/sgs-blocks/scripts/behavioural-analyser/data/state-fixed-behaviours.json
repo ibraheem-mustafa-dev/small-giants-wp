@@ -198,7 +198,7 @@
   },
   {
    "file": "plugins/sgs-blocks/assets/css/fx-ripple.css",
-   "selector": "[data-sgs-fx~=\"ripple\"][data-sgs-mc~=\"::after\"][data-sgs-ripple=\"play\"]::after",
+   "selector": "[data-sgs-fx~=\"ripple\"][data-sgs-ripple=\"play\"] > sgs-ripple > i",
    "reason": "fixed paint, no setting (baseline 2026-10-20)"
   },
   {

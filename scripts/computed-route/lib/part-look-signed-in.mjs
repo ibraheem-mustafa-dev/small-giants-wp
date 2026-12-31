@@ -462,7 +462,7 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 				for ( const [ view, how ] of Object.entries( made ) ) {
 					await makeAndRead( {
 						page, made: how, run: runOpeningSteps, tabs: tabs[ width ], open: openTab, click, mainFile, notes, width,
-						goto: ( file ) => page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } ).then( () => settle( page ) ),
+						goto: ( file ) => loadDraft( page, () => page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } ), { what: `signed-in views ${ width }px`, log } ).then( () => settle( page ) ),
 						args: { props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() },
 						read: () => read( page, width, view, partsOfView( parts, view ) ),
 					} );

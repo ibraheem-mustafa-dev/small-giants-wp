@@ -464,6 +464,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		markerOffset,
 		markerAlign,
 		iconBackgroundColour,
+		iconBackgroundColourHover,
 		iconBoxSize,
 		separators,
 		itemPaddingBlock,
@@ -685,6 +686,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			'first-line' === markerAlign && 'sgs-icon-list--first-line',
 			'first-line' === markerAlign &&
 				! iconBackgroundColour &&
+				! iconBackgroundColourHover &&
 				! borderWidthIsSet( iconRingWidthBox ) &&
 				'sgs-icon-list--line-icons',
 			`sgs-ed-sep-${ clientId }`,
@@ -713,7 +715,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		// Icon background circle — empty colour keeps today's output (no
 		// circle); a set colour also sizes the span into a circle, matching
 		// render.php's scoped rule.
-		...( iconBackgroundColour || borderWidthIsSet( iconRingWidthBox )
+		...( iconBackgroundColour ||
+		iconBackgroundColourHover ||
+		borderWidthIsSet( iconRingWidthBox )
 			? {
 					backgroundColor:
 						colourVar( iconBackgroundColour ) || undefined,
@@ -1087,7 +1091,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						fillRow( {
 							key: 'icon-background',
 							label: __( 'Icon background circle', 'sgs-blocks' ),
-							attrs: { base: 'iconBackgroundColour' },
+							attrs: {
+								base: 'iconBackgroundColour',
+								hover: 'iconBackgroundColourHover',
+							},
 							attributes,
 							setAttributes,
 						} ),

@@ -2654,6 +2654,12 @@
 			{
 				"selector": ".sgs-icon-list__icon",
 				"attrs": {
+					"iconBackgroundColourHover": {
+						"properties": [
+							"background-color"
+						],
+						"always": false
+					},
 					"iconBoxBorderColourHover": {
 						"properties": [
 							"border-color"

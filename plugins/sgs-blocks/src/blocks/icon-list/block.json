@@ -114,7 +114,8 @@
 							"attrMap": {
 								"css:color": "iconColourHover",
 								"css:stroke": "iconColourHoverGradient",
-								"css:border-color": "iconBoxBorderColourHover"
+								"css:border-color": "iconBoxBorderColourHover",
+								"css:background-color": "iconBackgroundColourHover"
 							}
 						}
 					},
@@ -566,10 +567,15 @@
 			"default": "",
 			"description": "Fills a circle behind each item's icon (e.g. a soft beige circle with a dark tick). Empty = no circle."
 		},
+		"iconBackgroundColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Hover colour of the circle behind each item's icon. Set alone, it draws the circle unfilled at rest."
+		},
 		"iconBoxSize": {
 			"type": "string",
 			"default": "",
-			"description": "Diameter of the icon background circle. Empty resolves to 26px when `iconBackgroundColour` is set or `iconBoxBorderWidth` draws a ring; has no effect otherwise."
+			"description": "Diameter of the icon background circle. Empty resolves to 26px when `iconBackgroundColour` or `iconBackgroundColourHover` is set or `iconBoxBorderWidth` draws a ring; has no effect otherwise."
 		},
 		"iconBoxBorderWidth": {
 			"type": [

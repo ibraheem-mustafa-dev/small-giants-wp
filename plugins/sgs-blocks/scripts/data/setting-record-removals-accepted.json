@@ -314,6 +314,143 @@
       ],
       "state": null,
       "why": "The dot list is laid out as a two-column row: the list has no start padding, the dot is in the row's flow and its margins (markerSize, markerOffset) place it and the text, so nothing is positioned or inset any more."
+    },
+    {
+      "setting": "iconBoxBorderColourHover",
+      "part": "sgs-pressed",
+      "props": [
+        "border-color"
+      ],
+      "state": null,
+      "why": "The pressed-state rule is now written `.sgs-icon-list__icon:is(.sgs-pressed, :where(the linked row) *)`, so the same property is recorded on the icon part instead of a part named after the pressed class."
+    },
+    {
+      "setting": "iconColourHover",
+      "part": "sgs-pressed",
+      "props": [
+        "color"
+      ],
+      "state": null,
+      "why": "The pressed-state rule is now written `.sgs-icon-list__icon:is(.sgs-pressed, :where(the linked row) *)`, so the same property is recorded on the icon part instead of a part named after the pressed class."
+    },
+    {
+      "setting": "iconColourHoverGradient",
+      "part": "sgs-pressed",
+      "props": [
+        "stroke"
+      ],
+      "state": null,
+      "why": "The pressed-state rule is now written `.sgs-icon-list__icon:is(.sgs-pressed, :where(the linked row) *)`, so the same property is recorded on the icon part instead of a part named after the pressed class."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item-link",
+      "props": [
+        "align-content"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item-link",
+      "props": [
+        "display"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item-link",
+      "props": [
+        "flex-basis",
+        "flex-grow",
+        "flex-shrink"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item-link",
+      "props": [
+        "margin"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item-link",
+      "props": [
+        "padding"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item-link::after",
+      "props": [
+        "content"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item-link::after",
+      "props": [
+        "inset"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__item-link::after",
+      "props": [
+        "position"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__text",
+      "props": [
+        "align-self"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__text",
+      "props": [
+        "display"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
+    },
+    {
+      "setting": "itemPaddingBlock",
+      "part": "sgs-icon-list__text",
+      "props": [
+        "flex-direction"
+      ],
+      "state": null,
+      "why": "A linked row's padding, stretch and tap layer no longer come from render.php: src/blocks/icon-list/style.css holds them (ed43817df, a linked icon-list row is one link), so the setting's rule is the row's own padding."
     }
   ],
   "sgs/account": [

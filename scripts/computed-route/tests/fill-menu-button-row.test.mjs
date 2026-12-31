@@ -43,5 +43,5 @@ test( 'a toggle no menu item names is no menu row', () => {
 
 test( 'a menu with no link row, and a block that is no drawer menu, write nothing', () => {
 	assert.equal( run( [ BUTTON( { 'line-height': 'normal' } ) ] ).css, undefined );
-	assert.equal( run( [ ...LINKS, BUTTON( { 'line-height': 'normal' } ) ], { name: 'sgs/nav-menu' } ).css, undefined );
+	assert.equal( run( [ ...LINKS, BUTTON( { 'line-height': 'normal' } ) ], { name: 'sgs/nav-bar-menu' } ).css, undefined );
 } );
