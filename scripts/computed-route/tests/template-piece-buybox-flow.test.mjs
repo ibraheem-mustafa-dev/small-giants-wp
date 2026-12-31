@@ -76,7 +76,7 @@ test( 'Mama\'s shape: the product page opens no flow (no row links one), so the 
 	const rows = ROWS().map( ( { opensFlow, ...r } ) => ( void opensFlow, { ...r } ) );
 	assert.ok( ! rows.some( ( r ) => r.opensFlow ), 'the rows link no flow' );
 	const got = place( ctx( { pageRows: rows } ), PIECE );
-	assert.deepEqual( buybox( got ).attributes, {} );
+	assert.deepEqual( buybox( got ).attributes, { showQuantity: true } );
 	assert.match( productFlow( rows, FIX ).why, /no product row of the page map opens a choice flow/ );
 } );
 
@@ -86,7 +86,7 @@ test( 'MUST FAIL: a draft whose add control is the one that opens the flow does 
 	const source = DRAFT.replace( 'openLens: () => setL({ open: true, step: 0, use: null }),', `openLens: () => { ${ PUSH }; setL({ open: true, step: 0, use: null }); },` );
 	assert.notEqual( source, DRAFT );
 	const c = ctx( { draftSource: source, drop: [ 5 ] }, { add: 'openLens' } );
-	assert.deepEqual( buybox( place( c, PIECE ) ).attributes, {} );
+	assert.deepEqual( buybox( place( c, PIECE ) ).attributes, { showQuantity: true } );
 	const keep = keepsAddToCart( c, locateRun( c, 'buybox', 'sgs/buybox' ) );
 	assert.match( keep.why, /no add-to-basket control apart from the one that opens the flow/ );
 	assert.deepEqual( keep.openers, [ 'Root/6#0' ] );
@@ -94,7 +94,7 @@ test( 'MUST FAIL: a draft whose add control is the one that opens the flow does 
 
 test( 'MUST FAIL: a buy box whose only buttons are a flow opener and size links has no add control to keep', () => {
 	const c = ctx( {}, { add: 'openSize' } );
-	assert.deepEqual( buybox( place( c, PIECE ) ).attributes, {} );
+	assert.deepEqual( buybox( place( c, PIECE ) ).attributes, { showQuantity: true } );
 	const keep = keepsAddToCart( c, locateRun( c, 'buybox', 'sgs/buybox' ) );
 	assert.match( keep.why, /no add-to-basket control apart from the one that opens the flow/ );
 	assert.deepEqual( keep.openers, [ 'Root/5#0' ] );
@@ -109,7 +109,7 @@ test( 'MUST FAIL: a control that writes only part of the flow\'s opening writes 
 
 test( 'a flow opener outside the buy box (a lower section\'s "Add lenses") does not count', () => {
 	const got = place( ctx( { drop: [ 5 ] } ), PIECE );
-	assert.deepEqual( buybox( got ).attributes, {}, 'the run holds the size picker and the add control; the section\'s opener is outside it' );
+	assert.deepEqual( buybox( got ).attributes, { showQuantity: true }, 'the run holds the size picker and the add control; the section\'s opener is outside it' );
 } );
 
 test( 'MUST FAIL: only a live product row\'s flow counts, and two different flows are refused', () => {
@@ -124,7 +124,7 @@ test( 'MUST FAIL: only a live product row\'s flow counts, and two different flow
 
 test( 'a draft with no readable logic says what its buttons do nowhere, so nothing is written', () => {
 	const got = place( ctx( { draftSource: null } ), PIECE );
-	assert.deepEqual( buybox( got ).attributes, {} );
+	assert.deepEqual( buybox( got ).attributes, { showQuantity: true } );
 	assert.match( keepsAddToCart( ctx( { draftSource: null } ), locateRun( ctx(), 'buybox', 'sgs/buybox' ) ).why, /no readable logic/ );
 } );
 

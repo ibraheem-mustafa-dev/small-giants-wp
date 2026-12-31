@@ -8974,6 +8974,94 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "quantityBorderStyle",
+      "fields": {
+        "css_property": "border-style",
+        "css_element": "quantity"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityNumberFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "quantityNumber"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityNumberFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "quantityNumber"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityNumberFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "quantityNumber"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityNumberLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "quantityNumber"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityNumberLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "quantityNumber"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityStepFontFamily",
+      "fields": {
+        "css_property": "font-family",
+        "css_element": "quantityStep"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityStepFontSize",
+      "fields": {
+        "css_property": "font-size",
+        "css_element": "quantityStep"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityStepFontWeight",
+      "fields": {
+        "css_property": "font-weight",
+        "css_element": "quantityStep"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityStepLetterSpacing",
+      "fields": {
+        "css_property": "letter-spacing",
+        "css_element": "quantityStep"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityStepLineHeight",
+      "fields": {
+        "css_property": "line-height",
+        "css_element": "quantityStep"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "rrpChipFontFamily",
       "fields": {
         "css_property": "font-family",
@@ -49198,6 +49286,111 @@
     },
     {
       "slug": "sgs/buybox",
+      "attr": "quantityBg",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "quantity"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityBgHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "quantity",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityBorderColour",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "quantity"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityBorderColourHover",
+      "fields": {
+        "css_property": "border-color",
+        "role": "color",
+        "css_element": "quantity",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityBorderWidth",
+      "fields": {
+        "css_property": "border-width",
+        "css_element": "quantity"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityColour",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "quantity"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityColourHover",
+      "fields": {
+        "css_property": "color",
+        "role": "color",
+        "css_element": "quantity",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityGap",
+      "fields": {
+        "css_property": "input:gap-to-button",
+        "css_element": "quantity"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityHeight",
+      "fields": {
+        "css_property": "height",
+        "css_element": "quantity"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityNumberWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "quantityNumber"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityRadius",
+      "fields": {
+        "css_property": "border-radius",
+        "css_element": "quantity"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "quantityStepWidth",
+      "fields": {
+        "css_property": "width",
+        "css_element": "quantityStep"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
       "attr": "rrpPillRadius",
       "fields": {
         "css_property": "border-radius",
@@ -49254,6 +49447,13 @@
       "attr": "showPriceRow",
       "fields": {
         "css_element": "price-row"
+      }
+    },
+    {
+      "slug": "sgs/buybox",
+      "attr": "showQuantity",
+      "fields": {
+        "css_element": "quantity"
       }
     },
     {

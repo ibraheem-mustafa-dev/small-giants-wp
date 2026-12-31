@@ -17,6 +17,19 @@
 	],
 	"textdomain": "sgs-blocks",
 	"icon": "cart",
+	"variations": [
+		{
+			"name": "default",
+			"title": "Buybox",
+			"isDefault": true,
+			"scope": [
+				"inserter"
+			],
+			"attributes": {
+				"showQuantity": true
+			}
+		}
+	],
 	"supports": {
 		"html": false,
 		"align": false,
@@ -152,6 +165,79 @@
 				"pickPricedDotPadding": [ "pickPricedDotPadding" ]
 			},
 			"elements": {
+				"quantity": {
+					"selector": ".sgs-buybox__quantity",
+					"motion": false,
+					"label": "Quantity control",
+					"order": 38,
+					"clusters": [
+						"text",
+						"fill",
+						"layout"
+					],
+					"prefix": "quantity",
+					"attrMap": {
+						"css:color": "quantityColour",
+						"css:background-color": "quantityBg",
+						"css:border-color": "quantityBorderColour",
+						"css:border-width": "quantityBorderWidth",
+						"css:border-style": "quantityBorderStyle",
+						"css:border-radius": "quantityRadius",
+						"css:height": "quantityHeight",
+						"input:gap-to-button": "quantityGap",
+						"input:show-quantity": "showQuantity"
+					},
+					"states": {
+						"hover": {
+							"attrMap": {
+								"css:background-color": "quantityBgHover",
+								"css:color": "quantityColourHover",
+								"css:border-color": "quantityBorderColourHover"
+							}
+						}
+					},
+					"_note": "The quantity control beside the add button (showQuantity): a minus button, a typeable number and a plus button in one pill, printed by buybox/quantity.php."
+				},
+				"quantityNumber": {
+					"selector": ".sgs-buybox__quantity-number",
+					"motion": false,
+					"label": "Quantity number",
+					"order": 39,
+					"clusters": [
+						"text",
+						"layout"
+					],
+					"prefix": "quantityNumber",
+					"attrMap": {
+						"css:width": "quantityNumberWidth",
+						"css:font-size": "quantityNumberFontSize",
+						"css:font-weight": "quantityNumberFontWeight",
+						"css:font-family": "quantityNumberFontFamily",
+						"css:line-height": "quantityNumberLineHeight",
+						"css:letter-spacing": "quantityNumberLetterSpacing"
+					},
+					"_note": "The number between the quantity control's buttons (showQuantity)."
+				},
+				"quantityStep": {
+					"selector": ".sgs-buybox__quantity-step",
+					"motion": false,
+					"label": "Quantity plus and minus",
+					"order": 40,
+					"clusters": [
+						"text",
+						"layout"
+					],
+					"prefix": "quantityStep",
+					"attrMap": {
+						"css:width": "quantityStepWidth",
+						"css:font-size": "quantityStepFontSize",
+						"css:font-weight": "quantityStepFontWeight",
+						"css:font-family": "quantityStepFontFamily",
+						"css:line-height": "quantityStepLineHeight",
+						"css:letter-spacing": "quantityStepLetterSpacing"
+					},
+					"_note": "The quantity control's minus and plus buttons (showQuantity)."
+				},
 				"thumbs": {
 					"selector": ".sgs-buybox .product-card__thumbs",
 					"motion": false,
@@ -1872,6 +1958,154 @@
 		"postId"
 	],
 	"attributes": {
+		"showQuantity": {
+			"type": "boolean",
+			"default": false,
+			"description": "A minus button, a number a shopper can type in and a plus button beside the add button, shown where more than one can be bought. A newly inserted block starts with it on; a block saved without it prints none."
+		},
+		"quantityColour": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the quantity control's signs and number."
+		},
+		"quantityColourHover": {
+			"type": "string",
+			"default": "",
+			"description": "Text colour of the quantity control on hover and keyboard focus. Empty keeps the resting colour."
+		},
+		"quantityBg": {
+			"type": "string",
+			"default": "",
+			"description": "Fill colour of the quantity control."
+		},
+		"quantityBgHover": {
+			"type": "string",
+			"default": "",
+			"description": "Fill colour of the quantity control on hover and keyboard focus. Empty keeps the resting colour."
+		},
+		"quantityBorderColour": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of the quantity control."
+		},
+		"quantityBorderColourHover": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border colour of the quantity control on hover and keyboard focus."
+		},
+		"quantityBorderWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Border width of the quantity control (box object). Empty keeps 1px."
+		},
+		"quantityBorderStyle": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Border style of the quantity control."
+		},
+		"quantityRadius": {
+			"type": [
+				"string",
+				"object"
+			],
+			"default": "",
+			"description": "Corner radius of the quantity control. Empty follows the add button's corners."
+		},
+		"quantityHeight": {
+			"type": "object",
+			"default": {},
+			"description": "Height of the quantity control per device (CSS length). Empty follows the add button, at least 48px."
+		},
+		"quantityStepWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Width of the minus and plus buttons per device (CSS length). Empty keeps 44px."
+		},
+		"quantityNumberWidth": {
+			"type": "object",
+			"default": {},
+			"description": "Width of the number between the buttons per device (CSS length). Empty keeps 3 characters, at least 24px."
+		},
+		"quantityGap": {
+			"type": "object",
+			"default": {},
+			"description": "Gap between the quantity control and the add button per device (CSS length). Empty keeps 12px."
+		},
+		"quantityNumberFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the quantity number per device."
+		},
+		"quantityNumberFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"quantityNumberFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"quantityNumberFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"quantityNumberLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"quantityNumberLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"quantityNumberLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"quantityNumberLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"quantityStepFontSize": {
+			"type": "object",
+			"default": {},
+			"description": "Size of the plus and minus signs per device."
+		},
+		"quantityStepFontSizeUnit": {
+			"type": "string",
+			"default": "px"
+		},
+		"quantityStepFontWeight": {
+			"type": "string",
+			"default": ""
+		},
+		"quantityStepFontFamily": {
+			"type": "string",
+			"default": ""
+		},
+		"quantityStepLineHeight": {
+			"type": "object",
+			"default": {}
+		},
+		"quantityStepLineHeightUnit": {
+			"type": "string",
+			"default": "em"
+		},
+		"quantityStepLetterSpacing": {
+			"type": "object",
+			"default": {}
+		},
+		"quantityStepLetterSpacingUnit": {
+			"type": "string",
+			"default": "em"
+		},
 		"thumbsFlexWrap": {
 			"type": "string",
 			"default": "",

@@ -46,7 +46,7 @@ test( 'MUST FAIL: the buy box takes the information column: the grid becomes sgs
 	assert.deepEqual( names( main ), [ 'sgs/media Root/4#0', 'sgs/buybox Root/2#0', 'sgs/container Root/15#0' ] );
 	const box = main[ 1 ];
 	assert.deepEqual( names( box.innerBlocks ), [ 'sgs/heading Root/6#0', 'sgs/text Root/7#0', 'sgs/text Root/14#0' ] );
-	assert.deepEqual( box.attributes, { stackBelow: 'tablet', extrasBeforeCount: 2 } );
+	assert.deepEqual( box.attributes, { showQuantity: true, stackBelow: 'tablet', extrasBeforeCount: 2 } );
 	// The price row holds the price the buy box draws itself: dropped, its element listed in the row's run.
 	assert.ok( ! JSON.stringify( got.tree ).includes( 'Root/21#0' ) );
 	assert.deepEqual( got.placed[ 0 ].run, [ 'Root/8#0', 'Root/12#0', 'Root/21#0' ] );

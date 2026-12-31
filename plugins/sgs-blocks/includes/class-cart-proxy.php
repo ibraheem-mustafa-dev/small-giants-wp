@@ -29,6 +29,7 @@ namespace SGS\Blocks;
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/class-cart-limits.php';
+require_once __DIR__ . '/helpers-quantity-limits.php';
 require_once __DIR__ . '/class-cart-cache-purge.php';
 require_once __DIR__ . '/class-cart-line-replace.php';
 
@@ -723,7 +724,7 @@ final class Cart_Proxy {
 
 		// ── Step 5: Qty cap ───────────────────────────────────────────────────
 		//
-		// Cap = max(1, floor(stock * 0.3))
+		// Cap = max(1, floor(stock * 0.3)), sgs_stock_share_cap(), which the buy box's quantity control reads too.
 		// This ensures stock=1 stays purchasable (max(1, floor(1*0.3)) = max(1,0) = 1).
 		// If requested qty exceeds the cap, clamp — do NOT reject.
 		$requested_qty = \absint( $request->get_param( 'quantity' ) );
@@ -742,7 +743,7 @@ final class Cart_Proxy {
 		$cart_variation_id = $variation_id;
 
 		if ( $stock_qty < PHP_INT_MAX ) {
-			$cap       = \max( 1, (int) \floor( $stock_qty * 0.3 ) );
+			$cap       = \sgs_stock_share_cap( $stock_qty );
 			$final_qty = \min( $requested_qty, $cap, $stock_qty );
 		} else {
 			// Unlimited / unmanaged stock — use the requested qty directly.

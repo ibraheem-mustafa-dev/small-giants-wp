@@ -3405,6 +3405,21 @@
    "file": "theme/sgs-theme/assets/css/woocommerce.css",
    "selector": ".wc-block-checkout__shipping-method-option input:focus:not(:focus-visible)",
    "reason": "no colour and no setting: a mouse press on a delivery card sets the focus ring width to nothing, and keyboard focus keeps the ring"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
+   "selector": ".sgs-buybox .buybox__cart-form--with-quantity[hidden]",
+   "reason": "a form the store has hidden (nothing to add) leaves layout although the form is a flex row; the hidden attribute is behaviour set by the script, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
+   "selector": ".sgs-buybox .sgs-buybox__quantity[hidden]",
+   "reason": "the control is hidden while the chosen option can only be bought one at a time; the hidden attribute is behaviour set by the script, not a look"
+  },
+  {
+   "file": "plugins/sgs-blocks/src/blocks/buybox/style.css",
+   "selector": ".sgs-buybox .sgs-buybox__quantity-step[aria-disabled=\"true\"]",
+   "reason": "the minus or plus button dims at the least or most that can be bought: a fixed disabled cue over the colour settings the pill already carries"
   }
  ]
 }

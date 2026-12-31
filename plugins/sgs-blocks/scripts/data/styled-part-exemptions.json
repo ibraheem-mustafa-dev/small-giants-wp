@@ -100,9 +100,10 @@
       "id": "has-setting-buybox-parts",
       "files": [
         "plugins/sgs-blocks/src/blocks/buybox/notify-form.php",
-        "plugins/sgs-blocks/includes/buybox-guided.php"
+        "plugins/sgs-blocks/includes/buybox-guided.php",
+        "plugins/sgs-blocks/src/blocks/buybox/quantity.php"
       ],
-      "reason": "The back-in-stock Notify me button and the guided meter and navigation buttons have look settings (framework DB: sgs/buybox css_element notifySubmit, guidedMeter, nav)."
+      "reason": "The back-in-stock Notify me button, the guided meter and navigation buttons and the quantity control's minus and plus have look settings (framework DB: sgs/buybox css_element notifySubmit, guidedMeter, nav, quantity, quantityStep)."
     },
     {
       "id": "has-setting-cart",

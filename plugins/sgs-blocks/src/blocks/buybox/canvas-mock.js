@@ -1960,8 +1960,42 @@ export function BuyboxCanvasMock( {
 		? resolveColourToken( attributes.openerNoteColour, palette ) ||
 		  attributes.openerNoteColour
 		: '';
+	// The quantity control's saved look at the previewed device, as sgs_buybox_quantity_css() prints it.
+	const quantityColourOf = ( value ) =>
+		value ? resolveColourToken( value, palette ) || value : undefined;
+	const quantityLength = ( value ) => tierValueOf( value, tier ) || undefined;
+	const quantity = attributes.showQuantity
+		? {
+				gap: quantityLength( attributes.quantityGap ),
+				pill: {
+					color: quantityColourOf( attributes.quantityColour ),
+					backgroundColor: quantityColourOf( attributes.quantityBg ),
+					'--sgs-buybox-qty-height': quantityLength( attributes.quantityHeight ),
+					...sgsBorderPreview(
+						{
+							widthValues: attributes.quantityBorderWidth,
+							styleValue: attributes.quantityBorderStyle,
+							colourValue: attributes.quantityBorderColour,
+							radiusValues:
+								attributes.quantityRadius || attributes.addToCartBorderRadius,
+						},
+						tier,
+						palette
+					),
+				},
+				number: {
+					...typographyPreviewStyle( attributes, 'quantityNumber', tier ),
+					width: quantityLength( attributes.quantityNumberWidth ),
+				},
+				step: {
+					...typographyPreviewStyle( attributes, 'quantityStep', tier ),
+					width: quantityLength( attributes.quantityStepWidth ),
+				},
+		  }
+		: undefined;
 	const cartForm = cartFormMock( {
 		attributes,
+		quantity,
 		cartVariant,
 		cartStyle,
 		openerStyle,

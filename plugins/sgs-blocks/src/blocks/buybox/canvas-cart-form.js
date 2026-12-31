@@ -42,6 +42,8 @@ export function keepsFlowOpener( attributes ) {
  *                                     kit's look settings, as the page prints them.
  * @param {string} [props.noteColour]  The resolved `openerNoteColour`: with it set the opener previews a placeholder note in that
  *                                     colour (the note's words live on the linked flow, which the canvas cannot read).
+ * @param {Object} [props.quantity]    The quantity control's canvas styles `{ gap, pill, number, step }` (canvas-mock.js),
+ *                                     previewed with showQuantity on.
  * @return {Element} The form, or the form and the flow opener in their wrapper.
  */
 export function cartFormMock( {
@@ -50,21 +52,41 @@ export function cartFormMock( {
 	cartStyle,
 	openerStyle,
 	noteColour,
+	quantity = {},
 } ) {
-	const form = (
-		<div className="buybox__cart-form">
-			<span
-				className={ `wp-element-button buybox__add-to-cart${ cartVariant }` }
-				style={ cartStyle }
-			>
-				<AuthoredText
-					value={
-						attributes.addToCartLabel ||
-						__( 'Add to Cart', 'sgs-blocks' )
-					}
-				/>
-			</span>
+	const button = (
+		<span
+			className={ `wp-element-button buybox__add-to-cart${ cartVariant }` }
+			style={ cartStyle }
+		>
+			<AuthoredText
+				value={
+					attributes.addToCartLabel ||
+					__( 'Add to Cart', 'sgs-blocks' )
+				}
+			/>
+		</span>
+	);
+	const form = attributes.showQuantity ? (
+		<div
+			className="buybox__cart-form buybox__cart-form--with-quantity"
+			style={ { gap: quantity.gap } }
+		>
+			<div className="sgs-buybox__quantity" style={ quantity.pill }>
+				<span className="sgs-buybox__quantity-step" style={ quantity.step } aria-hidden="true">
+					&minus;
+				</span>
+				<span className="sgs-buybox__quantity-number" style={ quantity.number }>
+					1
+				</span>
+				<span className="sgs-buybox__quantity-step" style={ quantity.step } aria-hidden="true">
+					+
+				</span>
+			</div>
+			{ button }
 		</div>
+	) : (
+		<div className="buybox__cart-form">{ button }</div>
 	);
 	if ( ! keepsFlowOpener( attributes ) ) {
 		return form;

@@ -74,7 +74,7 @@ test( 'MUST FAIL: a buy box drawn as one wrapper is that wrapper, climbing throu
 	tree[ 0 ].innerBlocks[ 0 ].innerBlocks.splice( 3, 1 );
 	const got = place( ctx( { tree, inventory: { elements } } ), PIECE );
 	const box = got.tree[ 0 ].innerBlocks[ 0 ].innerBlocks[ 3 ];
-	assert.deepEqual( box, { name: 'sgs/buybox', attributes: {}, innerBlocks: [], draftRef: { tpl: 'Root/8#0' }, draftPieceParts: { 'buybox-option-picker': [ { tpl: 'Root/11#0' } ], 'buybox-add-to-basket': [ { tpl: 'Root/13#0' } ] } } );
+	assert.deepEqual( box, { name: 'sgs/buybox', attributes: { showQuantity: true }, innerBlocks: [], draftRef: { tpl: 'Root/8#0' }, draftPieceParts: { 'buybox-option-picker': [ { tpl: 'Root/11#0' } ], 'buybox-add-to-basket': [ { tpl: 'Root/13#0' } ] } } );
 	assert.deepEqual( skeletonNodes( got.tree ).find( ( r ) => 'sgs/buybox' === r.name ).targets.map( ( t ) => t.finder ), [ { tpl: 'Root/8#0' } ] );
 } );
 

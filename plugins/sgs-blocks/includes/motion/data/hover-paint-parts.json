@@ -303,6 +303,24 @@
 		}
 	},
 	"sgs/buybox": {
+		"quantity": {
+			"selector": ".sgs-buybox__quantity",
+			"attrs": {
+				"quantityBgHover": {
+					"property": "background-color",
+					"always": false
+				},
+				"quantityColourHover": {
+					"property": "color",
+					"always": false
+				},
+				"quantityBorderColourHover": {
+					"property": "border-color",
+					"always": false
+				}
+			},
+			"entries": []
+		},
 		"sticky-bar": {
 			"selector": ".sgs-buybox__bar",
 			"attrs": {

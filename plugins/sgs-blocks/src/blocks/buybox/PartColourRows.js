@@ -46,6 +46,19 @@ export function partColourRows( { attributes, setAttributes } ) {
 			{ base: 'guidedNextTextColour', hover: 'guidedNextTextColourHover' },
 		],
 	];
+	// Only with the control switched on (showQuantity).
+	const quantity = [
+		[
+			fillRow,
+			__( 'Quantity control fill', 'sgs-blocks' ),
+			{ base: 'quantityBg', hover: 'quantityBgHover' },
+		],
+		[
+			textRow,
+			__( 'Quantity control text', 'sgs-blocks' ),
+			{ base: 'quantityColour', hover: 'quantityColourHover' },
+		],
+	];
 	const pick = [
 		[
 			textRow,
@@ -153,6 +166,7 @@ export function partColourRows( { attributes, setAttributes } ) {
 
 	return [
 		...always,
+		...( attributes.showQuantity ? quantity : [] ),
 		...( 'guided' === layout ? guided : [] ),
 		...( 'configurator' === layout ? pick : [] ),
 	].map( ( [ build, label, attrs ] ) =>

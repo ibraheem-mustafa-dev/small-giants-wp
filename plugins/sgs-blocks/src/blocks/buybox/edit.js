@@ -50,6 +50,7 @@ import {
 import ButtonActionPanel from './ButtonActionPanel';
 import GuidedPanel, { guidedColourRows } from './GuidedPanel';
 import { partColourRows } from './PartColourRows';
+import QuantityPanel from './QuantityPanel';
 import NotePanel from './NotePanel';
 import ConfiguratorPanel, { configuratorColourRows } from './ConfiguratorPanel';
 
@@ -184,6 +185,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				setAttributes={ setAttributes }
 			/>
 			<NotePanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
+			<QuantityPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 			/>

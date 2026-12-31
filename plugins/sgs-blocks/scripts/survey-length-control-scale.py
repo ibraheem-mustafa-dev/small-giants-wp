@@ -118,6 +118,7 @@ GENERIC_FILES = {
     'components/motion/DistanceAtom.js': ('spacing', 'motion distance length'),
     'components/media/panels/component-map.js': ('spacing', 'media panel length fields (Width, Height, limits): box lengths, presets off'),
     'blocks/extensions/commerce-look/table-panels.js': ('spacing', "the commerce-look table's length column (margins, gaps, widths and heights of WooCommerce parts): box lengths for every row"),
+    'components/QtyStepperPanel.js': ('spacing', "the quantity pill's height: a box length, its attribute name built from the panel's prefix (the basket's itemQty, the product block's quantity)"),
     'blocks/timeline/card-device-controls.js': ('spacing', "the timeline's per-device card gap and image height (TierLengthItem): box lengths"),
     'components/button-kit/BuiltinButtonPanelBody.js': ('spacing', "the built-in button kit's size and minimum height: box lengths, each attribute name built from the registry as prefix + base"),
     'components/carousel-dots/CarouselDotsPanelBody.js': ('spacing', "the carousel dots kit's dot size, current dot width, gap, border width and radius: box lengths, each attribute name built from the registry as prefix + base"),

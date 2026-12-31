@@ -63,6 +63,13 @@ import { toastActions } from '../../shared/toast/store.js';
 import { renderThumbStrip } from './thumb-strip';
 import { applyPhoto } from './photo-source';
 import { applyHolder } from './express-holder';
+import {
+	addQuantity,
+	stepQuantity,
+	syncQuantity,
+	totalCombo,
+	typeQuantity,
+} from './quantity';
 import { pulseState } from '../../shared/motion-state-publish';
 import { fetchWithNonce } from '../../shared/rest-nonce';
 import { instalmentMinor } from '../../shared/cart-live/instalments';
@@ -958,7 +965,7 @@ function buildAddBody( ctx ) {
 		}
 	}
 
-	const body = { id, quantity: 1 };
+	const body = { id, quantity: addQuantity( ctx ) };
 	if ( variation.length ) {
 		body.variation = variation;
 	}
@@ -1190,6 +1197,7 @@ function applyExpress( ctx, ref ) {
 	// can land while the picks are still incomplete (held back); run it again once they are complete and whenever they change.
 	const signature = [
 		ctx.selectedVariationId,
+		addQuantity( ctx ),
 		JSON.stringify( expressFields( ctx ) ),
 	].join( '|' );
 	if ( signature !== expressCalculationSignature ) {
@@ -1209,6 +1217,12 @@ function applyExpress( ctx, ref ) {
 
 store( 'sgs/product-card', {
 	callbacks: {
+		syncQuantity() {
+			const ctx = getContext();
+			syncQuantity( ctx, getElement().ref, ( combo, qty ) =>
+				modePrice( totalCombo( combo, qty ), ctx )
+			);
+		},
 		/**
 		 * Bridge the option-picker's `sgs:option-selected` custom event to the
 		 * store. Runs once per card via data-wp-init. Captures the live context
@@ -1313,6 +1327,15 @@ store( 'sgs/product-card', {
 		},
 	},
 	actions: {
+		quantityLess() {
+			stepQuantity( getContext(), -1 );
+		},
+		quantityMore() {
+			stepQuantity( getContext(), 1 );
+		},
+		quantityTyped( event ) {
+			typeQuantity( getContext(), event.target );
+		},
 		/**
 		 * Add the selected product variation (or simple product) to the cart via
 		 * the SGS secure proxy POST /sgs/v1/cart/add-item. Never posts to the WC

@@ -216,7 +216,8 @@ function updateEffect( panelEl, effect, effectLabel ) {
  * @param {HTMLElement} flowRoot Flow wrapper element.
  * @param {Object}      pricing  Pricing snapshot from `pricing.js`: `base`
  *                               (`{priceMinor, decimals, variationId, attributes}`),
- *                               `trimZeros`, `currency`, `addonRows`.
+ *                               `trimZeros`, `currency`, `addonRows`, `quantity`
+ *                               (how many are bought, 1 by default).
  */
 export function renderSummaryPanel( flowRoot, pricing ) {
 	const panelEl = flowRoot.querySelector( SUMMARY_SELECTOR );
@@ -224,7 +225,7 @@ export function renderSummaryPanel( flowRoot, pricing ) {
 		return;
 	}
 
-	const { base, trimZeros, currency } = pricing;
+	const { base, trimZeros, currency, quantity = 1 } = pricing;
 	const summary = buildSummary( flowRoot, panelEl, pricing );
 	const productName = panelEl.getAttribute( 'data-product-name' ) || '';
 
@@ -252,12 +253,15 @@ export function renderSummaryPanel( flowRoot, pricing ) {
 				)
 			)
 		);
+		if ( quantity > 1 ) {
+			linesEl.appendChild( buildLine( 'Quantity', `× ${ quantity }` ) );
+		}
 	}
 
 	const total =
 		summary.totalMinor !== null
 			? formatTotal(
-					summary.totalMinor,
+					summary.totalMinor * quantity,
 					base.decimals,
 					trimZeros,
 					currency

@@ -59,7 +59,7 @@ test( 'MUST FAIL: the stock line the draft draws after the price is the buy box\
 	assert.equal( got.problems, undefined );
 	const b = box( got );
 	assert.deepEqual( names( b.innerBlocks ), [ 'sgs/heading Root/6#0', 'sgs/text Root/14#0' ] );
-	assert.deepEqual( b.attributes, { stackBelow: 'tablet', extrasBeforeCount: 1, showStockStatus: true, stockLinePosition: 'above' } );
+	assert.deepEqual( b.attributes, { showQuantity: true, stackBelow: 'tablet', extrasBeforeCount: 1, showStockStatus: true, stockLinePosition: 'above' } );
 	assert.ok( ! JSON.stringify( got.tree ).includes( 'Root/22#0' ), 'the stock label is not kept beside the buy box' );
 	assert.ok( got.placed[ 0 ].run.includes( 'Root/22#0' ), 'the line is listed with the elements the buy box draws' );
 	assert.match( got.notes.join( '\n' ), /the draft's stock line Root\/22#0 is the stock status sgs\/buybox draws itself.*showStockStatus, stockLinePosition above/ );

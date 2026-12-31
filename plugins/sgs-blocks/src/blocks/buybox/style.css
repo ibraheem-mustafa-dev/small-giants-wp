@@ -1516,3 +1516,102 @@ body {
 .sgs-buybox__note-input[aria-invalid="true"] {
 	border-color: var(--wp--preset--color--error, #b32d2e);
 }
+
+/* The quantity control (showQuantity) sits beside the add button. Unset settings take the button's height and corners and
+   the site's field edge, ground and text colours. */
+.sgs-buybox .buybox__cart-form--with-quantity {
+	display: flex;
+	align-items: stretch;
+	gap: 12px;
+}
+
+.sgs-buybox .buybox__cart-form--with-quantity[hidden] {
+	display: none;
+}
+
+.sgs-buybox .buybox__cart-form--with-quantity > .buybox__add-to-cart {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 0;
+}
+
+.sgs-buybox .sgs-buybox__quantity {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	box-sizing: border-box;
+	height: var(--sgs-buybox-qty-height, auto);
+	min-height: var(--sgs-buybox-qty-height, 48px);
+	border-radius: var(--sgs-buybox-qty-radius, var(--sgs-buybox-cta-radius, 8px));
+	background: var(--wp--preset--color--surface, transparent);
+	color: var(--wp--preset--color--text, inherit);
+}
+
+/* The pill is a form field: with no border of its own it carries the edge the other fields do. Zero specificity, so
+   any border setting wins. */
+:where(.sgs-buybox .sgs-buybox__quantity) {
+	border: 1px solid var(--sgs-field-edge-colour, var(--wp--preset--color--border, currentColor));
+}
+
+/* A button in a preset style has that preset's corners. */
+.sgs-buybox .buybox__cart-form--with-quantity:has(> .buybox__add-to-cart--primary) {
+	--sgs-buybox-qty-radius: var(--wp--custom--button-presets--primary--border-radius, 8px);
+}
+
+.sgs-buybox .buybox__cart-form--with-quantity:has(> .buybox__add-to-cart--secondary) {
+	--sgs-buybox-qty-radius: var(--wp--custom--button-presets--secondary--border-radius, 8px);
+}
+
+.sgs-buybox .buybox__cart-form--with-quantity:has(> .buybox__add-to-cart--outline) {
+	--sgs-buybox-qty-radius: var(--wp--custom--button-presets--outline--border-radius, 8px);
+}
+
+.sgs-buybox .sgs-buybox__quantity[hidden] {
+	display: none;
+}
+
+.sgs-buybox .sgs-buybox__quantity-step {
+	align-self: stretch;
+	width: var(--sgs-buybox-qty-step-width, 44px);
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	font-size: var(--sgs-buybox-qty-step-size, 1.25rem);
+	cursor: pointer;
+}
+
+.sgs-buybox .sgs-buybox__quantity-step[aria-disabled="true"] {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.sgs-buybox .sgs-buybox__quantity-number {
+	width: var(--sgs-buybox-qty-number-width, 3ch);
+	min-width: 24px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-weight: var(--sgs-buybox-qty-number-weight, 700);
+	appearance: textfield;
+}
+
+/* A low-specificity default, so any alignment rule wins over it. */
+:where(.sgs-buybox) .sgs-buybox__quantity-number {
+	text-align: center;
+}
+
+.sgs-buybox .sgs-buybox__quantity-number::-webkit-inner-spin-button,
+.sgs-buybox .sgs-buybox__quantity-number::-webkit-outer-spin-button {
+	margin: 0;
+	appearance: none;
+}

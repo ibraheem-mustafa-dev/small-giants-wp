@@ -24,6 +24,7 @@ import {
 	formatMinor,
 	bindSummaryToggle,
 } from './summary.js';
+import { flowQuantity } from './flow-quantity.js';
 
 /**
  * Per-flow state: priced answers keyed by group, and the seeded base.
@@ -127,8 +128,10 @@ function ensureState( flowRoot ) {
  */
 function refreshSummary( flowRoot ) {
 	const state = ensureState( flowRoot );
+	const base = currentBase( state );
 	renderSummaryPanel( flowRoot, {
-		base: currentBase( state ),
+		base,
+		quantity: flowQuantity( base.productId ),
 		trimZeros: state.trimZeros,
 		currency: state.currency,
 		addonRows: Array.from( state.answers.values() ),
@@ -188,6 +191,11 @@ function storeLiveBase( live ) {
 	}
 	liveBases.set( live.productId, live );
 	lastLiveBase = live;
+	refreshAllSummaries();
+}
+
+/** Repaint every flow's summary on the page. */
+function refreshAllSummaries() {
 	document
 		.querySelectorAll( '[data-wp-interactive="sgs/choice-flow"]' )
 		.forEach( refreshSummary );
@@ -233,6 +241,7 @@ export function initPricePanel( flowRoot ) {
 			'sgs-variation-change',
 			handleVariationChange
 		);
+		window.addEventListener( 'sgs-quantity-change', refreshAllSummaries );
 	}
 
 	refreshSummary( flowRoot );

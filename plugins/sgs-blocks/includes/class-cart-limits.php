@@ -20,6 +20,7 @@ defined( 'ABSPATH' ) || exit;
 // class-cart-proxy.php is safe — the constant is referenced at call time,
 // never at parse/load time.
 require_once __DIR__ . '/class-cart-proxy.php';
+require_once __DIR__ . '/helpers-quantity-limits.php';
 
 /**
  * Class Cart_Limits
@@ -102,7 +103,7 @@ final class Cart_Limits {
 		$quantity = (int) $quantity;
 
 		// Per-SKU quantity cap.
-		$cap = \max( 1, (int) \floor( $stock * 0.3 ) );
+		$cap = \sgs_stock_share_cap( $stock );
 		if ( $quantity > $cap ) {
 			\wc_add_notice(
 				\__( 'That quantity exceeds the per-order limit for this item.', 'sgs-blocks' ),

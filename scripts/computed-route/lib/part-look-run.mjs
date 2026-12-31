@@ -225,10 +225,16 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 	const holders = {};
 	const holdersOf = async ( page, found, width ) => ( ( holders[ width ] ??= [] ).push( ...await readHolders( { page, found, keyOf: tplKeyOf.toString(), selectorOf: selectorOfKey } ) ) );
 	try {
-		for ( const file of files ) {
+		// Each further state the client names (`alsoStates`: { init, route, parts }) is read for the parts it names that nothing above
+		// drew: a control the page draws only for some of its items (the product page's quantity control).
+		const openings = [
+			...files.map( ( file, i ) => ( { file, key: file, opening: 0 === i ? config : null } ) ),
+			...( config?.alsoStates ?? [] ).map( ( s, i ) => ( { file: files[ 0 ], key: `${ files[ 0 ] } (state ${ i + 1 })`, opening: { route: s.route ?? config.route ?? null, init: s.init ?? null }, only: s.parts } ) ),
+		];
+		for ( const { file, key, opening, only } of openings ) {
 			const url = `${ served.url }${ encodeURIComponent( file ) }`;
 			for ( const width of WIDTHS ) {
-				const { ctx, page } = await openPage( browser, { url, width, config: file === files[ 0 ] ? config : null } );
+				const { ctx, page } = await openPage( browser, { url, width, config: opening } );
 				try {
 					const found = await page.evaluate( findPartsInPage, { spec, names, props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 					await declaredFromCascade( { page, found, spec } );
@@ -238,13 +244,13 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 					'choose' === spec.probe && await readChoose( { page, found, spec, pages, log } );
 					await readReveal( { page, found, spec, names, props: READ_PROPS, pages, keyOf: tplKeyOf.toString(), log } );
 					for ( const [ part, list ] of Object.entries( found ) ) {
-						if ( ! list.length || ( filled[ part ] && filled[ part ] !== file ) ) {
+						if ( ! list.length || ( filled[ part ] && filled[ part ] !== key ) || ( only && ! only.includes( part ) ) ) {
 							continue;
 						}
-						filled[ part ] = file;
+						filled[ part ] = key;
 						( reads[ part ] ??= {} )[ width ] = list;
 					}
-					await holdersOf( page, Object.fromEntries( Object.entries( found ).filter( ( [ part ] ) => filled[ part ] === file ) ), width );
+					await holdersOf( page, Object.fromEntries( Object.entries( found ).filter( ( [ part ] ) => filled[ part ] === key ) ), width );
 					log( `read ${ file } at ${ width }px: ${ Object.values( found ).filter( ( l ) => l.length ).length } parts located` );
 				} finally {
 					await ctx.close();

@@ -77,6 +77,24 @@ if ( ! class_exists( 'WC_Product' ) ) {
 		public function get_stock_quantity() {
 			return $this->data['stock_quantity'] ?? null;
 		}
+		/** The file's `sold_individually` (default false). */
+		public function is_sold_individually() {
+			return (bool) ( $this->data['sold_individually'] ?? false );
+		}
+		/** The file's `backorders` (default false). */
+		public function backorders_allowed() {
+			return (bool) ( $this->data['backorders'] ?? false );
+		}
+		/** As WooCommerce: 1, and no most (-1) unless sold individually or the stock is managed without backorders. */
+		public function get_min_purchase_quantity() {
+			return 1;
+		}
+		public function get_max_purchase_quantity() {
+			if ( $this->is_sold_individually() ) {
+				return 1;
+			}
+			return $this->backorders_allowed() || ! $this->managing_stock() ? -1 : (int) $this->get_stock_quantity();
+		}
 		public function get_low_stock_amount() {
 			return '';
 		}
@@ -246,6 +264,12 @@ if ( ! function_exists( 'wc_get_product' ) ) {
 		foreach ( $GLOBALS['sgs_qa_products'] ?? array( $GLOBALS['sgs_qa_product'] ?? null ) as $data ) {
 			if ( is_array( $data ) && (int) ( $data['id'] ?? 0 ) === $id ) {
 				return new WC_Product( $data );
+			}
+		}
+		// A variation the --manifest-file product names (its combo's variationId), as WooCommerce loads any variation.
+		foreach ( (array) ( $GLOBALS['sgs_qa_manifest']['combos'] ?? array() ) as $combo ) {
+			if ( $id && (int) ( $combo['variationId'] ?? 0 ) === $id ) {
+				return new WC_Product( array( 'id' => $id, 'type' => 'variation', 'name' => (string) ( $GLOBALS['sgs_qa_product']['name'] ?? '' ) ) );
 			}
 		}
 		return false;

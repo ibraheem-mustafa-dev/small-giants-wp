@@ -64,6 +64,7 @@ require_once __DIR__ . '/border-parts.php';
 require_once __DIR__ . '/spacing.php';
 require_once __DIR__ . '/gallery-width.php';
 require_once __DIR__ . '/part-colours.php';
+require_once __DIR__ . '/quantity.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-hover-state.php';
 require_once dirname( __DIR__, 3 ) . '/includes/helpers-colour-variants.php';
 
@@ -559,6 +560,13 @@ if ( strlen( wp_json_encode( $context ) ) > sgs_configurator_context_cap_bytes( 
 	return;
 }
 
+// The quantity control (showQuantity): null where none is printed. Its keys join after the data limit above, so switching
+// it on never tips a product into the core fallback.
+$buybox_qty = sgs_buybox_quantity_state( $attributes, $product, $manifest, $tax_mode, $decimals, $price_suffix );
+if ( null !== $buybox_qty ) {
+	$context += sgs_buybox_quantity_context( $buybox_qty, $context['productId'] );
+}
+
 /*
  * ── 7. Enqueue the product-card view-script module ──────────────────────────
  * The buybox mounts sgs/product-card's store — we must enqueue it even when
@@ -888,6 +896,9 @@ if ( ! empty( $attributes['gallerySavingBadge'] ) ) {
 
 // Colours of the badge, thumbnails, ladder band, fields and buttons (part-colours.php). All empty prints nothing.
 $scoped_css[] = sgs_buybox_part_colour_css( $attributes, $root_sel );
+if ( null !== $buybox_qty ) {
+	$scoped_css[] = sgs_buybox_quantity_css( $attributes, $root_sel );
+}
 
 // Price row gap, and the saving pill's corner radius.
 $sgs_bb_row_gap = sgs_css_length_value( (string) ( $attributes['priceRowGap'] ?? '' ) );
@@ -1810,7 +1821,7 @@ if ( $buybox_side_cart ) {
 		}
 		?>
 	<form
-		class="buybox__cart-form"<?php echo $buybox_is_configurator ? ' id="' . esc_attr( $buybox_cfg_form_id ) . '"' : ''; ?>
+		class="buybox__cart-form<?php echo null !== $buybox_qty ? ' buybox__cart-form--with-quantity' : ''; ?>"<?php echo $buybox_is_configurator ? ' id="' . esc_attr( $buybox_cfg_form_id ) . '"' : ''; ?>
 
 		data-wp-bind--hidden="!context.inStock"
 		method="post"
@@ -1821,6 +1832,9 @@ if ( $buybox_side_cart ) {
 		if ( $buybox_is_configurator ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 			echo sgs_buybox_configurator_hidden_inputs( $buybox_post_id, (int) $def['variationId'], (array) $manifest['defaultAxes'] );
+		}
+		if ( null !== $buybox_qty ) {
+			echo sgs_buybox_quantity_html( $buybox_qty ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside.
 		}
 		// The button follows the closing tag at the start of the next line: PHP drops that one newline, so nothing prints
 		// between the hidden inputs and the button.
@@ -1847,7 +1861,7 @@ if ( $buybox_side_cart ) {
 				<?php if ( '' !== $add_to_cart_price_separator ) : ?>
 				<span class="buybox__cart-separator" aria-hidden="true"> <?php echo esc_html( $add_to_cart_price_separator ); ?> </span>
 				<?php endif; ?>
-				<span class="buybox__cart-price" data-wp-text="context.priceDisplay"><?php echo esc_html( $price_display ); ?></span>
+				<span class="buybox__cart-price" data-wp-text="context.<?php echo null !== $buybox_qty ? 'totalDisplay' : 'priceDisplay'; ?>"><?php echo esc_html( null !== $buybox_qty ? $buybox_qty['total'] : $price_display ); ?></span>
 			<?php else : ?>
 				<?php if ( $add_to_cart_show_icon ) : ?>
 			<svg class="buybox__cart-icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
@@ -1911,7 +1925,7 @@ if ( $buybox_side_cart ) {
 		if ( '' !== $add_to_cart_style_class ) {
 			$buybox_bar_button_classes .= ' buybox__add-to-cart--' . $add_to_cart_style_class;
 		}
-		echo sgs_buybox_sticky_bar_html( $manifest, $price_display, $add_to_cart_label, $buybox_bar_button_classes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside sgs_buybox_sticky_bar_html().
+		echo sgs_buybox_sticky_bar_html( $manifest, null !== $buybox_qty ? $buybox_qty['total'] : $price_display, $add_to_cart_label, $buybox_bar_button_classes, null !== $buybox_qty ? 'context.totalDisplay' : 'context.priceDisplay' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside sgs_buybox_sticky_bar_html().
 	}
 	?>
 

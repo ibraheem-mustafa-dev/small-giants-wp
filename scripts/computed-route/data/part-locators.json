@@ -3930,6 +3930,9 @@
 						}
 					]
 				},
+				"quantityStep": { "_comment": "The product page's plus and minus buttons, named by the shop parts record; the first of them.", "from": "page", "match": { "shopPart": "buybox-quantity", "tag": ["button"] }, "pick": "first" },
+				"quantity": { "_comment": "The control those buttons sit in.", "fromPart": "quantityStep", "self": true, "match": {}, "rel": "parent", "pick": "first" },
+				"quantityNumber": { "fromPart": "quantity", "match": { "ownText": true, "control": false }, "pick": "first" },
 				"add-to-cart": {
 					"from": "page",
 					"match": {

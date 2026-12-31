@@ -27,6 +27,7 @@
 //              sign-in page and read view by view (lib/part-look-signed-in.mjs); --verify reads the copy signed in as --login <user:pass>
 //              (the seeded customer) on every view its menu links to and the seed's order page.
 // A client may name a surface's opening steps in sites/<client>/build/part-look.json: { surfaces: { <surface>: { file, route, init } } }.
+// `alsoStates` ([ { init, route, parts } ]) names further states read for the parts only they draw.
 // A one-file draft (its pages are its logic's own state) opens each page surface only by the route named there (my-account-in by
 // my-account's, its sign-in route), or with --derive by the route intake read: a surface with none is refused (REFUSED, exit 1), never read from the draft's first page. A
 // locator's linksTo also takes an element whose click handler goes to that role's page (the draft's routing links).
@@ -412,7 +413,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 					cfg = { ...cfg, ...way, ...( chosen.opener ? { opener: chosen.opener } : {} ), ...( emptied?.opener ? { emptyOpener: emptied.opener } : {} ) };
 				}
 			}
-			const got = await guarded( () => readParts( { cache: readCache, draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => [ r.from?.stackBelow, r.whenBelow?.stacked ].filter( Boolean ) ).filter( ( p, i, all ) => all.findIndex( ( q ) => q.part === p.part && q.of === p.of ) === i ), headed, log } ) );
+			const got = await guarded( () => readParts( { cache: readCache, draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks || cfg.alsoStates ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => [ r.from?.stackBelow, r.whenBelow?.stacked ].filter( Boolean ) ).filter( ( p, i, all ) => all.findIndex( ( q ) => q.part === p.part && q.of === p.of ) === i ), headed, log } ) );
 			if ( ! got ) {
 				continue;
 			}

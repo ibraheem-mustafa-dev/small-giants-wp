@@ -108,8 +108,9 @@
 				}
 			],
 			"home": {
-				"type": "missing",
-				"reason": "no sgs/buybox setting names a quantity stepper"
+				"type": "setting",
+				"block": "sgs/buybox",
+				"settings": [ "^quantity", "^showQuantity$" ]
 			}
 		},
 		{

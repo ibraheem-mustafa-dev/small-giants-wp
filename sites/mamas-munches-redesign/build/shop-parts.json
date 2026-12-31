@@ -337,8 +337,40 @@
 					"id": "buybox-quantity",
 					"label": "Quantity stepper",
 					"home": {
-						"type": "missing",
-						"reason": "no sgs/buybox setting names a quantity stepper"
+						"type": "setting",
+						"block": "sgs/buybox",
+						"settings": [
+							"quantityBg",
+							"quantityBgHover",
+							"quantityBorderColour",
+							"quantityBorderColourHover",
+							"quantityBorderStyle",
+							"quantityBorderWidth",
+							"quantityColour",
+							"quantityColourHover",
+							"quantityGap",
+							"quantityHeight",
+							"quantityNumberFontFamily",
+							"quantityNumberFontSize",
+							"quantityNumberFontSizeUnit",
+							"quantityNumberFontWeight",
+							"quantityNumberLetterSpacing",
+							"quantityNumberLetterSpacingUnit",
+							"quantityNumberLineHeight",
+							"quantityNumberLineHeightUnit",
+							"quantityNumberWidth",
+							"quantityRadius",
+							"quantityStepFontFamily",
+							"quantityStepFontSize",
+							"quantityStepFontSizeUnit",
+							"quantityStepFontWeight",
+							"quantityStepLetterSpacing",
+							"quantityStepLetterSpacingUnit",
+							"quantityStepLineHeight",
+							"quantityStepLineHeightUnit",
+							"quantityStepWidth",
+							"showQuantity"
+						]
 					},
 					"write": null,
 					"by": [
@@ -630,16 +662,6 @@
 					"line": "Gift note: only words name this control (input) as \"Gift note\": no structural fact of the draft confirms it, so it is a gap, not a mapped part (5 units)",
 					"mainFlow": "buy",
 					"why": "only words name this control (input) as \"Gift note\": no structural fact of the draft confirms it, so it is a gap, not a mapped part"
-				},
-				{
-					"rowId": "missing:shop:buybox:buybox-quantity",
-					"draftId": "Product buy box:buybox-quantity",
-					"construct": "shop buybox part: Quantity stepper",
-					"from": "shop-parts",
-					"key": "Product.dc.html#buybox/buybox-quantity",
-					"line": "Quantity stepper: no sgs/buybox setting names a quantity stepper (3 units)",
-					"mainFlow": "buy",
-					"why": "no sgs/buybox setting names a quantity stepper"
 				},
 				{
 					"rowId": "missing:shop:buybox:unmatched:buybox:baked fresh when you order",
@@ -1220,8 +1242,8 @@
 	"counts": {
 		"units": 76,
 		"parts": 44,
-		"mapped": 17,
-		"missing": 26,
+		"mapped": 18,
+		"missing": 25,
 		"elsewhere": 1,
 		"hinted": 8,
 		"unmatched": 17,

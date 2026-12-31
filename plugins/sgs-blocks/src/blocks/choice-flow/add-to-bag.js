@@ -27,6 +27,7 @@ import { getResolvedVariation } from './variation.js';
 import { FLOW_SELECTOR, getActiveResultEl } from './navigation.js';
 import { closeEnclosingModal } from './flow-modal.js';
 import { forgetLine, replaceFields } from './flow-replace.js';
+import { flowQuantity } from './flow-quantity.js';
 import { fetchWithNonce } from '../../shared/rest-nonce';
 
 /**
@@ -139,7 +140,7 @@ async function addFlowToBag(
 	// FR-43-31: a flow opened from a basket line replaces that line.
 	const body = {
 		id,
-		quantity: 1,
+		quantity: flowQuantity( finalProductId ),
 		addons: bareFrame ? [] : addons,
 		...replaceFields( !! resolvedVariation ),
 	};

@@ -11,38 +11,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/**
- * The CSS rules for one element's border, from sgs_border_element_decls(): its declarations at rest and at each device, the
- * assembler's own rules (gradient ring, per-device hover) and the hover colour on hover and keyboard focus.
- *
- * Each element calls sgs_border_element_decls() itself, so its attribute names stay literal in the call; this places the result.
- *
- * @param array{base: string[], tablet: string[], mobile: string[], hover: string[], rules: string[]} $border The assembler's result.
- * @param string                                                                                      $selector The element's full scoped selector (comma-separated parts allowed).
- * @param string                                                                                      $focus    The focus pseudo-class paired with hover: ':focus-visible' for an element that takes focus itself,
- *                                                                                                              ':focus-within' for a container that holds one.
- * @return string[] CSS rule strings.
- */
-function sgs_cart_border_rules( array $border, string $selector, string $focus = ':focus-visible' ): array {
-	$css = array();
-	if ( $border['base'] ) {
-		$css[] = $selector . '{' . implode( ';', $border['base'] ) . ';}';
-	}
-	if ( $border['tablet'] ) {
-		$css[] = sgs_emit_tier_decls( $selector, array( 'tablet' => $border['tablet'] ) );
-	}
-	if ( $border['mobile'] ) {
-		$css[] = sgs_emit_tier_decls( $selector, array( 'mobile' => $border['mobile'] ) );
-	}
-	$css = array_merge( $css, $border['rules'] );
-	if ( $border['hover'] ) {
-		$css[] = sgs_hover_state_rules( $selector, implode( ';', $border['hover'] ), $focus );
-	}
-	return $css;
-}
+require_once __DIR__ . '/helpers-qty-stepper.php';
 
 /**
- * Scoped CSS for the quantity stepper (itemQtyStyle "stepper"): fill, text colour, border (width, style, colour, hover and corners) and height.
+ * Scoped CSS for the quantity stepper (itemQtyStyle "stepper"): the shared pill look (helpers-qty-stepper.php).
  *
  * The stepper's pill is `.sgs-cart__item-stepper`; its buttons and number inherit the
  * pill's text colour and typography, so one set of controls styles all three.
@@ -56,10 +28,6 @@ function sgs_cart_qty_stepper_css( array $attributes, string $p ): array {
 		return array();
 	}
 	$sel = $p . ' .sgs-cart__item-stepper';
-	$css = array();
-
-	$css[] = sgs_text_states_css( $sel, $attributes, array( 'base' => 'itemQtyColour', 'hover' => 'itemQtyColourHover' ) );
-	$css[] = sgs_fill_states_css( $sel, $attributes, array( 'base' => 'itemQtyBg', 'hover' => 'itemQtyBgHover' ) );
 
 	$border = sgs_border_element_decls(
 		$attributes,
@@ -73,22 +41,19 @@ function sgs_cart_qty_stepper_css( array $attributes, string $p ): array {
 			'radius' => 'itemQtyRadius',
 		)
 	);
-	$css    = array_merge( $css, sgs_cart_border_rules( $border, $sel, ':focus-within' ) );
 
-	if ( is_array( $attributes['itemQtyHeight'] ?? null ) && array() !== $attributes['itemQtyHeight'] ) {
-		$css[] = sgs_emit_responsive_css(
-			$sel,
+	return sgs_qty_stepper_css(
+		$sel,
+		array_merge(
 			array(
-				array(
-					'value'        => $attributes['itemQtyHeight'],
-					'css'          => '--sgs-cart-qty-height',
-					'unit_default' => 'px',
-				),
-			)
-		);
-	}
-
-	return array_values( array_filter( $css ) );
+				sgs_text_states_css( $sel, $attributes, array( 'base' => 'itemQtyColour', 'hover' => 'itemQtyColourHover' ) ),
+				sgs_fill_states_css( $sel, $attributes, array( 'base' => 'itemQtyBg', 'hover' => 'itemQtyBgHover' ) ),
+			),
+			sgs_cart_border_rules( $border, $sel, ':focus-within' )
+		),
+		$attributes['itemQtyHeight'] ?? null,
+		'--sgs-cart-qty-height'
+	);
 }
 
 /**

@@ -124,10 +124,20 @@ export function statusOf( ctx, index ) {
 	};
 }
 
+// What a cloned buy box always saves, whatever its draft draws: the quantity control, as WooCommerce shows its own. WooCommerce's
+// rule alone hides it (sold individually, or one possible amount); a client's agreed difference (`apply.set` in
+// build/qa/divergences.json) is how one is turned off (Spec 48 FR-48-137).
+const ALWAYS = { showQuantity: true };
+const offerQuantity = ( nodes, block ) => ( nodes || [] ).forEach( ( node ) => {
+	node?.name === block && ( node.attributes = { ...node.attributes, ...ALWAYS } );
+	offerQuantity( node?.innerBlocks, block );
+} );
+
 export function place( ctx, piece ) {
 	const { key, tree } = ctx;
 	const refuse = ( why ) => ( { problems: [ `${ key }: piece "${ piece.id }" (${ piece.block }) is not placed: ${ why }` ] } );
 	if ( countBlocks( tree, piece.block ) ) {
+		offerQuantity( tree, piece.block );
 		return { notes: [ `${ key }: piece "${ piece.id }": the tree already holds ${ piece.block }` ] };
 	}
 	const found = locateRun( ctx, piece.find?.surface, piece.block );
@@ -149,7 +159,7 @@ export function place( ctx, piece ) {
 	if ( between.length ) {
 		return refuse( `skeleton nodes built from elements outside it stand between its nodes (${ between.map( ( n ) => refKey( n ) || n.name ).join( ', ' ) })` );
 	}
-	const box = { name: piece.block, attributes: {}, innerBlocks: [] };
+	const box = { name: piece.block, attributes: { ...ALWAYS }, innerBlocks: [] };
 	// The draft elements the block takes over as its located parts (the part-look reader reads each one's look straight from the
 	// draft, data/part-locators.json), so the paint conservation check counts them as read; an element no part locates is not named.
 	found.parts.length && ( box.draftPieceParts = Object.fromEntries( found.parts.map( ( p ) => [ p.id, p.keys.map( ( k ) => ( { tpl: k } ) ) ] ) ) );

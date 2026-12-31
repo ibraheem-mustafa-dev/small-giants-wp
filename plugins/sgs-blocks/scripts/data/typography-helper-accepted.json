@@ -44,6 +44,16 @@
   ],
   "incomplete": [
     {
+      "block": "buybox",
+      "prefix": "quantityNumber",
+      "reason": "The quantity number holds digits only: letter case cannot change a digit or a plus or minus sign, so no case control is offered. It offers family, size, weight, line height and letter spacing."
+    },
+    {
+      "block": "buybox",
+      "prefix": "quantityStep",
+      "reason": "The quantity buttons hold a plus or a minus sign only: letter case cannot change a digit or a plus or minus sign, so no case control is offered. It offers family, size, weight, line height and letter spacing."
+    },
+    {
       "block": "icon-list",
       "prefix": "number",
       "reason": "The list number is the item's ::marker, which takes colour and font properties only: line height, letter spacing and case cannot paint on it. It offers family, size and weight."
