@@ -10,6 +10,9 @@ import fs from 'node:fs';
 import test, { after, before } from 'node:test';
 import { READ_PROPS, buildLook, findPartsInPage, heightPadded, holdsColumn, widthOnlyFromTrack } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { partResolver } from '../lib/part-look-resolve.mjs';
+import { lengthLeavesOf } from '../lib/setting-record.mjs';
+import { openDb } from '../lib/db.mjs';
 
 const BASE = Object.fromEntries( READ_PROPS.map( ( p ) => [ p, /-width$|^margin|^padding|radius$|-gap$/.test( p ) ? '0px' : '' ] ) );
 const el = ( styles = {} ) => ( { key: 'k', tag: 'div', text: 'x', styles: { ...BASE, ...styles } } );
@@ -332,4 +335,34 @@ test( 'MUST FAIL: a column the draft states as a share of its row is that share 
 	assert.deepEqual( of( { attr_type: 'object', tier_shape: 'tier_object' } ), { desktop: share } );
 	assert.deepEqual( of( { attr_type: 'object', tier_shape: 'tier_object', inspector_control_type: 'RangeControl' } ), { desktop: 477 } );
 	assert.deepEqual( writeOf( run( columnRows, GRID_READS(), { liveSelectors: LIVE } ), 'sgsSidebarWidth' ).value, { desktop: '477px' }, 'a fixed column stays its px' );
+} );
+
+// The column through the resolver (lib/part-look-resolve.mjs), with the setting's own record rows from the framework database: the
+// record shows a typed length per device, so the share is held as written; a record that shows none leaves the px read.
+const sidebarRecord = () => openDb().prepare( "SELECT kind, props, setting_values FROM setting_placements WHERE block_slug = 'woocommerce/cart' AND setting = 'sgsSidebarWidth'" ).all().map( ( r ) => ( { ...r, props: JSON.parse( r.props ) } ) );
+const shareThroughResolver = ( entry ) => {
+	const share = 'calc((100% - 40px) * 0.4)';
+	const reads = { ...GRID_READS(), sidebar: keyed( 'body:0>main:0>aside:1', at( { ...SIDE, 1440: { ...SIDE[ 1440 ], 'track:share': share } } ) ) };
+	const cal = { elements: { '': {} }, settings: { sgsSidebarWidth: { slot: '', slots: [ '' ], property: 'width', state: null, forms: [], transform: null, reachedAt: [ 375, 768, 1440 ], effects: [], ...entry } } };
+	const resolver = partResolver( { block: 'woocommerce/cart', cal, db: openDb(), snapshot: { palette: [], spacing: [], fontSizes: [] } } );
+	return run( [ row( 'sgsSidebarWidth', 'width', 'sidebar' ) ], reads, { block: 'woocommerce/cart', liveSelectors: LIVE, resolver } );
+};
+
+test( 'MUST FAIL: a column the draft states as a share is written as that share through the resolver, since the setting was painted with typed lengths', () => {
+	assert.equal( lengthLeavesOf( sidebarRecord(), 'width' ), true, 'the record shows a typed length per device' );
+	const out = shareThroughResolver( { leaves: 'length' } );
+	assert.equal( writeOf( out, 'sgsSidebarWidth' )?.value?.desktop, 'calc((100% - 40px) * 0.4)', JSON.stringify( out.settings ) );
+} );
+
+test( 'MUST FAIL: a share the resolver refuses is written as the px read, never left unwritten', () => {
+	const out = shareThroughResolver( {} );
+	assert.equal( parseFloat( writeOf( out, 'sgsSidebarWidth' )?.value?.desktop ), 477, JSON.stringify( out.settings ) );
+} );
+
+test( 'a setting painted with bare numbers, keywords or no record row is not one that takes a typed length', () => {
+	const painted = ( values, kind = 'value' ) => [ { kind, props: [ 'width' ], setting_values: JSON.stringify( values ) } ];
+	assert.equal( lengthLeavesOf( painted( [ { desktop: 37 } ] ), 'width' ), false );
+	assert.equal( lengthLeavesOf( painted( [ { desktop: 'center' } ] ), 'width' ), false );
+	assert.equal( lengthLeavesOf( painted( [ { desktop: '37px' } ], 'switched-on' ), 'width' ), false );
+	assert.equal( lengthLeavesOf( [], 'width' ), false );
 } );

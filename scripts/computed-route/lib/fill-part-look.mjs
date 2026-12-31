@@ -352,7 +352,7 @@ export function primitive( property, styles, row = {}, keepAsked = false ) {
 				}
 				// A column the draft states as a share of its row is written as that share where the setting holds a typed length, one per device included;
 				// a number or slider setting holds the px read.
-				if ( stated.share && ( 'string' === row.attr_type || 'tier_object' === row.tier_shape ) && ! SLIDERS.has( row.inspector_control_type ) ) {
+				if ( stated.share && ! row.pxOnly && ( 'string' === row.attr_type || 'tier_object' === row.tier_shape ) && ! SLIDERS.has( row.inspector_control_type ) ) {
 					return stated.share;
 				}
 				if ( ! PX.test( stated.text ) ) {
@@ -1108,6 +1108,11 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 				if ( 'gap' === res.status && 'shape' === res.gap && folded.length && folded.length < WIDTHS.length ) {
 					const shown = ( byWidth ) => Object.fromEntries( Object.entries( byWidth ).filter( ( [ w ] ) => ! folded.includes( Number( w ) ) ) );
 					res = resolveRow( { resolver, row, family: fam, plainAt: shown( perWidth ), stylesAt: shown( stylesAt ) } );
+				}
+				// A share the resolver refuses (the setting's record shows no typed length) is written as the px read: the property is never left unwritten for it.
+				if ( 'gap' === res.status && WIDTHS.some( ( w ) => String( perWidth[ w ] ).startsWith( 'calc(' ) ) ) {
+					perWidth = readPart( row.css_property, inner ? unpadded( inst ) : inst, { ...row, pxOnly: true }, asked, loc.instances || policy ).perWidth;
+					res = resolveRow( { resolver, row, family: fam, plainAt: perWidth, stylesAt } );
 				}
 				const base = ( a ) => String( a ).replace( /(Tablet|Mobile|Tier|Unit)$/, '' );
 				const mine = ( res.writes || [] ).filter( ( x ) => base( x.attr ) === base( row.attr_name ) );

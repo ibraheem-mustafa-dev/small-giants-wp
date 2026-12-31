@@ -14,6 +14,7 @@ import { parseLength, toPx, pxTo, snapColour, snapFontFamily, ratioSetting, trac
 import { applyClamp } from './fill-values.mjs';
 import { familyOf, axisOf, expand, settingKey, foldParts, unfoldValue, physicalOf, storedKeys, reachedBy, canonicalName, paintedProps } from './css-families.mjs';
 import { focalOf } from './media/style-rows.mjs';
+import { safeLengthExpression } from './length-expression.mjs';
 import { declaredTiers, declaredUnit, inheritedUnit, declaredLength, resolveWeightKeyword, sizeKeyword, marginKeyword, sizePercent, keywordForm, sizeShape, offsetShape, isSizeProperty, holdsString, holdsCount } from './resolve-declared.mjs';
 import { consult } from './css-equivalence/index.mjs';
 import { valueBlind } from './css-equivalence/effect.mjs';
@@ -1237,7 +1238,14 @@ function resolveUnowned( input, ctx ) {
 		}
 		const f = fmtTier( t, raw, def );
 		if ( f.error ) {
-			return { gap: 'shape', detail: f.error };
+			// A setting the record painted with typed lengths per device (lib/setting-record.mjs::lengthLeavesOf) holds an expression the
+			// draft states (a column's share of its row) as written.
+			const typed = 'length' === leaves && /^(calc|min|max|clamp)\(/i.test( String( raw ).trim() ) ? safeLengthExpression( raw ).value : undefined;
+			if ( undefined === typed ) {
+				return { gap: 'shape', detail: f.error };
+			}
+			out[ t ] = typed;
+			continue;
 		}
 		out[ t ] = percent ? inPercent( f.value ) : f.value;
 	}

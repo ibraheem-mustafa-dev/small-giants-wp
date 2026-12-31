@@ -654,6 +654,17 @@ export function keywordLeavesOf( rows, prop ) {
 	return !! prop && rows.every( ( r ) => 'value' === r.kind && 1 === r.props.length && prop === r.props[ 0 ] ) && leaves.length > 0 && leaves.every( ( x ) => 'string' === typeof x && KEYWORD_LEAF.test( x ) );
 }
 
+// Whether a setting takes a typed CSS length per device ({ desktop: '37px', mobile: '7px' }): every value the record painted it
+// with is a number with a unit, and its own property is painted by the value itself (`kind` value). Its printer sends such a
+// text to the shared length sanitiser (helpers-css-safety.php::sgs_css_length_value), which keeps calc(), so it holds a
+// length the draft states as an expression (a column's share of its row).
+const LENGTH_LEAF = /^-?(\d+(\.\d+)?|\.\d+)(px|em|rem|%|vw|vh|ch)$/;
+export function lengthLeavesOf( rows, prop ) {
+	const leaves = deviceLeaves( rows );
+	const own = prop ? [ prop, ...longhands( prop ) ] : [];
+	return rows.some( ( r ) => 'value' === r.kind && r.props.some( ( p ) => own.includes( p ) ) ) && leaves.length > 0 && leaves.every( ( x ) => 'string' === typeof x && LENGTH_LEAF.test( x ) );
+}
+
 // Whether a setting painted a position with a focal point per device (`{ desktop: { x: 0.2, y: 0.3 } }`, shares of the picture from 0 to 1):
 // every row on its own position property paints that property alone by the value itself, and every value tried is an {x, y} pair.
 // Such a setting takes the draft's position as that pair (lib/media/style-rows.mjs::focalOf).
@@ -726,6 +737,7 @@ function settingEntry( block, name, rows, row, look, facts, elementsOf = blockEl
 		...( numberLeavesOf( main ) ? { leaves: 'number' } : {} ),
 		...( keywordLeavesOf( main, row?.css_property ) ? { leaves: 'keyword' } : {} ),
 		...( pointLeavesOf( main, row?.css_property ) ? { leaves: 'point' } : {} ),
+		...( lengthLeavesOf( main, row?.css_property ) ? { leaves: 'length' } : {} ),
 		...( only ? { variantOnly: only } : {} ),
 		...( gatedByOf( name, main, gates, compounds ).length ? { gatedBy: gatedByOf( name, main, gates, compounds ) } : {} ),
 		...( facts?.look ? { look: facts.look } : {} ),
