@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/apply-position.mjs",
-		"find": "const [ draftFacts, liveFacts ] = await bothSides(",
-		"replace": "const [ draftFacts, liveFacts ] = await ( async ( d, l ) => [ await d(), await l() ] )(",
+		"find": "const [ draftFacts, liveFirst ] = await bothSides(",
+		"replace": "const [ draftFacts, liveFirst ] = await ( async ( d, l ) => [ await d(), await l() ] )(",
 		"why": "position matching reads one side after the other"
 	},
 	{

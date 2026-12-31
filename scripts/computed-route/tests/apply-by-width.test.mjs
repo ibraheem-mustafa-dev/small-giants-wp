@@ -54,7 +54,7 @@ test( 'MUST FAIL: position matching reads the draft and the live page side by si
 	const added = positionTargets( { surface: { pairs: [] }, saved: {}, recordsIndex: new Map( [ [ 'Root/7', {} ] ] ), readFacts: read } );
 	await turn();
 	assert.deepEqual( started, [ 'draft', 'live' ] );
-	answer.draft( {} );
+	answer.draft( { 'pos~7': { box: { x: 0, y: 0, w: 10, h: 10 } } } );
 	answer.live( {} );
 	assert.deepEqual( await added, [] );
 } );

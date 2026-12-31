@@ -204,3 +204,21 @@ test( 'no committed pairs file disagrees with its origin file (delete it, or reg
 	}
 	assert.deepEqual( bad, [] );
 } );
+
+test( 'MUST FAIL: a phone-only draft element is matched at the phone width, to a block that width is the first to draw', async () => {
+	const box = ( x, y, w, h ) => ( { box: { x, y, w, h } } );
+	const read = [];
+	const live = { a: box( 0, 0, 300, 300 ), wide: { ...box( 10, 10, 100, 20 ), text: 'Call' }, phone: { ...box( 12, 10, 98, 20 ), text: 'Call' } };
+	const readFacts = async ( side, items, width ) => {
+		read.push( `${ side } ${ width }` );
+		if ( 'draft' === side ) {
+			return { a: box( 0, 0, 300, 300 ), 'pos~5': 375 === width ? { ...box( 10, 10, 100, 20 ), text: 'Call' } : box( 0, 0, 0, 0 ) };
+		}
+		return 375 === width ? live : { ...live, phone: box( 0, 0, 0, 0 ) };
+	};
+	const saved = { a: { block: 'sgs/container' }, wide: { block: 'sgs/text' }, phone: { block: 'sgs/text' } };
+	const surface = { pairs: [ { ref: 'a', key: 'a', tpl: 'Root/1#0' } ], origin: {} };
+	const targets = await positionTargets( { surface, saved, recordsIndex: new Map( [ [ 'Root/5', {} ] ] ), readFacts } );
+	assert.deepEqual( targets.map( ( t ) => [ t.ref, t.tpl ] ), [ [ 'phone', 'Root/5#0' ] ], 'never the block the desktop draws too' );
+	assert.deepEqual( read, [ 'draft 1440', 'live 1440', 'draft 768', 'draft 375', 'live 375' ], 'no live page is read at a width that draws none of them' );
+} );

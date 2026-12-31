@@ -501,7 +501,7 @@ async function main() {
 			const { rows, ops: decided } = decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData, closed, skeleton, snapshot, links, rawSnapshot, template } );
 			// Position matching (lib/apply-position.mjs): draft elements no pair reaches, matched to live blocks by where they sit,
 			// then read and decided like any pair. --no-position leaves it out.
-			const readFacts = async ( side, items ) => ( await readSurface( { browser, surface: { ...surface, pairs: items }, side, width: 1440, props } ) ).facts;
+			const readFacts = async ( side, items, width ) => ( await readSurface( { browser, surface: { ...surface, pairs: items }, side, width, props } ) ).facts;
 			const added = has( '--no-position' ) ? [] : await positionTargets( { surface, saved, recordsIndex, readFacts } );
 			added.forEach( ( t ) => console.log( `${ surface.name }: position ${ t.tpl } -> ${ t.ref } (overlap ${ t.overlap }, inside ${ t.nearest_tpl })` ) );
 			if ( added.length ) {

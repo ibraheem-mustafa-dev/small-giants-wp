@@ -7,8 +7,9 @@
 // The pass runs after the first read and returns extra targets for a second decide pass; every match is logged.
 import { bothSides } from './apply-read.mjs';
 import { overlap, positionMatch } from './apply-skeleton.mjs';
+import { READ_WIDTHS } from './per-width.mjs';
 
-const WIDTH = 1440;
+const drawn = ( f ) => f?.box?.w > 0 && f.box.h > 0;
 const inside = ( a, b, slack = 2 ) => a.x >= b.x - slack && a.y >= b.y - slack && a.x + a.w <= b.x + b.w + slack && a.y + a.h <= b.y + b.h + slack;
 const idOf = ( tpl ) => Number( /^Root\/(\d+)#\d+$/.exec( String( tpl ) )?.[ 1 ] ?? NaN );
 
@@ -48,27 +49,39 @@ export function matchByPosition( { ids, draftFacts, liveFacts, pairs, saved, hel
 	return out;
 }
 
-// The targets position matching adds for a surface. readFacts( side, items ) reads { key: facts } at 1440.
+// The targets position matching adds for a surface. readFacts( side, items, width ) reads { key: facts } at that width. An element is
+// looked for at the widest width the draft draws it at, among the live blocks that width is the first to draw: a block drawn wider
+// too holds a wider part's settings. A narrower width is read only while elements are left, and its live page only where one is drawn.
 export async function positionTargets( { surface, saved, recordsIndex, readFacts } ) {
-	const ids = unreachedIds( { recordsIndex, pairs: surface.pairs } );
-	if ( ! ids.length ) {
-		return [];
-	}
-	const [ draftFacts, liveFacts ] = await bothSides(
-		() => readFacts( 'draft', [ ...surface.pairs.map( ( p ) => ( { key: p.key ?? p.ref, tpl: p.tpl } ) ), ...ids.map( ( id ) => ( { key: `pos~${ id }`, tpl: `Root/${ id }#0` } ) ) ] ),
-		() => readFacts( 'live', Object.keys( saved ).map( ( ref ) => ( { key: ref, ref } ) ) )
-	);
+	let ids = unreachedIds( { recordsIndex, pairs: surface.pairs } );
+	const refs = Object.keys( saved );
 	const held = new Set( Object.entries( surface.origin ?? {} ).filter( ( [ , row ] ) => row?.tpl ).map( ( [ ref ] ) => ref ) );
-	return matchByPosition( { ids, draftFacts, liveFacts, pairs: surface.pairs, saved, held } ).map( ( m ) => ( {
-		key: `${ m.ref }@${ m.id }`,
-		ref: m.ref,
-		tpl: m.tpl,
-		via: 'position',
-		shared: true,
-		overlap: Math.round( m.overlap * 100 ) / 100,
-		nearest_tpl: m.ancestor,
-		owns: [ m.id ],
-	} ) );
+	const draftOf = ( width ) => readFacts( 'draft', [ ...surface.pairs.map( ( p ) => ( { key: p.key ?? p.ref, tpl: p.tpl } ) ), ...ids.map( ( id ) => ( { key: `pos~${ id }`, tpl: `Root/${ id }#0` } ) ) ], width );
+	const liveOf = ( width ) => readFacts( 'live', refs.map( ( ref ) => ( { key: ref, ref } ) ), width );
+	const out = [];
+	for ( const width of READ_WIDTHS ) {
+		if ( ! ids.length ) {
+			break;
+		}
+		const first = width === READ_WIDTHS[ 0 ];
+		const [ draftFacts, liveFirst ] = await bothSides( () => draftOf( width ), () => ( first ? liveOf( width ) : null ) );
+		const here = ids.filter( ( id ) => drawn( draftFacts[ `pos~${ id }` ] ) );
+		if ( ! first && ! here.length ) {
+			continue;
+		}
+		const liveFacts = liveFirst ?? await liveOf( width );
+		out.push( ...matchByPosition( { ids: here, draftFacts, liveFacts, pairs: surface.pairs, saved, held } ).map( ( m ) => ( {
+			key: `${ m.ref }@${ m.id }`,
+			ref: m.ref,
+			tpl: m.tpl,
+			via: 'position',
+			shared: true,
+			overlap: Math.round( m.overlap * 100 ) / 100,
+			nearest_tpl: m.ancestor,
+			owns: [ m.id ],
+		} ) ) );
+		refs.filter( ( ref ) => drawn( liveFacts[ ref ] ) ).forEach( ( ref ) => held.add( ref ) );
+		ids = ids.filter( ( id ) => ! here.includes( id ) );
+	}
+	return out;
 }
-
-export { WIDTH };
