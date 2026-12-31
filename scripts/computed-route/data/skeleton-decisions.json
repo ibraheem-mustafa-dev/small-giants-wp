@@ -1392,6 +1392,7 @@
 			"_ink_comment": "Boxes of words no calibrated element stands for, by the class the block prints: each takes the draft's colour, in its setting where the block has one, else on that class in the block's Custom CSS (lib/fill-part-ink.mjs).",
 			"ink": {
 				"mutedLine": { "slot": ".sgs-choice-flow__summary-lines li.is-pending", "setting": "summaryMutedLineColour" },
+				"answeredLine": { "slot": ".sgs-choice-flow__summary-lines li.is-muted:not(.is-pending)" },
 				"skipWords": { "slot": ".sgs-choice-flow__skip" },
 				"summaryMeta": { "slot": ".sgs-choice-flow__summary-meta" }
 			},

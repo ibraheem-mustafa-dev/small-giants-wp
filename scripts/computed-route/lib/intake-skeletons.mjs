@@ -309,15 +309,17 @@ export { openers, describeWay };
 // set, a reach's setState calls run; a trigger is fired only while the root is absent, so a toggle never closes it) and
 // settles, then marks again. An opener whose state bounds the width (`bounds`, lib/intake-openers.mjs) is applied at every
 // width `width` names, rendered or not, and its bound keys are then set to that width: the page is read at one width after
-// another, so the key holds the viewport's value at each, as a fresh page per width holds it in Fill.
-async function markAt( page, s, settle, opener = null, width = null ) {
+// another, so the key holds the viewport's value at each, as a fresh page per width holds it in Fill. `opened`: the surface was
+// opened at this width already, so what it shows now is a state the reader put on (a later step, a pressed control): a root still
+// drawn is only marked again, since the opener's own calls would put the surface back in its opening state.
+async function markAt( page, s, settle, opener = null, width = null, opened = false ) {
 	const args = [ s.component, s.rootTpl, s.slug, ROOT_MARK, 'page' === s.kind, 'accordion' === s.kind ];
 	const m = await page.evaluate( markRoot, args );
 	const bounded = !! opener?.bounds?.length && null != width;
 	// An accordion row is mounted closed, so its root is found before it is open: its state is applied whether or not the root is found (a
 	// trigger is a toggle, fired only while the root is absent).
 	const row = 'accordion' === s.kind && 'trigger' !== opener?.via;
-	if ( ( ! m.error && ! bounded && ! row ) || ! opener ) {
+	if ( ( ! m.error && ( opened || ( ! bounded && ! row ) ) ) || ! opener ) {
 		return m;
 	}
 	// The draft's store calls the way needs first (a signed-in account behind the surface's condition, preconditionWays), run once per
@@ -383,13 +385,16 @@ async function openSurface( page, s, settle, list, preWays = null ) {
 }
 
 // The inventory of an opened surface: a width the surface never renders at is read at the nearest width it does
-// (recorded as `readAt`), and every settle re-opens it, so a resize that closes it opens it again.
+// (recorded as `readAt`). The first settle at a width opens it there; a later one at the same width opens it again only when it is gone.
 export async function readOpened( h, s, settle, open, shotsDir, folder = null ) {
 	const view = ( w ) => open.readAt[ w ] ?? w;
 	const page = new Proxy( h.page, { get: ( t, k ) => ( 'setViewportSize' === k ? ( v ) => t.setViewportSize( { ...v, width: view( v.width ) } ) : 'function' === typeof t[ k ] ? t[ k ].bind( t ) : t[ k ] ) } );
+	// The width the surface was last opened at: every later settle at that width keeps the state it finds.
+	let openedAt = null;
 	const settleOpen = async ( _p, w ) => {
 		await settle( h.page );
-		const m = await markAt( h.page, s, settle, open.ways?.[ view( w ) ] ?? open.opener, view( w ) );
+		const m = await markAt( h.page, s, settle, open.ways?.[ view( w ) ] ?? open.opener, view( w ), openedAt === view( w ) );
+		openedAt = view( w );
 		if ( m.error ) {
 			throw new Error( `${ s.slug } did not stay open at ${ view( w ) }px: ${ m.error }` );
 		}

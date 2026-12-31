@@ -11,7 +11,8 @@
 // (the summary's help note where the summary collapses) names it too; any other element with words or a control is a gap row
 // (action `unresolved`, the missing-features list's input, FR-48-34) and its descendants stay absorbed inside it; an element
 // with neither (a wrapper, a progress line) stays absorbed into the flow, which draws its own frame.
-import { pieceSlots } from './skeleton-choice-flow-refs.mjs';
+import { laterUnpricedRow, pieceSlots } from './skeleton-choice-flow-refs.mjs';
+import { specHit } from './skeleton-facts.mjs';
 
 const CONTROL = new Set( [ 'a', 'button', 'input', 'select', 'textarea', 'sc-raw-select' ] );
 const flat = ( s ) => String( s ?? '' ).replace( /\s+/g, '' );
@@ -77,12 +78,15 @@ export function canvasSiblings( { model, m, view, rows, rowOf, build } ) {
 export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {} ), inputSlot = () => null } ) {
 	const rendered = renderedByKey( m, view );
 	const onlyInState = revealedByKey( m, view );
-	// A piece key, or `<key>~<copy>` for a later copy of a loop's row.
+	// A piece key, `<key>~<copy>` for a later copy of a loop's row, or `<key>~later` for the row a later screen adds with no price.
 	const at = ( k ) => {
 		if ( null == k ) {
 			return undefined;
 		}
-		const [ , key, copy ] = /^(.*)~(\d+)$/.exec( k ) || [];
+		const [ , key, copy ] = /^(.*)~(\d+|later)$/.exec( k ) || [];
+		if ( 'later' === copy ) {
+			return laterUnpricedRow( m, view, key, ( w ) => !! specHit( R.price, w ) );
+		}
 		return key ? [ m.els, m.revealed || [] ].map( ( list ) => list.filter( ( e ) => view.entry( e )?.template.key === key )[ copy ] ).find( Boolean ) : rendered.get( k ) ?? onlyInState.get( k );
 	};
 	const notes = [];

@@ -22,7 +22,7 @@ const flat = ( s ) => String( s ?? '' ).replace( /\s+/g, '' );
 // The record keys of the flow's own pieces. x: the model's reading context (lib/skeleton-choice-flow.mjs); o: { pieces (the
 // controls by role: close, skip, add, next, back), head (the bar holding Close), aside, note (the stage note's element),
 // copies (the model's copies: the note's words shown again), lines (the loop printing the summary's running lines) }. Returns { logo, eyebrow, back, actions, stage, note, noteCopy,
-// noteIcon (the note's drawing, or the outermost box inside the note that holds it and no words: the icon's disc), lines (the
+// answeredLine (`<row key>~later`, the loop's row as a later screen adds it with no price: laterUnpricedRow), noteIcon (the note's drawing, or the outermost box inside the note that holds it and no words: the icon's disc), lines (the
 // box drawing the running lines: its rule is the summary's divider), line and mutedLine (the first drawn row with a price, and
 // the first with none), footer (the bar holding the flow's buttons), totalLabel (the fixed word beside the total's value, below the lines), noteSub (the note's second
 // line: words inside its worded element), skip (the skip button), add and next (the add-to-bag and Continue buttons) }.
@@ -63,6 +63,7 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 		const count = Math.max( 1, ...bound.map( ( v ) => ( v.loop ? v.v.length : 0 ) ) );
 		return Array.from( { length: count }, ( _, i ) => ( { key: i ? `${ k }~${ i }` : k, priced: [ ...all.map( literal ), ...bound.map( ( v ) => v.v[ v.loop ? i : 0 ] ?? '' ) ].some( ( w ) => x.price( w ) ) } ) );
 	} );
+	const looped = rows.find( ( k ) => x.textHoles( [ k, ...t.desc( k ) ] ).some( ( h ) => h.vals?.loop ) );
 	const noteSet = within( note );
 	const below = box ? t.desc( aside ?? rootKey ).filter( ( k ) => real( k ) && t.num( k ) > t.num( box ) && ! within( box ).has( k ) && ! noteSet.has( k ) ) : [];
 	const valued = ( k ) => BOUND.test( rec( k ).words || '' ) || x.price( literal( k ) );
@@ -71,7 +72,20 @@ export function flowPieces( x, { pieces = {}, head = null, aside = null, note = 
 	// The words around the skip button, and the summary's line of two picks above its lines: each painted by no setting.
 	const skipWords = pieces.skip && literal( t.parent( pieces.skip ) ) ? t.parent( pieces.skip ) : null;
 	const summaryMeta = box ? t.desc( aside ?? rootKey ).find( ( k ) => real( k ) && t.num( k ) < t.num( box ) && String( rec( k ).words ?? '' ).split( '{{' ).length > 2 ) ?? null : null;
-	return { logo, eyebrow, back: pieces.back ?? null, add: pieces.add ?? null, next: pieces.next ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: box, line: printed.find( ( p ) => p.priced )?.key ?? null, mutedLine: printed.find( ( p ) => ! p.priced )?.key ?? null, totalLabel, noteSub, skip: pieces.skip ?? null, skipWords, summaryMeta, footer };
+	return { logo, eyebrow, back: pieces.back ?? null, add: pieces.add ?? null, next: pieces.next ?? null, actions, stage: aside, note, noteCopy, noteIcon, lines: box, line: printed.find( ( p ) => p.priced )?.key ?? null, mutedLine: printed.find( ( p ) => ! p.priced )?.key ?? null, answeredLine: looped ? `${ looped }~later` : null, totalLabel, noteSub, skip: pieces.skip ?? null, skipWords, summaryMeta, footer };
+}
+
+// The first row of the summary's lines that only a later screen adds and that prints no price (a choice already answered, with
+// nothing to charge): an element a state shows, drawn from the row's template, whose words no row of the opening state prints.
+// key: the row's template key; price( words ): whether the words name a price.
+export function laterUnpricedRow( m, view, key, price ) {
+	const rowsOf = ( list ) => list.filter( ( e ) => view.entry( e )?.template.key === key );
+	const parts = ( e ) => [ m.words( e ), ...m.kids( e ).flatMap( parts ) ].filter( Boolean );
+	const opening = new Set( rowsOf( m.els ).map( ( e ) => parts( e ).join( ' ' ) ) );
+	return rowsOf( m.revealed || [] ).find( ( e ) => {
+		const words = parts( e );
+		return words.length && ! opening.has( words.join( ' ' ) ) && ! words.some( price );
+	} );
 }
 
 // The draftSlots of one node from its pieces. roles: { <role>: record key | null }; map: { <role>: <setting> } (rules.choiceFlow.slots

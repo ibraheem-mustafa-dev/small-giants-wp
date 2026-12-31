@@ -10,6 +10,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -17,6 +18,7 @@ import { discoverReveals } from '../lib/skeleton-reveal.mjs';
 import { stateRecordsIn } from '../lib/surface-state-records.mjs';
 import { readInventory } from '../lib/skeleton-inventory.mjs';
 import { reachDraftState } from '../lib/intake-state.mjs';
+import { readOpened } from '../lib/intake-skeletons.mjs';
 
 // The flow: step 0 asks, every later step has Back, the last step's typed mode draws six number inputs; the root element is made
 // anew on every state change (so a mark put on it is lost, as the lens modal's is).
@@ -74,6 +76,37 @@ test( 'readInventory with a reveal that reaches reads the states: its records ca
 	assert.equal( ( await readInventory( { page, root: MARK, settle: ready( page ), shotsDir: null } ) ).revealed, undefined );
 	assert.equal( ( await readInventory( { page, root: MARK, settle: ready( page ), shotsDir: null, reveal: { records: RECORDS } } ) ).revealed, undefined );
 	await page.close();
+} );
+
+// A surface two openers open, each bounded to its own widths: the wide one names the step it opens at, the narrow one does not. The
+// opener belongs to arriving at a width; repeated while a step is being read it would put the surface back at the opening step.
+const WIDE = { via: 'reach', state: 'open, wide', bounds: [ { key: 'w', min: 768, max: null } ], calls: [ { ident: 'L', args: '{lens:{...L.state.lens, open:true, step:0}, w:1400}' } ] };
+const NARROW = { via: 'reach', state: 'open, narrow', bounds: [ { key: 'w', min: null, max: 767 } ], calls: [ { ident: 'L', args: '{lens:{...L.state.lens, open:true}, w:375}' } ] };
+const SURFACE = { id: 'S-1', slug: 'flow', kind: 'modal', component: 'Root', rootTpl: '1', selector: '[data-sgs-skeleton-root="flow"]' };
+async function readFlow( { html = PAGE, opener = WIDE, ways = { 375: NARROW } } = {} ) {
+	const folder = fs.mkdtempSync( path.join( os.tmpdir(), 'sgs-reveal-flow-' ) );
+	const page = await open( html );
+	try {
+		fs.writeFileSync( path.join( folder, 'surfaces.json' ), JSON.stringify( { records: [ { id: 'S-1', dc: 'Root', kind: 'modal', name: 'flow', states: [] }, ...RECORDS ] } ) );
+		return await readOpened( { page }, SURFACE, () => page.waitForTimeout( 60 ), { opener, ways, readAt: {} }, null, folder );
+	} finally {
+		await page.close();
+		fs.rmSync( folder, { recursive: true, force: true } );
+	}
+}
+// The widths a revealed record has a box at, by the record's step.
+const widthsAt = ( inv, words, step ) => [ 375, 768, 1440 ].filter( ( w ) => inv.revealed.some( ( r ) => words === r.words && step === r.reveal.keys.lens?.step && r.box?.[ w ] ) );
+
+test( 'MUST FAIL: a later step is read as itself at every width, also where the opener names the step the surface opens at', async () => {
+	const inv = await readFlow();
+	assert.deepEqual( [ widthsAt( inv, 'Step 2', 1 ), widthsAt( inv, 'Step 4', 3 ) ], [ [ 375, 768, 1440 ], [ 375, 768, 1440 ] ] );
+	assert.ok( inv.elements.some( ( r ) => 'What is it for?' === r.words && [ 375, 768, 1440 ].every( ( w ) => r.box?.[ w ] ) ), 'the opening read stays the first step' );
+} );
+
+test( 'a state that takes the surface away has it opened again, and the read does not stop', async () => {
+	// Step 1 draws nothing, so its root is gone: the opener runs again; step 3 is still read at every width.
+	const inv = await readFlow( { html: PAGE.replace( "const root = el('div', '1');", "holder.replaceChildren(); if (logic.state.lens.step === 1) return; const root = el('div', '1');" ), ways: {} } );
+	assert.deepEqual( widthsAt( inv, 'Step 4', 3 ), [ 375, 768, 1440 ] );
 } );
 
 // The real draft: skipped when the draft server is not up (compare-sites.sh start serves it).

@@ -144,3 +144,31 @@ test( 'MUST FAIL: the flow root reads its Continue and add-to-bag buttons at the
 	const bare = run( DRAWN.filter( ( x ) => 54 !== x.n ), { calSettings: ( b ) => cal[ b ] || {}, calKeys } ).skeleton[ 0 ];
 	assert.equal( bare.draftSlots[ '.next' ], undefined );
 } );
+
+// MUST FAIL without the `answeredLine` piece: the line of a choice already answered, with nothing to charge, is drawn only by
+// a later screen, so no element was named for it and it kept the block's muted colour.
+test( 'MUST FAIL: the flow root reads the line a later screen adds with no price', () => {
+	const drawn = [
+		...DRAWN,
+		E( 70, 'div', 5, { rendered: R0 } ), E( 71, 'sc-for', 70, { items: 2, as: 'r' } ),
+		E( 72, 'div', 71, { rendered: R01 } ),
+		E( 73, 'span', 72, { text: [ 'Frame', 'Lenses' ], path: 'r.k', rendered: R01 } ),
+		E( 74, 'span', 72, { text: [ '£80', 'not chosen yet' ], path: 'r.v', rendered: R01 } ),
+	];
+	const state = { component: 'Root', keys: { step: 3 } };
+	// Rows a later screen adds: a priced one, the pending one again, then the answered one with no price.
+	const later = ( rows ) => ( inventory ) => {
+		const row = ( n ) => inventory.elements.find( ( e ) => `Root/${ n }#0` === e.key );
+		inventory.revealed = rows.flatMap( ( [ k, v ], i ) => {
+			const c = i + 2;
+			const copy = ( n, words, parentKey ) => ( { ...row( n ), reveal: state, key: `Root/${ n }#${ c }`, parentKey, words, allText: words, srcOwnText: words } );
+			return [ copy( 72, '', row( 72 ).parentKey ), copy( 73, k, `Root/72#${ c }` ), copy( 74, v, `Root/72#${ c }` ) ];
+		} );
+	};
+	const slot = '.sgs-choice-flow__summary-lines li.is-muted:not(.is-pending)';
+	const read = ( rows ) => run( drawn, { calSettings: ( b ) => CAL[ b ] || {}, calKeys, look: later( rows ) } ).skeleton[ 0 ];
+	const flow = read( [ [ 'Finish', 'included' ], [ 'Lenses', 'not chosen yet' ], [ 'Prescription', 'Sending it later' ] ] );
+	assert.deepEqual( flow.draftSlots[ slot ], tpl( 72, 4 ) );
+	// Control: a later screen that adds only priced rows and the pending one has no such line.
+	assert.equal( read( [ [ 'Finish', 'included' ], [ 'Lenses', 'not chosen yet' ] ] ).draftSlots[ slot ], undefined );
+} );
