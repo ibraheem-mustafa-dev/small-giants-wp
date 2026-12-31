@@ -657,7 +657,10 @@ def _main_size(buttons: list, stated_height: str = ""):
     return passes
 
 
-MIN_VOTES = 3
+def _even_sides(b: dict) -> bool:
+    """Whether the button is padded alike left and right."""
+    rest = b.get("rest", {}) or {}
+    return rest.get("paddingLeft") == rest.get("paddingRight")
 
 
 def presets_over_surfaces(presets: dict, readings: list, trace: list, component: bool = False,
@@ -666,13 +669,16 @@ def presets_over_surfaces(presets: dict, readings: list, trace: list, component:
 
     1. A button component's presets (``component``) are declared, so they are returned untouched.
     2. A value the token files state for buttons by name (``button_token_values``).
-    3. The value written by most of ITS main-size buttons in the draft's markup, needing ``MIN_VOTES`` of them
-       and more than half of those that state the property; otherwise the preset's value stays.
+    3. The value the LEAD button of its kind writes: the first main-size button of that kind on the homepage, else
+       on the earliest later page that draws one (``draft_button_readings`` order), else in a part no page holds (a
+       drawer, a modal). What the lead does not write keeps the preset's value, and so does its padding when its
+       left and right differ (it is composed around an icon or arrow at one end).
 
     ``readings`` holds one dict per drawn button instance (``identity``, ``width``, ``rest``, ``padding``: the
-    authored padding or None, ``h``). A button counts once however many surfaces draw it, at the widest width it
-    was read at. Its ground picks its preset (outline: transparent with a visible border). Colours and states are
-    untouched."""
+    authored padding or None, ``h``, and ``order``/``page``: where it stands; readings without ``order`` stand in
+    the order given). A button counts once however many surfaces draw it, at the widest width it was read at. Its
+    ground picks its kind (outline: transparent with a visible border), whatever ground it stands on. A button in
+    the page's own header, footer or nav never leads. Colours and states are untouched."""
     if component:
         return presets
     buttons: dict = {}
@@ -702,25 +708,26 @@ def presets_over_surfaces(presets: dict, readings: list, trace: list, component:
                 trace.append({"kind": "preset", "slot": f"buttonPresets.{slot}", "_source": "declared", "keys": prop,
                               "reason": f"a token file states the buttons' {prop} as {value}"})
         ground = resolve(entry.get("background", "transparent"))
-        mine = [_written_geometry(b) for b in buttons.values()
+        mine = [b for b in buttons.values()
                 if main(b) and _HEXME((b.get("rest", {}) or {}).get("backgroundColor", "")) == ground
                 and (slot != "outline" or _is_visible_border(b.get("rest", {}) or {}))]
+        if not mine:
+            continue
+        lead = min(mine, key=lambda b: tuple(b.get("order") or ()))
+        written = _written_geometry(lead)
+        if not _even_sides(lead):
+            written.pop("padding", None)
         for prop in _GEOMETRY:
-            votes: dict = {}
-            for written in mine:
-                if prop in written:
-                    votes[written[prop]] = votes.get(written[prop], 0) + 1
-            if prop in declared or not votes:
+            if prop in declared or prop not in written:
                 continue
-            now = str(entry.get(prop, ""))
-            best = max(votes, key=votes.get)
-            if (best == now or votes[best] < MIN_VOTES or 2 * votes[best] <= sum(votes.values())
-                    or (prop not in entry and best in _INITIAL.get(prop, ()))):
+            now, value = str(entry.get(prop, "")), written[prop]
+            if value == now or (prop not in entry and value in _INITIAL.get(prop, ())):
                 continue
-            out[slot][prop] = best
+            out[slot][prop] = value
             trace.append({"kind": "preset", "slot": f"buttonPresets.{slot}", "_source": "derived", "keys": prop,
-                          "reason": f"{votes[best]} of the {sum(votes.values())} main-size buttons that write "
-                                    f"{prop} write {best}; {votes.get(now, 0)} write {now or 'nothing'}"})
+                          "reason": f"the first main-size button of this kind ({lead.get('identity')}, "
+                                    f"{lead.get('page') or 'no page'}) writes {prop} {value}; "
+                                    f"the preset read {now or 'nothing'}"})
     return out
 
 
@@ -752,12 +759,18 @@ def draft_button_readings(facts: dict) -> list:
     """One reading per button the draft's markup writes (intake facts.json), whatever state shows it.
 
     Every ``a`` and ``button`` template element counts once, ``sc-if`` branches included, so a button only a
-    later step or another account mode draws is counted too. An unwritten border or radius is none, which is what the button
-    draws; any other unwritten property casts no vote. A control written shorter than the 44px touch target is a
-    chip or an inline control, not a button."""
+    later step or another account mode draws is read too. An unwritten border or radius is none, which is what the
+    button draws; any other unwritten property states nothing. A control written shorter than the 44px touch target
+    is a chip or an inline control, not a button.
+
+    ``order`` is (page rank, markup position): the homepage first, then the other page surfaces in the draft's own
+    order, then a button no page holds. ``page`` is that page's name."""
     elements = facts.get("elements", {})
+    surfaces = facts.get("surfaces") or {}
+    pages = sorted((s for s, v in surfaces.items() if v.get("kind") == "page"),
+                   key=lambda s: str(surfaces[s].get("name", "")).lower() != "home")
     out = []
-    for key, el in elements.items():
+    for position, (key, el) in enumerate(elements.items()):
         t = el.get("template", {})
         if t.get("tag") not in ("a", "button"):
             continue
@@ -781,7 +794,11 @@ def draft_button_readings(facts: dict) -> list:
         rest.update(zip(("paddingTop", "paddingRight", "paddingBottom", "paddingLeft"), sides))
         attrs = t.get("attrs", {})
         chain = [elements.get(p, {}).get("template", {}).get("tag") for p in t.get("parentChain", [])]
+        ranks = [pages.index(s["id"]) for s in el.get("surfaces") or [] if s.get("id") in pages]
+        rank = min(ranks, default=len(pages))
         out.append({"identity": key, "width": 1440, "rest": rest,
+                    "order": (rank, position),
+                    "page": str(surfaces[pages[rank]].get("name", "")) if ranks else "",
                     "padding": " ".join(sides) if all(sides) else None,
                     "textLen": len(str(el.get("words") or t.get("words") or "")),
                     "h": tall,

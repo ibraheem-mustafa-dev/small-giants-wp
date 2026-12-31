@@ -563,7 +563,7 @@ def build_snapshot(client: str, css: str, facts: dict, html: str, baseline: dict
         if markup.is_file() else []
     if not markup.is_file():
         trace.append({"kind": "gap", "what": "buttonMarkup",
-                      "reason": f"{markup.name} is missing (run the intake first), so the draft's buttons were not counted"})
+                      "reason": f"{markup.name} is missing (run the intake first), so the draft's buttons were not read"})
     facts = presets_mod.component_as_drawn(facts, readings, trace)
     bp = presets_mod.build_button_presets(facts, trace, settings.get("color", {}).get("palette"))
     if not facts.get("componentButtons"):
@@ -571,7 +571,7 @@ def build_snapshot(client: str, css: str, facts: dict, html: str, baseline: dict
                       "reason": "no button component draws this draft's buttons, so the button presets come from its token files "
                                 "and a count of the draft's own buttons; check them against the draft"})
     if bp:
-        # A button component, else a token file's value, else what most of the draft's main buttons write.
+        # A button component, else a token file's value, else what the first main button of that kind writes.
         slugs = {e["slug"]: e["color"] for e in settings.get("color", {}).get("palette", [])}
         roles = settings.get("custom", {}).get("colourRoles", {})
 
