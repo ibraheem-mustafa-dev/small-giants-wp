@@ -31,10 +31,20 @@ export const revealState = ( reveal ) => ( {
 	},
 } );
 
+// A stored pair whose element the draft does not draw in its own state is compared nowhere, so it is named, once a run.
+const told = new Set();
+function tell( say, p ) {
+	const line = `reveal pair not found in the draft: ${ p.key ?? p.ref } ${ p.tpl } in ${ JSON.stringify( p.reveal.keys ) }`;
+	if ( ! told.has( line ) ) {
+		told.add( line );
+		say( line );
+	}
+}
+
 // Reads every reveal group on the draft. open: lib/pairs-page.mjs::openDraft (or the prepared wrapper); readPage( page, pairs ):
 // the facts of those pairs as the caller reads them ({ facts, animate }); ready( page ): whether the draft rendered. Returns
 // { facts, animate } to merge into the opening state's read.
-export async function readRevealGroups( { open, cfg, width, pairs, readPage, ready } ) {
+export async function readRevealGroups( { open, cfg, width, pairs, readPage, ready, say = console.log } ) {
 	const out = { facts: {}, animate: [] };
 	for ( const group of revealGroups( pairs ) ) {
 		let done = false;
@@ -46,6 +56,7 @@ export async function readRevealGroups( { open, cfg, width, pairs, readPage, rea
 					Object.assign( out.facts, read.facts );
 					out.animate.push( ...( read.animate || [] ) );
 					done = true;
+					group.pairs.filter( ( p ) => ! ( ( p.key ?? p.ref ) in read.facts ) ).forEach( ( p ) => tell( say, p ) );
 				}
 			} finally {
 				await page.close();

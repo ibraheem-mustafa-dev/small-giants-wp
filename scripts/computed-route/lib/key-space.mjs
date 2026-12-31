@@ -18,6 +18,10 @@ export function rootDraftOf( drafts, draftIndex = null ) {
 // True when a draft inventory's keys are in the served space.
 export const isServedInventory = ( inventory ) => ( inventory?.elements || [] ).some( ( e ) => String( e.key ).startsWith( `${ SERVED_ROOT }/` ) );
 
+// A draft element key with its document root named `Root`, as a skeleton finder names it (a read of a draft served under its
+// own file name names it by that file).
+export const rootNamed = ( key ) => String( key ).replace( /^[^>/@]+(?=[>/])/, 'Root' );
+
 // The served-space key of an intake-space key: only a root-host key (`<rootComponent>/<n>#<copy>`) changes. A key with an
 // import chain (`<component>><Child>@<n>#<copy>/<n>#<copy>`) is another host's element and is returned as it is.
 export function servedKey( key, rootComponent ) {

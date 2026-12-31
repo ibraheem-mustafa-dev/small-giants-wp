@@ -22,6 +22,7 @@ import { PAINT_SRC } from '../../parity/lib/paint.mjs';
 import { setDraftState, snapshotDraftState, restoreDraftState, draftStateChanges } from './intake-state.mjs';
 import { OPTION_ROW_SLOT, OPTION_BOX_SLOT } from './fill-form-inset.mjs';
 import { ROOT_HOST } from './state-route.mjs';
+import { rootNamed } from './key-space.mjs';
 import { markRules } from './fill-form-behaviour.mjs';
 import { longhandsOf } from './css-families.mjs';
 import { pageInputs } from './fill-read-cache.mjs';
@@ -415,10 +416,11 @@ export function controlTargets( rec, hit, donor, reveal ) {
 }
 
 // The origin row (lib/fill-skeleton.mjs::originMap's shape) of a block the step reading paired: its element, the parts read
-// inside it and the state that shows them. A tick field's element is the option row the draft draws for it.
+// inside it and the state that shows them. A tick field's element is the option row the draft draws for it. The row names the
+// draft's top component `Root`, as a skeleton pairing does, whatever address the step reading opened the draft at.
 const stepRow = ( tpl, targets, reveal ) => {
-	const slots = Object.fromEntries( targets.filter( ( t ) => t.slot && t.finder?.tpl ).map( ( t ) => [ t.slot, t.finder.tpl ] ) );
-	return { tpl, ...( Object.keys( slots ).length ? { slots } : {} ), ...( reveal ? { reveal } : {} ) };
+	const slots = Object.fromEntries( targets.filter( ( t ) => t.slot && t.finder?.tpl ).map( ( t ) => [ t.slot, rootNamed( t.finder.tpl ) ] ) );
+	return { tpl: rootNamed( tpl ), ...( Object.keys( slots ).length ? { slots } : {} ), ...( reveal ? { reveal } : {} ) };
 };
 
 // Writes those rows into the surface's origin map, so Apply pairs each block and compares it on the step that shows it. refs: the

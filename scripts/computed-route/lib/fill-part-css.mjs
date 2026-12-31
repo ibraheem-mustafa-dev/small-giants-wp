@@ -25,6 +25,7 @@ import { onRootClass } from './fill-scoped-selector.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { COVERS, HIDDEN_BAR, ICON_MARK } from './fill-part-look.mjs';
 import { hiddenBarCss } from './fill-scroll-row.mjs';
+import { rootNamed } from './key-space.mjs';
 import { blockSchema } from './resolve.mjs';
 import { GLYPH, glyphRules, OWN_RULE } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
@@ -295,8 +296,6 @@ function sharerHolding( { db, block, parts, property, shows } ) {
 	return parts.flatMap( ( part ) => of.all( block, part ) ).find( ( r ) => props.includes( r.css_property ) && shows( r.attr_name ) )?.attr_name ?? null;
 }
 
-// The draft address with its document root named `Root`, as a skeleton finder names it (a part read names it by the draft file).
-const rootNamed = ( key ) => String( key ).replace( /^[^>/@]+(?=[>/])/, 'Root' );
 // A value that paints nothing: empty, `none`, transparent or zero, in any shape a setting or a look holds it.
 const drawsNothing = ( v ) => ( v && 'object' === typeof v ? Object.entries( v ).every( ( [ k, x ] ) => 'unit' === k || drawsNothing( x ) ) : /^\s*$|^(undefined|null|none|transparent|rgba\(0, 0, 0, 0\)|0(px)?( 0(px)?)*)$/.test( String( v ) ) );
 
