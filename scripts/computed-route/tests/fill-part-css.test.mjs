@@ -47,6 +47,10 @@ test( 'MUST FAIL: a part the theme draws outside the block is written through a 
 	const on = ( selector ) => run( [ look( 'pill', 'color', '#111111', { beyond: true, selector } ) ] );
 	assert.equal( on( ':root:has(&) .x .y' ).account.attributes.sgsCustomCss, ':root:has(&) .x .y { color: #111111; }' );
 	assert.equal( on( '.x & .y' ).writes.length, 0 );
+
+	const under = ( more ) => run( [ look( 'pill', 'padding-bottom', 'calc(14px + env(safe-area-inset-bottom, 0px))', { beyond: true, direct: true, selector: '.x', ...more } ) ] );
+	assert.equal( under( { bottomEdge: true } ).account.attributes.sgsCustomCss, '& .x { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }' );
+	assert.equal( under( {} ).writes.length, 0, 'only a box on the screen\'s bottom edge is written one side of its padding' );
 } );
 
 test( 'a colour no setting holds is written on the part\'s own class, and its row is answered', () => {

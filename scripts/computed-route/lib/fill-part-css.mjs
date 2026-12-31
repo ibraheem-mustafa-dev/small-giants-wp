@@ -61,7 +61,7 @@ function movedByRoot( { look, node, ref, sel, settled } ) {
 	return ( MOVES[ look.property ] || [] ).some( ( k ) => held.some( ( v ) => undefined !== v?.[ k ] ) );
 }
 
-const mayWrite = ( look ) => !! look.token || ( POINTED.has( look.state ) ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.itemPaint && 'background-image' === look.property ) || ( look.direct && 'transition' === look.property ) );
+const mayWrite = ( look ) => !! look.token || ( POINTED.has( look.state ) ? HOVERED.has( look.property ) : WRITES.includes( look.property ) || ( look.sized && SIZED.has( look.property ) ) || ( look.itemPaint && 'background-image' === look.property ) || ( look.direct && 'transition' === look.property ) || ( look.bottomEdge && 'padding-bottom' === look.property ) );
 // A layout rule's properties (lib/fill-part-layout.mjs); every other property is refused.
 export const LAYOUT_WRITES = new Set( [ 'display', 'grid-template-columns', 'grid-auto-flow', 'grid-area', 'grid-column', 'gap', 'row-gap', 'align-items', 'align-content', 'align-self', 'justify-self', 'justify-content', 'flex-direction', 'flex-wrap', 'flex-basis', 'order', 'margin', 'margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'height', 'position', 'overflow', 'clip-path', 'white-space', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'background-color', 'padding', 'opacity' ] );
 const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };

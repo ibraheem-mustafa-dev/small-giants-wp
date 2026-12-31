@@ -172,7 +172,7 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	}
 	Object.entries( NOTHING ).filter( ( [ property ] ) => ! leave.includes( property ) && ( whole || base?.some( ( b ) => b.property === property ) ) && ! looks.some( ( l ) => l.property === property ) ).forEach( ( [ property, value ] ) => put( { property, draft: { [ WIDEST ]: value } }, { direct: true } ) );
 	const padding = bottomEdge && looks.find( ( l ) => 'padding' === l.property );
-	padding && put( { property: 'padding-bottom', draft: Object.fromEntries( Object.entries( padding.draft ).map( ( [ w, v ] ) => [ w, safeBottom( v ) ] ) ) }, { direct: true } );
+	padding && put( { property: 'padding-bottom', draft: Object.fromEntries( Object.entries( padding.draft ).map( ( [ w, v ] ) => [ w, safeBottom( v ) ] ) ) }, { direct: true, bottomEdge: true } );
 	sizesOf( { sized, instances } ).forEach( ( look ) => put( look, { direct: true, sized: true } ) );
 	if ( fills ) {
 		const draft = Object.fromEntries( WIDTHS.map( ( w ) => {
