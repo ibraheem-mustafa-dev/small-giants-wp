@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { productTextsOption, readProductTexts, recordProductTexts, stateSet } from '../lib/skeleton-product-texts.mjs';
 
@@ -62,6 +63,30 @@ test( 'MUST FAIL: each product is chosen in the opening state and in a tab state
 	assert.equal( row( 'Root/4#0' ), undefined, 'a text the same at every product is no row' );
 	assert.deepEqual( await page.evaluate( () => [ document.querySelector( 'h1' ).textContent, document.querySelector( '[data-dc-tpl="6"]' )?.textContent ] ), [ 'Ray-Ban', 'Intro' ], 'the page is back in its opening state' );
 	await page.close();
+} );
+
+test( 'further pages read side by side give what one page gives, each read with every key set before it', async () => {
+	// A line drawn only when a panel is open, whose words follow the tab: one page reading in turn still has the tab set when it opens the panel.
+	const html = PAGE.replace( 'draw();\n</script>', "const more = el('p', '9', ''); const before = draw; draw = () => { before(); if (!logic.state.open) return; more.textContent = 'Tab ' + logic.state.tab; main.append(more); };\ndraw();\n</script>" );
+	assert.notEqual( html, PAGE, 'the fixture gained its panel line' );
+	const states = [ { component: 'Root', keys: { tab: 1 }, source: 'toggle' }, { component: 'Root', keys: { open: 1 }, source: 'toggle' } ];
+	const pages = [];
+	const open = async () => {
+		const page = await browser.newPage();
+		await page.setContent( html );
+		pages.push( page );
+		return { page, read: () => recordsOf( page ) };
+	};
+	const one = await open();
+	const alone = await readProductTexts( { ...one, stateKey: 'curId', products: PRODUCTS, states } );
+	assert.equal( alone.rows.length > 0, true );
+	const first = await open();
+	// Further pages join only once the first page has opened the panel, so they never had the tab set themselves.
+	const pool = { tryPage: async () => ( await delay( 100 ), await first.page.evaluate( () => document.querySelector( '.sc-host' )[ '__reactFiber$t' ].stateNode.logic.state.open ) ? () => {} : null ), done: () => {} };
+	const side = await readProductTexts( { ...first, stateKey: 'curId', products: PRODUCTS, states, more: open, pool } );
+	assert.equal( pages.length > 2, true, 'further pages are opened' );
+	assert.equal( JSON.stringify( side ), JSON.stringify( alone ), 'the same rows in the same order' );
+	await Promise.all( pages.map( ( p ) => p.close() ) );
 } );
 
 test( 'negative control: a page with no component holding the key, or a single product, reads nothing', async () => {

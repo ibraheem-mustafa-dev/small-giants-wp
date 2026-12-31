@@ -499,6 +499,16 @@ async function shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped 
 	shotsDir && await page.evaluate( restoreOverlays );
 }
 
+// The route handler that stops `page` leaving for another document, counting each stop in `held`.
+const navigationGuard = ( page, held = { count: 0 } ) => ( route ) => {
+	const request = route.request();
+	if ( request.isNavigationRequest() && request.frame() === page.mainFrame() ) {
+		held.count++;
+		return route.abort( 'aborted' );
+	}
+	return route.fallback();
+};
+
 // Reads the states of the root that show more than its opening state (lib/skeleton-reveal.mjs) and merges their elements into
 // `res.records`; the states are found at each width (a control can exist at one width only, such as a compact layout's toggle).
 // Does nothing without `reveal` ({ records, reach? }: the handoff's surfaces.json records; `reach`: also the states their setState
@@ -508,14 +518,7 @@ async function shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped 
 // cannot stop, and every later read then fails with "Execution context was destroyed". A same-document hash change
 // makes no request, so state routes still work. Returns what `run` returns; `held` counts the aborted navigations.
 export async function holdNavigation( page, run, held = { count: 0 } ) {
-	const guard = ( route ) => {
-		const request = route.request();
-		if ( request.isNavigationRequest() && request.frame() === page.mainFrame() ) {
-			held.count++;
-			return route.abort( 'aborted' );
-		}
-		return route.fallback();
-	};
+	const guard = navigationGuard( page, held );
 	await page.route( '**/*', guard );
 	try {
 		return await run();
@@ -551,18 +554,30 @@ async function addReveals( { page, res, args, reveal, w, log, ready = null } ) {
 
 // The product page's texts at every catalogue product (lib/skeleton-product-texts.mjs), read at 1440 only: a text a product's
 // record gives does not change with the width.
-async function addProductTexts( { page, res, args, productTexts, states, w, log } ) {
+async function addProductTexts( { page, res, args, productTexts, states, w, log, open = null } ) {
 	if ( ! productTexts || 1440 !== w ) {
 		return;
 	}
-	const read = async () => {
-		const r = await page.evaluate( collect, args );
+	const readOf = ( on ) => async () => {
+		const r = await on.evaluate( collect, args );
 		if ( r.error ) {
 			throw new Error( `${ r.error } in a product text read at ${ w }px` );
 		}
 		return r.records;
 	};
-	res.productTexts = await holdNavigation( page, () => readProductTexts( { page, ...productTexts, states, read, log } ) );
+	// Further pages of the draft, so the products and variations are read side by side.
+	const opened = [];
+	const more = open && ( async () => {
+		const extra = await open();
+		opened.push( extra.ctx );
+		await extra.page.route( '**/*', navigationGuard( extra.page ) );
+		return { page: extra.page, read: readOf( extra.page ) };
+	} );
+	try {
+		res.productTexts = await holdNavigation( page, () => readProductTexts( { page, ...productTexts, states, read: readOf( page ), more, log } ) );
+	} finally {
+		await Promise.all( opened.map( ( c ) => c.close() ) );
+	}
 }
 
 // The read on a page the caller prepared (readInventory with `page`): per width, resize, `settle( page, width )`, clear
@@ -675,15 +690,20 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 	const skipped = [];
 	const uaPadding = {};
 	fs.mkdirSync( shotsDir, { recursive: true } );
+	// The draft opened and settled at width `w`, in a context of its own.
+	const openDraft = async ( w ) => {
+		const ctx = await browser.newContext( { viewport: { width: w, height: 900 } } );
+		await serveInternet( ctx );
+		const page = await ctx.newPage();
+		// A page whose runtime did not start would be read as a draft that draws nothing at this width.
+		await loadDraft( page, () => gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } ), { what: `inventory ${ w }px`, log } );
+		await applyStateRoute( page );
+		await settle( page, root );
+		return { ctx, page };
+	};
 	try {
 		for ( const w of INVENTORY_WIDTHS ) {
-			const ctx = await browser.newContext( { viewport: { width: w, height: 900 } } );
-			await serveInternet( ctx );
-			const page = await ctx.newPage();
-			// A page whose runtime did not start would be read as a draft that draws nothing at this width.
-			await loadDraft( page, () => gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } ), { what: `inventory ${ w }px`, log } );
-			await applyStateRoute( page );
-			await settle( page, root );
+			const { ctx, page } = await openDraft( w );
 			const args = [ root, tplKeyOf.toString(), ATTRS, tplLineOf.toString(), strips, holdsOtherRoot.toString(), ALL_TEXT_CAP, codeItemsOf.toString(), RESOLVED, PAINT_INITIAL, NOT_DRAFT_DATA.source, PAINT_CURRENT_COLOUR, svgMarkupOf.toString() ];
 			const res = await page.evaluate( collect, args );
 			if ( res.error ) {
@@ -693,7 +713,7 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 			log( `inventory ${ w }px: ${ res.records.length } elements` );
 			await shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped } );
 			const states = await addReveals( { page, res, args, reveal, w, log } );
-			await addProductTexts( { page, res, args, productTexts, states, w, log } );
+			await addProductTexts( { page, res, args, productTexts, states, w, log, open: () => openDraft( w ) } );
 			await addDataBranches( { page, res, collect, args, branches, w, log } );
 			const records = () => recordsNow( page, args, w );
 			res.records = ( await addFilledBasket( { page, records: res.records, root, read: records, w, log } ) ).records;

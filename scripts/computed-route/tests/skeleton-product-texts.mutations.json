@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/skeleton-product-texts.mjs",
-		"find": "[ stateKey ]: asState( id, current ) } } ) ) {",
-		"replace": "[ stateKey ]: asState( ids[ 0 ], current ) } } ) ) {",
+		"find": "[ stateKey ]: asState( id, current ) } ) );",
+		"replace": "[ stateKey ]: asState( ids[ 0 ], current ) } ) );",
 		"why": "every product read is the first product"
 	},
 	{
@@ -46,5 +46,11 @@
 		"find": "const next = withTexts( JSON.parse( fs.readFileSync( file, 'utf8' ) ), rows );",
 		"replace": "const next = JSON.parse( fs.readFileSync( file, 'utf8' ) );",
 		"why": "the rows' texts never reach the catalogue"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "( set = { ...set, ...keys, [ stateKey ]: asState( id, current ) } )",
+		"replace": "( { ...keys, [ stateKey ]: asState( id, current ) } )",
+		"why": "a further page is read without the keys set before, so it shows another state than one page would"
 	}
 ]

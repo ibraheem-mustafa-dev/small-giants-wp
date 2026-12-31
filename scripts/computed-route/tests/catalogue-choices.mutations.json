@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/skeleton-product-texts.mjs",
-		"find": "( ( choices[ key ] ||= {} )[ id ] ||= {} )[ sku ] = seen.get( at ).get( key ) ?? '';",
+		"find": "( ( choices[ key ] ||= {} )[ id ] ||= {} )[ sku ] = words( got ).get( key ) ?? '';",
 		"replace": "",
 		"why": "no text is read at a colour or size"
 	},

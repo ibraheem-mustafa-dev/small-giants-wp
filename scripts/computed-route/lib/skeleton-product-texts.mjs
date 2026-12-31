@@ -4,6 +4,8 @@
 // other control reveals, and lib/catalogue-texts.mjs::classifyTexts sorts what differs. The rows go into the inventory as
 // `productTexts` for the product-text piece (lib/template-piece-product-text.mjs) and into catalogue.json's `texts` for the site build.
 // A product with options is also read at each of its variations (lib/catalogue-choices.mjs), each product otherwise at its defaults.
+// The reads run side by side on further pages of the draft, as many as the machine has room for (parity/lib/page-pool.mjs). Each
+// read sets every key set before it in reading order, so it shows what one page reading them in turn would show.
 import { setDraftState, snapshotDraftState, restoreDraftState, readDraftState } from './intake-state.mjs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import fs from 'node:fs';
@@ -12,6 +14,7 @@ import { choiceAxes, defaultKeys, variationChoices } from './catalogue-choices.m
 import { catalogueFile, loadCatalogue } from './catalogue-read.mjs';
 import { catalogueProblems } from './intake-catalogue-run.mjs';
 import { mountedComponents } from './skeleton-reveal.mjs';
+import { inPool, pagePool } from '../../parity/lib/page-pool.mjs';
 
 const SLOT = 'product-texts';
 
@@ -27,10 +30,11 @@ export function stateSet( states, component, stateKey ) {
 	return [ { keys: {} }, ...own.map( ( s ) => ( { keys: s.keys } ) ) ].filter( ( s ) => ! seen.has( JSON.stringify( s.keys ) ) && seen.add( JSON.stringify( s.keys ) ) );
 }
 
-// Reads the page at each product, and each of its variations, in each state. `read` returns the inventory records of the page as it is now. Returns
+// Reads the page at each product, and each of its variations, in each state. `read` returns the inventory records of the page as it is now.
+// `more`, when given, opens one more page of the draft prepared as `page` was and resolves { page, read }; without it `page` reads alone. Returns
 // { stateKey, component, ids, rows } (rows: lib/catalogue-texts.mjs::classifyTexts), or null when the page holds no component with
 // the key. The page is back in its opening state.
-export async function readProductTexts( { page, stateKey, products, states, read, log = () => {} } ) {
+export async function readProductTexts( { page, stateKey, products, states, read, more = null, pool = pagePool(), log = () => {} } ) {
 	const mounted = await page.evaluate( mountedComponents );
 	const host = mounted.find( ( m ) => m.keys.includes( stateKey ) );
 	const component = host?.name;
@@ -49,21 +53,38 @@ export async function readProductTexts( { page, stateKey, products, states, read
 	const reads = {};
 	const choices = {};
 	const elements = new Map();
-	const readAt = async ( id, keys ) => {
-		if ( ! await setDraftState( page, { component, keys: { ...keys, [ stateKey ]: asState( id, current ) } } ) ) {
+	const free = [ { page, read } ];
+	const readOn = async ( on, keys ) => {
+		if ( ! await setDraftState( on.page, { component, keys } ) ) {
 			throw new Error( `the key ${ stateKey } cannot be set on ${ component }` );
 		}
-		await settleAnimations( page, { floor: 250, cap: 2500 } );
-		const records = ( await read() ).filter( ( r ) => 'string' === typeof r.words && r.words.trim() );
-		records.forEach( ( r ) => elements.has( r.key ) || elements.set( r.key, { parentKey: r.parentKey ?? null, words: r.words } ) );
-		return new Map( records.map( ( r ) => [ `${ r.key }`, r.words ] ) );
+		await settleAnimations( on.page, { floor: 250, cap: 2500 } );
+		return ( await on.read() ).filter( ( r ) => 'string' === typeof r.words && r.words.trim() );
+	};
+	const onFreePage = async ( keys ) => {
+		const on = free.pop() ?? await more();
+		try {
+			return await readOn( on, keys );
+		} finally {
+			free.push( on );
+		}
+	};
+	// The words by element key for each of `wanted`, [ product id, keys ] in reading order.
+	let set = {};
+	const readAll = async ( wanted ) => {
+		const jobs = wanted.map( ( [ id, keys ] ) => ( set = { ...set, ...keys, [ stateKey ]: asState( id, current ) } ) );
+		const got = more ? await inPool( jobs, onFreePage, pool ) : [];
+		for ( let i = got.length; i < jobs.length; i++ ) {
+			got.push( await readOn( free[ 0 ], jobs[ i ] ) );
+		}
+		return got.map( ( records ) => {
+			records.forEach( ( r ) => elements.has( r.key ) || elements.set( r.key, { parentKey: r.parentKey ?? null, words: r.words } ) );
+			return new Map( records.map( ( r ) => [ `${ r.key }`, r.words ] ) );
+		} );
 	};
 	try {
 		for ( const st of stateSet( states, component, stateKey ) ) {
-			const perId = [];
-			for ( const [ i, id ] of ids.entries() ) {
-				perId.push( await readAt( id, { ...defaultKeys( axes[ i ], opening ), ...st.keys } ) );
-			}
+			const perId = await readAll( ids.map( ( id, i ) => [ id, { ...defaultKeys( axes[ i ], opening ), ...st.keys } ] ) );
 			const fresh = [];
 			for ( const key of new Set( perId.flatMap( ( m ) => [ ...m.keys() ] ) ) ) {
 				const texts = perId.map( ( m ) => m.get( key ) ?? null );
@@ -73,13 +94,24 @@ export async function readProductTexts( { page, stateKey, products, states, read
 			if ( ! fresh.length || Object.keys( st.keys ).some( ( k ) => k in opening ) ) {
 				continue;
 			}
-			for ( const [ i, id ] of ids.entries() ) {
-				const seen = new Map( [ [ JSON.stringify( defaultKeys( axes[ i ], opening ) ), perId[ i ] ] ] );
-				for ( const { sku, keys } of variationChoices( products[ i ], axes[ i ], opening ) ) {
+			// Each product's choices not already read, then every variation from the read of its choices.
+			const wanted = [];
+			const byProduct = ids.map( ( id, i ) => {
+				const seen = new Map( [ [ JSON.stringify( defaultKeys( axes[ i ], opening ) ), () => perId[ i ] ] ] );
+				return variationChoices( products[ i ], axes[ i ], opening ).map( ( { sku, keys } ) => {
 					const at = JSON.stringify( keys );
-					seen.has( at ) || seen.set( at, await readAt( id, { ...keys, ...st.keys } ) );
+					if ( ! seen.has( at ) ) {
+						const n = wanted.push( [ id, { ...keys, ...st.keys } ] ) - 1;
+						seen.set( at, ( got ) => got[ n ] );
+					}
+					return { sku, words: seen.get( at ) };
+				} );
+			} );
+			const got = await readAll( wanted );
+			for ( const [ i, id ] of ids.entries() ) {
+				for ( const { sku, words } of byProduct[ i ] ) {
 					for ( const key of fresh ) {
-						( ( choices[ key ] ||= {} )[ id ] ||= {} )[ sku ] = seen.get( at ).get( key ) ?? '';
+						( ( choices[ key ] ||= {} )[ id ] ||= {} )[ sku ] = words( got ).get( key ) ?? '';
 					}
 				}
 			}
