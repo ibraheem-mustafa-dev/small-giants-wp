@@ -1,6 +1,7 @@
 // The effects of the part-look command (part-look.mjs): the framework database rows, the browser read of a served draft, the
 // read of a site's saved block settings and the write of settings to a scratch copy. Each effect is a small function so the
 // pure pairing (lib/fill-part-look.mjs) and the comparison (lib/part-look-compare.mjs) stay testable on planted inputs.
+import { conditionalParts, emptiedNames, renameItemsInPage, sameLines } from './part-look-made-data.mjs';
 import { serveInternet } from './draft-internet.mjs';
 import { draftUp } from './draft-boot.mjs';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
@@ -97,19 +98,26 @@ async function openOnce( browser, { url, width, config, loadMs = 30000 } ) {
 	const ctx = await browser.newContext( { viewport: { width, height: 900 } } );
 	await serveInternet( ctx );
 	const page = await ctx.newPage();
-	await page.goto( url, { waitUntil: 'domcontentloaded', timeout: 60000 } );
-	await page.waitForLoadState( 'load', { timeout: loadMs } ).catch( () => {} );
-	await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
-	// `fonts.ready` waits for the document's own load too: a hanging request must not hold the read past `loadMs`.
-	await page.evaluate( ( ms ) => Promise.race( [ document.fonts?.ready, new Promise( ( r ) => setTimeout( r, ms ) ) ] ), loadMs );
-	await settleAfter( page, 900 );
-	if ( config?.route || config?.init ) {
-		const failure = await runOpeningSteps( page, { route: config.route || null, init: config.init || null } );
-		if ( failure ) {
-			await ctx.close();
-			throw new Error( failure );
-		}
+	// The page as it starts, then its opening steps.
+	const start = async ( load ) => {
+		await load();
+		await page.waitForLoadState( 'load', { timeout: loadMs } ).catch( () => {} );
+		await page.waitForFunction( () => document.querySelector( '#dc-root' )?.children.length > 0, null, { timeout: 45000 } ).catch( () => {} );
+		// `fonts.ready` waits for the document's own load too: a hanging request must not hold the read past `loadMs`.
+		await page.evaluate( ( ms ) => Promise.race( [ document.fonts?.ready, new Promise( ( r ) => setTimeout( r, ms ) ) ] ), loadMs );
 		await settleAfter( page, 900 );
+		if ( config?.route || config?.init ) {
+			const failure = await runOpeningSteps( page, { route: config.route || null, init: config.init || null } );
+			if ( failure ) {
+				await ctx.close();
+				throw new Error( failure );
+			}
+			await settleAfter( page, 900 );
+		}
+	};
+	await start( () => page.goto( url, { waitUntil: 'domcontentloaded', timeout: 60000 } ) );
+	if ( config?.renameItems && await page.evaluate( renameItemsInPage ) ) {
+		await start( () => page.reload( { waitUntil: 'domcontentloaded', timeout: 60000 } ) );
 	}
 	// A state the handoff record documents opens as Fill opens its state surfaces (lib/fill-open.mjs::openState: the ways of the opener
 	// lib/part-look-opening.mjs::documentedOpenings built, each tried in order); one no way opens fails the open.
@@ -186,7 +194,8 @@ export async function stackWidth( { page, spec, pages, part, of, lo = WIDTHS.at(
 // A part with `revealedBy` is read only after that part is pressed (lib/part-look-reveal.mjs).
 // A surface whose config names an `empty` script (the client's part-look.json: the script that empties the basket, run like `init`) is
 // read a second time at each width with that script in place of `init`, taking only the parts the first read did not locate (the
-// basket drawer's empty state). Each anchor the group's `emptyPins` names ({ anchor: part }) is pinned in that read to the element the
+// basket drawer's empty state). A part of a filled basket (`spec.conditional`: { parts, keeps }) is never taken from that read: where the
+// filled read did not locate one, the page is opened with its items renamed and it is taken from there (lib/part-look-made-data.mjs). Each anchor the group's `emptyPins` names ({ anchor: part }) is pinned in that read to the element the
 // first read located for that part at the same width (its template stamp), so the second read takes the same drawer.
 // `stacks` lists { part, of } pairs whose stacking width the surface's mode rules read (stackWidth on the first file): the result's
 // `stackBelow` maps `part|of` to that width or null.
@@ -253,13 +262,36 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 				await ctx.close();
 			}
 		}
+		const missing = conditionalParts( spec.conditional, names, filled );
+		for ( const width of missing.length ? WIDTHS : [] ) {
+			const { keeps } = spec.conditional;
+			const { ctx, page } = await openPage( browser, { url: `${ served.url }${ encodeURIComponent( files[ 0 ] ) }`, width, config: { ...config, renameItems: true } } );
+			try {
+				const found = await page.evaluate( findPartsInPage, { spec, names: [ ...missing, keeps ], props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+				if ( ! sameLines( reads[ keeps ]?.[ width ], found[ keeps ] ) ) {
+					log( `read ${ files[ 0 ] } with its items renamed at ${ width }px: the lines differ, so nothing is taken` );
+					continue;
+				}
+				const taken = Object.fromEntries( missing.filter( ( n ) => found[ n ]?.length ).map( ( n ) => [ n, found[ n ] ] ) );
+				await declaredFromCascade( { page, found: taken, spec } );
+				states.length && await readHover( { page, found: taken, parts: hover, rows: states, log } );
+				for ( const [ part, list ] of Object.entries( taken ) ) {
+					( reads[ part ] ??= {} )[ width ] = list;
+				}
+				await holdersOf( page, taken, width );
+				log( `read ${ files[ 0 ] } with its items renamed at ${ width }px: ${ Object.keys( taken ).length } more parts located` );
+			} finally {
+				await ctx.close();
+			}
+		}
+		missing.filter( ( part ) => reads[ part ] ).forEach( ( part ) => ( filled[ part ] = `${ files[ 0 ] } (items renamed)` ) );
 		if ( config?.empty || config?.emptyOpener ) {
 			const url = `${ served.url }${ encodeURIComponent( files[ 0 ] ) }`;
 			for ( const width of WIDTHS ) {
 				const { ctx, page } = await openPage( browser, { url, width, config: { route: config.route || null, init: config.empty || null, opener: config.emptyOpener || null } } );
 				try {
 					const pins = emptyPins( spec, reads, width );
-					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: names.filter( ( n ) => ! filled[ n ] ), props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
+					const found = await page.evaluate( findPartsInPage, { spec: { ...spec, pins }, names: emptiedNames( names, filled, spec.conditional ), props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() } );
 					await declaredFromCascade( { page, found, spec } );
 					// The emptied page's parts are read in the same states as the filled page's (an emptied basket's button).
 					states.length && await readHover( { page, found, parts: hover, rows: states, log } );

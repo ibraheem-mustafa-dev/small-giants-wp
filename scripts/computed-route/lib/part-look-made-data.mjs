@@ -1,6 +1,9 @@
-// A view the draft draws only for the data a visitor has made (a saved list holding items) is read by making that data the draft's own way:
-// from the view while it is empty, its own button leads to the items, two are kept by the control a product card keeps one with, and the
-// view is opened again and read. The data lives in the draft's memory, so this comes after every read of the view as it opens.
+// What the draft draws only for some of the visitor's data is read by making that data:
+//   - a list's view while it holds items (a saved list): from the empty view, its own button leads to the items, two are kept by the control a
+//     product card keeps one with, and the view is opened again and read. The data lives in the draft's memory, so this comes after every
+//     read of the view as it opens;
+//   - a part of a filled basket drawn only under a condition the draft's starting basket makes false (an offer of an item not yet in it): the
+//     draft is opened with the same lines, each under another id, so the condition is true and the lines are unchanged.
 import { findPartsInPage } from './fill-part-look.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
@@ -69,3 +72,43 @@ export async function makeAndRead( { page, made, run, tabs, open, click, read, a
 		},
 	} );
 }
+
+// In-page: gives every item of every stored list (an array of objects with an `id`, at any depth of a JSON value in storage) another id.
+// Returns how many it renamed.
+export function renameItemsInPage() {
+	let renamed = 0;
+	const walk = ( value, listed ) => {
+		if ( Array.isArray( value ) ) {
+			value.forEach( ( v ) => walk( v, true ) );
+		} else if ( value && 'object' === typeof value ) {
+			Object.values( value ).forEach( ( v ) => walk( v, false ) );
+			if ( listed && [ 'string', 'number' ].includes( typeof value.id ) ) {
+				value.id = `${ value.id }-renamed`;
+				renamed++;
+			}
+		}
+	};
+	for ( const store of [ window.localStorage, window.sessionStorage ] ) {
+		for ( const key of Object.keys( store ) ) {
+			let value;
+			try {
+				value = JSON.parse( store.getItem( key ) );
+			} catch {
+				continue;
+			}
+			const before = renamed;
+			walk( value, false );
+			renamed > before && store.setItem( key, JSON.stringify( value ) );
+		}
+	}
+	return renamed;
+}
+
+// The parts a group reads only with its items renamed (`conditional`: { parts, keeps }) that the filled read did not locate.
+export const conditionalParts = ( conditional, names, filled ) => names.filter( ( n ) => conditional?.parts.includes( n ) && ! filled[ n ] );
+
+// Whether the renamed page holds the lines the filled page held: the same items of `keeps` with the same words.
+export const sameLines = ( before, after ) => !! before?.length && before.length === after?.length && before.every( ( item, i ) => item.text === after[ i ].text );
+
+// The names the emptied read may take: never a part of a filled basket.
+export const emptiedNames = ( names, filled, conditional ) => names.filter( ( n ) => ! filled[ n ] && ! conditional?.parts.includes( n ) );

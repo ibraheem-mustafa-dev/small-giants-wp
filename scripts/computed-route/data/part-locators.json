@@ -3576,6 +3576,10 @@
 			"emptyPins": {
 				"drawer": "panel"
 			},
+			"conditional": {
+				"parts": [ "upsell", "upsellImage", "upsellTitle", "upsellText", "upsellButton" ],
+				"keeps": "item"
+			},
 			"mustLocate": [
 				"panel"
 			],

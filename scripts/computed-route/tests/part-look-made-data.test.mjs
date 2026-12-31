@@ -1,8 +1,8 @@
-// A saved list is read while it holds items (lib/part-look-made-data.mjs).
+// What the draft draws only for some of the visitor's data: a saved list while it holds items, and a basket offer while the item is not in it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { emptyListAt, readMadeList } from '../lib/part-look-made-data.mjs';
+import { conditionalParts, emptiedNames, emptyListAt, readMadeList, renameItemsInPage, sameLines } from '../lib/part-look-made-data.mjs';
 import { madeViews } from '../part-look.mjs';
 
 const json = ( file ) => JSON.parse( fs.readFileSync( new URL( `../data/${ file }`, import.meta.url ), 'utf8' ) );
@@ -45,4 +45,38 @@ test( 'the account reads the line under its saved list and writes it on the live
 	assert.ok( made.spec.parts[ made.press ], 'the control that keeps an item is a located part' );
 	assert.equal( group.parts.savedHint.view, 'saved' );
 	assert.equal( json( 'part-live-selectors.json' ).beyondSettings[ 'sgs/account' ].savedHint, '.sgs-account__saved-hint' );
+} );
+
+test( 'a part of a filled basket is read with the items renamed, never from the emptied basket', () => {
+	const { conditional, parts } = locators.groups.drawer;
+	assert.ok( conditional.parts.every( ( p ) => parts[ p ] ) && parts[ conditional.keeps ] );
+	const names = [ 'item', 'upsell', 'upsellTitle', 'panelEmpty' ];
+	assert.deepEqual( conditionalParts( conditional, names, { item: 'x' } ), [ 'upsell', 'upsellTitle' ] );
+	assert.deepEqual( conditionalParts( conditional, names, { upsell: 'x', upsellTitle: 'x' } ), [] );
+	assert.deepEqual( emptiedNames( names, { item: 'x' }, conditional ), [ 'panelEmpty' ] );
+	assert.deepEqual( emptiedNames( names, {}, undefined ), names );
+} );
+
+test( 'the renamed page is taken only while it holds the same lines', () => {
+	const lines = [ { text: 'One 4' }, { text: 'Two 5' } ];
+	assert.equal( sameLines( lines, [ { text: 'One 4' }, { text: 'Two 5' } ] ), true );
+	assert.equal( sameLines( lines, [ { text: 'One 4' } ] ), false );
+	assert.equal( sameLines( lines, undefined ), false );
+	assert.equal( sameLines( undefined, undefined ), false );
+} );
+
+test( 'every stored line takes another id and keeps its words; what is not a list stays', () => {
+	const store = ( entries ) => ( { ...entries, getItem( k ) { return this[ k ]; }, setItem( k, v ) { this[ k ] = v; } } );
+	const local = store( { cart: JSON.stringify( [ { id: 'trial', name: 'Trio' } ] ), account: JSON.stringify( { id: 'me' } ), flag: '1', word: 'plain' } );
+	Object.defineProperties( local, { getItem: { enumerable: false }, setItem: { enumerable: false } } );
+	const saved = globalThis.window;
+	globalThis.window = { localStorage: local, sessionStorage: {} };
+	try {
+		assert.equal( renameItemsInPage(), 1 );
+	} finally {
+		globalThis.window = saved;
+	}
+	assert.deepEqual( JSON.parse( local.cart ), [ { id: 'trial-renamed', name: 'Trio' } ] );
+	assert.equal( local.account, JSON.stringify( { id: 'me' } ) );
+	assert.equal( local.word, 'plain' );
 } );
