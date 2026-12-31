@@ -98,7 +98,8 @@ export function controlsOf( rootSelector ) {
 
 // In-page (self-contained). Clicks, one at a time, each control under the root through the draft's own handler (the click's
 // default action prevented, so a link never navigates), and records what it did: [ { label, deltas: [ { component, key, before,
-// after } ], added: [ signature ], removed } ]. The logic state and the address are put back after every click.
+// after } ], added: [ signature ], removed } ]. The logic state and the address are put back after every click. `unreached`: the
+// controls of the walk a click that closed the root left out, each with that click's words.
 export async function probeToggles( { rootSelector, max, choices = false } ) {
 	let root = document.querySelector( rootSelector );
 	if ( ! root ) {
@@ -160,20 +161,38 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 	};
 	const out = [];
 	const hash = location.hash;
-	const n = Math.min( list().length, max );
+	const sigOf = ( e ) => `${ e.dataset.dcTpl }|${ e.tagName.toLowerCase() }|${ ws( e.textContent ) }`;
+	// The controls to walk, as the root shows them before the first click.
+	const listed = list().map( sigOf );
+	const n = Math.min( listed.length, max );
+	const wordsOf = ( sig ) => sig.split( '|' ).slice( 2 ).join( '|' ).slice( 0, 60 ) || `<${ sig.split( '|' )[ 1 ] }>`;
 	// A click that takes the root out of the page (a modal's close button) leaves a redrawn root once the state is put back, without
-	// the mark the selector names: it is found again by its template and component, so the controls after it are still clicked.
+	// the mark the selector names: it is found again by its template and component, so the controls after it are still clicked. From
+	// then on a listed control the root no longer shows at its place (a dialog drawn again from its first step, or not drawn again)
+	// is named in `unreached`.
 	const own = root.dataset.dcTpl;
 	const hostOf = ( e ) => e.closest( '.sc-host' )?.dataset.scName;
 	const name = hostOf( root );
 	const again = () => document.querySelector( rootSelector ) || [ ...document.querySelectorAll( `[data-dc-tpl="${ own }"]` ) ].find( ( e ) => hostOf( e ) === name );
+	let closedBy = null;
+	let label = '';
+	const unreached = [];
 	for ( let i = 0; i < n; i++ ) {
-		root = root.isConnected ? root : again() || root;
-		const el = list()[ i ];
-		if ( ! el ) {
-			break;
+		if ( ! root.isConnected ) {
+			closedBy = label;
+			root = again() || root;
 		}
-		const label = ws( el.textContent ).slice( 0, 60 );
+		const el = root.isConnected ? list()[ i ] : null;
+		if ( null !== closedBy && ( ! el || sigOf( el ) !== listed[ i ] ) ) {
+			unreached.push( `"${ wordsOf( listed[ i ] ) }" (after "${ closedBy }" closed the surface)` );
+		}
+		if ( ! el ) {
+			if ( null === closedBy ) {
+				break;
+			}
+			continue;
+		}
+		label = ws( el.textContent ).slice( 0, 60 );
 		const was = logics().map( ( x ) => ( { ...x, state: { ...x.logic.state } } ) );
 		const before = counts();
 		const parentsBefore = new Map( [ ...root.querySelectorAll( '[data-dc-tpl]' ) ].map( ( x ) => [ x, x.parentElement ] ) );
@@ -232,7 +251,7 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 		deltas.length && out.push( { label, deltas, added, removed, ...( swap ? { swap: true } : {} ) } );
 		await wait( 150 );
 	}
-	return { toggles: out };
+	return { toggles: out, unreached };
 }
 
 // Whether every element of the first read (by template and tag, not by text) is still there in the second, drawn marks aside.
@@ -247,7 +266,7 @@ const grew = ( base, now ) => Object.keys( now ).some( ( s ) => ( now[ s ] || 0 
 // The states under `root` that show more than the opening state. page: the draft open in its opening state; records: the
 // handoff's surfaces.json records. Returns [ { component, keys, covers?, merged?, source } ]; the page is back in its opening
 // state.
-export async function discoverReveals( page, { root, records = [], log = () => {}, reach = false, ready = null } ) {
+export async function discoverReveals( page, { root, records = [], log = () => {}, reach = false, ready = null, unreached = [] } ) {
 	await page.evaluate( watchWork );
 	const base = await page.evaluate( countSigs, root );
 	// After each state change the page settles and `ready` (when the caller gives one) runs: a root the draft draws again when its
@@ -262,6 +281,7 @@ export async function discoverReveals( page, { root, records = [], log = () => {
 		throw new Error( probe.error );
 	}
 	await settleSmall();
+	unreached.push( ...probe.unreached );
 	const toggles = probe.toggles;
 	const baseControls = await page.evaluate( controlsOf, root );
 	await snapshotDraftState( page, SLOT );
@@ -302,7 +322,7 @@ export async function discoverReveals( page, { root, records = [], log = () => {
 		}
 		reach && states.push( ...await reachStates( page, { root, name, ways, base, tried, settle: settleSmall, swapOf } ) );
 	}
-	const nested = await discoverNested( page, { root, parents: states, seen: tried, settle: settleSmall, log } );
+	const nested = await discoverNested( page, { root, parents: states, seen: tried, settle: settleSmall, log, unreached } );
 	states.push( ...nested );
 	await settleSmall();
 	return states;
@@ -347,7 +367,7 @@ async function reachStates( page, { root, name, ways, base, tried, settle, swapO
 // nested state is kept only when it shows an element (a signature, countSigs) that neither the opening state nor any parent shows,
 // so a combination of states that only repeats what they show on their own is not a state, and only when no kept nested state adds
 // the same elements. Checkboxes and radios are clicked as well as buttons.
-export async function discoverNested( page, { root, parents, seen, settle, log = () => {} } ) {
+export async function discoverNested( page, { root, parents, seen, settle, log = () => {}, unreached = [] } ) {
 	const found = [];
 	if ( ! parents.length ) {
 		return found;
@@ -379,6 +399,7 @@ export async function discoverNested( page, { root, parents, seen, settle, log =
 		const base = await page.evaluate( countSigs, root );
 		const probe = await page.evaluate( probeToggles, { rootSelector: root, max: NESTED_PROBES, choices: true } );
 		await settle();
+		unreached.push( ...( probe.unreached || [] ) );
 		const toggles = probe.toggles || [];
 		for ( const st of toggleStates( toggles ) ) {
 			const own = Object.keys( st.keys );

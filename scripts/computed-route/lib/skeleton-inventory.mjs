@@ -499,10 +499,11 @@ async function shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped 
 	shotsDir && await page.evaluate( restoreOverlays );
 }
 
-// The route handler that stops `page` leaving for another document, counting each stop in `held`.
+// The route handler that stops `page` leaving for another document or sending anything out, counting each stop in `held`.
 const navigationGuard = ( page, held = { count: 0 } ) => ( route ) => {
 	const request = route.request();
-	if ( request.isNavigationRequest() && request.frame() === page.mainFrame() ) {
+	const sends = ! [ 'GET', 'HEAD' ].includes( request.method() ) || [ 'fetch', 'xhr', 'ping', 'eventsource' ].includes( request.resourceType() );
+	if ( ( request.isNavigationRequest() && request.frame() === page.mainFrame() ) || ( sends && new URL( request.url() ).origin !== new URL( page.url() ).origin ) ) {
 		held.count++;
 		return route.abort( 'aborted' );
 	}
@@ -516,7 +517,9 @@ const navigationGuard = ( page, held = { count: 0 } ) => ( route ) => {
 // Runs `run` with the page held on its document: a main-frame document request made meanwhile is aborted. A draft
 // control may leave the page by script (a product card sets `location.href`), which a click probe's preventDefault
 // cannot stop, and every later read then fails with "Execution context was destroyed". A same-document hash change
-// makes no request, so state routes still work. Returns what `run` returns; `held` counts the aborted navigations.
+// makes no request, so state routes still work. A request to another host that could send something (any method but GET and
+// HEAD, a script's fetch or beacon) is aborted as well, so a clicked control sends nothing; pictures, fonts and scripts load.
+// Returns what `run` returns; `held` counts the aborted requests.
 export async function holdNavigation( page, run, held = { count: 0 } ) {
 	const guard = navigationGuard( page, held );
 	await page.route( '**/*', guard );
@@ -532,12 +535,13 @@ async function addReveals( { page, res, args, reveal, w, log, ready = null } ) {
 		return [];
 	}
 	const held = { count: 0 };
+	const unreached = [];
 	let found = [];
 	// Under the intake harness's paused clock the page's own timers and frames never fire by themselves, so the reveal reads evaluate
 	// through lib/harness-evaluate.mjs::clockDriven (a draft served on its own is read as it is).
 	const driven = clockDriven( page );
 	await holdNavigation( page, async () => {
-		const states = await discoverReveals( driven, { root: args[ 0 ], records: reveal.records, log, reach: !! reveal.reach, ready } );
+		const states = await discoverReveals( driven, { root: args[ 0 ], records: reveal.records, log, reach: !! reveal.reach, ready, unreached } );
 		const read = async () => {
 			const r = await driven.evaluate( collect, args );
 			if ( r.error ) {
@@ -547,7 +551,9 @@ async function addReveals( { page, res, args, reveal, w, log, ready = null } ) {
 		};
 		res.records = await readReveals( { page: driven, states, read, base: res.records, log, ready } );
 		found = states;
-		log( `inventory ${ w }px reveals: ${ states.length } states, ${ res.records.length } elements${ held.count ? `; ${ held.count } navigation(s) a probed control tried were held` : '' }` );
+		res.unreached = [ ...new Set( unreached ) ];
+		res.unreached.forEach( ( u ) => log( `inventory ${ w }px reveals: not reached: ${ u }` ) );
+		log( `inventory ${ w }px reveals: ${ states.length } states, ${ res.records.length } elements${ held.count ? `; ${ held.count } request(s) a probed control tried were held` : '' }` );
 	}, held );
 	return found;
 }
@@ -773,7 +779,10 @@ export function summarise( { runs, shots, skipped, url, root, uaPadding = null }
 	const elements = records.filter( ( r ) => ! r.reveal );
 	const revealed = records.filter( ( r ) => r.reveal );
 	const tagOk = ( r ) => !! r.srcTag && r.srcTag.replace( /^sc-raw-/, '' ).toLowerCase() === r.tag;
+	// The controls the click walk could not reach at any width (lib/skeleton-reveal.mjs::probeToggles).
+	const unreached = [ ...new Set( INVENTORY_WIDTHS.flatMap( ( w ) => runs[ w ].unreached ?? [] ) ) ];
 	const checks = {
+		...( unreached.length ? { unreached } : {} ),
 		rootName: base.rootName, rootKey: base.rootKey, unstamped: base.unstamped, duplicateKeys: records.length - new Set( records.map( recId ) ).size,
 		perWidthCounts: Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, runs[ w ].records.filter( ( r ) => ! r.reveal ).length ] ) ), tagAgree: elements.filter( tagOk ).length, tagDisagree: elements.filter( ( r ) => ! tagOk( r ) ).map( ( r ) => [ r.key, r.srcTag, r.tag ] ),
 		keysMissingAt: Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, records.filter( ( r ) => ! at( w, recId( r ) ) ).map( recId ) ] ) ), screenshotSkips: skipped,

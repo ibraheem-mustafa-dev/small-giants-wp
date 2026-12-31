@@ -1,5 +1,8 @@
 [
 	{ "file": "lib/skeleton-reveal.mjs", "find": "if ( shown.length ) {", "replace": "if ( false ) {", "why": "the state that shows the unread button is not kept" },
 	{ "file": "lib/skeleton-reveal.mjs", "find": "if ( ! t.removed || t.swap || ! unread.length || ! goesBack", "replace": "if ( ! t.removed || t.swap || ! unread.length || goesBack", "why": "the step back is passed over" },
-	{ "file": "lib/skeleton-reveal.mjs", "find": "root = root.isConnected ? root : again() || root;", "replace": "", "why": "a closed root is never found again" }
+	{ "file": "lib/skeleton-reveal.mjs", "find": "root = again() || root;", "replace": "", "why": "a closed root is never found again" },
+	{ "file": "lib/skeleton-reveal.mjs", "find": "unreached.push( `\"", "replace": "void ( `\"", "why": "a control the reopened dialog no longer shows is passed over in silence" },
+	{ "file": "lib/skeleton-inventory.mjs", "find": "...( unreached.length ? { unreached } : {} ),", "replace": "", "why": "the reading does not carry the names" },
+	{ "file": "lib/skeleton-inventory.mjs", "find": "|| ( sends && new URL", "replace": "|| ( false && new URL", "why": "a send to another host is let through" }
 ]

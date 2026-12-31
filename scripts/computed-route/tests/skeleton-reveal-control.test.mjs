@@ -3,7 +3,9 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { createServer } from 'node:http';
 import { discoverReveals, probeToggles } from '../lib/skeleton-reveal.mjs';
+import { holdNavigation, readInventory } from '../lib/skeleton-inventory.mjs';
 
 // Three steps: a pick moves on at once; Continue shows on an earlier step that already holds a pick; Add shows on the last.
 const PAGE = `<!doctype html><html><body><div class="sc-host" data-sc-name="Root"><main data-dc-tpl="1"></main></div><script>
@@ -42,6 +44,41 @@ draw();
 document.querySelector('main').setAttribute('data-mark', '');
 </script></body></html>`;
 
+// A two-step dialog that forgets its step when closed: opened again it starts at step one, as a dialog drawn afresh does.
+// `?gone` draws nothing when opened again.
+const STEPS = `<!doctype html><html><body><div class="sc-host" data-sc-name="Root"></div><script>
+const host = document.querySelector('.sc-host');
+let closed = false;
+let gone = false;
+const logic = { state: { open: true, step: 1, pick: null }, setState(p) { Object.assign(this.state, p); draw(); } };
+host['__reactFiber$t'] = { stateNode: { logic, __name: 'Root' }, return: null };
+const el = (tag, tpl, text, onClick) => { const e = document.createElement(tag); e.setAttribute('data-dc-tpl', tpl); e.textContent = text; if (onClick) { e['__reactProps$t'] = { onClick }; } return e; };
+document.addEventListener('click', (e) => e.target.__reactProps$t?.onClick());
+window.__dcAnnotatedTemplate = () => '';
+window.__dcRootName = () => 'Root';
+function draw() {
+  if (!logic.state.open) { closed = true; return host.replaceChildren(); }
+  if (closed && gone) return;
+  // Opened again, it starts at step one.
+  if (closed) { closed = false; logic.state.step = 1; }
+  let main = host.querySelector('main') || host.appendChild(el('main', '1', ''));
+  const inner = logic.state.step === 1 ? [el('button', '20', 'Next', () => logic.setState({ step: 2 })), el('button', '30', 'Help', () => logic.setState({ pick: 'help' }))]
+    : [el('button', '40', 'Pay', () => logic.setState({ pick: 'pay' })), el('button', '50', 'Back', () => logic.setState({ step: 1 }))];
+  main.replaceChildren(el('button', '10', 'Close', () => logic.setState({ open: false })), ...inner);
+}
+draw();
+const start = (at, lose) => { logic.state.open = true; logic.state.step = at; closed = false; gone = lose; draw(); document.querySelector('main').setAttribute('data-mark', ''); };
+</script></body></html>`;
+
+const walk = async ( at, lose ) => {
+	const page = await browser.newPage();
+	await page.setContent( STEPS );
+	await page.evaluate( `start(${ at }, ${ lose })` );
+	const out = await page.evaluate( probeToggles, { rootSelector: '[data-mark]', max: 10 } );
+	await page.close();
+	return out;
+};
+
 let browser;
 before( async () => ( browser = await chromium.launch() ) );
 after( async () => browser.close() );
@@ -65,4 +102,56 @@ test( 'MUST FAIL: the controls after one that closes the root are still clicked'
 	const { toggles } = await page.evaluate( probeToggles, { rootSelector: '[data-mark]', max: 10 } );
 	assert.deepEqual( toggles.map( ( t ) => t.label ), [ 'Close', 'Pick' ] );
 	await page.close();
+} );
+
+test( 'a dialog that starts again at step one still has its later controls clicked, and none is named', async () => {
+	const { toggles, unreached } = await walk( 1, false );
+	assert.deepEqual( toggles.map( ( t ) => t.label ), [ 'Close', 'Next', 'Help' ] );
+	assert.deepEqual( unreached, [] );
+} );
+
+test( 'MUST FAIL: the controls of a later step a reopened dialog no longer shows are named as not reached', async () => {
+	const { unreached } = await walk( 2, false );
+	assert.deepEqual( unreached, [ '"Pay" (after "Close" closed the surface)', '"Back" (after "Close" closed the surface)' ] );
+} );
+
+test( 'MUST FAIL: a root that is not drawn again is reported in the reading, naming the click and the controls', async () => {
+	assert.equal( ( await walk( 1, true ) ).unreached.length, 2 );
+	const page = await browser.newPage();
+	await page.setContent( STEPS );
+	await page.evaluate( 'start(1, true)' );
+	const inventory = await readInventory( { page, root: '[data-mark]', url: 'about:blank', shotsDir: null, settle: async () => page.evaluate( 'start(1, true)' ), reveal: { records: [] } } );
+	assert.ok( inventory.checks.unreached.includes( '"Help" (after "Close" closed the surface)' ), JSON.stringify( inventory.checks.unreached ) );
+	await page.close();
+} );
+
+test( 'MUST FAIL: a clicked control sends nothing to another host', async ( t ) => {
+	const got = [];
+	const listen = ( onRequest ) => new Promise( ( r ) => {
+		const server = createServer( onRequest ).listen( 0, '127.0.0.1', () => r( { server, url: `http://127.0.0.1:${ server.address().port }` } ) );
+	} );
+	const other = await listen( ( req, res ) => {
+		got.push( `${ req.method } ${ req.url }` );
+		res.writeHead( 200, { 'access-control-allow-origin': '*' } ).end( 'x' );
+	} );
+	const own = await listen( ( req, res ) => res.writeHead( 200, { 'content-type': 'text/html' } ).end( `<!doctype html><button>Send</button><script>
+document.querySelector('button').onclick = () => Promise.allSettled([ fetch('${ other.url }/order', { method: 'POST', body: 'x' }), fetch('${ other.url }/read'), Promise.resolve(navigator.sendBeacon('${ other.url }/beacon', 'x')) ]);
+</script>` ) );
+	const page = await browser.newPage();
+	// Closed whether or not an assertion fails, so a failing run ends instead of waiting on an open server.
+	t.after( async () => {
+		await page.close();
+		for ( const { server } of [ own, other ] ) {
+			server.closeAllConnections();
+			server.close();
+		}
+	} );
+	await page.goto( own.url );
+	const held = { count: 0 };
+	await holdNavigation( page, async () => {
+		await page.click( 'button' );
+		await page.waitForTimeout( 500 );
+	}, held );
+	assert.deepEqual( got, [] );
+	assert.ok( held.count >= 3, String( held.count ) );
 } );
