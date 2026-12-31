@@ -3,7 +3,7 @@
 // the block's own glyph element and so needs the draft's glyph element read, or the caret stays at the block's default size.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { childSlots } from '../lib/skeleton-child-slots.mjs';
+import { childSlots, isRing, unitSlots } from '../lib/skeleton-child-slots.mjs';
 
 const box = ( w, h ) => ( { 375: null, 768: null, 1440: { x: 0, y: 0, w, h } } );
 const el = ( key, extra = {} ) => ( { key, tag: 'span', box: box( 80, 40 ), visible: { 1440: true }, srcOwnText: '', membership: [], ...extra } );
@@ -41,4 +41,86 @@ test( 'a config without a glyph setting adds no glyph slot, and a glyph setting 
 	const r = run( { glyph: 'submenuCaretSize' }, { settings: {} } );
 	assert.deepEqual( r.slots, {} );
 	assert.match( r.notes.join( ' ' ), /no slot for submenuCaretSize, so no glyph slot/ );
+} );
+
+// A part the draft draws only on narrow screens (a phone and tablet disclosure's chevron): no 1440 box, drawn at 768 and 375.
+const drawing = ( w ) => ( { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${ w }" height="${ w }"></svg>` } );
+const narrow = ( key, w, h, extra = {} ) => el( key, { box: { 375: { x: 0, y: 0, w, h }, 768: { x: 0, y: 0, w, h }, 1440: null }, visible: { 375: true, 768: true, 1440: false }, ...extra } );
+
+test( 'MUST FAIL: a glyph drawn only on narrow screens is read for the glyph setting\'s slot', () => {
+	const small = narrow( 'caret', 11, 11, { srcOwnText: '{{ caretIcon }}' } );
+	const held = { ...tree, item2: [ label, small, underline ] };
+	const r = run( { glyph: 'submenuCaretSize' }, { m: { kids: ( e ) => held[ e.key ] || [] } } );
+	assert.deepEqual( r.slots[ CARET ], { tpl: 'caret' } );
+} );
+
+test( 'MUST FAIL: an icon ring drawn only on narrow screens is a ring; a bar there and a square drawn at no width are not', () => {
+	assert.equal( isRing( narrow( 'chevron', 18, 18 ) ), true );
+	assert.equal( isRing( narrow( 'bar', 20, 8 ) ), false );
+	assert.equal( isRing( el( 'gone', { box: { 375: null, 768: null, 1440: null }, visible: { 375: false, 768: false, 1440: false } } ) ), false );
+} );
+
+test( 'a part shown at 1440 is read at its 1440 box, whatever a narrower width draws', () => {
+	assert.equal( isRing( el( 'wide', { box: { 375: { x: 0, y: 0, w: 20, h: 20 }, 768: null, 1440: { x: 0, y: 0, w: 80, h: 40 } }, visible: { 375: true, 1440: true } } ) ), false );
+} );
+
+test( 'MUST FAIL: a unit\'s drawn mark shown only on narrow screens is its glyph', () => {
+	const control = el( 'control', { tag: 'button' } );
+	const held = { control: [ narrow( 'mark', 18, 9, { tag: 'svg' } ) ] };
+	const r = unitSlots( {
+		cfg: { resting: 'itemColour', parts: [ { child: 'resting', part: 'glyph', setting: 'openIcon' } ] },
+		units: [ { el: el( 'row' ), control, rendered: [] } ],
+		m: { kids: ( e ) => held[ e.key ] || [] },
+		finder,
+		settings: { itemColour: { slot: '.item' }, openIcon: { slot: '.item > .ico' } },
+	} );
+	assert.deepEqual( r.slots[ '.item > .ico' ], { tpl: 'mark' } );
+} );
+
+test( 'MUST FAIL: a control with no mark element draws its glyph from a template hole in a small square', () => {
+	const control = el( 'control', { tag: 'button' } );
+	const held = { control: [ narrow( 'chevron', 18, 18, { srcOwnText: '{{ chev }}', words: '', drawnLead: drawing( 18 ) } ) ] };
+	const r = unitSlots( {
+		cfg: { resting: 'itemColour', parts: [ { child: 'resting', part: 'glyph', setting: 'openIcon' } ] },
+		units: [ { el: el( 'row' ), control, rendered: [] } ],
+		m: { kids: ( e ) => held[ e.key ] || [] },
+		finder,
+		settings: { itemColour: { slot: '.item' }, openIcon: { slot: '.item > .ico' } },
+	} );
+	assert.deepEqual( r.slots[ '.item > .ico' ], { tpl: 'chevron' } );
+} );
+
+test( 'a bordered square from a template hole is a ring, not the glyph', () => {
+	const control = el( 'control', { tag: 'button' } );
+	const held = { control: [ narrow( 'ring', 32, 32, { srcOwnText: '{{ plus }}', resolved: { 375: { 'border-top-width': '1px' } } } ) ] };
+	const r = unitSlots( {
+		cfg: { resting: 'itemColour', parts: [ { child: 'resting', part: 'glyph', setting: 'openIcon' } ] },
+		units: [ { el: el( 'row' ), control, rendered: [] } ],
+		m: { kids: ( e ) => held[ e.key ] || [] },
+		finder,
+		settings: { itemColour: { slot: '.item' }, openIcon: { slot: '.item > .ico' } },
+	} );
+	assert.equal( r.slots[ '.item > .ico' ], undefined );
+} );
+
+// The glyph slot a unit control holding the one element `child` gets.
+const glyphOf = ( child ) => unitSlots( {
+	cfg: { resting: 'itemColour', parts: [ { child: 'resting', part: 'glyph', setting: 'openIcon' } ] },
+	units: [ { el: el( 'row' ), control: el( 'control', { tag: 'button' } ), rendered: [] } ],
+	m: { kids: ( e ) => ( 'control' === e.key ? [ child ] : [] ) },
+	finder,
+	settings: { itemColour: { slot: '.item' }, openIcon: { slot: '.item > .ico' } },
+} ).slots[ '.item > .ico' ];
+const square = ( side, extra ) => el( 'chevron', { box: box( side, side ), srcOwnText: '{{ x }}', words: '', ...extra } );
+
+test( 'MUST FAIL: a number or initials a template hole printed in a small square are not a glyph', () => {
+	assert.equal( glyphOf( square( 24, { words: '02' } ) ), undefined );
+	assert.equal( glyphOf( square( 28, { words: 'KA' } ) ), undefined );
+	assert.equal( glyphOf( square( 18, { words: '02', drawnLead: drawing( 18 ) } ) ), undefined );
+} );
+
+test( 'MUST FAIL: a tap box round a smaller drawing, and a square that drew nothing, are not a glyph', () => {
+	assert.equal( glyphOf( square( 44, { drawnLead: drawing( 18 ) } ) ), undefined );
+	assert.equal( glyphOf( square( 18, {} ) ), undefined );
+	assert.deepEqual( glyphOf( square( 18, { drawnLead: drawing( 18 ) } ) ), { tpl: 'chevron' } );
 } );

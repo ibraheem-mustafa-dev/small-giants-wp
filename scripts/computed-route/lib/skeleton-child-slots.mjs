@@ -161,8 +161,10 @@ const PARTS = {
 	header: ( u ) => u.control,
 	icon: ( u, m ) => withinTree( m, u.control ).slice( 1 ).find( isRing ) ?? null,
 	glyph: ( u, m ) => {
-		const marks = withinTree( m, u.control ).slice( 1 ).filter( isGlyphMark );
-		return marks.find( ( x ) => ! marks.some( ( k ) => k.parentKey === x.key ) ) ?? null;
+		const kids = withinTree( m, u.control ).slice( 1 );
+		const marks = kids.filter( isGlyphMark );
+		// A control with no mark element of its own draws its icon from a template hole in a small square: the drawing is that square's only when it fills it.
+		return marks.find( ( x ) => ! marks.some( ( k ) => k.parentKey === x.key ) ) ?? kids.find( ( x ) => isGlyph( x ) && isFilled( x ) ) ?? null;
 	},
 	answer: ( u ) => ( 1 === ( u.rendered || [] ).length ? u.rendered[ 0 ] : null ),
 	title: ( u ) => u.title ?? null,
@@ -282,28 +284,38 @@ function shownOpen( u, revealed, m ) {
 	return 1 === panels.length ? { unit: { ...u, rendered: panels }, reveal: { component: panels[ 0 ].reveal.component, keys: panels[ 0 ].reveal.keys } } : null;
 }
 
-// An icon ring: an element drawn at the widest read width as a square, holding no letter or digit (a typed `+`, an icon
-// hole or an svg).
+// The box an element is drawn in at the widest read width where it is shown (1440, else 768, else 375); null when it is drawn
+// at none. A part the draft draws only on narrow screens (a phone's disclosure chevron) is read like any other.
+const shownBox = ( x ) => x.box?.[ [ 1440, 768, 375 ].find( ( w ) => false !== x.visible?.[ w ] && x.box?.[ w ]?.w > 0 ) ] ?? null;
+
+// An icon ring: an element drawn as a square (shownBox), holding no letter or digit (a typed `+`, an icon hole or an svg).
 export const isRing = ( x ) => {
-	const b = x.box?.[ 1440 ];
+	const b = shownBox( x );
 	const words = `${ x.words ?? '' }${ String( x.srcOwnText ?? '' ).replace( /\{\{[^}]*\}\}/g, '' ) }`;
-	return !! b && b.w > 0 && Math.abs( b.w - b.h ) <= 1 && false !== x.visible?.[ 1440 ] && ! /[\p{L}\p{N}]/u.test( words );
+	return !! b && Math.abs( b.w - b.h ) <= 1 && ! /[\p{L}\p{N}]/u.test( words );
 };
 
 // A glyph mark: an svg or an img, or an element whose only text is one or two characters with no letter or digit (a typed plus or cross),
-// drawn at the widest read width.
+// shown at any read width.
 const isGlyphMark = ( x ) => {
 	const words = String( x.words ?? '' ).trim();
-	return false !== x.visible?.[ 1440 ] && ( [ 'svg', 'img' ].includes( x.tag ) || ( words && [ ...words ].length <= 2 && ! /[\p{L}\p{N}]/u.test( words ) ) );
+	return [ 1440, 768, 375 ].some( ( w ) => false !== x.visible?.[ w ] ) && ( [ 'svg', 'img' ].includes( x.tag ) || ( words && [ ...words ].length <= 2 && ! /[\p{L}\p{N}]/u.test( words ) ) );
 };
 
-// A glyph: an element drawn at the widest read width as a small square (at most 48px), with no words of its own (an icon
-// placeholder hole or an svg), or an svg.
+// A glyph: an element drawn as a small square (at most 48px, shownBox), with no words of its own (an icon placeholder hole or
+// an svg), or an svg.
 const isGlyph = ( x ) => {
-	const b = x.box?.[ 1440 ];
-	const square = !! b && b.w > 0 && b.w <= 48 && Math.abs( b.w - b.h ) <= 1 && false !== x.visible?.[ 1440 ];
+	const b = shownBox( x );
+	const square = !! b && b.w <= 48 && Math.abs( b.w - b.h ) <= 1;
 	const wordless = 'svg' === x.tag || '' === String( x.srcOwnText ?? '' ).replace( /\{\{[^}]*\}\}/g, '' ).trim() && '' !== String( x.srcOwnText ?? '' ).trim();
 	return square && wordless;
+};
+
+// An element that printed no words and whose drawing (the svg its template hole drew, `drawnLead`) is as wide as its box: the
+// element is that drawing's own size. A number or initials from a hole, and a tap box round a smaller drawing, are not.
+const isFilled = ( x ) => {
+	const drawn = /^<svg\b[^>]*?\swidth="([\d.]+)(?:px)?"/.exec( x.drawnLead?.svg ?? '' )?.[ 1 ];
+	return ! String( x.words ?? '' ).trim() && drawn >= shownBox( x )?.w - 1;
 };
 
 // The width a navigation collapses at, as its block's own breakpoint (FR-48-50). Read from the one `>= N` width threshold, N a
