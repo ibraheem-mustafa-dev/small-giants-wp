@@ -7,6 +7,7 @@ import { draftId } from './apply-records.mjs';
 import { attrRow } from './db.mjs';
 import { templateKey } from './fact-key.mjs';
 import { startLine } from './fill-entrance-default.mjs';
+import { partWidth } from './per-width.mjs';
 
 const WIDTHS = [ 1440, 768, 375 ];
 const canon = ( v ) => JSON.stringify( v, ( k, x ) => ( x && 'object' === typeof x && ! Array.isArray( x ) ? Object.fromEntries( Object.entries( x ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ) ) : x ) );
@@ -18,8 +19,9 @@ const bare = ( layer ) => {
 // True where a draft's state animation changes what is already on screen, so no scroll entrance may replay it: the element is
 // drawn before the state moves, or a block around it shows its own changes (`changeTransition`).
 export function changesInPlace( { target, surface, blocks, template, draft, db } ) {
-	const { box, styles } = draft[ 1440 ] ?? {};
-	if ( box?.w > 0 && box.h > 0 && box.x < 1440 && box.x + box.w > 0 && 'hidden' !== styles?.visibility && '0' !== styles?.opacity ) {
+	const at = partWidth( draft );
+	const { box, styles } = draft[ at ] ?? {};
+	if ( box?.w > 0 && box.h > 0 && box.x < at && box.x + box.w > 0 && 'hidden' !== styles?.visibility && '0' !== styles?.opacity ) {
 		return true;
 	}
 	const main = String( surface.draftIndex ?? '' ).split( '/' ).pop().replace( /\.dc\.html$/, '' );
@@ -78,7 +80,7 @@ export function draftEntrance( { calls, trig, draft, mdb, ctx, target, offers = 
 		layer.values.start = start;
 	}
 	const opacity = layer.values.from?.opacity;
-	if ( 'load' === layer.trigger && 0 === opacity && ( draft[ 1440 ]?.box?.y ?? 9999 ) < 900 ) {
+	if ( 'load' === layer.trigger && 0 === opacity && ( draft[ partWidth( draft ) ]?.box?.y ?? 9999 ) < 900 ) {
 		layer.values.allowLcpFade = true;
 	}
 	return { layer, why: `draft plays on ${ layer.trigger }, duration ${ JSON.stringify( layer.values.duration ) }, delay ${ layer.values.delay ?? 0 }` };

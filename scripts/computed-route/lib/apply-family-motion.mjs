@@ -10,6 +10,7 @@
 // Grid and list reveals are written per child from each child's own call: a block's `sgsMotion.stagger` replaces every child's
 // own entrance and needs the parent known to the family, which the pairing does not give; per-child values are the draft's own.
 import { motionDb } from './motion-db.mjs';
+import { partWidth } from './per-width.mjs';
 import { loadMotionSchema } from './motion-schema.mjs';
 import { openWords } from './motion-states.mjs';
 import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
@@ -53,7 +54,7 @@ function marqueeFade( { doc, draft, recs, mdb, items, whys, ids } ) {
 	if ( ! recs.some( ( r ) => 'infinite' === r.iterations && ( r.properties || [] ).some( ( p ) => /^transform$/.test( p.property ) && /translateX/.test( String( p.to ) ) ) ) ) {
 		return;
 	}
-	const width = fadeWidth( draft[ 1440 ]?.fade );
+	const width = fadeWidth( draft[ partWidth( draft ) ]?.fade );
 	if ( null === width ) {
 		return;
 	}
@@ -82,6 +83,7 @@ export const motion = {
 		const offers = { names: mdb.statesOf( block ), opens: mdb.opensOf( block ), openWords: words };
 		const names = new Set( mdb.targetsOf( block ).map( ( t ) => t.target ) );
 		const key = target.key ?? target.ref;
+		const at = partWidth( draft );
 		const doc = structuredClone( saved.sgsMotion ?? { v: 1, elements: {} } );
 		doc.elements ??= {};
 		const before = JSON.stringify( doc );
@@ -114,7 +116,7 @@ export const motion = {
 			const taken = groupsOf( animate, ( c ) => c.key !== key && ! c.own && null !== c.tpl, auxKeys ).map( ( g ) => ( { g, claim: sibling( g ) } ) ).filter( ( x ) => x.claim?.ref === target.ref );
 			for ( const group of [ ...groups, ...taken.map( ( x ) => x.g ) ] ) {
 				const claim = taken.find( ( x ) => x.g === group )?.claim;
-				const place = claim ? { part: claim.part, kind: 'items', recs: recordsFor( recordsIndex, group.at ), sibling: true } : placeGroup( { block, group, mdb, db, recordsIndex, items: draft[ 1440 ]?.items?.n ?? null } );
+				const place = claim ? { part: claim.part, kind: 'items', recs: recordsFor( recordsIndex, group.at ), sibling: true } : placeGroup( { block, group, mdb, db, recordsIndex, items: draft[ at ]?.items?.n ?? null } );
 				const mine = group.calls[ 1440 ].concat( group.calls[ 768 ], group.calls[ 375 ] ).some( ( c ) => c.key === key );
 				if ( ! place ) {
 					mine && ( claimedElsewhere( { target, surface: input.surface, all: input.all, group, mdb, db, recordsIndex } ) || sibling( group ) ) && handedOver.add( group.tpl );
@@ -163,7 +165,7 @@ export const motion = {
 				e.layer && ( e.layer = overRest( e.layer, el ) );
 				if ( e.reason ) {
 					items.push( { status: 'no-setting', prop: `${ name } entrance`, why: e.reason } );
-				} else if ( 'root' === name && reconcileDefault( { el, layer: e.layer, rawSnapshot, live: input.live, items, whys, checks } ) ) {
+				} else if ( 'root' === name && reconcileDefault( { el, layer: e.layer, rawSnapshot, live: input.live, items, whys, checks, at } ) ) {
 					t.record && ids.push( t.record );
 				} else if ( sameEntrance( el.entrance?.base, e.layer ) ) {
 					items.push( { status: 'equal', prop: `${ name } entrance`, why: 'the saved entrance gives the draft entrance' } );
@@ -210,7 +212,7 @@ export const motion = {
 			const b = behaviourWrites( { recs, allRecords: records, block, part: name, doc, saved, mdb, schema, ctx, db, facts: Object.values( draft ).find( Boolean ), template: input.template ?? null } );
 			items.push( ...b.items );
 			// An effect whose draft record is found and belongs to another element is removed; one with no record found is reported.
-			if ( draft[ 1440 ] ) {
+			if ( draft[ at ] ) {
 				const facts = Object.values( draft ).find( Boolean );
 				const stray = strayRemovals( { doc, part: name, wanted: b.wanted, recs: recs.filter( ( r ) => carriesHook( r, facts ) ), records, template: input.template ?? null, foreign: foreignEffects( { target, surface: input.surface, recordsIndex, records, facts, template: input.template ?? null } ) } );
 				whys.push( ...stray.whys );
@@ -247,7 +249,7 @@ export const motion = {
 			if ( verdict.valid ) {
 				const writes = [ ...( changed ? [ bare ? { attr: 'sgsMotion', unset: true } : { attr: 'sgsMotion', value: doc } ] : [] ), ...settings ];
 				const record = ids.find( Boolean ) ?? null;
-				items.push( { status: 'op', prop: 'motion', why: `${ target.tpl }: ${ whys.join( '; ' ) }`, writes, checks: [ ...[ ...new Set( fx ) ].map( ( f ) => ( { width: 1440, fx: f } ) ), ...checks ], ...( checks.length ? { needsProof: true } : {} ), ...( record ? { record } : {} ) } );
+				items.push( { status: 'op', prop: 'motion', why: `${ target.tpl }: ${ whys.join( '; ' ) }`, writes, checks: [ ...[ ...new Set( fx ) ].map( ( f ) => ( { width: at, fx: f } ) ), ...checks ], ...( checks.length ? { needsProof: true } : {} ), ...( record ? { record } : {} ) } );
 			} else {
 				items.push( { status: 'no-setting', prop: 'motion', why: `sgsMotion write refused: ${ verdictProblems( verdict ).join( '; ' ).slice( 0, 300 ) }` } );
 			}

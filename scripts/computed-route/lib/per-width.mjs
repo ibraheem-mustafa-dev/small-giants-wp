@@ -29,6 +29,11 @@ export const readWidth = ( reads, id ) => READ_WIDTHS.find( ( w ) => {
 // Its state reads are taken there and nowhere else.
 export const partWidth = ( byWidth ) => READ_WIDTHS.find( ( w ) => byWidth?.[ w ] && drawnCopy( byWidth[ w ] ) ) ?? READ_WIDTHS[ 0 ];
 
+// One part's facts in a surface's per-width reads ({ width: { facts: { key } } }) as { width: facts }, and those at the width
+// the part is judged at.
+export const partReads = ( reads, key ) => Object.fromEntries( READ_WIDTHS.map( ( w ) => [ w, reads?.[ w ]?.facts?.[ key ] ] ) );
+export const judgedFacts = ( reads, key ) => partReads( reads, key )[ partWidth( partReads( reads, key ) ) ];
+
 // The draft draws the part at no read width (a part with no box in any read included).
 export const drawnNowhere = ( byWidth ) => ! READ_WIDTHS.some( ( w ) => byWidth?.[ w ] && drawnCopy( byWidth[ w ] ) );
 

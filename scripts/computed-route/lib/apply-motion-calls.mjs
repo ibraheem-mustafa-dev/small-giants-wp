@@ -3,6 +3,7 @@
 // holds the values the draft's code resolved at run time (a selector-defined reveal, a per-item delay, a random ring), so
 // they come from the call and never from a record's list.
 import { recordsFor, siblingTpl } from './apply-records.mjs';
+import { partWidth } from './per-width.mjs';
 
 export const TIER = { 1440: 'desktop', 768: 'tablet', 375: 'mobile' };
 const kebab = ( k ) => k.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
@@ -62,7 +63,7 @@ export function triggerFor( { call, recs, draft } ) {
 	if ( hit ) {
 		return { record: hit.id, trigger: hit.trigger };
 	}
-	return { record: null, trigger: { type: ( draft[ 1440 ]?.box?.y ?? 9999 ) < 900 ? 'load' : 'scroll-into-view' } };
+	return { record: null, trigger: { type: ( draft[ partWidth( draft ) ]?.box?.y ?? 9999 ) < 900 ? 'load' : 'scroll-into-view' } };
 }
 
 // The records that name a target: its own draft id, and every id its skeleton node owns.

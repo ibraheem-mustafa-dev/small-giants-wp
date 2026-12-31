@@ -45,7 +45,7 @@ import { loadChipRows, readChipTerms } from './lib/apply-chrome-chips.mjs';
 import { loadDraftSource } from './lib/apply-intent.mjs';
 import { loadPanelGap } from './lib/apply-panel-gap.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
-import { widthGate } from './lib/per-width.mjs';
+import { drawnNowhere, partReads, partWidth, READ_WIDTHS, widthGate } from './lib/per-width.mjs';
 import { reachableIndex } from './lib/apply-reach.mjs';
 import { numeric } from './lib/apply-motion-default.mjs';
 import { CLOSED_CLOCK, SAME_DAY_CLOCK, bothSides, byWidth, pairKeys, readSurface } from './lib/apply-read.mjs';
@@ -152,18 +152,19 @@ async function draftReads( { browser, surface, widths, props, extras, cache, fre
 
 const liveReads = ( { browser, surface, widths, props, extras, gate } ) => byWidth( widths, ( width ) => readSurface( { browser, surface, side: 'live', width, props, extras, gate } ) );
 
-// The surface read once more under the closed clock (lib/apply-read.mjs::CLOSED_CLOCK) at 1440, draft and live, for the families
+// The surface read once more under the closed clock (lib/apply-read.mjs::CLOSED_CLOCK) at `width` (the width the open-status badge
+// is judged at), draft and live, for the families
 // that ask for it (`closedClock( { saved } )`): { draft: facts, live: facts, sameDay: the draft's facts under the clock before
 // that day's opening (SAME_DAY_CLOCK), animate: the draft's Element.animate calls }.
-async function closedReads( { browser, surface, props, wanted } ) {
+async function closedReads( { browser, surface, props, wanted, width } ) {
 	if ( ! wanted ) {
 		return null;
 	}
 	const [ draft, live ] = await bothSides(
-		() => readSurface( { browser, surface, side: 'draft', width: 1440, props, clock: CLOSED_CLOCK } ),
-		() => readSurface( { browser, surface, side: 'live', width: 1440, props, clock: CLOSED_CLOCK } )
+		() => readSurface( { browser, surface, side: 'draft', width, props, clock: CLOSED_CLOCK } ),
+		() => readSurface( { browser, surface, side: 'live', width, props, clock: CLOSED_CLOCK } )
 	);
-	const sameDay = await readSurface( { browser, surface, side: 'draft', width: 1440, props, clock: SAME_DAY_CLOCK } );
+	const sameDay = await readSurface( { browser, surface, side: 'draft', width, props, clock: SAME_DAY_CLOCK } );
 	return { draft: draft.facts, live: live.facts, sameDay: sameDay.facts, animate: draft.animate };
 }
 
@@ -192,6 +193,17 @@ export const drawnRows = ( template, handoff, surface ) => ( {
 	mainDc: rootDraftOf( handoff?.drafts, surface.draftIndex )?.dc,
 } );
 
+// The row for a hover or form look the draft records and no read can compare: a part drawn at no read width, or one the live page
+// does not draw at the narrower width it is judged at. Null where the two sides can be compared.
+function unreadLook( { draft, live, prop } ) {
+	const why = ( text ) => ( { prop, ...( 'hover' === prop ? { state: 'hover' } : {} ), why: text } );
+	if ( drawnNowhere( draft ) ) {
+		return why( `the draft draws it at no read width (${ READ_WIDTHS.join( ', ' ) }): its ${ prop } look is not compared` );
+	}
+	const at = partWidth( draft );
+	return at !== READ_WIDTHS[ 0 ] && drawnNowhere( { [ at ]: live[ at ] } ) ? why( `the live page does not draw it at ${ at }, the width the draft shows it: its ${ prop } look is not compared` ) : null;
+}
+
 // Each target's outcome per family: the ops to write and the rows to report.
 export function decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData = {}, closed = null, skeleton = [], snapshot = null, links = null, rawSnapshot = null, template = null } ) {
 	// A hover no pointer can reach never runs in the draft, so no family reads its record.
@@ -207,6 +219,7 @@ export function decideSurface( { surface, drafts, lives, blocks, families, ledge
 	const animate = Object.fromEntries( widths.map( ( w ) => [ w, drafts[ w ].animate ] ) );
 	const saved = blocks[ surface.postId ]?.blocks ?? {};
 	const dupes = new Set( blocks[ surface.postId ]?.duplicates ?? [] );
+	const compared = extrasOf( { surface, saved, recordsIndex, db } );
 	for ( const target of surface.pairs ) {
 		const block = saved[ target.ref ];
 		const key = target.key ?? target.ref;
@@ -218,6 +231,8 @@ export function decideSurface( { surface, drafts, lives, blocks, families, ledge
 			row( { family: '*', status: 'unpaired', why: block ? 'the ref is on two blocks of the post' : 'no block carries this ref in the post' } );
 			continue;
 		}
+		const looks = [ [ 'hover', compared.hover ], [ 'form', compared.probes ] ].filter( ( [ , keys ] ) => keys.includes( key ) );
+		looks.map( ( [ prop ] ) => unreadLook( { draft, live, prop } ) ).filter( Boolean ).forEach( ( unread ) => row( { family: 'state', status: 'unchecked', ...unread } ) );
 		// A ruling with an `apply` field (lib/apply-rulings.mjs) takes its removals first, and the families see the block as ruled.
 		const rule = rulingFor( ledger, { ref: target.ref, surface: surface.name, block: block?.block ?? null, attrs: block?.attrs ?? {}, part: target.slot ?? null } );
 		const ruledNow = rule.writes.filter( ( w ) => ! ruledOnce.has( `${ target.ref } ${ JSON.stringify( w ) }` ) );
@@ -480,9 +495,10 @@ async function main() {
 				() => draftReads( { browser, surface, widths, props, extras, cache: tmp, fresh: has( '--fresh' ), gate: at } ),
 				() => liveReads( { browser, surface, widths, props, extras, gate: at } )
 			);
-			const closed = await closedReads( { browser, surface, props, wanted: families.some( ( f ) => f.closedClock?.( { saved: blocks[ surface.postId ]?.blocks ?? {} } ) ) } );
-			const { rows, ops: decided } = decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData, closed, skeleton, snapshot, links, rawSnapshot, template } );
 			const saved = blocks[ surface.postId ]?.blocks ?? {};
+			const badge = surface.pairs.find( ( t ) => 'open-status' === saved[ t.ref ]?.attrs?.displayType );
+			const closed = await closedReads( { browser, surface, props, wanted: families.some( ( f ) => f.closedClock?.( { saved } ) ), width: partWidth( partReads( drafts, badge?.key ?? badge?.ref ) ) } );
+			const { rows, ops: decided } = decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData, closed, skeleton, snapshot, links, rawSnapshot, template } );
 			// Position matching (lib/apply-position.mjs): draft elements no pair reaches, matched to live blocks by where they sit,
 			// then read and decided like any pair. --no-position leaves it out.
 			const readFacts = async ( side, items ) => ( await readSurface( { browser, surface: { ...surface, pairs: items }, side, width: 1440, props } ) ).facts;

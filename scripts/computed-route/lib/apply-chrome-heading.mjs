@@ -3,6 +3,8 @@
 // draft must not be a heading on the page, so the block takes the level below the nearest real heading before it in the draft
 // (a section's real heading), which keeps the outline sound and leaves the page one h2 per real section heading. The block's own
 // size, weight, family and colour settings are stored on the block, so the look does not follow the tag.
+import { READ_WIDTHS, judgedFacts, partWidth } from './per-width.mjs';
+
 const HEADING = /^h([1-6])$/;
 const refNumber = ( ref ) => Number( /-(\d+)$/.exec( String( ref ) )?.[ 1 ] ?? NaN );
 const levelOf = ( attrs ) => HEADING.exec( String( attrs.level ?? 'h2' ) )?.[ 1 ] ?? ( /^[1-6]$/.test( String( attrs.level ) ) ? String( attrs.level ) : '2' );
@@ -12,7 +14,7 @@ export function headingLevel( ctx ) {
 	if ( 'sgs/heading' !== block || target.slot || 'subheading' === saved.headingRole ) {
 		return [];
 	}
-	const tag = draft?.[ 1440 ]?.tag;
+	const tag = draft?.[ partWidth( draft ) ]?.tag;
 	if ( ! tag ) {
 		return [];
 	}
@@ -21,8 +23,9 @@ export function headingLevel( ctx ) {
 	let why = `${ target.tpl } is a ${ tag } in the draft`;
 	if ( ! want ) {
 		const mine = refNumber( target.ref );
-		const real = Object.entries( all?.drafts?.[ 1440 ]?.facts ?? {} )
-			.map( ( [ key, f ] ) => ( { key, n: refNumber( key.split( '~' )[ 0 ] ), tag: f?.tag } ) )
+		const keys = new Set( READ_WIDTHS.flatMap( ( w ) => Object.keys( all?.drafts?.[ w ]?.facts ?? {} ) ) );
+		const real = [ ...keys ]
+			.map( ( key ) => ( { key, n: refNumber( key.split( '~' )[ 0 ] ), tag: judgedFacts( all.drafts, key )?.tag } ) )
 			.filter( ( x ) => x.n < mine && HEADING.test( x.tag ?? '' ) && 'sgs/heading' === all.blocks[ x.key.split( '~' )[ 0 ] ]?.block )
 			.sort( ( a, b ) => b.n - a.n )[ 0 ];
 		const above = real ? Number( HEADING.exec( real.tag )[ 1 ] ) : 2;

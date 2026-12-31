@@ -12,6 +12,7 @@ import { menuIntent } from './apply-intent.mjs';
 import { menuPanelGap } from './apply-panel-gap.mjs';
 import { drivenBy, isAncestorDriven, isOwnStyleHover, namedDrivers } from './hover-driver.mjs';
 import { constantLength, relativeLength } from './apply-lengths.mjs';
+import { partWidth } from './per-width.mjs';
 
 const TIER = { [ TIER_WIDTHS[ 0 ] ]: 'desktop', [ TIER_WIDTHS[ 1 ] ]: 'tablet', [ TIER_WIDTHS[ 2 ] ]: 'mobile' };
 const toHex = ( rgb ) => {
@@ -98,9 +99,10 @@ function openStatus( { saved, draft: open = {}, closed, aux = {}, target, snapsh
 	const writes = [];
 	// The badge's own colours, open and closed: its text, its ground and the dot, each read under the clock that shows that state. Two
 	// reads with the same words show one state, so neither is taken for the other.
-	const at = open[ TIER_WIDTHS[ 0 ] ];
+	const width = partWidth( open );
+	const at = open[ width ];
 	if ( false !== saved.openStatusShowPill && shown( at ) && at.text !== draft.text ) {
-		const openDot = Object.values( aux ).map( ( a ) => a?.[ TIER_WIDTHS[ 0 ] ] ).find( ( f ) => shown( f ) );
+		const openDot = Object.values( aux ).map( ( a ) => a?.[ width ] ).find( ( f ) => shown( f ) );
 		const put = ( attr, raw ) => {
 			const value = raw ? colourValue( raw, snapshot ) : null;
 			value && saved[ attr ] !== value && writes.push( { attr, value } );

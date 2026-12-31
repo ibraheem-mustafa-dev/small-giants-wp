@@ -4,6 +4,7 @@
 // applier does about it. The reach is proven on the live page, not decided here: a removal carries checks (a `me` check and the
 // delay) that the applier's re-read judges, and a removal the page does not keep is put back.
 import { clientTokens } from './motion-tokens.mjs';
+import { READ_WIDTHS } from './per-width.mjs';
 
 const ALLOWED = new Set( [ 'from', 'to', 'duration', 'delay', 'easing', 'start' ] );
 // What an entrance's `to` side holds when it rests: the default's rules store no `to`, so each of these is the rule's own end.
@@ -111,9 +112,9 @@ const near = ( a, b ) => null !== a && null !== b && undefined !== b && Math.abs
 //    (`needsProof`). It is removed only where the live read shows the element's own entrance values now, so the read works.
 //  - With nothing stored, the entrance is equal only where the live page already shows the draft layer's values; any other
 //    reading (different values, or none) goes on to the normal write.
-export function reconcileDefault( { el, layer, rawSnapshot, live, items, whys, checks } ) {
+export function reconcileDefault( { el, layer, rawSnapshot, live, items, whys, checks, at = READ_WIDTHS[ 0 ] } ) {
 	const rule = defaultRule( layer, rawSnapshot );
-	const facts = live?.[ 1440 ];
+	const facts = live?.[ at ];
 	const readable = !! facts?.data?.includes( 'data-sgs-me' ) && '' !== String( facts?.styles?.[ '--sgs-me-dur' ] ?? '' ).trim();
 	if ( ! rule || ! readable ) {
 		return false;
@@ -128,9 +129,9 @@ export function reconcileDefault( { el, layer, rawSnapshot, live, items, whys, c
 	delete el.entrance.base;
 	Object.keys( el.entrance ).length || delete el.entrance;
 	whys.push( `entrance removed: it is the site default's ${ rule } rule` );
-	checks.push( { width: 1440, me: true } );
+	checks.push( { width: at, me: true } );
 	for ( const [ prop, want ] of Object.entries( wants ) ) {
-		null !== want && undefined !== want && checks.push( { width: 1440, prop, want, num: true } );
+		null !== want && undefined !== want && checks.push( { width: at, prop, want, num: true } );
 	}
 	return true;
 }

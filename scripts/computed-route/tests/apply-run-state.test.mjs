@@ -17,7 +17,8 @@ test( 'the render stamp changes with the site entrance tokens and not with unrel
 
 test( 'coverage: every saved block no pair reaches is an unpaired row carrying the refresh reason', () => {
 	const blocks = { 7: { blocks: { 'cr-ref-s-0': { block: 'sgs/form', attrs: {} }, 'cr-ref-s-1': { block: 'sgs/heading', attrs: {} }, 'cr-ref-s-2': { block: 'sgs/text', attrs: {} } } } };
-	const side = { 1440: { facts: {}, headerHeight: 0, animate: [] } };
+	// The paired form is drawn, so its looks are comparable and it gets no row of its own.
+	const side = { 1440: { facts: { 'cr-ref-s-0': { box: { w: 600, h: 300 } } }, headerHeight: 0, animate: [] } };
 	const surface = { name: 's', postId: 7, pairs: [ { ref: 'cr-ref-s-0', key: 'cr-ref-s-0', tpl: 'k/root' } ], refused: [ { ref: 'cr-ref-s-1', why: 'shown only in step two' } ] };
 	const { rows } = decideSurface( { surface, drafts: side, lives: side, blocks, families: [], ledger: new Map(), skeleton: [] } );
 	assert.deepEqual( rows.map( ( r ) => [ r.ref, r.status, r.why ] ), [ [ 'cr-ref-s-1', 'unpaired', 'shown only in step two' ], [ 'cr-ref-s-2', 'unpaired', 'a saved block no pair reaches' ] ] );

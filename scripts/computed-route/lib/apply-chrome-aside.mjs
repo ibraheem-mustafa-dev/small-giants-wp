@@ -7,6 +7,7 @@
 import { hoverTo, recordsOf, settle } from './apply-chrome-records.mjs';
 import { resolveDraftLink } from './draft-link.mjs';
 import { singleShadow } from './apply-chrome-cards.mjs';
+import { partReads, partWidth } from './per-width.mjs';
 
 // A computed shadow leads with its colour, an authored one ends with it.
 const LEAD = /^((?:rgba?|hsla?)\([^)]*\)|#[0-9a-f]{3,8})\s+(.*)$/i;
@@ -54,8 +55,10 @@ export function asideCard( ctx, nodes ) {
 	const hrefRow = resolveDraftLink( card.attrs?.href, ctx.links );
 	const url = [ 'address', 'site', 'external', 'anchor' ].includes( hrefRow.kind ) ? hrefRow.value ?? hrefRow.address : null;
 	if ( url ) {
-		// The card's call-to-action: the lowest live button whose box lies inside the aside's box at 1440 (the card's last slot).
-		const boxOf = ( ref ) => all.lives?.[ 1440 ]?.facts?.[ ref ]?.layout ?? all.lives?.[ 1440 ]?.facts?.[ ref ]?.box;
+		// The card's call-to-action: the lowest live button whose box lies inside the aside's box, at the width the live page draws the aside
+		// (the card's last slot).
+		const at = partWidth( partReads( all.lives, asideRef ) );
+		const boxOf = ( ref ) => all.lives?.[ at ]?.facts?.[ ref ]?.layout ?? all.lives?.[ at ]?.facts?.[ ref ]?.box;
 		const frame = boxOf( asideRef );
 		const fits = ( b ) => b && frame && b.x >= frame.x - 1 && b.y >= frame.y - 1 && b.x + b.w <= frame.x + frame.w + 1 && b.y + b.h <= frame.y + frame.h + 1;
 		const cta = Object.keys( all.blocks ).filter( ( r ) => 'sgs/button' === all.blocks[ r ].block && fits( boxOf( r ) ) ).sort( ( p, q ) => boxOf( p ).y - boxOf( q ).y || boxOf( p ).x - boxOf( q ).x ).pop();

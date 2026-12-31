@@ -3,16 +3,16 @@
 // cleared. The cloner copied a hover tint from a child (the back-to-top ring) onto the control that hosts it.
 import { colourValue } from './apply-probe-items.mjs';
 import { settle } from './apply-chrome-records.mjs';
-
-const TOP = 1440;
+import { partWidth } from './per-width.mjs';
 
 export function groundRule( ctx ) {
 	const { saved, target, draft, live, snapshot } = ctx;
 	if ( target.slot || ! saved.backgroundColourHover ) {
 		return [];
 	}
-	const d = draft[ TOP ];
-	const l = live[ TOP ];
+	const at = partWidth( draft );
+	const d = draft[ at ];
+	const l = live[ at ];
 	if ( ! d?.hover || ! d.styles || ! l?.hover || d.hover.unreached || l.hover.unreached ) {
 		return [];
 	}

@@ -7,6 +7,7 @@
 // caller reports it. A wrapper alias of the same draft ids (a container around a process-steps block) hands such a call to
 // the descendant pair that places it (`claimedElsewhere`).
 import { recordsFor } from './apply-records.mjs';
+import { judgedFacts } from './per-width.mjs';
 import { endless } from './apply-motion-calls.mjs';
 import { staggerOf } from './list-delay.mjs';
 
@@ -99,7 +100,7 @@ export function claimedElsewhere( { target, surface, all, group, mdb, db, record
 	return ( surface?.pairs || [] ).some( ( p ) => {
 		const other = all?.blocks?.[ p.ref ]?.block;
 		return p.ref !== target.ref && other && ( p.owns || [] ).includes( id ) && ( target.owns || [] ).includes( idOf( p.tpl ) )
-			&& null !== placeGroup( { block: other, group, mdb, db, recordsIndex, items: all?.drafts?.[ 1440 ]?.facts?.[ p.key ?? p.ref ]?.items?.n ?? null } );
+			&& null !== placeGroup( { block: other, group, mdb, db, recordsIndex, items: judgedFacts( all?.drafts, p.key ?? p.ref )?.items?.n ?? null } );
 	} );
 }
 

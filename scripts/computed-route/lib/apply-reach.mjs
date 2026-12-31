@@ -6,6 +6,7 @@
 import { draftId, recordsFor, siblingTpl, spanAfter, stateLook } from './apply-records.mjs';
 import { templateKey } from './fact-key.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { READ_WIDTHS } from './per-width.mjs';
 
 const hovers = ( index, tpl ) => recordsFor( index, tpl ).some( ( r ) => 'hover' === stateLook( r )?.state );
 
@@ -121,12 +122,12 @@ export async function reachRead( page, { hosts, finderOf, resolveSrc } ) {
 // The records index without the hover records of elements no pointer reaches. `drafts` is the surface's draft reads by width.
 export function reachableIndex( recordsIndex, drafts ) {
 	const dead = new Set();
-	for ( const read of Object.values( drafts ?? {} ) ) {
-		for ( const facts of Object.values( read?.facts ?? {} ) ) {
-			for ( const [ tpl, at ] of Object.entries( facts?.reach ?? {} ) ) {
-				false === at.hit && dead.add( tpl );
-			}
-		}
+	const judged = new Set();
+	// A child is read at its host's width: the widest width that read it says whether a pointer reaches it.
+	for ( const width of READ_WIDTHS ) {
+		const reads = Object.values( drafts?.[ width ]?.facts ?? {} ).flatMap( ( facts ) => Object.entries( facts?.reach ?? {} ) );
+		reads.forEach( ( [ tpl, at ] ) => false === at.hit && ! judged.has( tpl ) && dead.add( tpl ) );
+		reads.forEach( ( [ tpl ] ) => judged.add( tpl ) );
 	}
 	if ( ! dead.size ) {
 		return recordsIndex;

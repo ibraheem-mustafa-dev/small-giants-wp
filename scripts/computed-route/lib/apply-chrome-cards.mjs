@@ -18,6 +18,7 @@ import { itemsPartOf } from './apply-motion-items.mjs';
 import { hoverShadowWrites } from './shadow-setting.mjs';
 import { hoverDriver, isAncestorDriven, savedChain, statedDrivers, withHoverSource } from './hover-driver.mjs';
 import { attrRow } from './db.mjs';
+import { partWidth } from './per-width.mjs';
 
 export { spanAfter };
 
@@ -66,7 +67,7 @@ export function itemCardHover( ctx ) {
 	}
 	// A record the block's own hover rule already turned into a setting (ctx.claimed) is not the item's motion as well.
 	// A child much smaller than the card (lib/apply-reach.mjs) keeps its hover to itself.
-	const reach = ctx.draft?.[ 1440 ]?.reach ?? {};
+	const reach = ctx.draft?.[ partWidth( ctx.draft ) ]?.reach ?? {};
 	const records = hoverRecords( ctx, spanAfter( ctx ).filter( ( id ) => false !== reach[ siblingTpl( ctx.target.tpl, id ) ]?.fills ) ).filter( holdsMotion ).filter( ( r ) => ! ctx.claimed?.has( r.id ) );
 	if ( ! records.length ) {
 		return [];
