@@ -99,7 +99,7 @@ import { motionWrites, widestSample } from './lib/fill-motion.mjs';
 import { openWords } from './lib/motion-states.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
 import { draftCssOf, templateOf } from './lib/fill-behaviour.mjs';
-import { withStartLines, dropDefaultEntrances } from './lib/fill-entrance-default.mjs';
+import { dropDefaultEntrances } from './lib/fill-entrance-default.mjs';
 import { groupBindings, noFactsWarning } from './lib/fill-binding-group.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
@@ -316,7 +316,6 @@ export async function fillSurface( o ) {
 		const facts = fs.existsSync( factsFile( repo, o.client ) ) ? loadFacts( o.client, { repo } ) : null;
 		// The entry draft's component and the draft defects intake lists (the served root host is named `Root`, the fact record names it after the component).
 		const intakeParts = animationInventory( buildDir, draftIndexOf( o, entry ), log );
-		intakeParts.records = withStartLines( intakeParts.records, facts );
 		const currentGroups = facts ? currentItemGroups( facts, intakeParts.rootComponent ) : [];
 		// Aria-current bound as an attribute on a component's items: read on the draft's other pages (lib/fill-current-attr.mjs).
 		const currentAttr = { keys: facts ? currentAttrKeys( facts ) : [], pages: facts ? [ ...new Set( ( facts.pages || [] ).map( ( p ) => p.route ).filter( Boolean ) ) ] : [], rootComponent: intakeParts.rootComponent };

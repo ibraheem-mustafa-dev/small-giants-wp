@@ -1,6 +1,5 @@
 // A Fill scroll entrance against the draft's start line and the site reveal default (Spec 38A §8.1, FR-38A-62 to 64): the
 // entrance carries the line the draft's observer states, and one the default already gives its block is not saved.
-import { templateKey } from './fact-key.mjs';
 import { defaultRule } from './apply-motion-default.mjs';
 import { matchingRule, wrapsItems } from '../../../plugins/sgs-blocks/src/blocks/extensions/motion/entrance/site-default.js';
 
@@ -11,19 +10,13 @@ export function startLine( detail ) {
 	return m ? Number( m[ 1 ] ) : null;
 }
 
-// The code's scroll records with `startLine`, taken from the animations.json records that target the same elements (the
-// code-derived record names the observer but not its options). Elements that state different lines give none.
-export function withStartLines( records, facts ) {
-	return records.map( ( r ) => {
-		if ( 'scroll-into-view' !== r.trigger?.type ) {
-			return r;
-		}
-		const ids = [ r.element?.template_tpl_id ?? [] ].flat();
-		const lines = new Set( ids.flatMap( ( tpl ) => ( facts?.elements?.[ templateKey( { dc: r.element.dc, tpl } ) ]?.effects ?? [] )
-			.filter( ( e ) => 'self' === e.reach && 'scroll-into-view' === e.trigger?.type )
-			.map( ( e ) => startLine( e.trigger.detail ) ) ).filter( ( x ) => null !== x ) );
-		return 1 === lines.size ? { ...r, startLine: [ ...lines ][ 0 ] } : r;
-	} );
+// The start line the draft states for these elements (template keys): the one their own scroll records give in the fact
+// record (`effects`, reach `self`), else null. Elements that state different lines give none.
+export function startLineOf( facts, keys ) {
+	const lines = new Set( keys.flatMap( ( k ) => ( facts?.elements?.[ k ]?.effects ?? [] )
+		.filter( ( e ) => 'self' === e.reach && 'scroll-into-view' === e.trigger?.type )
+		.map( ( e ) => startLine( e.trigger.detail ) ) ).filter( ( x ) => null !== x ) );
+	return 1 === lines.size ? [ ...lines ][ 0 ] : null;
 }
 
 // The blocks the default never reaches, with everything inside them (Sgs_Motion_Reveal_Default::excluded).

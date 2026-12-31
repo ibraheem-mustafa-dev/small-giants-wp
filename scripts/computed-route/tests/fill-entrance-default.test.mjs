@@ -2,7 +2,7 @@
 // (lib/fill-entrance-default.mjs). Run: node --test scripts/computed-route/tests/fill-entrance-default.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dropDefaultEntrances, startLine, withStartLines } from '../lib/fill-entrance-default.mjs';
+import { dropDefaultEntrances, startLine, startLineOf } from '../lib/fill-entrance-default.mjs';
 
 const EASE = 'cubic-bezier(0.16, 0.84, 0.32, 1)';
 const HEADING = { from: { opacity: 0, translateY: '22px', blur: '6px' }, duration: 850, easing: EASE };
@@ -67,13 +67,13 @@ test( 'a layer the entrance shares its block with stays', () => {
 	assert.deepEqual( Object.keys( writes.find( ( w ) => w.node === p.title.ref ).after.elements.root ), [ 'hover' ] );
 } );
 
-test( 'the start line is read from the observer in either form, and joined by element', () => {
+test( 'the start line is read from the observer in either form, and from the elements own records', () => {
 	assert.equal( startLine( 'IntersectionObserver, rootMargin 0px 0px -4% 0px' ), 4 );
 	assert.equal( startLine( "new IntersectionObserver(cb, { rootMargin:'0px 0px -6% 0px' })" ), 6 );
 	assert.equal( startLine( 'IntersectionObserver callback' ), null );
-	const records = [ { trigger: { type: 'scroll-into-view' }, element: { dc: 'Home', template_tpl_id: [ '3', '4' ] } } ];
-	const seen = ( margin ) => ( { effects: [ { reach: 'self', trigger: { type: 'scroll-into-view', detail: `rootMargin 0px 0px -${ margin }% 0px` } } ] } );
-	const facts = ( a, b ) => ( { elements: { 'Home/3': seen( a ), 'Home/4': seen( b ) } } );
-	assert.equal( withStartLines( records, facts( 4, 4 ) )[ 0 ].startLine, 4 );
-	assert.equal( withStartLines( records, facts( 4, 6 ) )[ 0 ].startLine, undefined );
+	const seen = ( margin, reach = 'self' ) => ( { effects: [ { reach, trigger: { type: 'scroll-into-view', detail: `rootMargin 0px 0px -${ margin }% 0px` } } ] } );
+	const facts = { elements: { 'Home/3': seen( 4 ), 'Home/4': seen( 4 ), 'Home/5': seen( 6 ), 'Home/6': seen( 8, 'descendant' ) } };
+	assert.equal( startLineOf( facts, [ 'Home/3', 'Home/4' ] ), 4 );
+	assert.equal( startLineOf( facts, [ 'Home/3', 'Home/5' ] ), null, 'two different lines give none' );
+	assert.equal( startLineOf( facts, [ 'Home/6' ] ), null, "a line a descendant states is not this element's" );
 } );

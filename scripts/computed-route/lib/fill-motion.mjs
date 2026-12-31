@@ -26,6 +26,7 @@ import { revealSurroundCss } from './motion-peek-parts.mjs';
 import { parseTemplateKey, templateKey, templateKeyOf } from './fact-key.mjs';
 import { hoverDriver, statedDrivers, treeChain, withHoverSource } from './hover-driver.mjs';
 import { staggerPlans, applyStagger } from './fill-motion-stagger.mjs';
+import { startLineOf } from './fill-entrance-default.mjs';
 import { itemsPartOf } from './apply-motion-items.mjs';
 import { positionsByTemplate, paintsCircle } from './motion-behaviour-settings.mjs';
 import { normaliseReveals } from './motion-reveal.mjs';
@@ -696,7 +697,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 			// render shows on the element, where it shows one (lib/motion-loops.mjs::templateValueLoop), not a one-shot entrance.
 			own = own.map( ( r, _i, all ) => templateValueLoop( r, loops[ t.id ], all ) );
 			own = own.map( ( r ) => boundTransition( r, { element: facts?.elements?.[ key ] } ) );
-			const m = elementMotion( own, { mdb, ctx, sampled: sampled[ t.id ], runtime, offers: stateOffers, target } );
+			const m = elementMotion( own, { mdb, ctx, sampled: sampled[ t.id ], runtime, offers: stateOffers, target, startLine: startLineOf( facts, keys ) } );
 			m.unmapped.push( ...sets.filter( ( s ) => s.reason ).map( ( s ) => ( { record: '<set>', reason: s.reason } ) ) );
 			used.push( ...m.used );
 			out.notes.push( ...m.notes.map( ( text ) => ( { ...where, text } ) ) );
@@ -756,7 +757,7 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 				const { before, after } = setAttr( flat[ n.index ], { attr: slides, value: 'circle' } );
 				out.writes.push( { node: ref, block: n.name, slot: t.slot, prop: slides, attr: slides, before, after, widths: [], how: 'motion' } );
 			}
-			used.push( ...applyStagger( { plans: lists, doc, own: m.element, where, out, pending, emArgs: { mdb, ctx, offers: stateOffers } } ) );
+			used.push( ...applyStagger( { plans: lists, doc, own: m.element, where, out, pending, emArgs: { mdb, ctx, offers: stateOffers, startLine: startLineOf( facts, lists.flatMap( ( l ) => [ l.r.element?.template_tpl_id ?? [] ].flat().map( ( id ) => templateKey( { dc: l.r.element.dc, tpl: id } ) ) ) ) } } ) );
 			const fx = elementEffects( own, { mdb, loops: loops[ t.id ] || null, runtimeLoops, cls } );
 			used.push( ...fx.css.map( ( c ) => c.record.id ) );
 			out.notes.push( ...fx.notes.map( ( text ) => ( { ...where, text } ) ) );

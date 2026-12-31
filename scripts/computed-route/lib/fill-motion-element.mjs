@@ -55,7 +55,7 @@ export const widestSample = ( sampled ) => [ 1440, 768, 375 ].map( ( w ) => samp
 // { unmapped }. `named` makes it a state or open entrance (lib/motion-states.mjs::stateTrigger); a state entrance and an
 // SVG <set> are not played by the load-time render sample, so they are not render-checked. A state transition (a
 // css-transition on a published motion state) is an entrance whose poses and timing are the transition's.
-function finishedEntrance( record, { mdb, ctx, sampled, named = null } ) {
+function finishedEntrance( record, { mdb, ctx, sampled, named = null, startLine = null } ) {
 	// An entrance that starts as opened content mounts was sampled with the surface open, so the render still checks it.
 	const unsampled = ( named && ! named.mounted ) || 'smil-set' === record.mechanism;
 	if ( ! unsampled && renderRefutes( sampled ) ) {
@@ -80,8 +80,8 @@ function finishedEntrance( record, { mdb, ctx, sampled, named = null } ) {
 		e.layer.preset = preset;
 	}
 	// The draft's start line, so an element low in the first screen reveals as it does there (lib/fill-entrance-default.mjs).
-	if ( 'scroll' === e.layer.trigger && null != record.startLine && mdb.field( 'entrance.base', 'values.start' ) ) {
-		e.layer.values.start = record.startLine;
+	if ( 'scroll' === e.layer.trigger && null !== startLine && mdb.field( 'entrance.base', 'values.start' ) ) {
+		e.layer.values.start = startLine;
 	}
 	return { layer: e.layer, notes: [ ...e.notes, ...check.differences.map( ( d ) => `render check ${ d }` ) ] };
 }
@@ -190,7 +190,7 @@ function pickEntrance( own, measured, runtime, others = [] ) {
 // open entrance on a block that publishes that state (an animation on either, a transition only on a named state), and on
 // opened content (`offers.opened`) makes a load or mount one an `open` entrance too;
 // `target` is the part the element is. An endless animation a state starts is an effect, never an entrance.
-export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offers = null, target = 'root' } ) {
+export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offers = null, target = 'root', startLine = null } ) {
 	const element = {};
 	const named = new Map();
 	const kinds = records.map( ( r ) => {
@@ -216,7 +216,7 @@ export function elementMotion( records, { mdb, ctx, sampled, runtime = [], offer
 	unmapped.push( ...pick.unmapped );
 	if ( pick.record ) {
 		// An entrance the code picks at run time is judged by the same opening rule as the element's own records.
-		const e = finishedEntrance( pick.record, { mdb, ctx, sampled, named: named.get( pick.record.id ) || openedTrigger( pick.record, offers?.opened ) } );
+		const e = finishedEntrance( pick.record, { mdb, ctx, sampled, startLine, named: named.get( pick.record.id ) || openedTrigger( pick.record, offers?.opened ) } );
 		if ( e.unmapped ) {
 			unmapped.push( { record: pick.record.id, reason: e.unmapped } );
 		} else {
