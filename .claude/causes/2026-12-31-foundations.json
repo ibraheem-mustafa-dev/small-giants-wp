@@ -56,7 +56,7 @@
    "to": "FOUND-TOKENS"
   },
   {
-   "what": "24 swatches compared with another colour's",
+   "what": "24 swatches compared with another colour's or with nothing",
    "where": "Eye Care product cards, 375, at rest",
    "to": "FOUND-PAIRS"
   },
@@ -101,13 +101,43 @@
    "what": "Cursor effect on 7 inner pages of 1 December and not today",
    "where": "Indus inner pages, 1440, hover",
    "to": "not a fault",
-   "proof": "on 1 December it sat on whole sections; the draft has it only on the brand product cards, which have it today"
+   "proof": "on 1 December it sat on whole sections; the draft has it only on the brand product cards, which have it today. The finished site still has it on the same 7 pages' sections, so this clone is closer to the draft there than the finished site"
   },
   {
    "what": "Scroll-driven sections on 19 pages of 1 December and not today",
    "where": "Indus inner pages, 1440, scrolling",
    "to": "not a fault",
-   "proof": "on 1 December whole sections shrank with the scroll; the draft moves only its reading bar"
+   "proof": "on 1 December whole sections shrank with the scroll; the draft does not do that on those pages. Its reading bar, top-picture movement and pinned timeline are there today"
+  },
+  {
+   "what": "Mama's order tick, noted as losing its size and turn",
+   "where": "Mama's order confirmation, 1440, on load",
+   "to": "not a fault",
+   "proof": "the last clone saved 52px in a 110px circle and a turn of -8 degrees, the draft's values; the page itself needs a fresh order, so it was read from the saved settings"
+  },
+  {
+   "what": "Mama's phone and tablet menu, basket and sign-in buttons on hover",
+   "where": "Mama's header, 375 and 768, hover",
+   "to": "not a fault",
+   "proof": "pink (249, 213, 211) behind all three on draft and clone (A:/sgs-tmp/b30/found/sym/pink.png)"
+  },
+  {
+   "what": "Indus contact card on hover",
+   "where": "Indus footer, 375, hover",
+   "to": "not a fault",
+   "proof": "same ground, gold line, shadow and 4px lift on draft and clone"
+  },
+  {
+   "what": "Text settings Fill could not place on boxes",
+   "where": "Indus footer and trade form, 375 and 1440, at rest",
+   "to": "not a fault",
+   "proof": "33 of 33 footer texts match in colour, size, line height and weight; on the trade form only line heights differ, by half a pixel at most (A:/sgs-tmp/b30/found/sym/words.mjs)"
+  },
+  {
+   "what": "Staggered reveal delays",
+   "where": "Eye Care home and shop, 1440, on scroll",
+   "to": "not a fault",
+   "proof": "the delays are on the running clone's home and shop cards; Apply writes what Fill leaves out"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -125,6 +155,13 @@
    ],
    "what": "A question about time and testing",
    "why": "answered in the message that carries this list, with the before-clone check's own numbers"
+  },
+  {
+   "points": [
+    "P1"
+   ],
+   "what": "Whether the handoff's animation file covers everything",
+   "why": "It states the element and the numbers for every animation on the three sites except two random values (both Indus) and some delays worked out by a formula. So one look per element stays, and it reads the browser's own animation record, not a stopwatch"
   }
  ],
  "faults": [
@@ -167,14 +204,14 @@
     "difference": "their record carries the element's own number in the draft, so Fill writes them with no guess"
    },
    "reach": {
-    "how": "75 surfaces filled offline before and after; places = entrances placed by a pose match (93) and movements that never found their element (2)",
-    "places": 95,
+    "how": "75 surfaces filled offline before and after: 93 entrances placed by a pose match, all on the right element; 16 pointer tilts whose return time and 1 background movement that never found their element (the later Apply step already puts the background movement on the page)",
+    "places": 110,
     "right": 93,
-    "wrong": 2,
-    "rollback": "the elements are named by pose again; on fresh reads no entrance value would change today, so the gain is certainty plus 2 magnet, 16 tilt-reset and 1 parallax writes"
+    "wrong": 17,
+    "rollback": "93 entrances rest on a guess again, and the 17 go back to unplaced"
    },
    "fix": {
-    "rule": "An animation whose element our own reading leaves blank takes the element the handoff's animations.json names for the same file, line and mechanism, only where every such record agrees. Its numbers are the ones the draft and the handoff state; for one element's own times the browser's own animation record is read (its Animation object: delay and running time), and frames give a time only where the browser states none, which the run lists by name. An element of a form that is built on its own surface never hands its movement to the section around it.",
+    "rule": "An animation whose element our own reading leaves blank takes the element the handoff's animations.json names for the same file, line and mechanism, only where every such record agrees. Its numbers are the ones the draft and the handoff state; for one element's own times the browser's own animation record is read (its Animation object: delay and running time), and frames give a time only where the browser states none, which the run lists by name. An element of a form that is built on its own surface never hands its movement to the section around it. A per-instance look stays for what the handoff cannot state: whether the element really plays it, two random values, and delays worked out by a formula.",
     "reuses": "lib/intake-inventory-diff.mjs record pairing; lib/fill-motion.mjs::adoptDrawnBehaviours; scripts/parity/lib/entrances.mjs, which already read the Animation objects as a cross-check only",
     "home": {
      "kind": "step",
@@ -199,7 +236,7 @@
    },
    "after": {
     "onPage": "",
-    "newlyShown": "2 magnet writes, 16 tilt reset writes, 1 background parallax write",
+    "newlyShown": "16 tilt return times, 1 background movement; no other movement",
     "newlyLost": "none"
    }
   },
@@ -236,13 +273,13 @@
    "lastFix": "d699ef505 holds a look only for a part the block has, but judges parts by child blocks only. EC-REST-22 (f57450337) then skipped colours a box's hover recolours, which treats the symptom in one setting and depends on the box.",
    "layer": "filling",
    "faultPoint": "qa/fill/<surface>/filled.tree.json: textColourHover written by lib/fill-state.mjs::holdDefaults",
-   "cause": "Two errors add up. defaultStateLook reads the gradient marker's own side effect on colour as a look the block has by itself, and partPresent counts a link inside words as present in words that hold no link.",
+   "cause": "The clone holds a hover colour so that a block's own default hover cannot show where the draft has none. Two shortcuts made it hold far more than that. To learn what a block does by itself, the reader marks a gradient on it and looks at what changes, and the marker itself changes the colour, so nearly every block looked as if it recolours on hover. To learn whether a block has a link, it asked only whether the block can hold one, because it was built for blocks made of child blocks (d699ef505) and plain words have none to look at. A hold too many was thought harmless, because it repeats the resting colour; it is not, inside a row that recolours its words when hovered.",
    "twin": {
     "where": "words that do hold a link, on the same blocks",
     "difference": "the link is really drawn there, so holding its colour is right and stays"
    },
    "reach": {
-    "how": "holds listed for 75 surfaces before (4,413) and after (1,665); every part of 51 pages on the three clones hovered with and without every resting-colour hold (15,964 parts, A:/sgs-tmp/b30/found/hover): 59 look different, all in blocks whose holds stay, none from the dropped ones",
+    "how": "holds listed for 75 surfaces before (4,413) and after (1,665); every part of 51 pages on the three clones hovered with and without every resting-colour hold (15,964 parts, A:/sgs-tmp/b30/found/hover): 59 look different, all in blocks whose holds stay, none from the dropped ones; right = kept by the new rule, 59 of them seen to matter; hover is read with a mouse at 1440",
     "places": 4413,
     "right": 1662,
     "wrong": 2751,
@@ -325,7 +362,7 @@
     "rollback": "the two buttons lose the three effects again; no other site has a form button with an effect"
    },
    "fix": {
-    "rule": "A block that draws its own buttons is offered the effects a button block is offered, through the switch blocks already use to say so (supports.sgs.fx.motionSurface), so the editor's Effects panel lists them and the clone saves them.",
+    "rule": "A form is offered, for its own buttons, the effects a button block is offered, through the switch blocks already use to say so (supports.sgs.fx.motionSurface), so the editor's Effects panel lists them and the clone saves them. The other blocks that draw a button of their own (basket, store picker, menu drawer, theme switch, choice steps) stay as they are: no draft puts such an effect there, and a refusal is named in the run's report if one ever does.",
     "reuses": "supports.sgs.fx.motionSurface (the media and decorative image blocks use it), generate-fx-qualifying-blocks.py, the form's submit-button motion target",
     "home": {
      "kind": "motion",
@@ -361,11 +398,11 @@
     "P6",
     "P12"
    ],
-   "seen": "A part the draft shows only on phones or tablets was judged by how it looks at desktop width, where it is not there. Where that happened its icon, look or hover was not read and the block's default showed. One place did visible harm: the Indus trade form's row (IN-FORM-1).",
+   "seen": "A part the draft shows only on phones or tablets was judged by how it looks at desktop width, where it is not there. In the reading steps its icon or look came out empty and the block's default showed: the Indus trade form's row (IN-FORM-1). In the last correction step it was left untested for hover and form parts, and nothing said so.",
    "measured": {
-    "draft": "18px row, 18x18 gold chevron",
-    "clone": "24px row, 24x24 default icon box",
-    "finished": "iconSize 18 saved on the Indus apply accordion"
+    "draft": "155 of 8,275 saved parts on the three sites are not shown at 1440; 10 of them have a hover",
+    "clone": "one visible fault, the trade form's row (24px for 18px). Of the 10 hovers 9 match the draft on the clone at 375 and 768 (measured by pointing at them), 1 inside Eye Care's lens steps was not reached",
+    "finished": "iconSize 18 saved on the Indus trade form's row"
    },
    "since": {
     "who": "mine",
@@ -388,7 +425,7 @@
    "lastFix": "b193fad7c fixed the accordion icon read alone, one place at a time; other passes kept their own 1440 read",
    "layer": "reading",
    "faultPoint": "skeleton proposal and Fill reads in the skeleton-*, fill-* and part-* modules, each indexing box, resolved or instances at [1440]",
-   "cause": "Each pass assumed every part is on screen at desktop width and read that width directly, with no shared way to ask where the part is shown, so a narrower-only part reads as empty and nothing reports it.",
+   "cause": "The early steps were written against desktop drafts, reading a part where a designer usually looks at it. The last step has its own reason: it moves a real mouse over the page, phones have none, so on 6 November (b7d15dc2f) its hover and form reading was limited to 1440. Both forgot parts that exist only below desktop. There was no shared way to ask where a part is shown, and a part found empty was returned as nothing to do, not as not looked at, so no run ever reported one.",
    "twin": {
     "where": "parts shown at 1440, and the accordions on the FAQ and delivery pages",
     "difference": "they have a box and styles at 1440, so the direct read finds them"
@@ -401,7 +438,7 @@
     "rollback": "narrower-only parts return to unread; parts shown at 1440 are unaffected either way"
    },
    "fix": {
-    "rule": "A decision about a part is judged at the widest width where it is shown, and its values stay per width. A check refuses a new single-width read in any pass.",
+    "rule": "Every step judges a part at the widest width the draft shows it, reads its hover and form parts at that width, and keeps its values per width. A part it cannot look at is named in the run's report, never skipped in silence. A check refuses any new decision taken at one width.",
     "reuses": "per-width.mjs shownWidth and widestRead, extended with judgedWidth, judgedCopies, copiesWidth, readWidth",
     "home": {
      "kind": "step",
@@ -411,8 +448,8 @@
     }
    },
    "tried": {
-    "reported": "IN-FORM-1 icon read at 375 (already cured by b193fad7c)",
-    "second": "phone-only copies are read by the converted Fill passes in unit tests",
+    "reported": "IN-FORM-1's icon read at 375: gold 18px as drawn. The last correction step is being changed in the trial and has not been run on a page",
+    "second": "Mama's phone and tablet menu, basket and sign-in buttons and Indus's phone contact card, hovered on draft and clone at 375 and 768: they match today, so the change must leave them as they are",
     "opposite": "before and after skeleton proposals on 87 saved inventories of the three sites: none differs (4 more could not run: 3 are not surfaces, 1 inventory is stale). Fill and part-look passes were not replayed; their new helpers return the 1440 read wherever one is drawn",
     "invented": "tests/per-width.test.mjs and single-width.test.mjs"
    },
@@ -536,13 +573,13 @@
    "lastFix": "none: no earlier fix aimed at the token value; per-button settings and Custom CSS were written over it",
    "layer": "reading",
    "faultPoint": "theme-snapshot settings.custom.buttonPresets and trace.json, written by presets.py::build_button_presets (\"a further look named primary; the first one met is the preset\"); button_components.py::_PROPS_RE finds no component in a single-quoted handoff",
-   "cause": "No token file in the two handoffs states a side padding (Eye Care's gives heights, ground, words' colour and lift; Indus's only a shadow), so the token has to be read from the buttons in the draft's pages. The step that does it took the first button met of each kind, on the assumption that every main button is drawn the same. The drafts draw a few differently, and the first one met happened to be one of those. The reader that looks for the draft's own button component had a second assumption, that its settings stand in double quotes; Mama's handoff uses single quotes, so its component was never seen and nothing said so.",
+   "cause": "No token file in the two handoffs states a side padding (Eye Care's gives heights, ground, words' colour and lift; Indus's only a shadow), so the token has to be read from the buttons in the draft's pages. The step that does it took the first button met of each kind, on the assumption that every main button is drawn the same. The drafts draw a few differently, and the first one met happened to be one of those. The reader that looks for the draft's own button component had a second assumption, that its settings stand in double quotes; Mama's handoff uses single quotes, so its component was never seen and nothing said so. The reason no button settings were there to read: both drafts were exported (11 and 28 October) before 19 November, when our instructions to Claude Design began asking for one button component with its presets written out (3aed77f89). Drafts made since carry it.",
    "twin": {
-    "where": "token values where the first button met states what most main buttons state (Eye Care outline, Indus primary padding); Button components written with double quotes in the extractor tests",
-    "difference": "only there do the first button and the majority agree, or does the attribute quoting match the pattern"
+    "where": "Mama's main button (24px sides) and Eye Care's button heights",
+    "difference": "the first button met there states what most main buttons state, so the token is right; for Eye Care's sides (9 of 12 write 26px) and Indus's words (7 of 8 write 16px) the first one met was one of the few that differ"
    },
    "reach": {
-    "how": "the token values of the three sites before and after (237 compared); wrong = Eye Care's side padding and Indus's words size",
+    "how": "the token values of the three sites before and after (237 compared); wrong = Eye Care's side padding and Indus's words size. Two values rest on the first button met because the draft's buttons do not agree (Indus's sides, written by 1 of 8; Eye Care's outline sides, 1 of 9): kept as they are and named in the run's report, and each button that differs keeps its own setting",
     "places": 237,
     "right": 235,
     "wrong": 2,
@@ -561,7 +598,7 @@
    "tried": {
     "reported": "Eye Care's token becomes 26px; Continue is then 124.88x52px as in the draft and Add to bag 184.02x52px, with no setting of its own",
     "second": "Indus: words 16px, from 7 of 8 buttons",
-    "opposite": "Mama's: its component draws 5 blog buttons against 100 drawn by hand, so it does not decide, and no Mama's value changes; Eye Care's outline button and Indus's padding stay",
+    "opposite": "Mama's: its component draws 5 blog buttons against 100 drawn by hand, so it does not decide, and no Mama's value changes; where no value has a majority the token stays as it was",
     "invented": "two buttons that agree, or no majority, keep the old value; a component in either kind of quotes is found (tests)"
    },
    "check": {
@@ -586,7 +623,7 @@
    "seen": "Eye Care on phones: the colour swatches of the product cards are compared with the wrong swatch when the clone's spacing and looks are checked against the draft, so a wrong value can be written.",
    "measured": {
     "draft": "each swatch carries its colour's name",
-    "clone": "24 swatches at 375 were compared with another colour's",
+    "clone": "24 swatches at 375: 12 were compared with another colour's, 12 (Havana, Crystal) with nothing",
     "finished": "none: this is how the tool compares the draft with its own clone"
    },
    "since": {
@@ -623,7 +660,7 @@
     "rollback": "the 24 swatch pairs return to the wrong partner and drop-downs to none"
    },
    "fix": {
-    "rule": "A part is paired by the name it states for itself (its accessible label or title) before the words it shows; parts with no stated name pair as they do now.",
+    "rule": "A part that shows no words is paired by the name it states for itself (its label or title for screen readers), after the parts with words are paired; one with no name pairs by where it stands, as in STAGES-6.",
     "reuses": "apply-partners.mjs pairing and the space pass reader in apply-space.mjs",
     "home": {
      "kind": "step",
@@ -695,7 +732,7 @@
     "difference": "the message box is named alike on both sides, so it pairs and its label is compared; a drop-down or a text box with no placeholder is named 'Please select' or nothing on the clone and after its type on the draft, so it has no partner. Icons differ the same way: typed words keep their order between draft and clone, unnamed icons do not"
    },
    "reach": {
-    "how": "Offline on the dumped readings of 25 pages on three sites (the drawer menu at 375, where it is open; at 1440 it is shut and has no rule), every finished-page part with no words of its own, counted once per place, old pairing by turn against the final rule (A:/sgs-tmp/b30/fix4/pass/scratch/reach9.mjs): picture 178 (148 unchanged, 6 another partner, 6 gained, 18 lost), box 227 (197, 11, 1, 18), mark 9 (1, 0, 0, 8). Drop-downs and text boxes are counted by reach4.mjs, where each code reads for itself because the old reading names fields differently: drop-down 36 (all gain a partner), field 148 (19 unchanged, 129 changed). 'right' is the 365 whose partner is unchanged (not checked one by one); 'wrong' is the 233 that change. All 54 that gain or change a partner in the dumps meet one in the same column of the block at the same size. Of those that lose a partner (47 places, 93 across every reading), none has a right one the rule missed: in one case a like-sized part is free, and it is another field (Address line 2 against First name). Against the earlier changed step (df9c8fd09) one pairing differs, that wrong one. Counts move by a few between runs on pages with sliders and animated circles.",
+    "how": "Offline on the dumped readings of 25 pages on three sites (the drawer menu at 375, where it is open; at 1440 it is shut and has no rule), every finished-page part with no words of its own, counted once per place, old pairing by turn against the final rule (A:/sgs-tmp/b30/fix4/pass/scratch/reach9.mjs): picture 178 (148 unchanged, 6 another partner, 6 gained, 18 lost), box 227 (197, 11, 1, 18), mark 9 (1, 0, 0, 8). Drop-downs and text boxes are counted by reach4.mjs, where each code reads for itself because the old reading names fields differently: drop-down 36 (all gain a partner), field 148 (19 unchanged, 129 changed). 'right' is the 365 whose partner is unchanged (not checked one by one); 'wrong' is the 233 that change. All 24 that gain or change a partner in the dumps meet one in the same column of the block at the same size. Of those that lose a partner (44 places, 93 across every reading), none has a right one the rule missed: in one case a like-sized part is free, and it is another field (Address line 2 against First name). Against the earlier changed step (df9c8fd09) one pairing differs, that wrong one. Counts move by a few between runs on pages with sliders and animated circles.",
     "places": 598,
     "right": 365,
     "wrong": 233,
