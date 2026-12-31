@@ -22,7 +22,8 @@ const black = Object.fromEntries( W.map( ( w ) => [ w, 'rgb(0, 0, 0)' ] ) );
 const cal = () => ( { elements: { '': {}, [ ADDRESS ]: {}, [ LINE ]: {} }, settings: {
 	textColour: setting( '', 'color' ),
 	textColourHover: setting( '', 'color', { state: 'hover' } ),
-	mapAddressColour: setting( ADDRESS, 'color' ),
+	// The block record names the address twice: inside the business info wrapper and as the map draws it on its own.
+	mapAddressColour: setting( ADDRESS, 'color', { slots: [ ADDRESS, '.sgs-business-map__bar > .sgs-business-map__address' ] } ),
 	mapAddressColourHover: setting( ADDRESS, 'color', { state: 'hover', effects: [ `${ ADDRESS }|color` ], look: { [ ADDRESS ]: { color: black } } } ),
 	mapDirectionsLineColour: setting( LINE, 'border-bottom-color' ),
 } } );

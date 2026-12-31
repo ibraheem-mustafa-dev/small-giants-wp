@@ -14,11 +14,18 @@ const atSlot = ( s, slot ) => ( s.slots || [ s.slot ] ).some( ( p ) => LOOSE( p 
 // A slot with its instance numbers folded: the same part of every repeated item (the arrow of each row) reads as one.
 const kind = ( slot ) => String( slot ?? '' ).replace( /:nth-of-type\(\d+\)/g, ':nth-of-type(n)' );
 
+// Whether the two paths are one element of the block drawn with and without an outer wrapper (a map bar's address, inside the business
+// info block or on its own): the shorter path starts at a named element of a block and is the tail of the longer.
+const sameElement = ( a, b ) => {
+	const [ short, long ] = a.length < b.length ? [ a, b ] : [ b, a ];
+	return /^\.[\w-]+__[\w-]+/.test( short ) && long.endsWith( ` > ${ short }` );
+};
+
 // Whether the slot `p` is an instance of the part `slot` or the drawing inside one (an unnamed element below it: the `svg` of a caret),
 // which has no value of its own in the draft's part.
 const withinPart = ( p, slot ) => {
 	const [ a, b ] = [ kind( LOOSE( p ) ), kind( LOOSE( slot ) ) ];
-	return a === b || ( '' !== b && a.startsWith( b ) && /^(\s*>\s*|\s+)[a-z][a-z0-9]*(\s*(>\s*)?[a-z][a-z0-9]*)*$/.test( a.slice( b.length ) ) );
+	return a === b || sameElement( a, b ) || ( '' !== b && a.startsWith( b ) && /^(\s*>\s*|\s+)[a-z][a-z0-9]*(\s*(>\s*)?[a-z][a-z0-9]*)*$/.test( a.slice( b.length ) ) );
 };
 
 // The resting settings of the block that paint `prop` on this part and on no other (every slot of the setting is an instance of the part or
