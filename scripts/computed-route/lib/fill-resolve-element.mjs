@@ -2,6 +2,7 @@
 // written through the resolver, with the not-plain, conflict and fluid records.
 import { PSEUDO_PROPS, CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 import { blockSchema, fluidForm, LOOSE } from './resolve.mjs';
+import { isFormFieldBlock } from './db.mjs';
 import { setAttr } from './tree.mjs';
 import { usedValueTarget } from './solve-rows.mjs';
 import { PROPS, READ_WIDTHS, TIE_PROPS } from './fill-read.mjs';
@@ -678,7 +679,7 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			const live = ( o ) => Object.fromEntries( Object.entries( o ).filter( ( [ w ] ) => ! inapplicable.some( ( g ) => g.width === Number( w ) ) ) );
 			unmapped( st, rec, ref, { slot, property: prop, value: rowText( live( stated ?? draft ) ), reason: `${ res.gap }: ${ res.detail }${ eq ? `; ${ eq.detail }` : '' }${ why.map( ( w ) => `; ${ w }` ).join( '' ) }`, ...( res.code ? { code: res.code } : {} ), ...ran } );
 			// A no-setting row on an element's own box goes to the part-wide pass (lib/fill-ancestor.mjs::partWideWrites), which asks the enclosing blocks.
-			'no-setting' === res.gap && ! layer && ( st.hopRows ??= [] ).push( { row: st.out.unmapped.at( -1 ), rec, target, prop, draft: live( draft ), siblings: allDrafts } );
+			'no-setting' === res.gap && ! layer && ( st.hopRows ??= [] ).push( { row: st.out.unmapped.at( -1 ), rec, target, prop, draft: live( draft ), siblings: allDrafts, natural } );
 		} else if ( 'written' === res.status ) {
 			// The widths of a mode no setting answers (lib/fill-prop.mjs::byMode) are a row of their own, naming those widths only
 			// (`modeWidths`) and the settings not in force there (`notInForce`), so the passes after the walk write those widths'
@@ -692,9 +693,14 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			if ( unpaired.length ) {
 				// A row gap no setting of this element's own part may hold is the margin under each stacked child where one paints it.
 				const margins = unpaired.length === res.writes.length && ! layer ? gapAsChildMargin( st, rec, target, prop, draft, { baselineFn, apply } ) : null;
-				( margins ? [] : unpaired ).forEach( ( x ) => unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why, refusedAttrs: [ x.w.attr ] } ) );
 				res.writes = res.writes.filter( ( w ) => ! unpaired.some( ( x ) => x.w === w ) );
 				refused = ! res.writes.length;
+				for ( const x of margins ? [] : unpaired ) {
+					unmapped( st, rec, ref, { slot, property: prop, value: rowText( draft ), reason: x.why, refusedAttrs: [ x.w.attr ] } );
+					// A form field's line left to its font, which only another part's setting (its label's) would take, has no setting of
+					// its own: its enclosing blocks are asked.
+					refused && ! layer && natural && isFormFieldBlock( rec.name ) && ( st.hopRows ??= [] ).push( { row: st.out.unmapped.at( -1 ), rec, target, prop, draft, siblings: allDrafts, natural } );
+				}
 			}
 			// An inherited value read on one of the block's parts (a draftSlots element) is never written on a setting calibration
 			// shows only reaching that part from another element (the block's root typography): the setting would carry the

@@ -235,12 +235,16 @@ function fillerSide( place, prop, answered ) {
 	return !! answered && ! answered.has( prop ) && /^(top|right|bottom|left)/.test( side ) && prop.includes( `-${ side }` );
 }
 
+// Whether a measured instance leaves its line to its font at every width, or holds a line of its own, which outranks the host's.
+const leavesLine = ( st, m, d ) => Object.values( d ).every( ( v ) => 'normal' === String( v ).trim() ) ||
+	st.out.writes.some( ( w ) => w.index === m.rec.index && 'line-height' === w.prop && LOOSE( w.slot ) === LOOSE( m.target.slot ) );
+
 // One host path: the hop's proof and guard, then Fill's resolver for the write. Returns { settled, reason, attr, detail } or { outcome }.
 function tryHost( st, p, source, hostRec, home, hop, done ) {
 	const host = st.flat[ hostRec.index ];
 	const hostCal = partView( st, hostRec.name, st.calFor( hostRec.name, hostRec ), source.slot );
 	const hostRef = refOf( host );
-	const key = `${ hostRec.index }|${ LOOSE( home ) }|${ p.prop }|${ json( p.draft ) }`;
+	const key = `${ hostRec.index }|${ LOOSE( home ) }|${ p.prop }|${ json( p.draft ) }|${ !! p.natural }`;
 	if ( done.has( key ) ) {
 		const d = done.get( key );
 		return d.settled ? { ...d, settled: true } : d;
@@ -264,7 +268,8 @@ function tryHost( st, p, source, hostRec, home, hop, done ) {
 		}
 		const odd = reached.map( ( r ) => byPath[ r ] ).find( ( m ) => {
 			const d = instanceDraft( st, m.target, prop );
-			return null === d || ! sameAsk( prop, d, p.draft );
+			// A natural line (the row's draft is the pixels `normal` renders at its own font) is matched by the word, never the pixels.
+			return null === d || ! ( p.natural ? leavesLine( st, m, d ) : sameAsk( prop, d, p.draft ) );
 		} );
 		why = odd ? `${ odd.ref } asks another ${ prop } value than the rest of the instances` : '';
 		return odd ? null : { key: `part-wide:${ hostRef }:${ LOOSE( home ) }` };
@@ -275,7 +280,9 @@ function tryHost( st, p, source, hostRec, home, hop, done ) {
 	if ( ! found?.writes ) {
 		return refuse( why || ( found?.cite ? `${ hostRec.name } ${ found.cite.setting } could hold it but its paint ${ found.cite.measuredDescendants?.length > 1 ? 'reaches several instances and not all ask this value' : 'is not proved by calibration' }${ found.cite.resolverGap ? ` (resolver: ${ found.cite.resolverGap })` : '' }` : `${ hostRec.name } has no setting for ${ p.prop }` ) );
 	}
-	const res = resolveProperty( { node: host, block: hostRec.name, prop: p.prop, draft: p.draft, baseline: baselineFn( st, hostRec, hostCal, p.prop, () => undefined ), slots: [ a.path ], calibration: hostCal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx: {}, siblings: p.siblings, fluid: null, declaredFluid: null, declared: {}, contextAt: () => ( {} ) } );
+	// The host's default paints pixels at its own font size, which say nothing about a line left to the font: nothing is equal to it.
+	const baseline = p.natural ? () => undefined : baselineFn( st, hostRec, hostCal, p.prop, () => undefined );
+	const res = resolveProperty( { node: host, block: hostRec.name, prop: p.prop, draft: p.draft, natural: p.natural, baseline, slots: [ a.path ], calibration: hostCal, db: st.db, snapshot: st.snapshot, log: st.snaps, fontPx: {}, siblings: p.siblings, fluid: null, declaredFluid: null, declared: {}, contextAt: () => ( {} ) } );
 	if ( 'equal' === res.status ) {
 		const d = { settled: true, reason: 'equal', attr: found.cite.setting, detail: `${ hostRec.name } ${ found.cite.setting } already paints this value on every instance of the part (its calibrated default)` };
 		done.set( key, d );

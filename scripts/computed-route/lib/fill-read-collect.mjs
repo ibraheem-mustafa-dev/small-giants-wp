@@ -1047,7 +1047,10 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		// the paragraph's look, never the bold lead-in's.
 		const filledIn = ( c ) => 1 === c.nodeType && 'sc-interp' === c.getAttribute( 'class' ) && ! c.hasAttribute( 'data-dc-tpl' );
 		const direct = [ ...el.childNodes ].some( ( c ) => ( 3 === c.nodeType || filledIn( c ) ) && '' !== c.textContent.trim() );
-		if ( j.own || direct ) {
+		// A one-line control that shows words (a field, a list, a file or submit button) draws them itself with no text node inside
+		// it, so it is its own text carrier too. A message box keeps the read it has: its line comes from its block's root.
+		const control = el.matches( 'select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"], [type="hidden"])' );
+		if ( j.own || direct || control ) {
 			const cs = getComputedStyle( el );
 			// Whether the words are the element's own (a text node or a filled-in value directly inside it), where `words` and `textLines`
 			// also cover the words of the elements inside it when the read was asked for the element's own look (lib/fill-text-home.mjs).

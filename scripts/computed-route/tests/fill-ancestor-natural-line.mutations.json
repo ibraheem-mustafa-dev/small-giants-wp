@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "refused && ! layer && natural && isFormFieldBlock( rec.name ) && ( st.hopRows ??= [] ).push(",
+		"replace": "false && ( st.hopRows ??= [] ).push(",
+		"why": "a normal line only another part's setting would take never asks the block above"
+	},
+	{
+		"file": "lib/fill-resolve-element.mjs",
+		"find": "refused && ! layer && natural && isFormFieldBlock( rec.name )",
+		"replace": "refused && ! layer && isFormFieldBlock( rec.name )",
+		"why": "every other refused look of a field moves to the form too"
+	},
+	{
+		"file": "lib/fill-ancestor.mjs",
+		"find": "const baseline = p.natural ? () => undefined : baselineFn(",
+		"replace": "const baseline = baselineFn(",
+		"why": "the host's default pixels count as the draft's natural line, so nothing is written"
+	},
+	{
+		"file": "lib/fill-ancestor.mjs",
+		"find": "p.natural ? leavesLine( st, m, d ) : sameAsk( prop, d, p.draft )",
+		"replace": "sameAsk( prop, d, p.draft )",
+		"why": "the word `normal` on an instance never matches the pixels it was read as"
+	},
+	{
+		"file": "lib/fill-ancestor.mjs",
+		"find": "d ).every( ( v ) => 'normal' === String( v ).trim() ) ||",
+		"replace": "d ).every( () => true ) ||",
+		"why": "a field stating its own line is painted over with `normal`"
+	},
+	{
+		"file": "lib/fill-ancestor.mjs",
+		"find": "prop: p.prop, draft: p.draft, natural: p.natural,",
+		"replace": "prop: p.prop, draft: p.draft,",
+		"why": "the host writes the pixels instead of the word"
+	}
+]
