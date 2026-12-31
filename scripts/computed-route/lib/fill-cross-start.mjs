@@ -34,6 +34,7 @@ const COLUMN = /^column(?:-reverse)?$/;
 const STRETCHES = /^(?:normal|stretch)$/;
 const BY_PARENT = /^(?:auto|normal|stretch)$/;
 const BLOCK_FLOW = /^(?:block|flow-root|list-item)$/;
+const GRID = /^(?:inline-)?grid$/;
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const START = 'start';
 const STARTS = /^(?:flex-)?start$/;
@@ -72,6 +73,36 @@ function textLeaf( st, kid, snap ) {
 	return ! st.nodes.some( ( n ) => n.parent === kid.index ) && ! snap.img && 'own' === snap.textFrom && BLOCK_FLOW.test( s.display ?? '' ) && paintsNoBox( s ) && startsAtStart( s );
 }
 
+// Where a box stands in its holder along the line: `off`, how far its start edge is from the start of its place, and `room`, how
+// much wider than the box that place is. The place is the holder's content box or, in a grid whose columns the read gives in px
+// and packs at the start, the column the box starts in. Null where the read cannot say.
+function standsIn( holder, own ) {
+	const s = holder?.styles || {};
+	const box = boxOf( holder );
+	const sides = inlineSides( s );
+	if ( ! box || ! sides || ! own ) {
+		return null;
+	}
+	const line = { from: box.x + sides.left, to: box.x + box.w - sides.right };
+	// Measured from the line's start: its left in a left-to-right line, its right in a right-to-left one.
+	const off = 'rtl' === s.direction ? line.to - ( own.x + own.w ) : own.x - line.from;
+	if ( ! GRID.test( s.display ?? '' ) ) {
+		return { off, room: line.to - line.from - own.w };
+	}
+	const columns = String( s[ 'grid-template-columns' ] ?? '' ).trim().split( /\s+/ ).map( px );
+	if ( columns.includes( null ) || ! /^(?:normal|flex-start|start|left)$/.test( s[ 'justify-content' ] ?? 'normal' ) ) {
+		return null;
+	}
+	let from = 0;
+	for ( const column of columns ) {
+		if ( off < from + column - TOL ) {
+			return { off: off - from, room: column - own.w };
+		}
+		from += column + ( px( s[ 'column-gap' ] ) ?? 0 );
+	}
+	return null;
+}
+
 // Whether the column read at width `w` stretches a kept child the clone would widen, and every other child is safe at the start.
 export function keepsAtStart( st, rec, w ) {
 	const read = ( t ) => {
@@ -83,14 +114,9 @@ export function keepsAtStart( st, rec, w ) {
 	if ( ! FLEX.test( s.display ?? '' ) || ! COLUMN.test( s[ 'flex-direction' ] ?? '' ) || ! STRETCHES.test( s[ 'align-items' ] ?? '' ) || 'nowrap' !== ( s[ 'flex-wrap' ] ?? 'nowrap' ) ) {
 		return false;
 	}
-	const box = boxOf( self );
-	const sides = inlineSides( s );
-	if ( ! box || ! sides ) {
+	if ( ! boxOf( self ) || ! inlineSides( s ) ) {
 		return false;
 	}
-	const line = { from: box.x + sides.left, to: box.x + box.w - sides.right };
-	// How far an item sits from the line's start (its left in a left-to-right line, its right in a right-to-left one).
-	const offset = ( b ) => ( 'rtl' === s.direction ? line.to - ( b.x + b.w ) : b.x - line.from );
 	let kept = 0;
 	for ( const kid of st.nodes.filter( ( n ) => n.parent === rec.index ) ) {
 		const snap = read( kid.targets.find( ( t ) => '' === t.slot ) );
@@ -98,13 +124,14 @@ export function keepsAtStart( st, rec, w ) {
 		if ( ! own ) {
 			return false;
 		}
+		const stands = standsIn( self, own );
 		if ( false === snap.inFlow || own.w <= 0 ) {
 			continue;
 		}
 		// The draft reads align-self only where its code declares it: unread is the column's own alignment.
 		const byParent = BY_PARENT.test( snap.styles?.[ 'align-self' ] ?? 'auto' );
-		if ( own.w < line.to - line.from - TOL ) {
-			kept += byParent && Math.abs( offset( own ) ) <= TOL && widthCarried( st, kid.index ) ? 1 : 0;
+		if ( stands.room > TOL ) {
+			kept += byParent && Math.abs( stands.off ) <= TOL && widthCarried( st, kid.index ) ? 1 : 0;
 			continue;
 		}
 		if ( ! byParent || ! textLeaf( st, kid, snap ) ) {
@@ -112,6 +139,60 @@ export function keepsAtStart( st, rec, w ) {
 		}
 	}
 	return kept > 0;
+}
+
+// Whether, at width `w`, the draft shows the element of node `rec` at the start of its place with room beside it (true), fills
+// its place so that where it sits cannot be read (null), or anything else (false): centred, at the end, further along, in a flex
+// row, or unread.
+function startsItsPlace( st, rec, w ) {
+	const read = ( n ) => {
+		const t = n?.targets.find( ( x ) => '' === x.slot );
+		const s = t ? st.reads.widths?.[ w ]?.[ t.id ] : null;
+		return s && ! s.missing ? s : null;
+	};
+	const self = read( rec );
+	const own = boxOf( self );
+	if ( ! own || own.w <= 0 || false === self.inFlow ) {
+		return null;
+	}
+	const holder = read( st.nodes.find( ( n ) => n.index === rec.parent ) );
+	const s = holder?.styles || {};
+	const stands = FLEX.test( s.display ?? '' ) && ! COLUMN.test( s[ 'flex-direction' ] ?? 'row' ) ? null : standsIn( holder, own );
+	if ( ! stands ) {
+		return false;
+	}
+	return stands.room > TOL ? Math.abs( stands.off ) <= TOL : null;
+}
+
+// Where an element's own width went to a part of its block (an icon's disc), the alignment the draft element gives its content
+// places that PART once it is saved on the block's root. It is taken back where the draft shows the element at the start of its
+// place at every width that can say: the property along the line only (`justify-content`, or `align-items` on a flex column).
+// Returns the nodes changed.
+export function crossCentre( st, readable ) {
+	const done = [];
+	for ( const rec of st.nodes.filter( ( r ) => readable.has( r.index ) && widthCarried( st, r.index ) ) ) {
+		const root = rec.targets.find( ( t ) => '' === t.slot );
+		const s = ( root && WIDTHS.map( ( w ) => st.reads.widths?.[ w ]?.[ root.id ]?.styles ).filter( Boolean ).pop() ) || {};
+		const along = FLEX.test( s.display ?? '' ) && COLUMN.test( s[ 'flex-direction' ] ?? '' ) ? 'align-items' : 'justify-content';
+		const rows = st.out.writes.filter( ( w ) => w.index === rec.index && along === w.prop && '' === ( w.slot ?? '' ) && '' === ( w.readSlot ?? '' ) && ! w.state );
+		const shown = rows.length ? WIDTHS.map( ( w ) => startsItsPlace( st, rec, w ) ).filter( ( v ) => null !== v ) : [];
+		if ( ! shown.length || shown.includes( false ) ) {
+			continue;
+		}
+		const node = st.flat[ rec.index ];
+		const ref = refOf( node );
+		for ( const w of rows ) {
+			if ( null === w.before || undefined === w.before ) {
+				delete node.attributes[ w.attr ];
+			} else {
+				node.attributes[ w.attr ] = structuredClone( w.before );
+			}
+			st.out.writes.splice( st.out.writes.indexOf( w ), 1 );
+			( st.out.settled ??= [] ).push( { node: ref, block: rec.name, slot: '', property: along, value: JSON.stringify( w.after ), widths: w.widths, reason: 'part-holds-box', detail: `the draft element's width is on a part of ${ rec.name } and the draft shows it at the start of its place, so ${ along } places its own content and never the part (lib/fill-cross-start.mjs::crossCentre)` } );
+		}
+		done.push( ref );
+	}
+	return done;
 }
 
 // Whether node `index` had its root's declared height written to another of its block's elements.
