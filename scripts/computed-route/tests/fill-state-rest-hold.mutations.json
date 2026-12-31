@@ -1,5 +1,5 @@
 [
-	{ "file": "lib/fill-state-rest-hold.mjs", "find": "|| ownStateSetting( cal, target.slot, prop, state ) ) {", "replace": ") {", "why": "a part with a state setting of its own is also held through its resting setting" },
+	{ "file": "lib/fill-state-rest-hold.mjs", "find": "|| ownStateSetting( cal, target.slot, prop, state, answers ) ) {", "replace": ") {", "why": "a part with a state setting of its own is also held through its resting setting" },
 	{ "file": "lib/fill-state-rest-hold.mjs", "find": "! r.writes.every( ( w ) => own.includes( w.attr ) )", "replace": "false", "why": "a write to a setting that is not the part's own resting one is accepted" },
 	{ "file": "lib/fill-state-rest-hold.mjs", "find": "unset( w.attr ) || same( set( w.attr ), w.value ) ) ? r.writes.filter( ( w ) => unset( w.attr ) ) : null", "replace": "true ) ? r.writes : null", "why": "a resting setting that holds another colour is overwritten and one that holds the draft's is written again" },
 	{ "file": "lib/fill-state-rest-hold.mjs", "find": "unset( w.attr ) || same( set( w.attr ), w.value ) ) ? r.writes.filter( ( w ) => unset( w.attr ) ) : null", "replace": "unset( w.attr ) ) ? r.writes : null", "why": "a resting setting already carrying the draft's colour is no hold" },
