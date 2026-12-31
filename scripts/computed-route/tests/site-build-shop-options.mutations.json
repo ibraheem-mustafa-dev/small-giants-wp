@@ -274,5 +274,23 @@
 		"find": "\"read\": \"listSize\"",
 		"replace": "\"read\": null",
 		"why": "the option is never read"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "( parseFloat( stated ) + inset + width * ( 1 - Math.SQRT1_2 ) / 2 )",
+		"replace": "( parseFloat( stated ) + width * ( 1 - Math.SQRT1_2 ) / 2 )",
+		"why": "a drawing inset in its box would be measured to the box"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": "( parseFloat( stated ) + inset + width * ( 1 - Math.SQRT1_2 ) / 2 )",
+		"replace": "( parseFloat( stated ) + inset )",
+		"why": "the theme arrow reaching past its box would close the gap"
+	},
+	{
+		"file": "lib/site-build-shop-options.mjs",
+		"find": " - strokeSpan( arrow ) / 2;",
+		"replace": ";",
+		"why": "a stroked drawing would be measured without its stroke"
 	}
 ]

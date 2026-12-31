@@ -390,9 +390,25 @@ const strokeSpan = ( arrow ) => {
 	return box?.w > 0 && view > 0 && stroke > 0 ? stroke * box.w / view * Math.SQRT1_2 : 0;
 };
 // The width the arrow is drawn at, point to point, at the widest width: the boxes of the shapes inside its svg and their stroke ('' when none is measured).
+const shapeBoxes = ( ev, arrow ) => ( arrow ? ev.index.elements.filter( ( e ) => e.parentKey === arrow.key ).map( ( e ) => e.box?.[ WIDE ] ).filter( ( b ) => b?.w > 0 ) : [] );
 const arrowWidth = ( ev, arrow ) => {
-	const boxes = arrow ? ev.index.elements.filter( ( e ) => e.parentKey === arrow.key ).map( ( e ) => e.box?.[ WIDE ] ).filter( ( b ) => b?.w > 0 ) : [];
+	const boxes = shapeBoxes( ev, arrow );
 	return boxes.length ? `${ Math.round( ( Math.max( ...boxes.map( ( b ) => b.x + b.w ) ) - Math.min( ...boxes.map( ( b ) => b.x ) ) + strokeSpan( arrow ) ) * 10 ) / 10 }px` : '';
+};
+
+// The space between a heading's count and its arrow as the eye sees it, on both sides: the draft's drawing can sit inside its
+// svg box, and the theme's arrow is a square of side width/√2 turned 45 degrees (border-box), so it reaches past its own box.
+// The setting is a box gap, so it takes the stated gap plus the drawing's inset plus that reach; where the drawing is not
+// measured it takes the stated gap.
+const drawnGap = ( ev, { wrap, arrow } ) => {
+	const stated = styleOf( wrap, 'gap' );
+	const width = parseFloat( arrowWidth( ev, arrow ) );
+	const box = arrow.box?.[ WIDE ];
+	if ( ! /^[\d.]+px$/.test( stated || '' ) || ! width || ! box ) {
+		return stated;
+	}
+	const inset = Math.min( ...shapeBoxes( ev, arrow ).map( ( b ) => b.x ) ) - box.x - strokeSpan( arrow ) / 2;
+	return `${ Math.round( ( parseFloat( stated ) + inset + width * ( 1 - Math.SQRT1_2 ) / 2 ) * 10 ) / 10 }px`;
 };
 
 // ── The rail's price range and tickable rows ──
@@ -833,7 +849,7 @@ export const READERS = {
 		const kinds = [ ...new Set( chips.map( ( e ) => e.grouped ) ) ];
 		return 1 === kinds.length ? yes( kinds[ 0 ], `a chosen filter reads "${ squash( chips[ 0 ].words ) }"` ) : no( chips.length ? 'the chosen filters are worded two ways' : 'no state the draft\'s own filters open showed a chosen filter' );
 	},
-	groupGap: ( ev ) => oneOfGroupHeads( ev, ( h ) => styleOf( h.wrap, 'gap' ), 'space between a group heading\'s count and arrow' ),
+	groupGap: ( ev ) => oneOfGroupHeads( ev, ( h ) => drawnGap( ev, h ), 'space between a group heading\'s count and arrow' ),
 	groupCountSize: ( ev ) => oneOfGroupHeads( ev, ( h ) => h.count?.resolved?.[ WIDE ]?.[ 'font-size' ], 'group count text size' ),
 	groupCountColour: ( ev ) => oneOfGroupHeads( ev, ( h ) => literalColour( styleOf( h.count, 'color' ) ), 'group count colour' ),
 	priceLabelColour: ( ev ) => {

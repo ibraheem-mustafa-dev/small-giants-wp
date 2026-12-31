@@ -473,3 +473,29 @@ test( 'MUST FAIL: the plan writes the rail\'s own swatch row gap onto the swatch
 	assert.deepEqual( gapOf( { source: SWATCHES } ), { desktop: '12px' } );
 	assert.equal( gapOf( {} ), undefined );
 } );
+
+// A group heading with a count and a drawn arrow: the arrow's box at x 100, its drawing inset in it.
+const HEAD_RAIL = ( { gap = '10px', box = { x: 100, y: 0, w: 12, h: 12 }, path = { x: 102.7, y: 3, w: 6.6, h: 3 }, svg = {} } = {} ) => {
+	const node = ( tpl, parent, tag, words = '', extra = {} ) => ( { key: `Root/${ tpl }#0`, parentKey: null == parent ? null : `Root/${ parent }#0`, tag, template: 'Root', tpl, words, attrs: {}, snippet: `<${ tag }>`, resolved: {}, ...extra } );
+	return [
+		node( 1, null, 'aside' ), node( 3, 1, 'button', '', { snippet: '<button aria-expanded="{{ open }}">' } ),
+		node( 5, 3, 'span', '', { attrs: { style: `display: flex; gap: ${ gap };` } } ), node( 6, 5, 'span', '7' ),
+		node( 7, 5, 'svg', '', { box: box ? { 1440: box } : {}, ...svg } ), node( 8, 7, 'path', '', { box: path ? { 1440: path } : {} } ),
+	];
+};
+const headGap = ( elements ) => decideShopOptions( { inventory: { elements }, proposal: { filterRail: { key: 'Root/1#0' } } }, SHOP_OPTIONS.filter( ( o ) => 'sgs_shop_filter_group_gap' === o.option ) ).set.sgs_shop_filter_group_gap?.value;
+
+test( 'MUST FAIL: the gap beside a drawn arrow is measured to the drawing on both sides', () => {
+	// 10 stated + 2.7 inset + 6.6 x (1 - 0.7071) / 2 = 13.67.
+	assert.equal( headGap( HEAD_RAIL() ), '13.7px' );
+	// A drawing that fills its box adds only the theme arrow's own reach: 10 + 0 + 12 x 0.1464.
+	assert.equal( headGap( HEAD_RAIL( { path: { x: 100, y: 3, w: 12, h: 6 } } ) ), '11.8px' );
+	// A stroke widens the drawing: its half comes off the inset (stroke 2 in a 24 view box of 12px is 0.707 across).
+	assert.equal( headGap( HEAD_RAIL( { svg: { attrs: { viewBox: '0 0 24 24' }, svg: '<svg stroke-width="2">' } } ) ), '13.4px' );
+} );
+
+test( 'negative control: an arrow whose drawing is not measured leaves the stated gap', () => {
+	assert.equal( headGap( HEAD_RAIL( { path: null } ) ), '10px' );
+	assert.equal( headGap( HEAD_RAIL( { box: null } ) ), '10px' );
+	assert.equal( headGap( HEAD_RAIL( { gap: '0.5em' } ) ), '0.5em' );
+} );

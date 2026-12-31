@@ -43,7 +43,7 @@
 		{ "option": "sgs_shop_active_prefix", "read": "activePrefix", "evidence": "whether a chosen filter's words carry its group's name" },
 		{ "option": "sgs_shop_price_look", "read": "priceLook", "evidence": "the rail's price range is the browser's own control (no thumb rules of the draft's): the thin slider, whose handles are solid, with one handle where the draft draws one range input" },
 		{ "option": "sgs_shop_price_label_colour", "read": "priceLabelColour", "evidence": "the colour stated on or around the prices beside the range input" },
-		{ "option": "sgs_shop_filter_group_gap", "read": "groupGap", "evidence": "the gap stated between a group heading's count and arrow" },
+		{ "option": "sgs_shop_filter_group_gap", "read": "groupGap", "evidence": "the space between a group heading's count and its drawn arrow, as the gap that shows the same space beside the theme's arrow" },
 		{ "option": "sgs_shop_filter_group_count_size", "read": "groupCountSize", "evidence": "the group count's font size, in px" },
 		{ "option": "sgs_shop_filter_group_count_colour", "read": "groupCountColour", "evidence": "the group count's stated colour" },
 		{ "option": "sgs_shop_price_track", "read": "priceTrack", "evidence": "the bar a browser draws for a range input the draft leaves to it: 8px" },
