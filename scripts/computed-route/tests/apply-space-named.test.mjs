@@ -3,7 +3,8 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { closeSpaces } from '../lib/apply-space.mjs';
+import { resolveFinder } from '../../parity/lib/collect.mjs';
+import { candidatesInPage, closeSpaces, selectorKit, spaceRead } from '../lib/apply-space.mjs';
 import { rulesNamed, worseThan } from '../lib/apply-space-close.mjs';
 
 let browser;
@@ -52,4 +53,19 @@ test( 'a style element written into the block between two readings, as a saved C
 	assert.deepEqual( Object.keys( ( await read( draft, live ) ).off.r ).sort(), was );
 	await draft.close();
 	await live.close();
+} );
+
+test( 'a correction a card already holds under one selector is offered under that selector alone, not under a second spelling', async () => {
+	const p = await browser.newPage();
+	await p.setContent( '<style>p{margin:0}.sgs-box__card{display:flex;flex-direction:column;row-gap:14px}</style><div class="root"><div class="sgs-box sgs-box--below-end"><div class="sgs-box__card"><p class="sgs-box__date">Date</p><p class="sgs-box__text">Words</p></div></div></div>' );
+	const kitSrc = selectorKit.toString();
+	const { items } = ( await p.evaluate( spaceRead, { roots: [ { key: 'r', finder: '.root' } ], resolveSrc: resolveFinder.toString(), kitSrc } ) ).r;
+	const [ a, b ] = [ 'Date', 'Words' ].map( ( said ) => items.map( ( it, i ) => ( { it, i: it.at ?? i } ) ).find( ( { it } ) => 'words' === it.kind && it.name === said ).i );
+	const gaps = async ( held ) => [ ...new Set( ( await p.evaluate( candidatesInPage, { key: 'r', a, b, axis: 'y', mode: 'gap', delta: -10, kitSrc, held } ) ).filter( ( c ) => 'row-gap' === c.prop ).map( ( c ) => c.selector ) ) ];
+	const [ first, second ] = await gaps( [] );
+	assert.ok( second, 'the card is offered under two spellings while none is held' );
+	assert.deepEqual( await gaps( [ { selector: first, prop: 'row-gap' } ] ), [ first ] );
+	assert.deepEqual( await gaps( [ { selector: second, prop: 'row-gap' } ] ), [ second ] );
+	assert.deepEqual( await gaps( [ { selector: first, prop: 'column-gap' } ] ), [ first, second ] );
+	await p.close();
 } );

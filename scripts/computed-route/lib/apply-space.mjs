@@ -431,7 +431,7 @@ const together = ( was, now ) => Object.keys( was.off ).reduce( ( sum, k ) => su
 // In the page. The declarations that could hold the space between two parts, the likeliest first: what already sets space on the
 // facing sides, a doubled line, the parent's gap, then a margin on either neighbour, and where another sheet forces the space over a part,
 // a margin from zero on the first part inside it: two margins that touch add up. `forced` is the forcing rule a declaration stands against.
-export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => {
+export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc, held = [] } ) => {
 	const store = window.__space[ key ];
 	const { root } = store;
 	const px = ( v ) => parseFloat( v ) || 0;
@@ -475,6 +475,29 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 		}
 		return found;
 	};
+	// The elements (and drawn pseudo element) a selector of this block's Custom CSS reaches, as one string; '' where it reaches none.
+	const at = new Map( [ root, ...root.querySelectorAll( '*' ) ].map( ( x, i ) => [ x, i ] ) );
+	const reached = new Map();
+	const reach = ( selector ) => {
+		if ( ! reached.has( selector ) ) {
+			const [ pseudo = '' ] = /::[a-z-]+$/.exec( selector ) ?? [];
+			const base = selector.slice( 0, selector.length - pseudo.length );
+			let found = [];
+			try {
+				found = '&' === base ? [ root ] : [ ...root.querySelectorAll( `:scope ${ base }` ) ];
+			} catch {
+				// A selector this cannot ask for is only ever its own spelling.
+			}
+			reached.set( selector, found.length ? `${ pseudo }|${ found.map( ( x ) => at.get( x ) ) }` : '' );
+		}
+		return reached.get( selector );
+	};
+	// A declaration that reaches exactly what a rule already on the page reaches, for the same property, is that rule: it takes its
+	// selector, so one correction is never held, judged or written under two.
+	const named = ( sel, prop ) => {
+		const same = held.filter( ( r ) => r.prop === prop );
+		return ( same.length && reach( sel ) && same.find( ( r ) => reach( r.selector ) === reach( sel ) )?.selector ) || sel;
+	};
 	const push = ( e, prop, value, pseudo = '' ) => {
 		if ( ! Number.isFinite( value ) || ( /padding|gap|border/.test( prop ) && value < 0 ) ) {
 			return;
@@ -484,8 +507,8 @@ export const candidatesInPage = ( { key, a, b, axis, mode, delta, kitSrc } ) => 
 		const part = e === root ? 'root' : pick( e ) ?? '';
 		const forced = pseudo ? '' : forcedBy( e, prop );
 		const rule = { prop, value: v, part, chain: chain( e ), ...( forced ? { forced } : {} ) };
-		out.push( { selector: sel, ...rule } );
-		variant( e ) && out.push( { selector: variant( e ) + sel, ...rule } );
+		out.push( { selector: named( sel, prop ), ...rule } );
+		variant( e ) && out.push( { selector: named( variant( e ) + sel, prop ), ...rule } );
 	};
 	const margin = ( e, side, pseudo = '' ) => px( getComputedStyle( e, pseudo || null ).getPropertyValue( `margin-${ side }` ) );
 	const pad = ( e, side ) => px( getComputedStyle( e ).getPropertyValue( `padding-${ side }` ) );
@@ -603,7 +626,7 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 			if ( ! space ) {
 				break;
 			}
-			const candidates = await live.evaluate( candidatesInPage, { key: root.key, a: space.a, b: space.b, axis: space.axis, mode: space.mode, delta: space.delta, kitSrc } );
+			const candidates = await live.evaluate( candidatesInPage, { key: root.key, a: space.a, b: space.b, axis: space.axis, mode: space.mode, delta: space.delta, kitSrc, held: rules.filter( ( r ) => r.key === root.key ).map( ( { selector, prop } ) => ( { selector, prop } ) ) } );
 			// The first try that closes the space is taken; with none, the one that brings it nearest.
 			let best = null;
 			for ( const c of candidates ) {
