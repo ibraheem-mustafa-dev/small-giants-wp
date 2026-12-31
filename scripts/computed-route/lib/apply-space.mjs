@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { asDrawn, withDrawings } from './apply-ink.mjs';
 import { closeLooks, emptyView, keptStill, lookDiffs, stillOf } from './apply-looks.mjs';
-import { openedViews, writeWords } from './apply-space-states.mjs';
+import { absentReveals, openedViews, writeWords } from './apply-space-states.mjs';
 import { DRAWN_PX, pairWords } from '../../parity/lib/visitor-diff.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -622,6 +622,8 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 	const readLive = ( list ) => read( live, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part, parts: r.parts } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc, sideSrc } );
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
+	const absent = await absentReveals( draft, measured );
+	[ roots, measured ] = [ roots, measured ].map( ( list ) => list.filter( ( r ) => ! absent.has( r.key ) ) );
 	// A page's blocks are marked by its first reading, and a rule acts on a marked block alone: a new page is read once before it counts.
 	rules.length && ! await live.evaluate( () => !! window.__space ) && await live.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
 	const lives = await readLive( roots );
@@ -800,7 +802,7 @@ export async function eachView( { browser, surface, width, forms, searched, open
 
 // The paired blocks of a surface: block roots only, never a part found inside one.
 export const rootsOf = ( surface, saved ) => surface.pairs.filter( ( t ) => t.ref && ( t.key ?? t.ref ) === t.ref && ! t.slot && ! t.part && t.tpl && saved[ t.ref ] )
-	.map( ( t ) => ( { key: t.ref, block: saved[ t.ref ].block, draft: { tpl: t.tpl }, live: t.live ?? `.${ t.ref }`, empty: EMPTY_VIEWS[ saved[ t.ref ].block ] } ) );
+	.map( ( t ) => ( { key: t.ref, block: saved[ t.ref ].block, draft: { tpl: t.tpl }, live: t.live ?? `.${ t.ref }`, empty: EMPTY_VIEWS[ saved[ t.ref ].block ], ...( t.reveal ? { reveal: true } : {} ) } ) );
 
 // Whether an agreed difference covers a rule: asked for the block and for every block the part stands in, the innermost first.
 const ruledBy = ( ledger, surface, root, rule ) => !! ledgerMatch( ledger, { ref: root.key, surface: surface.name, block: root.block, prop: rule.prop, part: `${ rule.part } ${ rule.part.split( '__' )[ 1 ] ?? '' }`, chain: rule.chain } );

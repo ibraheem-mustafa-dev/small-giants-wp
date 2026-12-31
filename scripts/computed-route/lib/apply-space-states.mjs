@@ -59,7 +59,22 @@ function drawnParts( { roots, src } ) {
 	roots.map( ( r ) => ( { key: r.key, e: resolve( r.finder ) } ) ).filter( ( r ) => r.e ).sort( ( a, b ) => depth( a.e ) - depth( b.e ) )
 		.forEach( ( r ) => [ r.e, ...r.e.querySelectorAll( '*' ) ].forEach( ( x ) => owner.set( x, r.key ) ) );
 	const parts = [ ...owner ].filter( ( [ e ] ) => drawn( e ) ).map( ( [ e, key ] ) => `${ key } ${ e.dataset.dcTpl ?? e.tagName }` );
-	return { parts: [ ...new Set( parts ) ], all: [ ...document.body.querySelectorAll( '*' ) ].filter( drawn ).length };
+	const keys = roots.filter( ( r ) => {
+		const e = resolve( r.finder );
+		return e && [ e, ...e.querySelectorAll( '*' ) ].some( drawn );
+	} ).map( ( r ) => r.key );
+	return { keys, parts: [ ...new Set( parts ) ], all: [ ...document.body.querySelectorAll( '*' ) ].filter( drawn ).length };
+}
+
+// The reveal pairs' blocks the draft does not draw in the view it stands in. Such a block is left out of the view's reading: it
+// would take its live parts from the block round it, which would lose them, with nothing of the draft to compare them with.
+export async function absentReveals( draft, roots ) {
+	const reveals = roots.filter( ( r ) => r.reveal );
+	if ( ! reveals.length ) {
+		return new Set();
+	}
+	const { keys } = await draft.evaluate( drawnParts, { roots: reveals.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), src: resolveFinder.toString() } );
+	return new Set( reveals.map( ( r ) => r.key ).filter( ( k ) => ! keys.includes( k ) ) );
 }
 
 // Which recorded states to open: each is tried on the one draft tab and put back, and those that draw something of a paired block that

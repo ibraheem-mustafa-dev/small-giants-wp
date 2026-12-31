@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chooseStates, openedViews, pressOpen, signBothIn, signInOf, writeWords } from '../lib/apply-space-states.mjs';
-import { rootsOf } from '../lib/apply-space.mjs';
+import { closeSpaces, ruleText, rootsOf } from '../lib/apply-space.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 
 let browser;
@@ -102,7 +102,20 @@ test( 'two states whose names are cut to the same text keep their views apart', 
 
 test( 'a pair shown only after a press is a block of the pass', () => {
 	const surface = { pairs: [ { ref: 'cr-ref-a', tpl: 'Root/9#0', reveal: reveal( { open: true } ) } ] };
-	assert.deepEqual( rootsOf( surface, { 'cr-ref-a': { block: 'sgs/text' } } ).map( ( r ) => r.key ), [ 'cr-ref-a' ] );
+	assert.deepEqual( rootsOf( surface, { 'cr-ref-a': { block: 'sgs/text' } } ).map( ( r ) => [ r.key, r.reveal ] ), [ [ 'cr-ref-a', true ] ] );
+} );
+
+test( 'a pair shown only after a press takes nothing from the block round it while the draft does not draw it', async () => {
+	const run = async ( finder ) => {
+		const draft = await tab( '<body style="margin:0"><style>p{margin:0}.tip{letter-spacing:2px}</style><div class="box"><p class="tip">Nothing here yet</p></div></body>' );
+		const live = await tab( '<body style="margin:0"><style>p{margin:0}</style><div class="box"><div class="cr-ref-note"><p class="tip">Nothing here yet</p></div></div></body>' );
+		const rules = [];
+		await closeSpaces( { draft, live, roots: [ { key: 'box', draft: '.box', live: '.box' }, { key: 'note', reveal: true, draft: finder, live: '.cr-ref-note' } ], rules } );
+		await Promise.all( [ draft.close(), live.close() ] );
+		return rules.map( ( r ) => `${ r.key } ${ ruleText( r ) }` );
+	};
+	assert.deepEqual( await run( { tpl: 'Root/7#0' } ), [ 'box > div .tip{letter-spacing:2px}' ] );
+	assert.deepEqual( await run( '.box' ).then( ( all ) => all.filter( ( r ) => r.startsWith( 'box ' ) ) ), [] );
 } );
 
 test( 'the words an empty view takes are drawn in it, the link as the block prints it', async () => {
