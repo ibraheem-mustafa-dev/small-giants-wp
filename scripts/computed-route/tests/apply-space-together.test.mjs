@@ -63,6 +63,14 @@ test( 'MUST FAIL: a rule dropped in the third round leaves no view measured with
 	assert.deepEqual( off, { rest: { r: { 'gapy1>2': 3 } }, step: { r: { 'gapy1>2': 3 } } } );
 } );
 
+test( 'where no single rule explains it, the rules the pressed states added are all left out', async () => {
+	// Either pressed rule alone stands the space out, so the check cannot name one; the resting rule stays.
+	const rules = [ [ '.a', 'rest' ], [ '.b', 'opened {"step":3}' ], [ '.c', 'signed in' ] ].map( ( [ selector, view ] ) => ( { key: 'r', selector, view } ) );
+	const read = async ( p, list ) => ( { r: { w1: list.some( ( r ) => r.view !== 'rest' ) ? 16 : 0 } } );
+	const { rules: kept, off } = await keepTogether( { views: ( visit ) => visit( { view: 'rest' } ), rules, most: 48, read } );
+	assert.deepEqual( [ kept.map( ( r ) => r.selector ), off.rest.r.w1 ], [ [ '.a' ], 0 ] );
+} );
+
 test( 'negative control: rules that harm no view all stay, and a space too large to be one says nothing', async () => {
 	const rules = [ { key: 'r', selector: '.a' }, { key: 'r', selector: '.b' } ];
 	const { rules: kept } = await keepTogether( { views: ( visit ) => visit( { view: 'rest' } ), rules, most: 48, read: async ( p, list ) => ( { r: { 'gapy1>2': 5 - list.length, 'gapy2>3': list.length ? 300 : 200 } } ) } );

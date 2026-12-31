@@ -17,7 +17,10 @@ export const worseThan = ( none, now, most ) => Object.entries( none ).flatMap( 
 // read again until a round drops nothing, so `off` always holds the rules that stay; a round only takes rules away, so it ends.
 // `views( visit )` opens the views; `read( pages, rules )` resolves { key: { id: distance } }. Resolves the rules that stay and, for the
 // check after the write, what every view reads with exactly those: { rules, off: { view: distances } }.
+// Where no single rule explains what stands worse, the rules the pressed states added are all left out and the others are judged
+// again without them, so a pressed state never leaves a page further out than the pass without it.
 export async function keepTogether( { views, rules, read, most, log = () => {} } ) {
+	let stuck = false;
 	let kept = rules;
 	let off;
 	let before;
@@ -45,6 +48,7 @@ export async function keepTogether( { views, rules, read, most, log = () => {} }
 				}
 				if ( ! best ) {
 					log( view, `${ worse.length } measures stand worse than without the pass and no single rule explains it: ${ worse.slice( 0, 3 ).map( ( w ) => `${ w.key } ${ w.id }` ).join( ', ' ) }` );
+					stuck = true;
 					break;
 				}
 				const { rule } = best;
@@ -55,6 +59,11 @@ export async function keepTogether( { views, rules, read, most, log = () => {} }
 			off[ view ] = now;
 		} );
 	} while ( kept.length < before );
+	const unpressed = rules.filter( ( r ) => ! /^(opened |signed in$)/.test( r.view ?? '' ) );
+	if ( stuck && unpressed.length < rules.length ) {
+		log( 'every view', `the ${ rules.length - unpressed.length } rules the pressed states added are left out: the check gave up with them in place` );
+		return keepTogether( { views, rules: unpressed, read, most, log } );
+	}
 	return { rules: kept, off };
 }
 
