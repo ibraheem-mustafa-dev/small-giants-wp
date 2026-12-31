@@ -8,9 +8,9 @@ import { discoverReveals, probeToggles } from '../lib/skeleton-reveal.mjs';
 import { holdNavigation, readInventory } from '../lib/skeleton-inventory.mjs';
 
 // Three steps: a pick moves on at once; Continue shows on an earlier step that already holds a pick; Add shows on the last.
-const PAGE = `<!doctype html><html><body><div class="sc-host" data-sc-name="Root"><main data-dc-tpl="1"></main></div><script>
+const PAGE = `<!doctype html><html><body><div class="sc-host" data-sc-name="Root"><div role="dialog" data-dc-tpl="1"></div></div><script>
 const host = document.querySelector('.sc-host');
-const main = document.querySelector('main');
+const main = host.querySelector('[role=dialog]');
 const logic = { state: { step: 0, a: null, b: null }, setState(p) { Object.assign(this.state, p); draw(); } };
 host['__reactFiber$t'] = { stateNode: { logic, __name: 'Root' }, return: null };
 const el = (tag, tpl, text, onClick) => { const e = document.createElement(tag); e.setAttribute('data-dc-tpl', tpl); e.textContent = text; if (onClick) { e['__reactProps$t'] = { onClick }; e.addEventListener('click', onClick); } return e; };
@@ -37,11 +37,11 @@ const el = (tag, tpl, text, onClick) => { const e = document.createElement(tag);
 document.addEventListener('click', (e) => e.target.__reactProps$t?.onClick());
 function draw() {
   if (!logic.state.open) return host.replaceChildren();
-  let main = host.querySelector('main') || host.appendChild(el('main', '1', ''));
+  let main = host.querySelector('[data-dc-tpl="1"]') || host.appendChild(el('div', '1', ''));
   main.replaceChildren(el('button', '10', 'Close', () => logic.setState({ open: false })), el('button', '20', 'Pick', () => logic.setState({ pick: 'one' })));
 }
 draw();
-document.querySelector('main').setAttribute('data-mark', '');
+host.querySelector('[data-dc-tpl="1"]').setAttribute('data-mark', '');
 </script></body></html>`;
 
 // A two-step dialog that forgets its step when closed: opened again it starts at step one, as a dialog drawn afresh does.
@@ -61,13 +61,13 @@ function draw() {
   if (closed && gone) return;
   // Opened again, it starts at step one.
   if (closed) { closed = false; logic.state.step = 1; }
-  let main = host.querySelector('main') || host.appendChild(el('main', '1', ''));
+  let main = host.querySelector('[data-dc-tpl="1"]') || host.appendChild(el('div', '1', ''));
   const inner = logic.state.step === 1 ? [el('button', '20', 'Next', () => logic.setState({ step: 2 })), el('button', '30', 'Help', () => logic.setState({ pick: 'help' }))]
     : [el('button', '40', 'Pay', () => logic.setState({ pick: 'pay' })), el('button', '50', 'Back', () => logic.setState({ step: 1 }))];
   main.replaceChildren(el('button', '10', 'Close', () => logic.setState({ open: false })), ...inner);
 }
 draw();
-const start = (at, lose) => { logic.state.open = true; logic.state.step = at; closed = false; gone = lose; draw(); document.querySelector('main').setAttribute('data-mark', ''); };
+const start = (at, lose) => { logic.state.open = true; logic.state.step = at; closed = false; gone = lose; draw(); host.querySelector('[data-dc-tpl="1"]').setAttribute('data-mark', ''); };
 </script></body></html>`;
 
 const walk = async ( at, lose ) => {
@@ -87,7 +87,7 @@ test( 'MUST FAIL: a button shown only on a step stepped back to is read in a sta
 	const page = await browser.newPage();
 	await page.setContent( PAGE );
 	const records = [ { dc: 'Root', states: [ { name: 'Step two', state_keys: { step: 1, a: 'one' } }, { name: 'Result', state_keys: { step: 2, a: 'one', b: 'two' } } ] } ];
-	const states = await discoverReveals( page, { root: 'main', records } );
+	const states = await discoverReveals( page, { root: '[role=dialog]', records } );
 	const shows = states.filter( ( s ) => 'control' === s.source );
 	assert.equal( shows.length, 1, 'one state for the one unread button' );
 	assert.deepEqual( shows[ 0 ].keys, { step: 0, a: 'one' }, 'Back from step two, its pick kept' );
@@ -154,4 +154,23 @@ document.querySelector('button').onclick = () => Promise.allSettled([ fetch('${ 
 	}, held );
 	assert.deepEqual( got, [] );
 	assert.ok( held.count >= 3, String( held.count ) );
+} );
+
+// The same draft as the page's own content: the button, the step and the close are inside <main>.
+test( 'a page\'s own content keeps no state for a button met by stepping back', async () => {
+	const page = await browser.newPage();
+	await page.setContent( PAGE.replace( '<div role="dialog" data-dc-tpl="1"></div>', '<main role="dialog" data-dc-tpl="1"></main>' ) );
+	const records = [ { dc: 'Root', states: [ { name: 'Step two', state_keys: { step: 1, a: 'one' } } ] } ];
+	const states = await discoverReveals( page, { root: 'main', records } );
+	assert.equal( states.filter( ( s ) => 'control' === s.source ).length, 0 );
+	await page.close();
+} );
+
+test( 'MUST FAIL: a page a click redraws is walked no further, and its other controls are named together', async () => {
+	const page = await browser.newPage();
+	await page.setContent( DIALOG.replace( "el('div', '1', '')", "el('main', '1', '')" ) );
+	const { toggles, unreached } = await page.evaluate( probeToggles, { rootSelector: '[data-mark]', max: 10 } );
+	assert.deepEqual( toggles.map( ( t ) => t.label ), [ 'Close' ] );
+	assert.deepEqual( unreached, [ '"Pick" (after "Close" redrew the page)' ] );
+	await page.close();
 } );

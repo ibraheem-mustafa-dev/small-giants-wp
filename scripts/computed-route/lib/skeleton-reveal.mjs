@@ -11,7 +11,7 @@
 //     block, a business type that shows more fields); a change that shows new elements and hides none is kept as the state's
 //     keys plus the change's. One level only: a nested state is never probed again, and at most MAX_NESTED are kept. A click
 //     that changes what the state set, hides content and shows a button no state has read (a button shown only once a choice
-//     is made, met again by stepping back) is kept too, so that button is read.
+//     is made, met again by stepping back) is kept too, so that button is read. On a surface over the page only (overPage).
 // A state counts only when the root then holds an element (key, tag and text) the opening state does not. Every state is put
 // on with lib/intake-state.mjs::setDraftState, the same path the pairing and the applier use.
 import { settleWork, watchWork } from './pending-work.mjs';
@@ -96,10 +96,18 @@ export function controlsOf( rootSelector ) {
 	} ).map( ( e ) => `${ e.dataset.dcTpl }|${ e.tagName.toLowerCase() }|${ ws( e.textContent ) }` ).sort() : [];
 }
 
+// In-page (self-contained). Whether the root is a surface opened over the page (a modal, a drawer): neither the page's <main> nor
+// a holder of it.
+export function overPage( rootSelector ) {
+	const root = document.querySelector( rootSelector );
+	return !! root && ! root.matches( 'main' ) && ! root.querySelector( 'main' );
+}
+
 // In-page (self-contained). Clicks, one at a time, each control under the root through the draft's own handler (the click's
 // default action prevented, so a link never navigates), and records what it did: [ { label, deltas: [ { component, key, before,
 // after } ], added: [ signature ], removed } ]. The logic state and the address are put back after every click. `unreached`: the
-// controls of the walk a click that closed the root left out, each with that click's words.
+// controls of the walk a click that closed the root left out, each with that click's words. A page's own content that a click
+// redraws (a navigation) is not walked further: its remaining controls are named there together.
 export async function probeToggles( { rootSelector, max, choices = false } ) {
 	let root = document.querySelector( rootSelector );
 	if ( ! root ) {
@@ -166,7 +174,8 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 	const listed = list().map( sigOf );
 	const n = Math.min( listed.length, max );
 	const wordsOf = ( sig ) => sig.split( '|' ).slice( 2 ).join( '|' ).slice( 0, 60 ) || `<${ sig.split( '|' )[ 1 ] }>`;
-	// A click that takes the root out of the page (a modal's close button) leaves a redrawn root once the state is put back, without
+	const isPage = root.matches( 'main' ) || !! root.querySelector( 'main' );
+	// A click that takes a surface over the page out of the document (a modal's close button) leaves a redrawn root once the state is put back, without
 	// the mark the selector names: it is found again by its template and component, so the controls after it are still clicked. From
 	// then on a listed control the root no longer shows at its place (a dialog drawn again from its first step, or not drawn again)
 	// is named in `unreached`.
@@ -180,6 +189,10 @@ export async function probeToggles( { rootSelector, max, choices = false } ) {
 	for ( let i = 0; i < n; i++ ) {
 		if ( ! root.isConnected ) {
 			closedBy = label;
+			if ( isPage ) {
+				unreached.push( `"${ wordsOf( listed[ i ] ) }"${ n - i > 1 ? ` and ${ n - i - 1 } more` : '' } (after "${ closedBy }" redrew the page)` );
+				break;
+			}
 			root = again() || root;
 		}
 		const el = root.isConnected ? list()[ i ] : null;
@@ -387,6 +400,7 @@ export async function discoverNested( page, { root, parents, seen, settle, log =
 	}
 	// The controls read so far, by shape: a control is the same one whatever its words say in another state.
 	const controls = new Set( Object.keys( known ).filter( ( sig ) => CONTROL.test( sig ) ).map( shapeOf ) );
+	const stepsBack = await page.evaluate( overPage, root );
 	for ( const parent of parents ) {
 		if ( found.length >= MAX_NESTED ) {
 			log( `reveal: nested states stop at ${ MAX_NESTED }` );
@@ -430,7 +444,7 @@ export async function discoverNested( page, { root, parents, seen, settle, log =
 		// not read so far (a button the draft shows only once a choice is made, met again by stepping back to that choice) is a
 		// state too, so the control is read. It replaces what the parent shows, so it is read as a state of its own and not as
 		// one that adds to the parent (`of`).
-		for ( const t of toggles ) {
+		for ( const t of stepsBack ? toggles : [] ) {
 			const unread = ( t.added || [] ).filter( ( sig ) => CONTROL.test( sig ) && ! controls.has( shapeOf( sig ) ) );
 			const goesBack = t.deltas.some( ( d ) => d.key in parent.keys ) && t.deltas.every( ( d ) => d.component === parent.component );
 			if ( ! t.removed || t.swap || ! unread.length || ! goesBack || found.length >= MAX_NESTED ) {
