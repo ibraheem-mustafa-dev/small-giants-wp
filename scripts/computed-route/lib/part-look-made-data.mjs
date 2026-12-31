@@ -6,6 +6,7 @@
 //     draft is opened with the same lines, each under another id, so the condition is true and the lines are unchanged.
 import { findPartsInPage } from './fill-part-look.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 // The tab whose view lists another component's cards and shows its empty state (lib/part-look-signed-in.mjs::tabRecord), or -1.
 export const emptyListAt = ( tabs ) => ( tabs || [] ).findIndex( ( t ) => t.list && t.empty );
@@ -62,7 +63,7 @@ export async function makeAndRead( { page, made, run, tabs, open, click, read, a
 			pressed && await settle();
 			return pressed;
 		},
-		keys: async () => ( ( await page.evaluate( findPartsInPage, { ...args, spec: made.spec, names: [ made.press ] } ) )[ made.press ] || [] ).map( ( i ) => i.key ),
+		keys: async () => ( ( await page.evaluate( findPartsInPage, { ...args, spec: made.spec, names: [ made.press ], pxTol: PX_TOL } ) )[ made.press ] || [] ).map( ( i ) => i.key ),
 		press: click,
 		back: async () => {
 			const from = await page.evaluate( () => window.__madeFrom ?? null );
