@@ -36,6 +36,7 @@ test( 'a shorthand is asked side by side, and a border states all four sides', (
 	assert.equal( longhands( 'border', '0' ).length, 4 );
 	assert.equal( longhands( 'border', '2px solid rgb(1, 2, 3)' ).length, 12 );
 	assert.equal( longhands( 'background', 'url(a.png) center' ), null );
+	assert.deepEqual( longhands( 'align-items', 'flex-start' ), [ [ 'align-items', 'start' ] ] );
 } );
 
 test( 'MUST FAIL: a hover move in pixels is the motion panel\'s, not Custom CSS', () => {
@@ -55,4 +56,14 @@ test( 'MUST FAIL: a button the draft states no hover look for holds still', () =
 	assert.equal( a.builtInHoverLift, false );
 	assert.equal( a.colourBackgroundHover, a.colourBackground );
 	assert.equal( put( ctx ).builtInHoverLift, undefined );
+} );
+
+test( 'MUST FAIL: a hover the style sheets state is the block\'s hover look, and what they do not state holds still', () => {
+	const blue = { color: { 375: 'rgb(0, 0, 170)', 768: 'rgb(0, 0, 170)', 1440: 'rgb(0, 0, 170)' } };
+	const button = ( attrs, hover ) => putLook( { name: 'sgs/button', attributes: {} }, writtenLook( { attrs }, undefined, {}, hover ), { ctx, label: 'x', why: 'x' } ).attributes;
+	const a = button( { style: 'background:#141414;color:#fff' }, blue );
+	assert.equal( a.colourTextHover, '#0000AA' );
+	assert.equal( a.colourBackgroundHover, a.colourBackground );
+	assert.equal( a.builtInHoverLift, false );
+	assert.equal( button( { style: 'height:44px', 'style-hover': 'color:#990099' }, blue ).colourTextHover, '#990099', 'the element\'s own hover stands over the sheet\'s' );
 } );

@@ -1,6 +1,6 @@
 // The look an element states, for a block composed from the draft's markup. A view the draft shows only in a state of its own
 // (a list that comes up empty, a saved password) is read by no browser pass, so the element's literal `style` and `style-hover`
-// declarations are the block's reading: a hover move goes to the motion panel, each other declaration to the block's own setting through Fill's resolver
+// declarations, with what the opened view shows beyond them (lib/composed-read.mjs), are the block's reading: a hover move goes to the motion panel, each other declaration to the block's own setting through Fill's resolver
 // (lib/resolve.mjs::resolve), a value the block already paints by default is left to it, and only what no setting holds is the
 // block's Custom CSS. A view states one value for every width. What cannot be written as it stands (a value the draft's logic
 // fills, one of the draft's own variables, movement, another state) is returned by name, for the run's notes.
@@ -42,8 +42,14 @@ function whyNot( property, value ) {
 	return /[{}<]/.test( value ) ? 'not plain CSS' : null;
 }
 
+// One value where every width agrees, else one for each width.
+const oneOr = ( per ) => ( 1 === new Set( Object.values( per ) ).size ? per[ 1440 ] : per );
+// A computed movement that only shifts the element, as the draft would state it.
+const asMove = ( value ) => value.replace( /^matrix\(1, 0, 0, 1, (-?[\d.]+), (-?[\d.]+)\)$/, 'translate($1px,$2px)' );
+
 // { css, left, rules } for one element, `rules` the same declarations by state ({ '&': [ [ property, value ] ] }). `taken( property )`: a setting of the composed block already holds that resting declaration.
-export function writtenLook( element, taken = () => false, read = {} ) {
+// `read`, `hover`: what the opened view showed at rest and what a style sheet's hover changes (lib/composed-read.mjs), { property: { width: value } }.
+export function writtenLook( element, taken = () => false, read = {}, hover = {} ) {
 	const rules = [];
 	const byState = {};
 	const left = [];
@@ -80,13 +86,19 @@ export function writtenLook( element, taken = () => false, read = {} ) {
 		}
 	}
 	// What was read off the opened view (lib/composed-read.mjs): one value where every width agrees, else one for each width.
-	const own = Object.entries( read ).filter( ( [ p ] ) => ! taken( p ) ).map( ( [ p, per ] ) => [ p, 1 === new Set( Object.values( per ) ).size ? per[ 1440 ] : per ] );
-	if ( own.length ) {
-		byState[ '&' ] = [ ...( byState[ '&' ] || [] ), ...own ];
-		const same = own.filter( ( [ , v ] ) => 'string' === typeof v ).map( ( [ p, v ] ) => `${ p }:${ v }` ).join( ';' );
-		same && rules.push( `&{${ same }}` );
-	}
-	return { css: rules.join( ' ' ), left, rules: byState };
+	const add = ( selector, own ) => {
+		if ( own.length ) {
+			byState[ selector ] = [ ...( byState[ selector ] || [] ), ...own ];
+			const same = own.filter( ( [ , v ] ) => 'string' === typeof v ).map( ( [ p, v ] ) => `${ p }:${ v }` ).join( ';' );
+			same && rules.push( `${ selector }{${ same }}` );
+		}
+	};
+	add( '&', Object.entries( read ).filter( ( [ p ] ) => ! taken( p ) ).map( ( [ p, per ] ) => [ p, oneOr( per ) ] ) );
+	// The element's own `style-hover` stands over a style sheet's hover rule.
+	const said = ( byState[ '&:hover' ] || [] ).map( ( [ p ] ) => p );
+	add( '&:hover', Object.entries( hover ).filter( ( [ p ] ) => ! said.some( ( s ) => p === s || p.startsWith( `${ s }-` ) ) )
+		.map( ( [ p, per ] ) => [ p, oneOr( 'transform' === p ? Object.fromEntries( Object.entries( per ).map( ( [ w, v ] ) => [ w, asMove( v ) ] ) ) : per ) ] ) );
+	return { css: rules.join( ' ' ), left, rules: byState, ownHover: Boolean( element?.attrs?.[ 'style-hover' ] ) };
 }
 
 // What the resolver needs to answer for one client: the framework database, the client's snapshot and each block's record
@@ -170,6 +182,10 @@ export function longhands( property, value ) {
 		const sides = side[ 1 ] ? [ side[ 1 ] ] : SIDES;
 		return none || 1 === colour.length ? sides.flatMap( ( s ) => stated.map( ( [ what, v ] ) => [ `border-${ s }-${ what }`, v ] ) ) : null;
 	}
+	// The container's alignment settings spell the ends of the axis `start` and `end`.
+	if ( /^align-(items|content)$/.test( property ) ) {
+		return [ [ property, value.replace( /^flex-(start|end)$/, '$1' ) ] ];
+	}
 	if ( 'background' === property ) {
 		return 1 === parts.length && /^(#|rgb|hsl|none$|transparent$)/.test( value ) ? [ [ 'background-color', 'none' === value ? 'transparent' : value ] ] : null;
 	}
@@ -248,14 +264,18 @@ function toSettings( node, rules, ctx ) {
 	return rest.join( ' ' );
 }
 
-// A button the draft states no hover look for holds still: the button style's own lift and hover colours are switched off.
+// The hover settings a button holds beside its resting colours, and the declarations that state each.
+const HELD = { colourBackground: /^background(-color)?$/, colourText: /^color$/ };
+
+// A button whose element states no `style-hover` holds still: the button style's own lift is switched off, and each colour its
+// style sheets' hover does not state stays as at rest.
 function holdStill( node, rules, db ) {
-	if ( ! rules[ '&' ] || rules[ '&:hover' ] || ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = 'builtInHoverLift'" ).get( node.name ) ) {
+	if ( ! ( rules[ '&' ] || rules[ '&:hover' ] ) || ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = 'builtInHoverLift'" ).get( node.name ) ) {
 		return;
 	}
 	setAttr( node, { attr: 'builtInHoverLift', value: false } );
-	for ( const rest of [ 'colourBackground', 'colourText' ] ) {
-		rest in ( node.attributes || {} ) && setAttr( node, { attr: `${ rest }Hover`, value: node.attributes[ rest ] } );
+	for ( const [ rest, states ] of Object.entries( HELD ) ) {
+		rest in ( node.attributes || {} ) && ! ( rules[ '&:hover' ] || [] ).some( ( [ p ] ) => states.test( p ) ) && setAttr( node, { attr: `${ rest }Hover`, value: node.attributes[ rest ] } );
 	}
 }
 
@@ -264,7 +284,7 @@ function holdStill( node, rules, db ) {
 // share a key only when they hold the same rule.
 export function putLook( node, look, { ctx = null, also = '', label, why, index } ) {
 	const own = ctx && look?.rules ? toSettings( node, look.rules, ctx ) : look?.css ?? '';
-	ctx && look?.rules && holdStill( node, look.rules, ctx.db );
+	ctx && look?.rules && ! look.ownHover && holdStill( node, look.rules, ctx.db );
 	const css = [ own, also ].filter( Boolean ).join( ' ' );
 	if ( ! css ) {
 		return node;

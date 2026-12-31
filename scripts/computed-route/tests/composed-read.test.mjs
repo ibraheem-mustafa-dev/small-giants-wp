@@ -45,11 +45,39 @@ test( 'the marker goes on the counted element of the template, comments aside', 
 	assert.deepEqual( viewHoles( node( 'sc-if', '', [], { value: '{{ a.b }}' } ) ), { 'a.b': true } );
 } );
 
-test( 'the card round a set of panels is found, and a plain wrapper is not one', () => {
+test( 'a link or button is asked what its style sheets change on hover', () => {
+	const a = node( 'a', 'letter-spacing:0' );
+	const hover = { color: at( 'rgb(0, 0, 170)', 'rgb(0, 0, 170)', 'rgb(0, 0, 170)' ) };
+	const read = composedValues( { draftFile: DRAFT, theme, readView: ( r ) => ( assert.equal( r.marks[ 0 ].hover, true ), { values: { 0: {} }, hovers: { 0: hover } } ) }, [ { element: a, kind: null } ] );
+	assert.deepEqual( read.hovers.get( a ), hover );
+	const still = composedValues( { draftFile: DRAFT, theme, readView: () => ( { values: { 0: {} }, hovers: { 0: {} } } ) }, [ { element: a, kind: null } ] );
+	assert.equal( still.hovers.size, 0 );
+} );
+
+const card = 'background:#fee;border:2px solid #000';
+const page = ( ...inside ) => node( 'x-dc', '', [ node( 'div', 'background:#eee', [ node( 'main', '', inside ) ] ) ] );
+const views = () => {
 	const panel = node( 'div', 'display:flex' );
-	const card = node( 'div', 'background:#fee;border:2px solid #000', [ node( 'sc-if', '', [ panel ] ), node( 'sc-else', '' ) ] );
-	assert.equal( cardOf( panel ), card );
-	const other = node( 'div', '' );
-	node( 'div', 'margin:0', [ node( 'sc-if', '', [ other ] ) ] );
-	assert.equal( cardOf( other ), null );
+	return { panel, all: [ node( 'sc-if', '', [ panel ] ), node( 'sc-if', '' ) ] };
+};
+
+test( 'the card holding every view is found, with or without a heading or logo that stays on each', () => {
+	const plain = views();
+	const box = node( 'div', card, plain.all );
+	page( box );
+	assert.equal( cardOf( plain.panel, plain.all ), box );
+	const headed = views();
+	const withHeading = node( 'div', card, [ node( 'h2', '' ), node( 'dc-import', '' ), node( 'div', 'margin:0', headed.all ) ] );
+	page( withHeading );
+	assert.equal( cardOf( headed.panel, headed.all ), withHeading );
+} );
+
+test( 'a box holding one view alone is not the card, and a page that draws no card has none', () => {
+	const split = views();
+	const one = node( 'div', card, [ split.all[ 0 ] ] );
+	page( node( 'section', '', [ one, split.all[ 1 ] ] ) );
+	assert.equal( cardOf( split.panel, split.all ), null );
+	const bare = views();
+	page( node( 'section', 'padding:20px', bare.all ) );
+	assert.equal( cardOf( bare.panel, bare.all ), null );
 } );

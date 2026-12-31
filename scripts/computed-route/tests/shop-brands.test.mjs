@@ -164,7 +164,8 @@ test( 'MUST FAIL: the empty list\'s button takes the draft\'s written look on it
 	assert.match( button.attributes.sgsCustomCssId, /^[a-z0-9]{4,16}$/ );
 	const [ title ] = findBlocks( tree, 'sgs/heading' );
 	assert.equal( title.attributes.sgsCustomCss, '&{font-family:\'Playfair Display\',serif}', 'what a setting holds is not written a second time' );
-	assert.deepEqual( emptyLookLeft( state ), [] );
+	// With no look context the run says the look is Custom CSS and not settings, and names nothing left out.
+	assert.match( emptyLookLeft( state ).join(), /^the empty list's look: no theme snapshot could be read[^,]*, so every written look is Custom CSS and none is a block setting$/ );
 } );
 
 test( 'negative control: an empty list whose draft states no look gets no Custom CSS', () => {
@@ -182,7 +183,7 @@ test( 'MUST FAIL: a look the logic fills, a draft variable and movement are name
 	const tree = listing();
 	fillShopEmpty( tree, state, '/shop/' );
 	assert.equal( findBlocks( tree, 'sgs/button' )[ 0 ].attributes.sgsCustomCss, '&{letter-spacing:1px} &:hover{color:#000}' );
-	assert.deepEqual( emptyLookLeft( state ), [
+	assert.deepEqual( emptyLookLeft( state ).slice( 1 ), [
 		'the empty list\'s box is not given gap (filled by the draft\'s logic)',
 		'the empty list\'s button is not given height (filled by the draft\'s logic), color (a variable of the draft\'s own), transition (movement), style-focus (a state that is not written)',
 	] );

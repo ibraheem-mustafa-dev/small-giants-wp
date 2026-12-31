@@ -162,10 +162,10 @@ function writtenRead( state, ctx ) {
 		return { written: state?.look?.written, notes: [] };
 	}
 	if ( ! readOnce.has( state ) ) {
-		const { values, notes } = composedValues( ctx, Object.values( drawn ) );
+		const { values, hovers, notes } = composedValues( ctx, Object.values( drawn ) );
 		const written = { ...state.look.written };
 		for ( const [ part, { element, taken } ] of Object.entries( drawn ) ) {
-			values.has( element ) && ( written[ part ] = writtenLook( element, taken, values.get( element ) ) );
+			( values.has( element ) || hovers.has( element ) ) && ( written[ part ] = writtenLook( element, taken, values.get( element ), hovers.get( element ) ) );
 		}
 		readOnce.set( state, { written, notes } );
 	}

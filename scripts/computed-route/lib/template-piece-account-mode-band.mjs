@@ -64,14 +64,25 @@ export function viewModes( root, idx, tokens ) {
 
 const HEADING = /^h[1-6]$/;
 
-// The card the views stand in: the nearest box around `panel` that paints a ground of its own and holds nothing but views.
-export function cardOf( panel ) {
-	for ( let p = panel?.parent; p; p = p.parent ) {
-		if ( [ 'sc-if', 'sc-else' ].includes( p.tag ) ) {
-			continue;
+// The page's own elements, which are no card.
+const PAGE = [ '#root', 'html', 'body', 'x-dc', 'main' ];
+
+// The card the views stand in: the nearest box around `panel` that paints a ground of its own and holds every one of `views`,
+// whatever else it holds (a heading or a logo that stays on every view). The page's own frame (<main>, or the template's own
+// wrapper) is no card, so a page that draws none answers null.
+export function cardOf( panel, views = [ panel ] ) {
+	const within = ( box, node ) => {
+		for ( let p = node; p; p = p.parent ) {
+			if ( p === box ) {
+				return true;
+			}
 		}
-		const views = p.children.every( ( c ) => [ 'sc-if', 'sc-else' ].includes( c.tag ) );
-		return views && /(^|;)\s*(background(-color)?|border|box-shadow)\s*:/.test( p.attrs.style ?? '' ) ? p : null;
+		return false;
+	};
+	for ( let p = panel?.parent; p && ! PAGE.includes( p.tag ) && 'x-dc' !== p.parent?.tag; p = p.parent ) {
+		if ( /(^|;)\s*(background(-color)?|border|box-shadow)\s*:/.test( p.attrs.style ?? '' ) && views.every( ( v ) => within( p, v ) ) ) {
+			return p;
+		}
 	}
 	return null;
 }
@@ -93,9 +104,9 @@ export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 	}
 	const notes = [];
 	let at = 0;
-	// `also`: rules for the block's own parts. The hover look is the element's `style-hover`.
+	// `also`: rules for the block's own parts. The hover look is the element's `style-hover` and its style sheets' `:hover`.
 	const styled = ( node, el, also = '', read = drawn.values.get( el ) ) => {
-		const look = writtenLook( el, undefined, read );
+		const look = writtenLook( el, undefined, read, drawn.hovers.get( el ) );
 		const { left } = look;
 		left.length && notes.push( `the new-password-saved screen's ${ el.tag } is not given ${ left.join( ', ' ) }` );
 		return putLook( node, look, { ctx: looks, also, label: 'New password saved screen', index: `done${ at++ }`, why: 'done screen' } );
@@ -105,7 +116,8 @@ export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 		const attr = attrOf( name, role );
 		return attr ? { name, attributes: { [ attr ]: words, ...extra }, innerBlocks: [] } : null;
 	};
-	const card = cardOf( panel );
+	const modes = Object.values( viewModes( root, idx, tokens ) );
+	const card = cardOf( panel, below( root ).filter( ( n ) => [ 'sc-if', 'sc-else' ].includes( n.tag ) && modes.includes( modeOf( idx, n )?.mode ) ) );
 	// What the draft fills or inherits in this view, read off the view opened (lib/composed-read.mjs).
 	const drawn = composedValues( looks, [ ...wrap.children.map( ( el ) => ( { element: el, kind: HEADING.test( el.tag ) ? el.tag : [ 'button', 'a' ].includes( el.tag ) || ! /[\p{L}\p{N}]/u.test( el.text ?? '' ) ? null : 'p' } ) ), { element: wrap, kind: null }, { element: card, kind: null } ] );
 	notes.push( ...drawn.notes );
