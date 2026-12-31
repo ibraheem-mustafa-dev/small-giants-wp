@@ -19,8 +19,9 @@ import { allowMissingPaintArgs } from './paint-gate.mjs';
 import { needsFinaliser } from './intake-run-finalise.mjs';
 import { stageLine, stageProblems } from '../site-run.mjs';
 import { SOLVE } from './site-run-solve.mjs';
+import { SITE_CHECK } from './site-run-site-check.mjs';
 
-export const SURFACE_STAGES = [ 'inventory', 'propose', 'fill', 'build', SOLVE, 'apply', 'walk' ];
+export const SURFACE_STAGES = [ 'inventory', 'propose', 'fill', 'build', SOLVE, 'apply', 'walk', SITE_CHECK ];
 export const RETRY_STAGES = SURFACE_STAGES.slice( SURFACE_STAGES.indexOf( 'build' ) );
 const TIMEOUT = /time[ -]?out|timed out|ETIMEDOUT/i;
 

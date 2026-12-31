@@ -6,6 +6,7 @@ import { candidateRoots, parseEnv } from '../../parity/flows/lib/browser.mjs';
 import { flowsOutRoot } from '../../parity/flows/lib/flow.mjs';
 import { hasPost, rowKey, readIdsSite, readPageMap, rowsForSite, siteOf } from './site-build-map.mjs';
 import { assertSiteContact } from './site-contact.mjs';
+import { surfaceKey } from './manifest-build.mjs';
 import { conventionalSecrets } from './site-targets.mjs';
 
 // The calibration target of `site` (calibration-targets.json: envFile, envKey, mirrorOf, pluginDir), else the plain
@@ -86,6 +87,13 @@ export function pageTargets( rows, base ) {
 		}
 	}
 	return out;
+}
+
+// The pages a run of a few surfaces checks: those whose page-map row one of `keys` names; when none does (a header, a drawer or a
+// template part), the front page, which carries them.
+export function pagesNamed( pages, keys, base ) {
+	const named = pages.filter( ( p ) => p.row && keys.includes( surfaceKey( p.row ) ) );
+	return named.length ? named : [ pages.find( ( p ) => 'front-page' === p.template ) || { key: 'home', slug: 'home', title: 'Home', url: `${ base }/`, menus: [], row: null } ];
 }
 
 // The rows the page map holds no id of on this site (a scratch clone whose ids another site owns), found by their slug: `find( type, slug )` answers

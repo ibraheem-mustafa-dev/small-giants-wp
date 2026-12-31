@@ -721,7 +721,7 @@ The pass criteria are `.claude/specs/go-live-checklist.md`; this is how to do th
 
 **Copying a clone to its test site.** `bash scripts/local-wp/push-to-remote.sh <local-site> <remote-target> [--dry-run]` (the reverse of `refresh-from-remote.sh`) backs up the test site's database on the server, imports the mirror's database and uploads so post, menu and media ids carry over, rewrites the URLs and verifies `siteurl`. Only a site of kind `test` in `deploy_common.py::TARGETS` is accepted, so the canary and the reference sites `eye-care-test` and `indus-test` are refused. A user only the mirror has is locked with a random password and no application passwords, every login session is cleared, and uploads are unpacked and checked in a temporary folder on the server before an additive copy.
 
-After the site run, `node scripts/computed-route/site-check.mjs <client> --site <mirror>` checks that the clone works, which the walker cannot see: page loads, header and draft-file links, mega menus, the drawer at 375 and 768, modals and choice flows, form submissions, scripted flows, WooCommerce pages and coming-soon mode (Spec 48 FR-48-48).
+A site run ends by checking that the clone works (`site-run.mjs`'s `site-check` stage, local copies only; a run of a few pages checks their links and forms), which the walker cannot see; by hand it is `node scripts/computed-route/site-check.mjs <client> --site <mirror>`. It checks page loads, header and draft-file links, mega menus, the drawer at 375 and 768, modals and choice flows, form submissions, scripted flows, WooCommerce pages and coming-soon mode (Spec 48 FR-48-48).
 
 **Disk and runs (Bean, 2026-11-01: nothing the cloning route writes goes to C:).**
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The functional check of one client's clone (Spec 48 §3.7): does it WORK, where the walker only compares styles.
-//   node scripts/computed-route/site-check.mjs <client> --site <site> [--only pages,menu,...] [--out <dir>] [--with-cart] [--repo <root>]
+//   node scripts/computed-route/site-check.mjs <client> --site <site> [--only pages,menu,...] [--pages <surface,...>] [--out <dir>] [--with-cart] [--repo <root>]
+// --pages loads only the named surfaces' pages (the front page when they name none), for a run of a few pages.
 // One headless Chromium for the whole run (SGS_HEADED=1 shows it), page views only, never the editor. The ten checks
 // (lib/site-check-report.mjs::CHECKS): every page-map page loads 200 with its main content; the header menu's links
 // reach page-map pages; each mega menu opens and closes; the drawer opens and closes at 375 and 768; every modal and
@@ -12,6 +13,8 @@
 // every other check n-a with the reason. A failed check never stops the run. The only write to the site is one submission per form (and, with
 // --with-cart, one basket line in this run's own WooCommerce session): on a site calibration-targets.json marks protected both are
 // refused, and SGS_NO_SITE stops the whole run, before the browser opens (lib/site-check-site.mjs::assertCheckContact).
+// Forms are submitted on a local copy only, and only once its WordPress shows it holds its mail and names no webhook; no request of the
+// browser places an order, pays or writes to another host (lib/site-check-safety.mjs).
 // `--site` is a calibration-targets.json key (a local-* mirror and its test site share page-map ids through `mirrorOf`)
 // or any site whose secrets file is `.claude/secrets/<site>.env`; only its WP_URL_* is read.
 // Output: sites/<client>/build/qa/site-check/<stamp>/ (or --out): result.json, result.md and the screenshots.
@@ -20,7 +23,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { CHECKS, parseOnly, checkRecord, skippedRecord, exitCodeOf, renderMarkdown } from './lib/site-check-report.mjs';
-import { targetOf, siteBase, candidateRoots, pageTargets, findBySlug, readRows, flowsClient, assertCheckContact } from './lib/site-check-site.mjs';
+import { targetOf, siteBase, candidateRoots, pageTargets, pagesNamed, findBySlug, readRows, flowsClient, assertCheckContact } from './lib/site-check-site.mjs';
+import { isLocalCopy, mailNotHeld, guardContext } from './lib/site-check-safety.mjs';
 import { MARK, readHeaderLinksInPage, readDraftLinksInPage, menuItems, headerRowsOf, megaItems, markMegaInPage, drawerItem, pathKey } from './lib/site-check-nav.mjs';
 import { menuLinksOf } from './lib/site-build-menu-links.mjs';
 import { readPartsInPage, modalItem, flowItem, formItem, wooItem, addOneLine, missingFlowRows } from './lib/site-check-parts.mjs';
@@ -31,7 +35,7 @@ import { isAccountRow } from './lib/site-build-map.mjs';
 import { imageSrcsInPage, listedFixtures, missingImages } from './lib/site-check-missing.mjs';
 import { scopedRulesInPage, deadRuleItems } from './lib/site-check-css.mjs';
 import { commerceLookDrift } from './lib/site-check-commerce-look.mjs';
-import { wpCommand } from './lib/calibration-refs.mjs';
+import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
 import { formSlug } from './lib/form-submit-run.mjs';
 import { loadChromium } from './lib/fill-read.mjs';
 import { browserPidOf, closeBrowser } from './lib/browser-close.mjs';
@@ -42,11 +46,11 @@ import { execute, writeFlowResult } from '../parity/flows/lib/flow.mjs';
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const MARKER = 'SGS site-check test';
 const LOAD = { waitUntil: 'load', timeout: 45000 };
-const USAGE = 'usage: node site-check.mjs <client> --site <site> [--only <check,...>] [--out <dir>] [--with-cart] [--repo <root>]';
+const USAGE = 'usage: node site-check.mjs <client> --site <site> [--only <check,...>] [--pages <surface,...>] [--out <dir>] [--with-cart] [--repo <root>]';
 
 function parseArgs( argv ) {
-	const a = { client: null, site: null, only: null, out: null, repo: path.resolve( HERE, '..', '..' ), withCart: false };
-	const value = { '--site': 'site', '--only': 'only', '--out': 'out', '--repo': 'repo' };
+	const a = { client: null, site: null, only: null, pages: null, out: null, repo: path.resolve( HERE, '..', '..' ), withCart: false };
+	const value = { '--site': 'site', '--only': 'only', '--pages': 'pages', '--out': 'out', '--repo': 'repo' };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const x = argv[ i ];
 		if ( value[ x ] ) {
@@ -128,8 +132,10 @@ async function main() {
 		}
 		console.log( `${ String( checks[ id ].status ).toUpperCase().padEnd( 5 ) } ${ id }: ${ checks[ id ].summary }` );
 	};
+	const stopped = [];
 	const newPage = async ( width = 1440 ) => {
-		const context = await browser.newContext( { viewport: { width, height: 900 } } );
+		const context = await browser.newContext( { viewport: { width, height: 900 }, serviceWorkers: 'block' } );
+		await guardContext( context, base, stopped );
 		const page = await context.newPage();
 		const shoot = async ( name ) => {
 			const file = path.join( dir, `${ name.replace( /[^\w.-]+/g, '-' ) }.png` );
@@ -141,6 +147,7 @@ async function main() {
 
 	const finish = () => {
 		const ordered = CHECKS.map( ( c ) => checks[ c.id ] || skippedRecord( c.id ) );
+		stopped.length && notes.push( `requests the check stopped: ${ [ ...new Set( stopped ) ].slice( 0, 20 ).join( '; ' ) }` );
 		const result = { client: args.client, site: args.site, base, startedAt, finishedAt: new Date().toISOString(), only: only.ids, marker: MARKER, checks: ordered, notes, exitCode: exitCodeOf( ordered ) };
 		fs.writeFileSync( path.join( dir, 'result.json' ), `${ JSON.stringify( result, null, '\t' ) }\n` );
 		fs.writeFileSync( path.join( dir, 'result.md' ), renderMarkdown( result ) );
@@ -185,7 +192,7 @@ async function main() {
 		}
 		const loaded = [];
 		const imageStatus = new Map();
-		for ( const p of targetsOf.pages ) {
+		for ( const p of args.pages ? pagesNamed( targetsOf.pages, args.pages.split( ',' ), base ) : targetsOf.pages ) {
 			const errors = [];
 			const onError = ( e ) => errors.push( e.message.split( '\n' )[ 0 ] );
 			sweep.page.on( 'pageerror', onError );
@@ -318,9 +325,22 @@ async function main() {
 			};
 			const items = [];
 			const done = new Set();
+			// Why this copy's forms are rendered and not submitted: { status, error }, or null.
+			let held;
+			const notSubmitted = () => {
+				if ( undefined === held ) {
+					const why = isLocalCopy( { target, base } ) ? mailNotHeld( { runPhp: wpEvalRunner( target, args.site, args.repo, { readOnly: true } ), base } ) : null;
+					held = isLocalCopy( { target, base } ) ? why && { status: 'fail', error: `not submitted: ${ why }` } : { status: 'n-a', detail: `not submitted: forms are submitted on a local copy only, not on ${ base }` };
+				}
+				return held;
+			};
 			for ( const p of loaded ) {
 				for ( const f of p.parts.forms.filter( ( x ) => ! done.has( x.formId || `${ p.key }#${ x.i }` ) ) ) {
 					done.add( f.formId || `${ p.key }#${ f.i }` );
+					if ( notSubmitted() ) {
+						items.push( { ...held, url: p.finalUrl, subject: `form "${ f.formId || `#${ f.i }` }" on ${ p.key }` } );
+						continue;
+					}
 					const { page, context, shoot } = await newPage();
 					await page.goto( p.finalUrl, LOAD );
 					const fresh = ( await page.evaluate( readPartsInPage, MARK ) ).forms.find( ( x ) => x.i === f.i ) || f;
@@ -328,7 +348,8 @@ async function main() {
 					await context.close();
 				}
 			}
-			for ( const r of rows.filter( ( x ) => 'sgs_form' === x.postType ) ) {
+			// A few pages are not where every page-map form is, so only a whole-site check misses one.
+			for ( const r of args.pages ? [] : rows.filter( ( x ) => 'sgs_form' === x.postType ) ) {
 				! done.has( r.slug ) && items.push( { status: 'fail', subject: `page-map form ${ r.slug }`, error: `no checked page renders the form ${ r.slug } (${ loaded.length } pages checked)` } );
 			}
 			return checkRecord( 'forms', items, 'no checked page renders a form and the page map names none' );
@@ -401,7 +422,7 @@ async function main() {
 				answers.push( ...await Promise.all( wanted.slice( i, i + 4 ).map( answer ) ) );
 			}
 			await context.close();
-			const at = ( role ) => loaded.find( ( p ) => role === p.template )?.permalink ?? null;
+			const at = ( role ) => targetsOf.pages.find( ( p ) => role === p.template )?.permalink ?? null;
 			return checkRecord( 'links', linkItems( answers, { base, cart: at( 'cart' ), checkout: at( 'checkout' ) } ), 'no checked page carries an internal link' );
 		} );
 	} finally {

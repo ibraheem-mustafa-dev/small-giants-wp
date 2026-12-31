@@ -20,7 +20,7 @@
 // before (lib/site-run-layout.mjs, FR-48-55); a run whose `--only` leaves it out changes no pointer.
 // A layout surface's post is the site's own, never the id surfaces.json recorded on another copy (lib/layout-posts.mjs, FR-48-55): prepareSite resolves it.
 //   node scripts/computed-route/site-run.mjs <client> --site <target> [--only a,b]
-//        [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
+//        [--stages inventory,propose,fill,build,toast,solve,apply,walk,site-check[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content]
 //        [--fresh-draft] [--rerun-reads] [--no-copies] [--strict] [--allow-old-code]
 // Before any stage, lib/run-versions.mjs proves every saved file the chosen stages read (draft, records, database, build, the
 // site's code, this checkout against origin/main) and refuses the run, listing each old one with its cure.
@@ -63,6 +63,8 @@
 // sites/<client>/build/qa/ledger/<surface>/<Fill stamp>/run.jsonl (the skeleton's drops, Fill's records and silent drops, the
 // build's saved markup against Fill's writes in built.json beside it, the applier's plan); --stages ...,verify adds the verify
 // stage after apply, tools/clone-ledger.mjs on the built page with that file, writing ledger.json and LEDGER.md beside it.
+// The site-check stage (lib/site-run-site-check.mjs) is last: whether the finished local copy works (site-check.mjs), its forms and links
+// only after an --only run.
 // The walk stage reuses the draft side an earlier run kept (sites/<client>/build/qa/parity/draft-cache/<surface>.json, keyed by the
 // draft's files, the walker's code and the config's draft side: lib/site-run-walk.mjs); --fresh-draft walks the draft afresh.
 // The Fill stage likewise reuses the browser reads an earlier Fill saved (one store shared by every work folder, keyed by the draft's files,
@@ -116,6 +118,7 @@ import { draftProductSlugs, liveFactsPhp, readLiveFacts, templateAddresses, live
 import { wpCommand, wpEvalRunner } from './lib/calibration-refs.mjs';
 import { recordAddresses } from './lib/site-addresses.mjs';
 import { layoutRowsOnSite } from './lib/layout-posts.mjs';
+import { SITE_CHECK, siteCheckStage } from './lib/site-run-site-check.mjs';
 import { pointAfterBuild } from './lib/site-run-layout.mjs';
 import { removeStaleTemplates } from './lib/site-run-stale-templates.mjs';
 import { flowTreeFile, writeFlowTree } from './lib/site-run-flow-tree.mjs';
@@ -180,7 +183,7 @@ const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..
 const NAV_CURRENT_READ = 'nav-current';
 const NAV_CURRENT_WRITE = 'nav-current-write';
 const MENUS = 'menus';
-const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk' ];
+const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk', SITE_CHECK ];
 // The stages that open, write or read a surface's post on the site (the others read the draft alone): only a run with one of them needs a
 // layout surface's post to exist on the site.
 export const POST_STAGES = [ 'build', 'solve', 'apply', 'walk', 'verify' ];
@@ -580,7 +583,7 @@ async function siteRun( argv, openRecord ) {
 	const flag = ( n, d = null ) => ( argv.includes( n ) ? argv[ argv.indexOf( n ) + 1 ] : d );
 	const site = flag( '--site' );
 	if ( ! client || ! site ) {
-		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,walk[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--rerun-reads] [--no-copies] [--strict] [--allow-old-code] [--allow-missing-paint sgs/a,sgs/b]' );
+		throw new Error( 'usage: site-run.mjs <client> --site <target> [--only a,b] [--stages inventory,propose,fill,build,toast,solve,apply,walk,site-check[,verify]] [--jobs N] [--widths 1440,768,375] [--live-base <url>] [--with-content] [--fresh-draft] [--rerun-reads] [--no-copies] [--strict] [--allow-old-code] [--allow-missing-paint sgs/a,sgs/b]' );
 	}
 	const stages = ( flag( '--stages' ) || ALL_STAGES.join( ',' ) ).split( ',' );
 	if ( unknownStages( stages ).length ) {
@@ -1453,6 +1456,12 @@ async function siteRun( argv, openRecord ) {
 		note( 'run', 'framework-backlog', 0 === fb.code, 0, fb.tail );
 		const cl = await run( 'node', [ 'scripts/computed-route/custom-css-log.mjs', '--client', client, '--check' ], { logFile: path.join( dir, 'custom-css-log.log' ) } );
 		note( 'run', 'custom-css-log', 0 === cl.code, 0, cl.tail );
+	}
+	// Last, on the finished local copy: whether it works (lib/site-run-site-check.mjs).
+	if ( stages.includes( SITE_CHECK ) ) {
+		const t = Date.now();
+		const c = await siteCheckStage( { repo: REPO, client, site, base, keys, only, dir, run } );
+		note( 'run', SITE_CHECK, c.ok, Date.now() - t, c.detail, c.na ? c.detail : null, c.na );
 	}
 	const failed = Object.entries( status ).filter( ( [ , s ] ) => Object.values( s ).some( ( x ) => ! x.ok ) );
 	const problems = stageProblems( status );

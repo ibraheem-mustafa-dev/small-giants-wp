@@ -286,7 +286,7 @@ test( 'MUST FAIL: the gate chain\'s tree is the page\'s shell around the Solved 
 } );
 
 test( 'MUST FAIL: site-run.mjs wires the stage: its place, the passes, the records Solve makes stale, and a failed Solve whose rebuild failed too', () => {
-	assert.match( source, /'build', 'toast', 'solve', 'apply', 'walk' \];/ );
+	assert.match( source, /'build', 'toast', 'solve', 'apply', 'walk', SITE_CHECK \];/ );
 	assert.match( source, /await runPasses\( \{\n[^\n]*, pool, waves: \( list \) => solveWaves\( list, rank \),\n\t+build: buildStage, solve: solveStage, apply: applyPass, verify: verifyPass,/ );
 	const body = source.slice( source.indexOf( 'function recordSolved(' ), source.indexOf( 'async function applyPass(' ) );
 	assert.match( body, /writeCopy\( build, slug, tree, null \);\n\t+recordTemplate\( slug, treeHash\( tree \) \);/, 'a template: its copy and its record' );
