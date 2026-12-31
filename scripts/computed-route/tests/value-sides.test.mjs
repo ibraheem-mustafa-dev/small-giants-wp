@@ -6,7 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { readOwner, tryTake } from '../lib/process-lock.mjs';
-import { copyClientData, fillCode, fillSides, holdSide, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, keptSide, readAfresh, sideEnv, sitesOf, takeTurn, WORKER } from '../lib/value-run.mjs';
+import { CODE, REPO, copyClientData, fillCode, fillSides, holdSide, isCode, pruneSides, removeSide, rereadSide, ROOTS, seedReadings, movingIn, keptSide, readAfresh, sideEnv, sitesOf, takeTurn, WORKER } from '../lib/value-run.mjs';
+import { MASTER_SCHEMAS } from '../lib/handoff.mjs';
 
 const storeOf = ( ids ) => {
 	const store = fs.mkdtempSync( path.join( os.tmpdir(), 'value-sides-' ) );
@@ -210,4 +211,10 @@ test( 'a surface is proposed on the site its clone was built on, whose menu and 
 	const r = spawnSync( process.execPath, [ WORKER, 'fill', dir, 'shop', 'page', path.join( dir, 'out' ) ], { encoding: 'utf8', env: { ...process.env, SGS_VALUE_STEADY: '' } } );
 	assert.match( r.stdout, /proposed on scratch/, r.stderr );
 	fs.rmSync( dir, { recursive: true, force: true } );
+} );
+
+test( 'MUST FAIL: a side holds the handoff schemas its own intake checks a draft\'s records against, so a draft read again keeps its menus, drawers and pop-ups', () => {
+	const at = path.relative( REPO, MASTER_SCHEMAS ).replace( /\\/g, '/' );
+	assert.ok( CODE.some( ( c ) => `${ at }/`.startsWith( `${ c }/` ) ), `${ at } is in no folder a side is laid out from` );
+	assert.ok( isCode( `${ at }/animations.schema.json` ) );
 } );

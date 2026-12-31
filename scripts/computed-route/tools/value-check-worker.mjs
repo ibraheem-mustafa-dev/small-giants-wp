@@ -36,6 +36,11 @@ async function reread() {
 	}
 	const surfaces = readJson( path.join( build, 'surfaces.json' ) );
 	const intake = readJson( path.join( build, 'intake', 'intake.json' ) );
+	// A stage intake gave up on leaves the reading thin on every surface (no menu, drawer or pop-up opens without its record).
+	const failed = ( intake?.gaps ?? [] ).filter( ( g ) => String( g.construct ).startsWith( 'stage:' ) );
+	if ( failed.length ) {
+		throw new Error( `intake of ${ client } did not finish ${ failed.map( ( g ) => `${ g.stage ?? g.construct } (${ String( g.error ).split( '\n' )[ 0 ].slice( 0, 200 ) })` ).join( ', ' ) }` );
+	}
 	const kept = [];
 	for ( const file of fs.readdirSync( path.join( build, 'skeleton' ) ).filter( ( f ) => f.endsWith( '.inventory.json' ) ) ) {
 		const key = file.replace( '.inventory.json', '' );

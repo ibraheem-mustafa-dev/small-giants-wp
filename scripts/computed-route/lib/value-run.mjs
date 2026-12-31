@@ -170,7 +170,8 @@ export function surfacesOf( store, client ) {
 }
 
 // ---------------------------------------------------------------- one side of a change
-const CODE = [ 'scripts', 'plugins/sgs-blocks', 'theme' ];
+// The folders a side is laid out from. The handoff schemas are what intake checks a draft's own animation and surface records against (lib/handoff.mjs::MASTER_SCHEMAS).
+export const CODE = [ 'scripts', 'plugins/sgs-blocks', 'theme', '.claude/claude-design-handoff/handoff-schema' ];
 // Tests and Markdown shape nothing Fill writes.
 export const isCode = ( f ) => ! /(^|\/)(computed-route|parity)\/tests\/|\.md$|\/__pycache__\/|\/node_modules\//.test( f );
 export const git = ( repo, args, opts = {} ) => {
