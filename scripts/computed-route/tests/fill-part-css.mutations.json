@@ -271,8 +271,8 @@
 	},
 	{
 		"file": "lib/fill-width-ladder.mjs",
-		"find": "SAFE_SLOT = /^[\\w\\s.$^#>",
-		"replace": "SAFE_SLOT = /^[\\w\\s.#>",
+		"find": ")?[\\w\\s.$^#>",
+		"replace": ")?[\\w\\s.#>",
 		"why": "a field named by the end of its name is dropped"
 	},
 	{

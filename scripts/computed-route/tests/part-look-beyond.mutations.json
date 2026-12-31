@@ -86,8 +86,8 @@
 	},
 	{
 		"file": "lib/part-look-beyond.mjs",
-		"find": "looks.filter( ( l ) => ! leave.includes( l.property ) )",
-		"replace": "looks",
+		"find": "looks.filter( ( l ) => ! leave.includes( l.property ) && ( ! kept || kept.includes( l.property ) ) )",
+		"replace": "looks.filter( ( l ) => ! kept || kept.includes( l.property ) )",
 		"why": "the dashed card takes the padding of a button with no room of its own"
 	},
 	{
