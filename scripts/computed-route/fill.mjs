@@ -66,6 +66,8 @@ import { partCssWrites, PASS as PASS_PART_CSS } from './lib/fill-part-css.mjs';
 import { signedInWidthWrites, HOW as PASS_SIGNED_IN } from './lib/fill-signed-in-width.mjs';
 import { hostHoldsWrites } from './lib/fill-host-holds.mjs';
 import { itemToneWrites } from './lib/fill-item-tones.mjs';
+import { loadCatalogue } from './lib/catalogue-read.mjs';
+import { menuButtonRowWrites, drawerMenuItems } from './lib/fill-menu-button-row.mjs';
 import { equalCopyConflicts } from './lib/fill-equal-copies.mjs';
 import { twinReaim } from './lib/fill-twin-reaim.mjs';
 import { marqueeFrame } from './lib/fill-marquee-frame.mjs';
@@ -635,6 +637,8 @@ export async function fillSurface( o ) {
 		const tones = itemToneWrites( { nodes, flat, refOf, inventory, reads, snapshot } );
 		result.writes.push( ...tones.writes );
 		result.notes.push( ...tones.notes );
+		// A draft menu row drawn as a button keeps the text looks that differ from the link rows' (lib/fill-menu-button-row.mjs).
+		result.writes.push( ...menuButtonRowWrites( { nodes, flat, refOf, inventory, menuItems: () => drawerMenuItems( { ctx: draftLinksFor( { repo, client: o.client } ), catalogue: loadCatalogue( repo, o.client ), site } ) } ).writes );
 		// A colour settled equal beside a setting another copy of the part wrote with another value is a conflict (lib/fill-equal-copies.mjs).
 		const equalCopies = equalCopyConflicts( { settled: result.settled, nodes, flat, refOf, reads, db, calFor: nodeCal, snapshot } );
 		result.settled = result.settled.filter( ( r ) => ! equalCopies.dropped.includes( r ) );
