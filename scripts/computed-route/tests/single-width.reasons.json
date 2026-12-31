@@ -13,7 +13,7 @@
  "fill-part-css.mjs": "the CSS cascade base: narrower widths are written as differences from desktop, with a fallback where desktop holds none",
  "fill-part-look.mjs": "per-tier constructions, and the unreadable label, ruled absent for a phone-only unstated size",
  "fill-pin-stage.mjs": "writes the desktop tier of the pin height",
- "fill-scrollbar.mjs": "a write whose setting has a desktop value only",
+ "fill-scrollbar.mjs": "the site's scrollbar tokens come from the desktop page only (a drawer's bar is no site colour), and the part bar setting has a desktop value only",
  "fill-signed-in-width.mjs": "the signed-in width cap is a desktop max-width",
  "fill-star-runs.mjs": "reads the column gap from the desktop calibration",
  "fill-strip-card.mjs": "the desktop tier of a per-tier walk",

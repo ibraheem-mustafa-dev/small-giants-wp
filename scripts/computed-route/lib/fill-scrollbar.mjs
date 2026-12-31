@@ -160,15 +160,16 @@ function partBars( { nodes, flat, refOf, reads, snapshot, site, sink, db } ) {
 	return out;
 }
 
-// The scrollbar tokens of a whole surface: the scrollers read at the widest width, once each, as a patch of the client's
-// theme-snapshot.json, and the bars one box holds. Returns { patch, entries, notes, unmapped, writes }.
+// The scrollbar tokens of a whole surface: the scrollers read at the desktop width, once each, as a patch of the client's
+// theme-snapshot.json, and the bars one box holds. A surface drawn only below that width (a drawer) sets no site token: its
+// gradient ground reads as no ground, so its bar would be written to the light-page thumb for the whole site. Returns { patch, entries, notes, unmapped, writes }.
 export function scrollbarPatch( { nodes, flat, refOf, reads, snapshot, site, db } ) {
 	const sink = createPatch();
 	const items = [];
 	const seen = new Set();
 	for ( const rec of nodes ) {
 		for ( const t of rec.targets ) {
-			const sb = reads.widths?.[ readWidth( reads, t.id ) ]?.[ t.id ]?.scrollbar;
+			const sb = reads.widths?.[ 1440 ]?.[ t.id ]?.scrollbar;
 			const key = JSON.stringify( sb );
 			if ( sb && ! seen.has( key ) ) {
 				seen.add( key );

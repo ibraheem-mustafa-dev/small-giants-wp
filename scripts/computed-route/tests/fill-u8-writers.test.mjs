@@ -64,6 +64,14 @@ test( 'MUST FAIL: the surface pass reads each scroller once and merges into the 
 	assert.deepEqual( mergePatch( { settings: { custom: { focus: { a: 1 } } } }, r.patch ).settings.custom, { focus: { a: 1 }, scrollbar: { thumbOnDark: '#E7D768BF' } } );
 } );
 
+test( 'MUST FAIL: a bar read only below the desktop width, as a drawer\'s is, sets no site token', () => {
+	const { from, ...bar } = DRAWER;
+	const at = { '3:': { styles: { display: 'block' }, scrollbar: { ...bar, ground: 'rgba(0, 0, 0, 0)' } } };
+	const nodes = [ { index: 0, name: 'sgs/nav-drawer', targets: [ { id: '3:', slot: '' } ] } ];
+	const r = scrollbarPatch( { nodes, flat: [ { ref: 'a' } ], refOf: ( n ) => n.ref, reads: { widths: { 375: at, 768: at, 1440: {} } }, snapshot: SNAPSHOT, site: SITE } );
+	assert.deepEqual( r.patch, {} );
+} );
+
 // The logo's size per device.
 const db = openDb();
 const planted = ( tiers ) => ( {
