@@ -515,7 +515,10 @@ async function errorProbe( [ finder, resolveSrc, selector ] ) {
 		const [ now, was ] = changed[ 0 ];
 		// The error line: the first words the press brought that follow the first wrong field.
 		const wrong = fields.find( ( el ) => el.isConnected && ( look( el )[ 'border-top-color' ] !== rest[ fields.indexOf( el ) ][ 'border-top-color' ] || look( el )[ 'background-color' ] !== rest[ fields.indexOf( el ) ][ 'background-color' ] ) );
-		const line = [ ...worded() ].find( ( [ el, words ] ) => before.get( el ) !== words && wrong.compareDocumentPosition( el ) & Node.DOCUMENT_POSITION_FOLLOWING )?.[ 0 ];
+		const brought = [ ...worded() ].filter( ( [ el, words ] ) => before.get( el ) !== words ).map( ( [ el ] ) => el );
+		// Marked for the last pass, which reads a field's error line as part of the field (lib/apply-draft-side.mjs).
+		brought.forEach( ( el ) => el.setAttribute( 'data-sgs-error-line', '' ) );
+		const line = brought.find( ( el ) => wrong.compareDocumentPosition( el ) & Node.DOCUMENT_POSITION_FOLLOWING );
 		const type = line ? { line: { 'font-size': getComputedStyle( line ).fontSize, 'font-weight': getComputedStyle( line ).fontWeight } } : {};
 		done( { ...Object.fromEntries( Object.keys( now ).filter( ( p ) => now[ p ] !== was[ p ] ).map( ( p ) => [ p, now[ p ] ] ) ), ...type, fields: changed.length } );
 	}, 1000 ) );

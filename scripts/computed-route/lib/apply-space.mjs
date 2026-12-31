@@ -20,6 +20,7 @@ import { preparedBrowser } from './apply-read.mjs';
 import { errorRead } from './apply-probes.mjs';
 import { ledgerMatch, ledgerNow } from './apply-ledger.mjs';
 import { keepTogether, leftOutIn, leftOutOf, rulesNamed } from './apply-space-close.mjs';
+import { partReadings, sideKit, withParts } from './apply-draft-side.mjs';
 import { placeBack } from './apply-hold.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { siteCeiling, workerPool } from './worker-pool.mjs';
@@ -102,9 +103,11 @@ export const selectorKit = ( root ) => {
 // is the words the other side's block draws: a draft element is widened to the box that holds more of them (a block that draws
 // its own search box or heading row, where the draft pairs the list alone), and then nothing is measured from its edge. `others` is
 // every measured block; a draft root says which of them its clone block `holds`, and what the rest draw is never read as its own.
-export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
+export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } ) => {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return ${ resolveSrc }` )();
+	// eslint-disable-next-line no-new-func
+	const side = sideSrc ? new Function( `return ${ sideSrc }` )()() : null;
 	const LOOKS = [ 'color', 'background-color', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'line-height', 'text-transform', 'text-decoration-line', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'transform', 'padding', 'min-height', 'width', 'height', 'top', 'left' ];
 	const px = ( v ) => parseFloat( v ) || 0;
 	const hidden = ( e ) => {
@@ -136,28 +139,47 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 	window.__space = window.__space ?? {};
 	const out = {};
 	let foreign = new Set();
-	const MOVES = /^(transform|translate|rotate|scale|top|left|right|bottom|inset.*|offset.*|margin.*|padding.*|width|height|opacity)$/i;
-	const endless = document.getAnimations().filter( ( a ) => 'running' === a.playState && Infinity === a.effect?.getTiming().iterations && a.effect.target ).map( ( a ) => ( { target: a.effect.target, layer: a.effect.pseudoElement, moves: a.effect.getKeyframes().some( ( k ) => Object.keys( k ).some( ( p ) => MOVES.test( p ) ) ) } ) );
-	// The words an element draws, as they are read below: each element's own text, and a field's placeholder.
-	const within = ( e, set ) => {
-		for ( let x = e; x; x = x.parentElement ) {
-			if ( set.has( x ) ) {
+	let mine = new Set();
+	// Drawn by another block: inside an element that is foreign here, unless an element this block's own parts were read from comes first.
+	const shut = ( e ) => {
+		for ( let x = e; x && ! mine.has( x ); x = x.parentElement ) {
+			if ( foreign.has( x ) ) {
 				return true;
 			}
 		}
 		return false;
 	};
-	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].filter( ( x ) => ! foreign.size || ! within( x, foreign ) ).map( ( x ) => ( x.matches( 'input,select,textarea' ) ? x.getAttribute( 'placeholder' ) || x.getAttribute( 'aria-label' ) || x.type : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
-	for ( const { key, finder, want = [], as, most = Infinity, swapped, fields = [], holds } of roots ) {
+	// The rest of each block's draft side (lib/apply-draft-side.mjs): the parts Fill read from elements outside the paired one. Taken for
+	// every block before any is read, because another block whose draft element holds one of them does not draw it.
+	const claims = new Map();
+	for ( const { key, finder, also } of side ? roots : [] ) {
+		const paired = also && resolve( finder );
+		if ( ! paired ) {
+			continue;
+		}
+		const theirs = new Set( others.filter( ( o ) => o.key !== key ).map( ( o ) => resolve( o.finder ) ).filter( ( e ) => e && e !== paired ) );
+		const rivals = ( tpl ) => roots.filter( ( r ) => r.also?.includes( tpl ) ).map( ( r ) => resolve( r.finder ) ).filter( Boolean );
+		claims.set( key, side.beside( { root: paired, also: also.map( ( tpl ) => ( { tpl, e: resolve( { tpl } ) } ) ), theirs, rivals } ) );
+	}
+	const MOVES = /^(transform|translate|rotate|scale|top|left|right|bottom|inset.*|offset.*|margin.*|padding.*|width|height|opacity)$/i;
+	const endless = document.getAnimations().filter( ( a ) => 'running' === a.playState && Infinity === a.effect?.getTiming().iterations && a.effect.target ).map( ( a ) => ( { target: a.effect.target, layer: a.effect.pseudoElement, moves: a.effect.getKeyframes().some( ( k ) => Object.keys( k ).some( ( p ) => MOVES.test( p ) ) ) } ) );
+	// The words an element draws, as they are read below: each element's own text, and a field's placeholder.
+	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].filter( ( x ) => ! foreign.size || ! shut( x ) ).map( ( x ) => ( x.matches( 'input,select,textarea' ) ? x.getAttribute( 'placeholder' ) || x.getAttribute( 'aria-label' ) || x.type : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
+	for ( const { key, finder, want = [], as, most = Infinity, swapped, fields = [], holds, parts, also } of roots ) {
 		// A word wanted twice (a filter and a card's label) is held only where it is drawn twice.
+		const aside = claims.get( key ) ?? [];
+		mine = new Set( aside );
 		const held = ( e ) => {
-			const left = said( e );
+			const left = [ e, ...aside.filter( ( x ) => ! e.contains( x ) ) ].flatMap( said );
 			return want.filter( ( w ) => left.includes( w ) && left.splice( left.indexOf( w ), 1 ) ).length;
 		};
 		let root = resolve( finder );
 		const paired = root;
 		const measured = others.filter( ( o ) => o.key !== key ).map( ( o ) => ( { key: o.key, e: resolve( o.finder ) } ) ).filter( ( o ) => o.e && o.e !== paired );
 		foreign = new Set( holds && paired ? measured.filter( ( o ) => ! holds.includes( o.key ) ).flatMap( ( o ) => copies( o.e ) ).filter( ( e ) => ! e.contains( paired ) && ! copies( paired ).includes( e ) ) : [] );
+		for ( const [ other, list ] of claims ) {
+			other !== key && paired && ! holds?.includes( other ) && list.filter( ( e ) => ! aside.includes( e ) && ! e.contains( paired ) ).forEach( ( e ) => foreign.add( e ) );
+		}
 		// A form's sent panel stands where its draft element was: the smallest box holding the most of the block's words.
 		if ( ! root && swapped ) {
 			let best = 1;
@@ -182,10 +204,16 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 		// An element's number is its place among all the root's elements, drawn or not, so a part that comes or goes moves no other's (a
 		// style or script element draws nothing and is not counted: the write's own Custom CSS may add one between two readings). Four
 		// numbers each: its box, field or picture, its own words, and what each of its two pseudo elements draws.
-		const order = new Map( [ root, ...root.querySelectorAll( '*:not(style,script,template,noscript,link,meta)' ) ].map( ( e, i ) => [ e, i ] ) );
+		const extra = aside.filter( ( e ) => ! root.contains( e ) );
+		const tops = [ root, ...extra ];
+		const inOrder = ( list ) => [ ...list ].sort( ( p, q ) => ( p.compareDocumentPosition( q ) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1 ) );
+		const all = ( e, pick ) => [ e, ...e.querySelectorAll( pick ) ];
+		const elements = ( pick ) => inOrder( tops.flatMap( ( e ) => all( e, pick ) ) );
+		const order = new Map( elements( '*:not(style,script,template,noscript,link,meta)' ).map( ( e, i ) => [ e, i ] ) );
 		const slot = { '::before': 2, '::after': 3 };
 		// eslint-disable-next-line no-new-func
-		const kit = new Function( `return ${ kitSrc }` )()( root );
+		const kitFor = new Function( `return ${ kitSrc }` )();
+		const kits = new Map( tops.map( ( t ) => [ t, kitFor( t ) ] ) );
 		// A part moved by an animation that never ends, or one that says how something stands now (a count, a saved note): what a reading
 		// catches is that moment's, not the part's. The empty view's own words are what the view is opened for. So is a part the page never loaded
 		// (lib/live-placeholders.mjs): its placeholder is not it.
@@ -244,9 +272,11 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 		};
 		const add = ( e, kind, name, r, extra = {} ) => {
 			let nested = false;
-			for ( let x = e; x && x !== root; x = x.parentElement ) {
+			for ( let x = e; x && ! tops.includes( x ); x = x.parentElement ) {
 				nested = nested || theirs.has( x );
 			}
+			// A selector is named inside the element of the block's draft side that holds the part.
+			const kit = kits.get( tops.find( ( t ) => t.contains( e ) ) );
 			els.push( { e, pseudo: extra.pseudo ?? '', kind } );
 			const c = getComputedStyle( e, extra.pseudo || null );
 			const sel = kit.selector( e ) + ( extra.pseudo ?? '' );
@@ -278,8 +308,8 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 				...( edge ? { edge: { sel: kit.selector( edge ), variant: kit.variant( edge ), part: kit.pick( edge ) ?? '' } } : {} ),
 				...( 'box' === kind && ! extra.pseudo ? { text: said.replace( /\s+/g, ' ' ).trim(), link: link ? { href: link.getAttribute( 'href' ), label: link.textContent.trim() } : null } : {} ) } );
 		};
-		for ( const e of [ root, ...root.querySelectorAll( '*' ) ] ) {
-			if ( /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE)$/.test( e.tagName ) || ( e.closest( 'svg' ) && 'svg' !== e.tagName ) || hidden( e ) || within( e, foreign ) ) {
+		for ( const e of elements( '*' ) ) {
+			if ( /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE)$/.test( e.tagName ) || ( e.closest( 'svg' ) && 'svg' !== e.tagName ) || hidden( e ) || shut( e ) ) {
 				continue;
 			}
 			const c = getComputedStyle( e );
@@ -332,7 +362,12 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 		root.setAttribute( 'data-sgs-space', key );
 		const q = root.getBoundingClientRect();
 		const own = getComputedStyle( root );
-		out[ key ] = { root: { x: q.x, y: q.y + window.scrollY, w: q.width, h: q.height }, wide: root !== paired,
+		// The box round every element of the block's draft side; where it is not the paired element's, nothing is measured from its edge.
+		const boxes = tops.map( ( e ) => e.getBoundingClientRect() ).filter( ( b ) => b.width && b.height );
+		const [ left, top ] = [ 'left', 'top' ].map( ( s ) => Math.min( ...( extra.length ? boxes : [ q ] ).map( ( b ) => b[ s ] ) ) );
+		const [ right, bottom ] = [ 'right', 'bottom' ].map( ( s ) => Math.max( ...( extra.length ? boxes : [ q ] ).map( ( b ) => b[ s ] ) ) );
+		out[ key ] = { root: { x: left, y: top + window.scrollY, w: right - left, h: bottom - top }, wide: root !== paired || extra.length > 0,
+			...( side && parts ? { drew: side.drawn( root, parts, theirs ) } : {} ),
 			// A block that paints no box of its own: a visitor sees where its words stand in the block round it, never its edges.
 			bare: clear( own.backgroundColor ) && 'none' === own.backgroundImage && ! edged( own ) && 'none' === own.boxShadow && ! layerOf( root, q, own ),
 			inside: Object.fromEntries( measured.filter( ( o ) => o.e !== root && o.e.contains( root ) ).map( ( o ) => [ o.key, { y: o.e.getBoundingClientRect().y + window.scrollY, h: o.e.getBoundingClientRect().height } ] ) ),
@@ -582,13 +617,14 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 	const resolveSrc = resolveFinder.toString();
 	const kitSrc = selectorKit.toString();
 	const read = async ( page, arg ) => withDrawings( page, await page.evaluate( spaceRead, arg ) );
-	const readLive = ( list ) => read( live, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
+	const sideSrc = sideKit.toString();
+	const readLive = ( list ) => read( live, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part, parts: r.parts } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc, sideSrc } );
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
 	// A page's blocks are marked by its first reading, and a rule acts on a marked block alone: a new page is read once before it counts.
 	rules.length && ! await live.evaluate( () => !! window.__space ) && await live.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
 	const lives = await readLive( roots );
-	const drafts = held ?? await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc } );
+	const drafts = held ?? await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, also: lives[ r.key ]?.drew, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc, sideSrc } );
 	const kept = [];
 	const words = {};
 	const drawn = ( read ) => read.items.some( ( i ) => ! i.top && ! i.parked );
@@ -765,8 +801,8 @@ const ruledBy = ( ledger, surface, root, rule ) => !! ledgerMatch( ledger, { ref
 // empty: [ { key, side } ], drafts: { view: the draft reading `off` was judged against } }. `leftOut` names the surface's parts the clone
 // leaves out (apply-space-close.mjs::leftOutIn). `held` is what an earlier measureSurfaces found: its draft readings are used again, so a
 // written page is judged against the same draft as the rules it holds.
-export async function measureWidth( { browser, surface, saved, ledger = [], links, width, measure = false, leftOut = [], views = eachView, held } ) {
-	const roots = rootsOf( surface, saved );
+export async function measureWidth( { browser, surface, saved, ledger = [], links, width, measure = false, leftOut = [], readings = [], views = eachView, held } ) {
+	const roots = withParts( rootsOf( surface, saved ), { surface, readings } );
 	const forms = roots.filter( ( r ) => 'sgs/form' === r.block );
 	const ruled = ( root, rule ) => ruledBy( ledger, surface, root, rule );
 	let rules = [];
@@ -821,7 +857,7 @@ export async function measureSurfaces( { surfaces, blocks, launch, site, widths 
 	const browser = await launch();
 	try {
 		await workerPool( tasks, async ( task ) => {
-			read.set( task, await one( { browser, ...task, saved: blocks[ task.surface.postId ]?.blocks ?? {}, leftOut: build ? leftOutIn( build, task.surface.name ) : [], ...how } ) );
+			read.set( task, await one( { browser, ...task, saved: blocks[ task.surface.postId ]?.blocks ?? {}, leftOut: build ? leftOutIn( build, task.surface.name ) : [], readings: partReadings( { build, ...task } ), ...how } ) );
 		}, { ceiling: siteCeiling( site ), failed: ( task, e ) => stopped.set( task, e ) } );
 	} finally {
 		await browser.close();
