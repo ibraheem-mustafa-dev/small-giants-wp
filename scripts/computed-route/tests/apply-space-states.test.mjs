@@ -86,6 +86,20 @@ test( 'the pass is handed the opened view with the blocks it is read for, and a 
 	assert.match( shut.said[ 0 ], /no control of the copy draws cr-ref-drawer/ );
 } );
 
+test( 'two states whose names are cut to the same text keep their views apart', async () => {
+	const long = 'x'.repeat( 100 );
+	const surface = { pairs: [], reveals: [ reveal( { cat: long, open: true } ), reveal( { cat: long, note: true, other: true } ) ] };
+	const roots = [ ...ROOTS, { key: 'cr-ref-note', block: 'sgs/text', draft: { tpl: 'Root/4#0' }, live: '.cr-ref-note' } ];
+	const draft = await tab( DRAFT );
+	const copy = () => tab( COPY.replace( '<script>', '<button aria-controls="note" onclick="document.getElementById(\'note\').hidden = false">More</button><p id="note" class="cr-ref-note" hidden>Saved</p><script>' ) );
+	const tabs = [ await copy() ];
+	const seen = [];
+	await openedViews( { surface, roots } ).states( { draft, live: tabs[ 0 ], turn: 0, again: async () => tabs[ tabs.push( await copy() ) - 1 ], shown: async ( pages ) => seen.push( pages.view ) } );
+	assert.equal( seen.length, 2 );
+	assert.equal( new Set( seen ).size, 2, seen.join() );
+	await Promise.all( [ draft, ...tabs ].map( ( x ) => x.close() ) );
+} );
+
 test( 'a pair shown only after a press is a block of the pass', () => {
 	const surface = { pairs: [ { ref: 'cr-ref-a', tpl: 'Root/9#0', reveal: reveal( { open: true } ) } ] };
 	assert.deepEqual( rootsOf( surface, { 'cr-ref-a': { block: 'sgs/text' } } ).map( ( r ) => r.key ), [ 'cr-ref-a' ] );

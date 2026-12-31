@@ -39,6 +39,12 @@ export const statesOf = ( surface ) => [ ...new Map( [ ...( surface.reveals ?? [
 
 const label = ( reveal ) => JSON.stringify( reveal.keys ).slice( 0, 90 );
 
+// A state's name in the pass: its views' readings are kept under it, so two states whose words are cut to the same text are numbered.
+const nameIn = ( states ) => ( reveal ) => {
+	const alike = states.filter( ( s ) => label( s ) === label( reveal ) );
+	return alike.length > 1 ? `${ label( reveal ) } #${ alike.indexOf( reveal ) + 1 }` : label( reveal );
+};
+
 // In the draft tab: what each paired root draws now, as `key tpl` (an element counts for the innermost root that holds it), and how many
 // elements the whole page draws.
 function drawnParts( { roots, src } ) {
@@ -230,6 +236,7 @@ export const writeWords = ( live, words, roots ) => live.evaluate( ( list ) => {
 export function openedViews( { surface, roots, say = () => {} } ) {
 	const paired = roots.filter( ( r ) => ! r.block.startsWith( 'sgs/form' ) );
 	const states = statesOf( surface );
+	const name = nameIn( states );
 	const shut = new Set();
 	const undrawn = new Set();
 	let chosen = null;
@@ -239,9 +246,9 @@ export function openedViews( { surface, roots, say = () => {} } ) {
 		}
 		if ( ! chosen ) {
 			chosen = await chooseStates( draft, paired, states );
-			chosen.unopened.forEach( ( r ) => say( `state ${ label( r ) } not opened: the draft does not hold it` ) );
-			chosen.unpaired.forEach( ( r ) => say( `state ${ label( r ) } not compared: the draft draws it with elements no block is paired with` ) );
-			chosen.over.forEach( ( r ) => say( `state ${ label( r ) } not opened: only ${ MOST_STATES } states are opened a page` ) );
+			chosen.unopened.forEach( ( r ) => say( `state ${ name( r ) } not opened: the draft does not hold it` ) );
+			chosen.unpaired.forEach( ( r ) => say( `state ${ name( r ) } not compared: the draft draws it with elements no block is paired with` ) );
+			chosen.over.forEach( ( r ) => say( `state ${ name( r ) } not opened: only ${ MOST_STATES } states are opened a page` ) );
 		}
 		let tab = live;
 		let used = false;
@@ -252,7 +259,7 @@ export function openedViews( { surface, roots, say = () => {} } ) {
 			}
 			const unreached = () => {
 				shut.add( id );
-				say( `state ${ label( reveal ) } not compared: no control of the copy draws ${ keys.join( ', ' ) }` );
+				say( `state ${ name( reveal ) } not compared: no control of the copy draws ${ keys.join( ', ' ) }` );
 			};
 			if ( keys.every( ( k ) => undrawn.has( k ) ) ) {
 				unreached();
@@ -263,7 +270,7 @@ export function openedViews( { surface, roots, say = () => {} } ) {
 			await snapshotDraftState( draft, 'view' );
 			await revealState( reveal ).draft( { page: draft } );
 			if ( await pressOpen( tab, keys.map( ( k ) => paired.find( ( r ) => r.key === k ).live ) ) ) {
-				await shown( { draft, live: tab, view: `opened ${ label( reveal ) }`, only: keys }, turn );
+				await shown( { draft, live: tab, view: `opened ${ name( reveal ) }`, only: keys }, turn );
 			} else {
 				keys.forEach( ( k ) => undrawn.add( k ) );
 				unreached();
