@@ -120,9 +120,10 @@ if ( ! function_exists( 'sgs_buybox_resolve_linked_flow' ) ) {
 
 if ( ! function_exists( 'sgs_buybox_core_fallback_parts' ) ) {
 	/**
-	 * The WooCommerce core blocks the buybox falls back to (FR-30-2) where it cannot render its own markup (WooCommerce absent,
-	 * no product, a grouped or external product, no manifest, the context over its size cap): the gallery and price (`head`),
-	 * then core's Add to Cart (`cart`). The one place the markup lives; render.php prints `head` + `cart`.
+	 * The WooCommerce core blocks the buybox prints (FR-30-2). Where it cannot render its own markup (WooCommerce absent, no
+	 * product, no manifest, the context over its size cap) render.php prints the gallery and price (`head`) then core's Add to
+	 * Cart (`cart`). For a product type the buybox has no picker for, `cart` alone stands inside the buybox's own layout, where
+	 * the pickers and add button stand. The one place the markup lives.
 	 *
 	 * @return array{head:string,cart:string}
 	 */
@@ -131,6 +132,28 @@ if ( ! function_exists( 'sgs_buybox_core_fallback_parts' ) ) {
 			'head' => '<!-- wp:woocommerce/product-image-gallery /--><!-- wp:woocommerce/product-price {"isDescendentOfSingleProductBlock":true} /-->',
 			'cart' => '<!-- wp:woocommerce/add-to-cart-with-options {"isDescendentOfSingleProductBlock":true} /-->',
 		);
+	}
+}
+
+if ( ! function_exists( 'sgs_buybox_type_form_html' ) ) {
+	/**
+	 * A product type's own WooCommerce form (`woocommerce_<type>_add_to_cart`), for the product the buybox shows: a pinned
+	 * product is not the page's post, so the block context names it.
+	 *
+	 * @param string $cart       The `cart` markup of sgs_buybox_core_fallback_parts().
+	 * @param int    $product_id The product shown.
+	 * @return string The form in its own box, or '' when the type prints no form.
+	 */
+	function sgs_buybox_type_form_html( string $cart, int $product_id ): string {
+		$context = static function ( array $context ) use ( $product_id ): array {
+			$context['postId']   = $product_id;
+			$context['postType'] = 'product';
+			return $context;
+		};
+		add_filter( 'render_block_context', $context );
+		$form = do_blocks( $cart );
+		remove_filter( 'render_block_context', $context );
+		return '' === trim( $form ) ? '' : '<div class="sgs-buybox__type-form">' . $form . '</div>';
 	}
 }
 

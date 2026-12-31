@@ -26,6 +26,18 @@ if ( ! function_exists( 'sgs_gift_order_is_product_page' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sgs_gift_order_is_gift_card_page' ) ) {
+	/**
+	 * Whether the page's product is a gift card, which asks for its own recipient and message.
+	 *
+	 * @return bool
+	 */
+	function sgs_gift_order_is_gift_card_page(): bool {
+		return class_exists( '\SGS\Blocks\Gift_Card\Gift_Card_Product_Type' )
+			&& \SGS\Blocks\Gift_Card\Gift_Card_Product_Type::is_gift_card( (int) get_queried_object_id() );
+	}
+}
+
 if ( ! function_exists( 'sgs_gift_order_is_basket_panel' ) ) {
 	/**
 	 * Whether the block is being drawn inside a `sgs/cart` panel (it is one of the cart's inner blocks): the cart block

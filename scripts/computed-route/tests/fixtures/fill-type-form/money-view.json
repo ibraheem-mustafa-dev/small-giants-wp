@@ -4,8 +4,6 @@
 		"equal": true,
 		"rowGap": 10,
 		"columnGap": 10,
-		"viewport": 1440,
-		"width": 574,
 		"box": {
 			"background-color": "rgb(249, 213, 211)",
 			"border-top-width": "2px",
@@ -100,8 +98,6 @@
 		"equal": true,
 		"rowGap": 10,
 		"columnGap": 10,
-		"viewport": 768,
-		"width": 334,
 		"box": {
 			"background-color": "rgb(249, 213, 211)",
 			"border-top-width": "2px",
@@ -188,8 +184,6 @@
 		"equal": true,
 		"rowGap": 10,
 		"columnGap": 10,
-		"viewport": 375,
-		"width": 335,
 		"box": {
 			"background-color": "rgb(249, 213, 211)",
 			"border-top-width": "2px",

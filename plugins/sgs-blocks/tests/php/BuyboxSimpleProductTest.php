@@ -4,8 +4,8 @@
  * built-in button kit reaches every product page (Bean's ruling, 2026-11-21: the kit applies theme-wide, with no gaps).
  * A simple product gets a one-choice manifest (`Product_Manifest::build_simple()`): the `.sgs-buybox` wrapper, its gallery
  * column, the price row, stock line and its own `.buybox__add-to-cart` posting the product itself, and a linked flow's
- * opener exactly as a variable product prints it. Only a product type other than simple and variable (grouped, external)
- * and a simple product WooCommerce shows no price for keep WooCommerce's own blocks.
+ * opener exactly as a variable product prints it. A simple product WooCommerce shows no price for keeps WooCommerce's own
+ * blocks; a product type other than simple and variable is covered by BuyboxOwnFormTest.
  *
  * Renders the real render.php through tests/fixtures/buybox/flow-render-wrapper.php (the harness plus WooCommerce's price
  * functions), with the standard fixture's product turned simple.
@@ -156,20 +156,18 @@ final class BuyboxSimpleProductTest extends TestCase {
 		}
 	}
 
-	/** Negative controls: what still falls back to WooCommerce's own blocks (the harness's do_blocks drops their comments, so the fallback prints nothing here). */
-	public function test_grouped_external_and_priceless_products_keep_the_core_fallback(): void {
-		foreach ( array( array( 'type' => 'grouped' ), array( 'type' => 'external' ), array( 'type' => 'simple', 'price' => '' ) ) as $product ) {
-			$html = self::render( array(), $product );
-			$this->assertStringNotContainsString( 'sgs-buybox', $html, json_encode( $product ) );
-			$this->assertStringNotContainsString( 'buybox__add-to-cart', $html, json_encode( $product ) );
-			$this->assertSame( '', trim( $html ), json_encode( $product ) . ': only the core fallback' );
-		}
+	/** Negative control: what still falls back to WooCommerce's own blocks (the harness's do_blocks drops their comments, so the fallback prints nothing here). */
+	public function test_a_priceless_simple_product_keeps_the_core_fallback(): void {
+		$this->assertSame( '', trim( self::render( array(), array( 'type' => 'simple', 'price' => '' ) ) ) );
 	}
 
-	/** A grouped or external product is not bought through the buy box, so a flow linked to one prints no opener: the plain core fallback. */
-	public function test_a_grouped_or_external_product_linked_to_a_flow_gets_the_plain_core_fallback(): void {
-		foreach ( array( array( 'type' => 'grouped' ), array( 'type' => 'external' ) ) as $product ) {
-			$this->assertSame( '', trim( self::render( array(), $product, true ) ), json_encode( $product ) . ' MUST FAIL: no flow opener on a product the buy box cannot sell' );
+	/** A grouped or external product is not bought through the buy box, so a flow linked to one prints no opener. */
+	public function test_a_grouped_or_external_product_linked_to_a_flow_gets_no_opener_and_no_add_button_of_ours(): void {
+		foreach ( array( 'grouped', 'external' ) as $type ) {
+			$html = self::render( array(), array( 'type' => $type ), true );
+			$this->assertStringContainsString( 'sgs-buybox__config-col', $html, $type );
+			$this->assertStringNotContainsString( 'data-sgs-modal-open', $html, $type . ' MUST FAIL: no flow opener on a product the buy box cannot sell' );
+			$this->assertStringNotContainsString( 'buybox__add-to-cart', $html, $type );
 		}
 	}
 

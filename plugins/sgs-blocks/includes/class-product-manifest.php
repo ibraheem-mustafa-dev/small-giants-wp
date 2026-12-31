@@ -230,10 +230,10 @@ final class Product_Manifest {
 	private static function combo( \WC_Product $item, int $item_id, array $gallery_ids, bool $has_own_image, int $decimals, array &$images, array &$shares ): array {
 		// Price minor-int (tax-display correct; never own division).
 		$multiplier    = (int) \round( 10 ** $decimals );
-		$price_minor   = (int) \round( \wc_get_price_to_display( $item ) * $multiplier );
+		$price_minor   = (int) \round( (float) \wc_get_price_to_display( $item ) * $multiplier );
 		$regular_price = $item->get_regular_price();
 		$regular_minor = (int) \round(
-			\wc_get_price_to_display( $item, array( 'price' => $regular_price ) ) * $multiplier
+			(float) \wc_get_price_to_display( $item, array( 'price' => $regular_price ) ) * $multiplier
 		);
 
 		$sale_minor = null;
@@ -250,11 +250,11 @@ final class Product_Manifest {
 		// VAT amount on it, and the regular price ex-tax for the struck line.
 		// When tax is disabled / zero-rated, $tax_minor is 0 and ex == display
 		// (the ex-plus-vat mode then shows no VAT line).
-		$ex_minor         = (int) \round( \wc_get_price_excluding_tax( $item ) * $multiplier );
-		$inc_minor        = (int) \round( \wc_get_price_including_tax( $item ) * $multiplier );
+		$ex_minor         = (int) \round( (float) \wc_get_price_excluding_tax( $item ) * $multiplier );
+		$inc_minor        = (int) \round( (float) \wc_get_price_including_tax( $item ) * $multiplier );
 		$tax_minor        = \max( 0, $inc_minor - $ex_minor );
 		$regular_ex_minor = (int) \round(
-			\wc_get_price_excluding_tax( $item, array( 'price' => $regular_price ) ) * $multiplier
+			(float) \wc_get_price_excluding_tax( $item, array( 'price' => $regular_price ) ) * $multiplier
 		);
 
 		// pctOff: guarded /0, capped at 95.
@@ -672,7 +672,36 @@ final class Product_Manifest {
 		if ( ! $product || ! $product->is_type( 'simple' ) || 'publish' !== \get_post_status( $product_id ) || '' === (string) $product->get_price() ) {
 			return null;
 		}
+		return self::one_choice( $product, $product_id );
+	}
 
+	/**
+	 * The one-choice manifest of a product the buy box has no picker for and no add button of its own (any type other than
+	 * variable and simple): the buy box draws its gallery and text from it, and the product type's own WooCommerce form stands
+	 * where the pickers would. Such a product may have no price of its own.
+	 *
+	 * @param int $product_id WC product ID.
+	 * @return array|null Manifest array, or null when the product is absent, simple, variable or not published.
+	 */
+	public static function build_own_form( int $product_id ): ?array {
+		if ( ! \function_exists( 'wc_get_product' ) ) {
+			return null;
+		}
+		$product = \wc_get_product( $product_id );
+		if ( ! $product || $product->is_type( array( 'simple', 'variable' ) ) || 'publish' !== \get_post_status( $product_id ) ) {
+			return null;
+		}
+		return self::one_choice( $product, $product_id );
+	}
+
+	/**
+	 * The manifest of a product with nothing to choose: its one combination under SIMPLE_KEY, with no axes.
+	 *
+	 * @param \WC_Product $product    The product.
+	 * @param int         $product_id Its ID.
+	 * @return array Manifest array.
+	 */
+	private static function one_choice( \WC_Product $product, int $product_id ): array {
 		$decimals    = (int) \wc_get_price_decimals();
 		$images      = array();
 		$shares      = array();

@@ -7,12 +7,15 @@
  * per-axis pickers, live price row, stock status, add-to-cart proxy form,
  * dismissible error region, and availability live region.
  *
- * Requires:  WooCommerce active + a variable or simple product in context. A
- *            simple product renders through the same markup as one implicit
- *            choice with no pickers (Product_Manifest::build_simple()).
+ * Requires:  WooCommerce active + a published product in context. A simple product
+ *            renders through the same markup as one implicit choice with no
+ *            pickers (Product_Manifest::build_simple()). Any other type (gift card,
+ *            grouped, external) renders through it too, with that type's own
+ *            WooCommerce form where the pickers and the add button stand
+ *            (Product_Manifest::build_own_form()).
  * Fallback:  do_blocks() of core woocommerce/product-price +
- *            woocommerce/add-to-cart-with-options for other product types
- *            (grouped, external), manifest-null, cap-exceeded, and WC-absent cases.
+ *            woocommerce/add-to-cart-with-options for manifest-null, cap-exceeded,
+ *            no-product and WC-absent cases.
  *
  * Engine:    mounts data-wp-interactive="sgs/product-card" — INTENTIONAL.
  *            That store IS the shipped configurator (proxy wire, 409 re-sync,
@@ -76,24 +79,11 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-colour-variants.php';
 
 /* ── 1. Resolve product ──────────────────────────────────────────────────── */
 
-// Core-blocks fallback markup (FR-30-2): WC absent, no product, a product type other than
-// simple and variable (grouped, external), manifest null, and cap-exceeded all fall back to
-// the standard WC gallery, price and add-to-cart. The markup lives in
+// Core-blocks fallback markup (FR-30-2): WC absent, no product, a product with no manifest (not published, or a simple one
+// with no price) and cap-exceeded fall back to the standard WC gallery, price and add-to-cart. The markup lives in
 // includes/buybox-linked-flow.php::sgs_buybox_core_fallback_parts().
 $buybox_core_fallback_parts = sgs_buybox_core_fallback_parts();
 $buybox_core_fallback       = $buybox_core_fallback_parts['head'] . $buybox_core_fallback_parts['cart'];
-
-// A product the buy box does not draw keeps the block's root round WooCommerce's parts, so the block's Custom CSS and classes
-// reach them (the gift card's form among them). The root draws no box of its own (style.css).
-$buybox_print_core_fallback = static function () use ( $buybox_core_fallback ) {
-	// Read before do_blocks(), which renders other blocks.
-	$root = get_block_wrapper_attributes( array( 'class' => 'sgs-buybox-fallback' ) );
-	$body = do_blocks( $buybox_core_fallback );
-	if ( '' !== trim( $body ) ) {
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core's wrapper attributes and pre-sanitised block output.
-		echo '<div ' . $root . '>' . $body . '</div>';
-	}
-};
 
 // usesContext['postId'] resolves to the current queried post on a PDP template.
 $buybox_post_id = isset( $block->context['postId'] ) ? absint( $block->context['postId'] ) : 0;
@@ -117,37 +107,43 @@ $attributes = sgs_buybox_gallery_sticker_from_product( $attributes, $buybox_post
 /* ── 2. Guard: WooCommerce absent or no product ──────────────────────────── */
 
 if ( ! class_exists( 'WooCommerce' ) || $buybox_post_id <= 0 ) {
-	$buybox_print_core_fallback();
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- do_blocks output is pre-sanitised.
+	echo do_blocks( $buybox_core_fallback );
 	return;
 }
 
 $product = wc_get_product( $buybox_post_id );
 
 if ( ! $product instanceof \WC_Product ) {
-	$buybox_print_core_fallback();
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo do_blocks( $buybox_core_fallback );
 	return;
 }
 
 /* ── 3-4. Build manifest: a variable product's choices, or a simple product's one implicit choice ── */
 
 // A simple product renders through the same markup and settings as a variable one with nothing to choose (the button kit
-// applies theme-wide, Bean 2026-11-21): no pickers, and its own Add to Cart posting the product itself. Any other type
-// (grouped, external) has no manifest and keeps the core fallback.
+// applies theme-wide, Bean 2026-11-21): no pickers, and its own Add to Cart posting the product itself. A type the buy box
+// has no picker for (gift card, grouped, external) renders the same way, with that type's own WooCommerce form in place of
+// the pickers and the add button (8d below): the cart proxy posts none of that form's fields.
+$buybox_own_form = ! $product->is_type( array( 'simple', 'variable' ) );
 if ( $product->is_type( 'variable' ) ) {
 	$manifest = \SGS\Blocks\Product_Manifest::build( $buybox_post_id );
 } else {
-	$manifest = $product->is_type( 'simple' ) ? \SGS\Blocks\Product_Manifest::build_simple( $buybox_post_id ) : null;
+	$manifest = $buybox_own_form ? \SGS\Blocks\Product_Manifest::build_own_form( $buybox_post_id ) : \SGS\Blocks\Product_Manifest::build_simple( $buybox_post_id );
 }
 
 if ( null === $manifest ) {
-	$buybox_print_core_fallback();
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo do_blocks( $buybox_core_fallback );
 	return;
 }
 
 // Whether the product can go in the basket at all. A variation's own stock and purchasability ride in its combination
 // (`inStock`) and the cart proxy; a simple product that WooCommerce will not sell (a catalogue-only product) shows its
-// price and photos with no Add to Cart, no flow opener, no note and no add-to-basket bar, as WooCommerce would.
-$buybox_can_buy = $product->is_type( 'variable' ) || $product->is_purchasable();
+// price and photos with no Add to Cart, no flow opener, no note and no add-to-basket bar, as WooCommerce would. The same
+// parts stay off where the product type's own form does the buying: WooCommerce decides there what can be bought.
+$buybox_can_buy = ! $buybox_own_form && ( $product->is_type( 'variable' ) || $product->is_purchasable() );
 
 /*
  * Deep-link preselection: a product card's colour swatch appends
@@ -162,7 +158,7 @@ $manifest = sgs_preselect_apply_to_manifest( $manifest );
 
 /* ── 4b. Guided layout (Spec 43 FR-43-23) — resolved early so both the wrapper class (below) and the 8b picker section can read it. ── */
 $buybox_layout = (string) ( $attributes['buyboxLayout'] ?? 'standard' );
-if ( ! in_array( $buybox_layout, array( 'standard', 'guided', 'configurator' ), true ) ) {
+if ( $buybox_own_form || ! in_array( $buybox_layout, array( 'standard', 'guided', 'configurator' ), true ) ) {
 	$buybox_layout = 'standard';
 }
 $buybox_is_guided        = ( 'guided' === $buybox_layout );
@@ -558,7 +554,8 @@ if ( '' !== $buybox_instalments_note ) {
 
 if ( strlen( wp_json_encode( $context ) ) > sgs_configurator_context_cap_bytes( (int) $product->get_id() ) ) {
 	// Cap exceeded — fall back to core WC blocks.
-	$buybox_print_core_fallback();
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo do_blocks( $buybox_core_fallback );
 	return;
 }
 
@@ -1236,7 +1233,7 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 	// desktop. An optional saving badge over the main photo, using
 	// the SAME genuine-saving rule as the price row's pill (gallery-saving-
 	// badge.php) — hidden automatically when there is no saving.
-	$buybox_gallery_badge_on   = (bool) ( $attributes['gallerySavingBadge'] ?? false );
+	$buybox_gallery_badge_on   = ! $buybox_own_form && (bool) ( $attributes['gallerySavingBadge'] ?? false );
 	$buybox_gallery_badge_text = '';
 	if ( $buybox_gallery_badge_on ) {
 		$buybox_gallery_saving_amount = sgs_buybox_saving_amount(
@@ -1325,7 +1322,17 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 
 	<?php
 	// ── 8a. Price row FIRST (CRO: price anchor visible before the pickers — uimax e-commerce hierarchy rule). showPriceRow off hides it.
-	if ( false !== ( $attributes['showPriceRow'] ?? true ) ) :
+	if ( $buybox_own_form ) :
+		// The product's own price line (a range for a gift card or a group), once, with nothing the store rewrites.
+		$buybox_own_price = false !== ( $attributes['showPriceRow'] ?? true ) ? (string) $product->get_price_html() : '';
+		if ( '' !== $buybox_own_price ) :
+			?>
+	<div class="buybox__price-row">
+		<span class="buybox__price buybox__price--current"><?php echo wp_kses_post( $buybox_own_price ); ?></span>
+	</div>
+			<?php
+		endif;
+	elseif ( false !== ( $attributes['showPriceRow'] ?? true ) ) :
 		?>
 	<div class="buybox__price-row" aria-live="polite">
 		<span
@@ -1720,7 +1727,7 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 	// Gated on notifyEnabled attribute (default true). Shown ONLY when the
 	// selected variation is out of stock via data-wp-bind--hidden="context.inStock"
 	// on the outer wrapper (pure read of existing context — no new store state).
-	$notify_enabled = (bool) ( $attributes['notifyEnabled'] ?? true );
+	$notify_enabled = ! $buybox_own_form && (bool) ( $attributes['notifyEnabled'] ?? true );
 	if ( $notify_enabled ) {
 		$notify_me_label = (string) ( $attributes['notifyMeLabel'] ?? __( 'Notify me', 'sgs-blocks' ) );
 		if ( '' === trim( sgs_authored_text_plain( $notify_me_label ) ) ) {
@@ -1759,7 +1766,12 @@ if ( $buybox_side_cart ) {
 	ob_start();
 }
 ?>
-	<?php if ( $buybox_can_buy && $add_to_cart_opens_modal ) : ?>
+	<?php if ( $buybox_own_form ) : ?>
+		<?php
+		// ── 8d (own form). The product type's own WooCommerce form, where the pickers and add button stand.
+		echo sgs_buybox_type_form_html( $buybox_core_fallback_parts['cart'], $buybox_post_id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core block markup, pre-sanitised.
+		?>
+	<?php elseif ( $buybox_can_buy && $add_to_cart_opens_modal ) : ?>
 		<?php
 		// ── 8d (modal mode). Spec 43 Phase 3/4 §5a — opens an sgs/modal instead
 		// of submitting the cart. Built in includes/buybox-modal-cta.php so this

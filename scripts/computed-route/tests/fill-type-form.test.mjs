@@ -40,8 +40,7 @@ test( 'the reported view: its box, tiles, chosen state, heading, button and hove
 	assert.match( at( FORM.chosen ), /transform: matrix\(1, 0, 0, 1, -2, -2\);/ );
 	assert.doesNotMatch( at( FORM.chosen ), /font-size/, 'only what choosing changes' );
 	assert.match( at( `${ FORM.chosen }::after` ), /content: none;/ );
-	assert.match( at( FORM.form ), /max-width: 574px;/ );
-	assert.match( css, /@media[^{]*\{[^@]*\.sgs-gift-card-form \{ max-width: none; \}/, 'full width where the draft stacks' );
+	assert.doesNotMatch( css, /max-width: \d+px;/, 'the column the form stands in gives its width' );
 	assert.match( css, /\.sgs-gift-card-form__submit:hover \{[^}]*transform:/ );
 	assert.match( css, /@media \(prefers-reduced-motion: no-preference\)/ );
 	assert.doesNotMatch( css, /\.sgs-gift-card-form__radio:hover[^{]*\{/, 'the draft gives the tiles no hover look' );

@@ -70,8 +70,6 @@ export function readChoices( [ choiceWords, submitWords, props ] ) {
 		equal: Math.max( ...rects.map( ( r ) => r.width ) ) - Math.min( ...rects.map( ( r ) => r.width ) ) < 2,
 		rowGap: parseFloat( g.rowGap ) || 0,
 		columnGap: parseFloat( g.columnGap ) || 0,
-		viewport: window.innerWidth,
-		width: Math.round( ( box || group ).getBoundingClientRect().width ),
 		box: box ? read( box, props.box ) : null,
 		head: head ? { style: read( head, props.head ), below: Math.round( group.getBoundingClientRect().top - head.getBoundingClientRect().bottom ) } : null,
 		rest: control( rest ),
@@ -143,8 +141,6 @@ function rulesAt( form, view, snapshot ) {
 	const { transition, ...rest } = declarations( view.rest, snapshot );
 	const group = { display: 'grid', 'grid-template-columns': view.equal ? `repeat(${ view.columns }, minmax(0, 1fr))` : 'none', gap: `${ view.rowGap }px ${ view.columnGap }px`, margin: '0', 'min-width': '0', ...( view.box ? declarations( view.box, snapshot ) : {} ) };
 	const out = {
-		// A view that sets the choices in a column of the page holds the whole form to that column.
-		[ under( form.form ) ]: { 'max-width': view.width < view.viewport * 0.6 ? `${ view.width }px` : 'none' },
 		[ under( form.group ) ]: group,
 		[ under( form.cell ) ]: { display: 'grid' },
 		[ under( form.choice ) ]: { width: '100%', 'box-sizing': 'border-box', 'justify-content': 'center', ...rest },
@@ -169,7 +165,7 @@ function rulesAt( form, view, snapshot ) {
 // The Custom CSS of a read view: the desktop rules, what tablet and mobile change, the hover looks and the transitions.
 export function typeFormCss( form, views, snapshot = null ) {
 	const base = rulesAt( form, views.desktop, snapshot );
-	const css = Object.entries( base ).map( ( [ sel, d ] ) => rule( sel, 'max-width' in d && 'none' === d[ 'max-width' ] ? {} : d ) );
+	const css = Object.entries( base ).map( ( [ sel, d ] ) => rule( sel, d ) );
 	for ( const tier of [ 'tablet', 'mobile' ] ) {
 		const body = Object.entries( rulesAt( form, views[ tier ], snapshot ) )
 			.map( ( [ sel, d ] ) => rule( sel, changed( base[ sel ], d ) ) ).filter( Boolean ).join( ' ' );

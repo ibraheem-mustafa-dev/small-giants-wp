@@ -59,6 +59,10 @@ require_once dirname( __DIR__, 3 ) . '/includes/gift-order/helpers-gift-order-pr
 $sgs_gift_look = sgs_gift_order_look_css( $attributes );
 $sgs_gift_in_panel = sgs_gift_order_is_basket_panel( $block );
 if ( $sgs_gift_in_panel || sgs_gift_order_is_product_page() ) {
+	// A gift card's own form asks who it is for and takes the message, so its product page offers no gift switch.
+	if ( ! $sgs_gift_in_panel && sgs_gift_order_is_gift_card_page() ) {
+		return;
+	}
 	if ( '' !== $sgs_gift_look ) {
 		echo '<style>' . wp_strip_all_tags( $sgs_gift_look ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is pre-sanitised by the shared helpers.
 	}
