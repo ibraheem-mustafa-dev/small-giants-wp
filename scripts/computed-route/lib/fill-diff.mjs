@@ -557,7 +557,7 @@ export function formatResult( { surfaces, failed = [], refused = [], claims = []
 	const loose = all.filter( ( x ) => ! x.c.intent );
 	const count = ( list, kind ) => list.filter( ( x ) => kind === x.c.kind ).length;
 	const split = ( list ) => `${ count( list, 'value' ) } value(s), ${ count( list, 'block' ) } block(s), ${ count( list, 'problem' ) } problem line(s)${ count( list, 'agreed' ) ? `, ${ count( list, 'agreed' ) } row(s) an agreed difference excuses or opens` : '' }`;
-	const table = ( title, list ) => {
+	const table = ( title, list, cap = lines ) => {
 		const groups = new Map();
 		for ( const x of list ) {
 			const g = groupKey( x.c );
@@ -567,11 +567,11 @@ export function formatResult( { surfaces, failed = [], refused = [], claims = []
 		out.push( '', `${ title }: ${ split( list ) }, ${ groups.size } kind(s) of change` );
 		const order = { value: 0, agreed: 1, block: 2, problem: 3 };
 		const away = ( xs ) => ( 'further' === xs[ 0 ].c.towards ? 0 : 1 );
-		for ( const [ g, xs ] of [ ...groups ].sort( ( a, b ) => away( a[ 1 ] ) - away( b[ 1 ] ) || order[ a[ 1 ][ 0 ].c.kind ] - order[ b[ 1 ][ 0 ].c.kind ] || b[ 1 ].length - a[ 1 ].length ).slice( 0, lines ) ) {
+		for ( const [ g, xs ] of [ ...groups ].sort( ( a, b ) => away( a[ 1 ] ) - away( b[ 1 ] ) || order[ a[ 1 ][ 0 ].c.kind ] - order[ b[ 1 ][ 0 ].c.kind ] || b[ 1 ].length - a[ 1 ].length ).slice( 0, cap ) ) {
 			const c = xs[ 0 ].c;
 			out.push( `  ${ String( xs.length ).padStart( 4 ) } x ${ g }`, `         on ${ clip( [ ...new Set( xs.map( ( x ) => x.key ) ) ].join( ', ' ), 200 ) }; e.g. ${ c.node || 'the page' }${ [ 'value', 'agreed' ].includes( c.kind ) ? `${ drift( c ) }: ${ clip( null === c.after ? `was ${ c.wasReason }` : c.reason, 160 ) }` : '' }` );
 		}
-		groups.size > lines && out.push( `  and ${ groups.size - lines } more kind(s): see the full list` );
+		groups.size > cap && out.push( `  and ${ groups.size - cap } more kind(s): see the full list` );
 	};
 	if ( readers.length ) {
 		out.push( `READER BROKEN, nothing below can be relied on: ${ readers.join( '; ' ) }`, '' );
@@ -587,7 +587,13 @@ export function formatResult( { surfaces, failed = [], refused = [], claims = []
 	} else if ( all.length ) {
 		out.push( `${ touched.length } surface(s) changed: ${ clip( touched.join( ', ' ), 400 ) }` );
 		all.length > loose.length && table( 'Inside the declared intent', all.filter( ( x ) => x.c.intent ) );
-		loose.length ? table( 'UNEXPLAINED', loose ) : out.push( '', 'Every change is inside the declared intent' );
+		// A value written before and by nothing now is listed apart and in full: a rare one must not fall among the kinds left out.
+		const removed = ( x ) => [ 'value', 'agreed' ].includes( x.c.kind ) && null === x.c.after;
+		const gone = loose.filter( removed );
+		const rest = loose.filter( ( x ) => ! removed( x ) );
+		gone.length && table( 'UNEXPLAINED AND REMOVED (written before, nothing now)', gone, Infinity );
+		rest.length && table( 'UNEXPLAINED', rest );
+		loose.length || out.push( '', 'Every change is inside the declared intent' );
 	}
 	const short = claims.filter( ( c ) => c.unmet.length );
 	if ( claims.length ) {

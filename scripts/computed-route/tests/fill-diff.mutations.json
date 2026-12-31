@@ -226,5 +226,11 @@
 		"find": "NOT JUDGED is never a pass: do not clone on it. The change",
 		"replace": "NOT JUDGED: the change",
 		"why": "a reader takes NOT JUDGED for a pass"
+	},
+	{
+		"file": "lib/fill-diff.mjs",
+		"find": "gone.length && table( 'UNEXPLAINED AND REMOVED (written before, nothing now)', gone, Infinity );",
+		"replace": "gone.length && table( 'UNEXPLAINED AND REMOVED (written before, nothing now)', gone );",
+		"why": "a rare removal falls under the kinds left out"
 	}
 ]

@@ -205,6 +205,16 @@ test( 'an intent\'s fault is one a cause record holds, named by record where two
 
 const ok = ( values, counted = Object.keys( values.values ).filter( ( k ) => ! /^site: |\tagreed /.test( k ) ).length ) => ( { ok: true, values, counted } );
 const both = ( before, after, intents = [], more = {} ) => judge( { before: { 'a/home': before }, after: { 'a/home': after }, intents, ...more } );
+test( 'MUST FAIL: a removal is printed in full however many kinds of changed values are listed before it', () => {
+	const change = ( path, before, after, node ) => ( { key: 'a/home', c: { kind: 'value', node, block: 'sgs/heading', path, before, after, reason: 'r', wasReason: 'the draft width' } } );
+	const many = Array.from( { length: 30 }, ( _, i ) => [ 0, 1, 2 ].map( ( n ) => change( `gap${ i }`, '1px', '2px', `n${ n }` ).c ) ).flat();
+	const lost = [ 'n0', 'n1' ].map( ( n ) => change( 'columnWidth', '320px', null, n ).c );
+	const said = formatResult( { surfaces: { 'a/home': { changes: [ ...many, ...lost ] } }, filled: 1 } );
+	assert.match( said, /UNEXPLAINED AND REMOVED \(written before, nothing now\): 2 value[\s\S]*columnWidth[\s\S]*was the draft width[\s\S]*UNEXPLAINED: 90 value[\s\S]*and 18 more kind/ );
+	const lots = Array.from( { length: 30 }, ( _, i ) => change( `width${ i }`, '1px', null, 'n0' ).c );
+	assert.doesNotMatch( formatResult( { surfaces: { 'a/home': { changes: lots } }, filled: 1 } ), /more kind|UNEXPLAINED:|Every change is inside/ );
+} );
+
 test( 'MUST FAIL: a value that goes away from the draft is unexplained whatever the intent says', () => {
 	const intents = readIntent( { changes: [ claim( { settings: [ 'fontSize' ], values: [ '20px' ] } ) ] } );
 	const j = both( ok( sized( '15px' ) ), ok( sized( '20px' ) ), intents );
