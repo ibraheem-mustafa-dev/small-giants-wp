@@ -2,7 +2,6 @@
 // wrong, with every page, state and width it was seen at. Works on saved views alone, so a changed rule is tried without a browser.
 import { DRAWN_PX } from '../../parity/lib/visitor-diff.mjs';
 import { blockClass, partCovers } from '../../parity/lib/divergences.mjs';
-import { splitRuled } from '../../parity/lib/text-colour-ruling.mjs';
 import { ownFaults, pairReadings } from './after-clone-own.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
@@ -44,12 +43,6 @@ export function agreed( entries, row, { width, state } ) {
 	const part = partName( row.part );
 	const hover = /pointing at "[^"]*"$/.test( state );
 	for ( const e of entries ) {
-		if ( e.textColour ) {
-			if ( splitRuled( [ row ], [ e ] ).agreed.length ) {
-				return { id: e.id, reason: e.reason };
-			}
-			continue;
-		}
 		const m = /^(?:style:|box:)?([\w-]+)(?:\s+"(.+)")?$/.exec( e.property ?? '' );
 		const prop = '*' === e.property ? '*' : m?.[ 1 ];
 		if ( e.snap ) {
