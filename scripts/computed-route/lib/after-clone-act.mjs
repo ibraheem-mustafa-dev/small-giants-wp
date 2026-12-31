@@ -393,8 +393,9 @@ export async function formSteps( pages ) {
 		await pages.reroot();
 		await both( ( s ) => pages[ s ].page.evaluate( () => window.scrollTo( { top: 0, behavior: 'instant' } ) ) );
 		out.views.push( { state: 'form sent', ...await viewsOf( pages ) } );
-	} else if ( sent[ 0 ] !== sent[ 1 ] ) {
-		out.left.push( `form sent: no send button was found on the ${ sent[ 0 ] ? 'clone' : 'draft' }` );
+	} else if ( sent.some( ( s ) => null !== s ) ) {
+		// False where the send button still stands, null where there is none: a side is named for either.
+		out.left.push( `form sent: not compared, ${ [ 'the draft', 'the clone' ].flatMap( ( side, i ) => ( sent[ i ] ? [] : [ null === sent[ i ] ? `no send button was found on ${ side }` : `${ side } did not send` ] ) ).join( ' and ' ) }` );
 	}
 	return out;
 }

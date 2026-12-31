@@ -782,8 +782,12 @@ export async function eachView( { browser, surface, width, forms, searched, open
 		await holdPosts( draft, SENT );
 		await holdPosts( live, SENT );
 		for ( let step = 2; step <= 6 && await nextStep( draft ) && await nextStep( live ); step++ );
-		if ( await sendForm( draft ) && await sendForm( live ) ) {
+		// Read only where both sides reached it: a panel that says sent is never compared with a form still waiting.
+		const sent = [ await sendForm( draft, { pick: true } ), await sendForm( live, { pick: true } ) ];
+		if ( sent.every( Boolean ) ) {
 			await shown( { draft, live, view: 'sent' }, turn );
+		} else {
+			opened?.say( `sent view not compared: ${ [ 'the draft', 'the copy' ].filter( ( side, i ) => ! sent[ i ] ).join( ' and ' ) } did not show the form as sent` );
 		}
 	} );
 	searched && await pair( async ( draft, live, turn ) => {
@@ -822,7 +826,7 @@ export async function measureWidth( { browser, surface, saved, ledger = [], link
 	const said = [];
 	const opened = openedViews( { surface, roots, say: ( l ) => said.push( `${ surface.name } ${ width }: ${ l }` ) } );
 	let wanted;
-	const open = ( visit ) => views( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), opened: opened && { states: ( how ) => opened.states( { ...how, wanted } ), signedIn: opened.signedIn }, visit: async ( pages ) => {
+	const open = ( visit ) => views( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), opened: opened && { ...opened, states: ( how ) => opened.states( { ...how, wanted } ) }, visit: async ( pages ) => {
 		out ??= await leftOutOf( pages.draft, { parts: leftOut, roots } );
 		await visit( pages );
 	} } );

@@ -10,6 +10,7 @@ import { MARK, openDisclosure, closeDisclosure, shownInPage } from './site-check
 import { successVerdict } from './form-submit-run.mjs';
 import { submitForm } from './form-submit-page.mjs';
 import { settleAfter, ACTION_MS } from '../../parity/lib/devtools.mjs';
+import { until } from '../../parity/lib/visitor-steps.mjs';
 
 const SETTLE_MS = 700;
 export const FLOW_ROOT = '[data-wp-interactive="sgs/choice-flow"]';
@@ -188,14 +189,11 @@ export async function formItem( page, form, { url, shoot, marker, rowsSince = nu
 	}
 	const startUrl = url;
 	let successText = '';
-	for ( let waited = 0; waited < 10000; waited += 500 ) {
-		// A poll interval: the loop's own condition (the address changed, or the success words showed) is read every 500 ms, up to 10 s.
-		await page.waitForTimeout( 500 );
+	// Sent once the address changed or the success words showed.
+	await until( page, async () => {
 		successText = page.url() !== startUrl ? '' : await successTextOf( page, scope );
-		if ( successText || page.url() !== startUrl ) {
-			break;
-		}
-	}
+		return !! successText || page.url() !== startUrl;
+	} );
 	page.off( 'response', onResponse );
 	const v = successVerdict( { settings: form, finalUrl: page.url(), successText } );
 	const screenshot = await shoot( `${ shotName }-${ v.ok ? 'success' : 'no-success' }` );

@@ -82,8 +82,23 @@ export async function nextStep( page ) {
 	return before !== await seen( page );
 }
 
+// Reads `done` every 500 ms, for 10 s at most; true once it answers yes.
+export async function until( page, done ) {
+	for ( let waited = 0; waited < 10000; waited += 500 ) {
+		await page.waitForTimeout( 500 );
+		if ( await done() ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+// A send button as it reads before and while it sends. One offering another send belongs to the sent panel.
+const SEND = /^\s*(submit(ting)?|send(ing)?)\b(?![\s\S]*\b(another|again)\b)/i;
+
 // Fills the last step on show and presses its send button, for the view a sent form draws. Call only after holdPosts: the answer
 // is made here and nothing reaches a server. `pick`: a send refused for a choice drawn as buttons is tried once more with the first of each picked.
+// True once the form reads as sent, its send button gone; false where it still stands; null where there is none to press.
 export async function sendForm( page, { pick = false } = {} ) {
 	await fillVisible( page );
 	// A send is refused until the consent box is ticked and each choice group has an answer; an optional box stays as it is.
@@ -100,13 +115,15 @@ export async function sendForm( page, { pick = false } = {} ) {
 	} );
 	const button = page.locator( 'main button:visible' ).filter( { hasText: /^\s*(submit|send)\b/i } ).first();
 	if ( ! await button.count() ) {
-		return false;
+		return null;
 	}
+	const standing = () => page.locator( 'main button:visible' ).filter( { hasText: SEND } ).count();
+	const were = await standing();
 	await button.click( { timeout: 3000 } ).catch( () => {} );
 	await page.waitForTimeout( 1500 );
 	if ( pick && await button.isVisible() && await pickAsked( page ) ) {
 		await button.click( { timeout: 3000 } ).catch( () => {} );
 		await page.waitForTimeout( 1500 );
 	}
-	return true;
+	return until( page, async () => await standing() < were );
 }

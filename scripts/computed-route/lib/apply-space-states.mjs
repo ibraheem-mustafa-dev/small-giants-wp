@@ -307,5 +307,7 @@ export function openedViews( { surface, roots, say = () => {} } ) {
 			} );
 		}
 	};
-	return { states: inTabs, signedIn };
+	// The pass opens its views more than once: a line about one of them is told once.
+	const told = new Set();
+	return { states: inTabs, signedIn, say: ( line ) => told.has( line ) || ( told.add( line ), say( line ) ) };
 }
