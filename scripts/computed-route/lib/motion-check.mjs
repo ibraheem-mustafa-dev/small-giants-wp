@@ -20,15 +20,17 @@ export const borrowTolerance = ( ms ) => Math.max( 2 * FRAME_MS, 0.05 * ms );
 
 // The lines where a measured entrance disagrees with the timing of the record matched to it by pose (an empty list when it
 // agrees): the duration always, the delay when the record states a number and the measured delay is exact (a held jump or
-// a load entrance; a scroll entrance's measured delay is only an upper bound).
+// a load entrance; a scroll entrance's measured delay is only an upper bound). Where the render read the times off the
+// element's own Animation object (lib/fill-entrance.mjs: `playDuration`, `playDelay`), those are compared, not the frames,
+// which run late on a busy machine.
 export function timingDisagreements( record, measured ) {
 	const out = [];
-	const got = measured.durationRawMs ?? measured.durationMs;
+	const got = measured.playDuration ?? measured.durationRawMs ?? measured.durationMs;
 	if ( 'number' === typeof record.duration_ms && Number.isFinite( got ) && Math.abs( got - record.duration_ms ) > borrowTolerance( record.duration_ms ) ) {
 		out.push( `the render plays it for ${ got }ms, the record says ${ record.duration_ms }ms` );
 	}
 	const exact = true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] );
-	const delay = measured.delayRawMs ?? measured.delayMs;
+	const delay = measured.playDelay ?? measured.delayRawMs ?? measured.delayMs;
 	if ( exact && 'number' === typeof record.delay_ms && Number.isFinite( delay ) && Math.abs( delay - record.delay_ms ) > borrowTolerance( record.delay_ms ) ) {
 		out.push( `the render starts it after ${ delay }ms, the record says ${ record.delay_ms }ms` );
 	}
