@@ -3,7 +3,7 @@
 // the tablet or mobile tier's value; the from-pose (travel, scale, rotation, opacity) and the easing are reported only.
 import { delayOf, TRIGGER } from './motion-layers.mjs';
 import { poseOf, keyframeStops } from './motion-channels.mjs';
-import { STEP_MS, FRAME_MS, tooCoarse } from './fill-entrance.mjs';
+import { STEP_MS, FRAME_MS } from './fill-entrance.mjs';
 import { transformMatrix, sameMatrix } from './css-matrix.mjs';
 import { sampledPoseDifferences } from './motion-sample.mjs';
 
@@ -20,28 +20,17 @@ export const borrowTolerance = ( ms ) => Math.max( 2 * FRAME_MS, 0.05 * ms );
 
 // The lines where a measured entrance disagrees with the timing of the record matched to it by pose (an empty list when it
 // agrees): the duration always, the delay when the record states a number and the measured delay is exact (a held jump or
-// a load entrance; a scroll entrance's measured delay is only an upper bound). The entrance already carries the time the
-// browser states where it states one (lib/fill-entrance.mjs::shapeEntrance). A time only the frames give (a script stepping
-// the style, a CSS transition) is as exact as the two frames it was read between (`frameGapMs`): further out than that is
-// another animation, and where the frames came more than one written step apart, a time inside that span cannot be told
-// from the record's, so it says so instead of agreeing.
+// a load entrance; a scroll entrance's measured delay is only an upper bound).
 export function timingDisagreements( record, measured ) {
 	const out = [];
-	const judge = ( what, got, stated, want ) => {
-		if ( 'number' !== typeof want || ! Number.isFinite( got ) ) {
-			return;
-		}
-		const gap = null === ( stated ?? null ) ? measured.frameGapMs ?? 0 : 0;
-		const allowed = borrowTolerance( want );
-		if ( Math.abs( got - want ) > Math.max( allowed, gap ) ) {
-			out.push( `the render ${ what } ${ got }ms, the record says ${ want }ms` );
-		} else if ( gap > Math.max( allowed, STEP_MS ) ) {
-			out.push( `the render ${ what } ${ got }ms read between frames ${ gap }ms apart, too far apart to tell whether that is the record's ${ want }ms` );
-		}
-	};
-	judge( 'plays it for', measured.durationRawMs ?? measured.durationMs, measured.playDuration, record.duration_ms );
-	if ( true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] ) ) {
-		judge( 'starts it after', measured.delayRawMs ?? measured.delayMs, measured.playDelay, record.delay_ms );
+	const got = measured.durationRawMs ?? measured.durationMs;
+	if ( 'number' === typeof record.duration_ms && Number.isFinite( got ) && Math.abs( got - record.duration_ms ) > borrowTolerance( record.duration_ms ) ) {
+		out.push( `the render plays it for ${ got }ms, the record says ${ record.duration_ms }ms` );
+	}
+	const exact = true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] );
+	const delay = measured.delayRawMs ?? measured.delayMs;
+	if ( exact && 'number' === typeof record.delay_ms && Number.isFinite( delay ) && Math.abs( delay - record.delay_ms ) > borrowTolerance( record.delay_ms ) ) {
+		out.push( `the render starts it after ${ delay }ms, the record says ${ record.delay_ms }ms` );
 	}
 	return out;
 }
@@ -143,10 +132,8 @@ export function entranceCheck( layer, record, sampledByWidth ) {
 		for ( const field of fields ) {
 			const want = layer.values[ field ] ?? 0;
 			if ( 'number' === typeof want && Math.abs( got[ field ] - want ) > tolerance( want ) ) {
-				// A time read between frames too far apart is named, never written as a device's own value.
-				const coarse = tooCoarse( measured );
-				differences.push( `${ width }: ${ field } measured ${ got[ field ] }ms, the layer has ${ want }ms${ coarse ? `, read between frames ${ measured.frameGapMs }ms apart so not set` : '' }` );
-				if ( 'desktop' !== tier && ! coarse ) {
+				differences.push( `${ width }: ${ field } measured ${ got[ field ] }ms, the layer has ${ want }ms` );
+				if ( 'desktop' !== tier ) {
 					devices[ tier ] = { ...( devices[ tier ] || {} ), [ field ]: got[ field ] };
 				}
 			}

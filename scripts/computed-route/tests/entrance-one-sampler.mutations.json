@@ -1,14 +1,14 @@
 [
 	{
 		"file": "../parity/lib/entrances.mjs",
-		"find": "\tif ( probe ) {\n\t\tawait page.addInitScript( startProbe, [ probe.jobs, RESOLVE, probe.windowMs, probe.sweep, probe.stepped ] );\n\t\tawait probe.load();\n\t\tawait page.evaluate( () => window.__fillProbeUp() );\n\t\treturn page.evaluate( () => window.__fillProbe );\n\t}\n",
+		"find": "\tif ( probe ) {\n\t\tawait page.addInitScript( startProbe, [ probe.jobs, RESOLVE, probe.windowMs, probe.sweep ] );\n\t\tawait probe.load();\n\t\tawait page.evaluate( () => window.__fillProbeUp() );\n\t\treturn page.evaluate( () => window.__fillProbe );\n\t}\n",
 		"replace": "",
 		"why": "the walker's sampler has no probe mode, so Fill would need a probe of its own"
 	},
 	{
 		"file": "lib/fill-entrance.mjs",
-		"find": "const sample = () => sampleOnePage( page, 'draft', {}, { probe: { jobs, windowMs, sweep, load, stepped: held } } );",
-		"replace": "const sample = async () => {\n\t\t\tawait page.addInitScript( () => { window.__fillProbe = new Promise( ( done ) => requestAnimationFrame( () => done( {} ) ) ); } );\n\t\t\tawait load();\n\t\t\treturn page.evaluate( () => window.__fillProbe );\n\t\t};",
+		"find": "\t\tconst raw = await sampleOnePage( page, 'draft', {}, { probe: { jobs, windowMs, sweep, load } } );",
+		"replace": "\t\tawait page.addInitScript( () => { window.__fillProbe = new Promise( ( done ) => requestAnimationFrame( () => done( {} ) ) ); } );\n\t\tawait load();\n\t\tconst raw = await page.evaluate( () => window.__fillProbe );",
 		"why": "Fill samples with a probe of its own again"
 	}
 ]

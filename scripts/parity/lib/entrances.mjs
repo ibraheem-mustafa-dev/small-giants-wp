@@ -113,13 +113,13 @@ async function sampleIn( [ rootSel, exclude, windowMs, trace, waitMs ] ) {
 }
 
 // In-page. Starts polling every frame for every job (jobs: [{ id, finder }]) and stores a promise on window.__fillProbe
-// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples, playDelay, playDuration, frameGapMs } } for each element found. With a
+// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples, playDelay, playDuration } } for each element found. With a
 // sweep, from sweep.afterMs after the surface is up the page scrolls down by sweep.step of the viewport height every sweep.everyMs until it
 // reaches the bottom; the probe ends windowMs after the surface is up and sweep.settleMs after the last scroll, whichever is
 // later. `visibleAt` is the first frame the element's box meets the viewport. A pose is the element's own opacity,
 // transform, translate, scale, rotate, filter and clip-path: the block that animates is the element whose own pose
 // changes, so a child moved only by its parent's animation is not an entrance of its own.
-function startProbe( [ jobs, resolveSrc, windowMs, sweep, stepped ] ) {
+function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return (${ resolveSrc });` )();
 	const seen = new Map();
@@ -152,36 +152,9 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep, stepped ] ) {
 		t0 = performance.now();
 		lastScroll = t0;
 	};
-	// Under a held clock (`stepped`: the caller advances the page's fake time one frame at a time) scripts and frames run on that
-	// clock, but CSS animations and transitions run on the browser's own timeline, so each is stepped here by the same time. One
-	// first seen has had the frame just passed, as it has in a browser, so a transition the script retargets every frame moves.
-	const born = new Map();
-	const stepAnimations = ( now, gap ) => {
-		for ( const a of document.getAnimations() ) {
-			if ( ! born.has( a ) ) {
-				born.set( a, 'running' === a.playState && a.timeline === document.timeline ? now - gap : null );
-			}
-			const from = born.get( a );
-			if ( null !== from && 'finished' !== a.playState && a.effect ) {
-				a.pause();
-				if ( now - from >= a.effect.getComputedTiming().endTime ) {
-					a.finish();
-				} else {
-					a.currentTime = now - from;
-				}
-			}
-		}
-	};
 	window.__fillProbe = new Promise( ( done ) => {
-		// `gap`: how long since the last frame. A stalled page runs its animations and scripts late, and the first frame after it can
-		// still be read before they catch up, so a time read off a frame is only as exact as the longer of the two gaps before it.
-		let last = performance.now();
-		let gapBefore = 0;
 		const tick = () => {
 			const now = performance.now();
-			const gap = now - last;
-			last = now;
-			stepped && stepAnimations( now, gap );
 			for ( const j of jobs ) {
 				let s = seen.get( j.id );
 				if ( s && ! s.el.isConnected ) {
@@ -206,23 +179,18 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep, stepped ] ) {
 				}
 				const p = poseOf( s.el );
 				if ( p.key !== s.lastKey ) {
-					// A held jump is timed from this second change, so frames late here count against its start as well.
 					if ( null !== s.start && null === s.secondAt ) {
 						s.secondAt = now;
-						s.startGap = Math.max( s.startGap, gap, gapBefore );
 					}
-					s.startGap ??= Math.max( gap, gapBefore );
 					s.start ??= now;
 					if ( ! s.firstChange ) {
 						s.firstChange = p;
 						s.easing = easingOf( s.el );
 					}
 					s.end = now;
-					s.endGap = Math.max( gap, gapBefore );
 					s.lastKey = p.key;
 				}
 			}
-			gapBefore = gap;
 			if ( ! scrolledToEnd && now - t0 >= sweep.afterMs && now - lastScroll >= sweep.everyMs ) {
 				const before = scrollY;
 				scrollBy( 0, Math.round( innerHeight * sweep.step ) );
@@ -296,7 +264,7 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep, stepped ] ) {
 			};
 			const out = {};
 			for ( const [ id, s ] of seen ) {
-				out[ id ] = { ...playOf( s ), seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, frameGapMs: Math.round( ( s.startGap ?? 0 ) + ( s.endGap ?? 0 ) ), loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
+				out[ id ] = { ...playOf( s ), seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
 			}
 			for ( const [ id, s ] of seen ) {
 				out[ id ].samples = samplesOf( s );
@@ -317,13 +285,13 @@ export const SWEEP = { afterMs: 1500, everyMs: 700, step: 0.7, settleMs: 2500 };
 // waited for while the route is set (up to `entranceWait` ms, default 15000) and sampled from when it shows, as a region is;
 // with none the route is set first and the page sampled after it.
 //
-// With `probe` ({ jobs: [ { id, finder } ], windowMs, sweep, load, stepped }) the page is not reloaded: the probe is installed before
+// With `probe` ({ jobs: [ { id, finder } ], windowMs, sweep, load }) the page is not reloaded: the probe is installed before
 // the page's own scripts run (an entrance that plays at load is seen from its first frame), `load()` brings the page and its
 // state up (the caller's goto, open click and opener), and the probe's raw record for each job found is returned:
 // { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, easing, loops, box, marquee, smil, samples } }.
 export async function sampleEntrances( page, side, cfg, { route = null, probe = null } = {} ) {
 	if ( probe ) {
-		await page.addInitScript( startProbe, [ probe.jobs, RESOLVE, probe.windowMs, probe.sweep, probe.stepped ] );
+		await page.addInitScript( startProbe, [ probe.jobs, RESOLVE, probe.windowMs, probe.sweep ] );
 		await probe.load();
 		await page.evaluate( () => window.__fillProbeUp() );
 		return page.evaluate( () => window.__fillProbe );

@@ -163,8 +163,8 @@ function pickEntrance( own, measured, runtime, others = [] ) {
 	const m = runtime.length ? matchByPose( runtime, measured ) : null;
 	const off = m?.record ? timingDisagreements( m.record, measured ) : [];
 	if ( off.length ) {
-		// The pose matched, but the times are not the record's (another element's animation, or frames too far apart to tell): refused by name.
-		unmapped.push( { record: m.record.id, reason: `the render's from-pose matches this run-time entrance, but its timing is not confirmed (${ off.join( '; ' ) }), so a borrowed one is not written` } );
+		// The pose matched, but the record is another element's animation: the draft's own numbers differ, so the mismatch is a refusal.
+		unmapped.push( { record: m.record.id, reason: `the render's from-pose matches this run-time entrance, but its timing does not (${ off.join( '; ' ) }): the draft plays another animation here, so a borrowed one is not written` } );
 		return { record: null, notes, unmapped };
 	}
 	if ( m?.record ) {

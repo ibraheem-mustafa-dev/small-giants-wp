@@ -19,20 +19,20 @@
 	},
 	{
 		"file": "lib/motion-check.mjs",
-		"find": "if ( true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] ) ) {",
-		"replace": "if ( true ) {",
+		"find": "const exact = true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] );",
+		"replace": "const exact = true;",
 		"why": "a scroll delay that is only an upper bound is compared"
 	},
 	{
 		"file": "lib/motion-check.mjs",
-		"find": "if ( true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] ) ) {",
-		"replace": "if ( false ) {",
+		"find": "const exact = true === measured.held || ( 'load' === measured.trigger && 'load' === TRIGGER[ record.trigger?.type ] );",
+		"replace": "const exact = false;",
 		"why": "a held, exact delay is never compared"
 	},
 	{
 		"file": "lib/motion-check.mjs",
-		"find": "judge( 'plays it for', measured.durationRawMs ?? measured.durationMs, measured.playDuration, record.duration_ms );",
-		"replace": "",
+		"find": "if ( 'number' === typeof record.duration_ms && Number.isFinite( got ) && Math.abs( got - record.duration_ms ) > borrowTolerance( record.duration_ms ) ) {",
+		"replace": "if ( false ) {",
 		"why": "the duration is never compared"
 	}
 ]
