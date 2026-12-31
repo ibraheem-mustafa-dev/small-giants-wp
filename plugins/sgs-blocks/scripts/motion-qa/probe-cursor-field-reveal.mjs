@@ -25,7 +25,7 @@
  *   reduced-motion       under reduced motion the radius transition is 0s, the ring is not displayed and no ring position is
  *                        written. Control: the same card under no preference has a 0.4s transition.
  *   ripple-with-reveal   a pointer press on the card, which carries both effects, sets the ripple's play state and its
- *                        `::after` runs the ripple animation. Control: the card with the cursor field alone never plays one.
+ *                        circle runs the ripple animation. Control: the card with the cursor field alone never plays one.
  *
  * Usage:
  *   node scripts/motion-qa/probe-cursor-field.mjs --local [--engine chromium|firefox|webkit ...] [--width 1440|768|375]
@@ -257,7 +257,7 @@ export const readFacts = ( sel ) => {
 		clip: bcs.clipPath,
 		ringStyle: layer ? layer.getAttribute( 'style' ) : null,
 		ring: layer ? { ariaHidden: layer.getAttribute( 'aria-hidden' ), display: lcs.display, width: rcs.width, height: rcs.height, radius: rcs.borderTopLeftRadius, border: rcs.borderTopWidth } : null,
-		ripple: { play: el.getAttribute( 'data-sgs-ripple' ), animation: getComputedStyle( el, '::after' ).animationName },
+		ripple: { play: el.getAttribute( 'data-sgs-ripple' ), animation: el.querySelector( ':scope > sgs-ripple > i' ) ? getComputedStyle( el.querySelector( ':scope > sgs-ripple > i' ) ).animationName : 'none' },
 	};
 };
 
@@ -479,7 +479,7 @@ async function rippleWithReveal( page, rep ) {
 	const both = await press( REVEAL );
 	const alone = await press( PLAIN );
 	rep.check( 'ripple-with-reveal', {
-		selector: REVEAL, property: 'data-sgs-ripple and the ::after animation after a press on the card with both effects',
+		selector: REVEAL, property: 'data-sgs-ripple and the circle animation after a press on the card with both effects',
 		measured: both.ripple, expected: 'play, and the sgs-ripple animation running', pass: both.ripple.play === 'play' && both.ripple.animation === 'sgs-ripple',
 	} );
 	rep.control( 'ripple-with-reveal', {

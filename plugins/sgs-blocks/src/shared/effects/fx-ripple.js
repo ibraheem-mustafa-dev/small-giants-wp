@@ -4,7 +4,9 @@
  * The `@sgs/fx-ripple` script module the PHP motion registry enqueues for an element marked `data-sgs-fx~="ripple"`.
  * On the layer's trigger (`data-sgs-fx-trigger`: `pointerdown`, the default, or `click`) it writes the circle's
  * origin, diameter, colour, duration and easing as custom properties on that element, then sets
- * `data-sgs-ripple="play"` so `assets/css/fx-ripple.css` runs the circle in the element's `::after` slot. It never
+ * `data-sgs-ripple="play"` so `assets/css/fx-ripple.css` runs the circle. The circle sits in a `<sgs-ripple>` layer this
+ * module appends to the element on a press and removes when the circle ends: the element's own pseudo-elements and
+ * overflow stay as its block draws them (a tap area, a painted disc, a hover fill). It never
  * writes transform, translate, scale, opacity or filter (FR-38A-47); the stylesheet owns every painted value.
  *
  * Attributes read (the schema's `RippleValues` data attributes; each absent one takes the reference default):
@@ -31,6 +33,8 @@ const SELECTOR = '[data-sgs-fx~="ripple"]';
 const PLAY = 'data-sgs-ripple';
 /** The circle's `@keyframes` name (assets/css/fx-ripple.css). */
 const CIRCLE = 'sgs-ripple';
+/** The tag of the layer the circle paints in: its own name, so no block rule on `span` or `div` reaches it. */
+const LAYER = 'sgs-ripple';
 const DEFAULT_FACTOR = 2.2;
 const DEFAULT_DURATION = 650;
 const DEFAULT_EASING = 'ease-out';
@@ -110,6 +114,7 @@ export function triggerOf( el ) {
  */
 function stop( el ) {
 	el.removeAttribute( PLAY );
+	el.querySelector( `:scope > ${ LAYER }` )?.remove();
 }
 
 /**
@@ -160,9 +165,12 @@ function play( el, x, y, rect ) {
 	if ( null === el.getAttribute( 'data-sgs-fx-ripple-peak-opacity' ) ) {
 		el.style.setProperty( '--sgs-ripple-op', String( DEFAULT_PEAK ) );
 	}
-	// Restart the animation when a circle is still running.
+	// A circle still running is replaced: the new layer's animation starts from the beginning.
 	stop( el );
-	void el.offsetWidth;
+	const layer = document.createElement( LAYER );
+	layer.setAttribute( 'aria-hidden', 'true' );
+	layer.appendChild( document.createElement( 'i' ) );
+	el.appendChild( layer );
 	el.setAttribute( PLAY, 'play' );
 }
 
@@ -201,10 +209,11 @@ function bindElement( el ) {
 	}
 	const down = ( event ) => onEvent( el, 'pointerdown', event );
 	const click = ( event ) => onEvent( el, 'click', event );
-	// Only the element's own circle ends the play marker: its other animations, and every descendant's (a sheen's sweep),
-	// report here too. A circle restarted by a second press reports the first one cancelled while the second still runs.
+	// Only the element's own circle ends the play marker: its other animations, and every descendant's (a sheen's sweep,
+	// a nested ripple), report here too. A circle restarted by a second press reports the first one cancelled while the
+	// second still runs.
 	const end = ( event ) => {
-		if ( event.target !== el || CIRCLE !== event.animationName ) {
+		if ( event.target.parentElement?.parentElement !== el || CIRCLE !== event.animationName ) {
 			return;
 		}
 		const running = el.getAnimations?.( { subtree: true } ).some( ( a ) => CIRCLE === a.animationName && 'running' === a.playState );

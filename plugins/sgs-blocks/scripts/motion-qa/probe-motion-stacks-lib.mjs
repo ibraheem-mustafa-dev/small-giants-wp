@@ -44,7 +44,7 @@ const rotated = ( m ) => {
 /** The sheen band is crossing: its layer exists, one sweep animation runs, and its clock advanced between two reads. */
 export const sheenMoving = ( s ) => !! s && s.layer && s.running && s.advanced > 5;
 
-/** The ripple circle paints: the animation runs on `::after`, the circle has a size and a visible opacity. */
+/** The ripple circle paints: the animation runs on the circle in the `<sgs-ripple>` layer, the circle has a size and a visible opacity. */
 export const ripplePainting = ( r ) => !! r && r.animating && r.width > 1 && r.opacity > 0.02;
 
 /** Stack (a): magnet translate, sheen band and ripple circle, all at once. */
@@ -172,7 +172,9 @@ export const readComposed = async ( { sel, gap } ) => {
 	await new Promise( ( resolve ) => setTimeout( resolve, gap ) );
 	const second = sweep();
 	const after = getComputedStyle( el, '::after' );
-	const rippleAnim = document.getAnimations().find( ( a ) => a.effect && a.effect.target === el && a.effect.pseudoElement === '::after' );
+	const circle = el.querySelector( ':scope > sgs-ripple > i' );
+	const painted = circle ? getComputedStyle( circle ) : null;
+	const rippleAnim = circle ? circle.getAnimations()[ 0 ] : null;
 	const ringLayer = layers.find( ( l ) => l.getAttribute( 'data-sgs-layer' ) === 'cursor-field-ring' );
 	const ring = ringLayer ? getComputedStyle( ringLayer, '::before' ) : null;
 	return {
@@ -182,7 +184,7 @@ export const readComposed = async ( { sel, gap } ) => {
 		scrollY: window.scrollY,
 		style: el.getAttribute( 'style' ) || '',
 		sheen: { layer: !! sheenLayer, running: !! second && second.playState === 'running', advanced: first && second ? Number( second.currentTime ) - t0 : 0 },
-		ripple: { animating: !! rippleAnim, width: parseFloat( after.width ) || 0, opacity: parseFloat( after.opacity ) || 0, content: after.content },
+		ripple: { animating: !! rippleAnim, width: parseFloat( painted?.width ) || 0, opacity: parseFloat( painted?.opacity ) || 0 },
 		ring: ring ? { width: parseFloat( ring.width ) || 0 } : null,
 		layers: layers.map( ( l ) => ( { layer: l.getAttribute( 'data-sgs-layer' ), ariaHidden: l.getAttribute( 'aria-hidden' ), text: l.textContent.trim() } ) ),
 		pseudoContent: [ getComputedStyle( el, '::before' ).content, after.content ].filter( ( c ) => c && c !== 'none' && c !== 'normal' && c !== '""' ),

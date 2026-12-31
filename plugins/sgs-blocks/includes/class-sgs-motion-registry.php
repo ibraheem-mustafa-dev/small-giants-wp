@@ -481,7 +481,7 @@ class SGS_Motion_Registry {
 
 		/*
 		 * Ripple (Tier V, Spec 38A FR-38A-45): on pointerdown or click it writes the circle's position, diameter,
-		 * colour and timing as custom properties; fx-ripple.css paints it in the element's ::after slot.
+		 * colour and timing as custom properties; fx-ripple.css paints it in a layer the script adds for that circle.
 		 */
 		/*
 		 * The shared magnet (Spec 38A FR-38A-40): one document pointer listener and rAF queue for the fx magnet and the

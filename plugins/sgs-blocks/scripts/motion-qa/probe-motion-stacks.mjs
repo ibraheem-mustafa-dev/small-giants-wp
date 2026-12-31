@@ -3,7 +3,7 @@
  * page-weight budget (spec section 3), with every effect on a stack active together.
  *
  * STACKS (the tree is tests/fixtures/motion/pages/motion-stacks.json; elements are found by marker class):
- *   stack-magnet-sheen-ripple  `.m5z-a`  a magnet translate, the sheen band moving and the ripple `::after` painting at once
+ *   stack-magnet-sheen-ripple  `.m5z-a`  a magnet translate, the sheen band moving and the ripple circle painting at once
  *   stack-magnet-proximity     `.m5z-a`  the magnet (engage proximity, default 120px catch area) pulls toward a pointer still outside the
  *                                        box, and returns to rest once the pointer leaves the catch area
  *   stack-tilt-scale-lift      `.m5z-b`  rotation in `transform` (non-zero rotateX and rotateY at a corner) with scale 1.04
@@ -109,7 +109,7 @@ async function stackMagnet( page, rep ) {
 	const got = await pressed( page, SEL.a, [ 0.97, 0.5 ] );
 	if ( ! got ) return rep.check( id, { selector: SEL.a, pass: null, why: 'no .m5z-a element on the page' } );
 	const r = got.reading;
-	rep.check( id, { selector: SEL.a, property: 'computed translate, the sheen sweep clock and the ::after ripple, read together with the pointer down inside the box', measured: { translate: r.translate, sheen: r.sheen, ripple: r.ripple }, expected: 'translate x above 2px, sheen sweep running and advancing, ripple animating on ::after with a visible circle', pass: L.judgeMagnetStack( r ) } );
+	rep.check( id, { selector: SEL.a, property: 'computed translate, the sheen sweep clock and the ripple circle, read together with the pointer down inside the box', measured: { translate: r.translate, sheen: r.sheen, ripple: r.ripple }, expected: 'translate x above 2px, sheen sweep running and advancing, ripple animating with a visible circle', pass: L.judgeMagnetStack( r ) } );
 	rep.control( id, { selector: SEL.a, property: 'the magnet translate read as rest (the effect with its pull removed)', measured: r.translate, expected: 'rest', red: ! L.judgeMagnetStack( { ...r, translate: 'none' } ) && ! L.judgeMagnetStack( { ...r, sheen: { ...r.sheen, running: false } } ) && ! L.judgeMagnetStack( { ...r, ripple: { ...r.ripple, animating: false } } ) } );
 	const plain = await pressed( page, SEL.control, [ 0.97, 0.5 ] );
 	rep.control( id, { selector: SEL.control, property: 'the control card pressed at the same point, read through the same judge', measured: plain && { translate: plain.reading.translate, sheen: plain.reading.sheen.layer, ripple: plain.reading.ripple.animating }, expected: 'no translate, no sheen layer, no ripple', red: !! plain && ! L.judgeMagnetStack( plain.reading ) && ! plain.reading.sheen.layer && ! plain.reading.ripple.animating } );
@@ -184,7 +184,7 @@ async function stackLayers( page, rep ) {
 	const got = await pressed( page, SEL.d, [ 0.55, 0.5 ] );
 	if ( ! got ) return rep.check( id, { selector: SEL.d, pass: null, why: 'no .m5z-d element on the page' } );
 	const r = got.reading;
-	rep.check( id, { selector: SEL.d, property: 'injected layers, the ring, the ripple on ::after and the sheen band, with the pointer down in the card', measured: { layers: r.layers, ring: r.ring, ripple: r.ripple, sheen: r.sheen, pseudoContent: r.pseudoContent }, expected: 'ring, ripple and sheen all painting; at most two injected layers; each aria-hidden with no text; ::before and ::after hold no text', pass: L.judgeLayerStack( r ) && r.pseudoContent.length === 0 } );
+	rep.check( id, { selector: SEL.d, property: 'injected layers, the ring, the ripple circle and the sheen band, with the pointer down in the card', measured: { layers: r.layers, ring: r.ring, ripple: r.ripple, sheen: r.sheen, pseudoContent: r.pseudoContent }, expected: 'ring, ripple and sheen all painting; at most two injected layers; each aria-hidden with no text; ::before and ::after hold no text', pass: L.judgeLayerStack( r ) && r.pseudoContent.length === 0 } );
 	const crowded = [ ...r.layers, { layer: 'third', ariaHidden: 'true', text: '' } ];
 	rep.control( id, { selector: SEL.d, property: 'the layer list with a planted third layer, then a layer without aria-hidden', measured: crowded.length, expected: 'the judge rejects both', red: ! L.layersHidden( crowded ) && ! L.layersHidden( [ { ...r.layers[ 0 ], ariaHidden: null } ] ) } );
 	const plain = await pressed( page, SEL.control, [ 0.55, 0.5 ] );

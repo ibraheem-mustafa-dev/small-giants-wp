@@ -4,15 +4,15 @@
  * The probe presses the pointer on each fixture button, then pauses the running ripple animation and sets its time, so
  * the samples are exact in every engine. The reference draft values are size factor 2.2, white, peak opacity 0.35, 650ms, linear.
  * Checks:
- *   ripple-sample:down         the painted circle (the ::after width x its scale) reads max(w, h) x 2.2 x t/650 and the
+ *   ripple-sample:down         the painted circle (the `<sgs-ripple>` layer's `<i>`: width x scale) reads max(w, h) x 2.2 x t/650 and the
  *                              opacity 0.35 x (1 - t/650) at t = 0, 325 and 650ms
  *   ripple-origin:down         the circle starts at the pointer, measured from the element's top-left
  *   ripple-colour:down         the circle paints white
  *   ripple-trigger:click       the click-trigger button plays on mouse up and not on mouse down
  *   ripple-trigger:down        the pointerdown button plays on mouse down
  *   ripple-reduced:down        with prefers-reduced-motion: reduce no ripple plays
- *   ripple-slot:down           the ::after slot is the ripple's alone: the element lists no other ::after owner
- *   ripple-no-motion:control   the button with no ripple layer plays nothing and has no ::after content
+ *   ripple-slot:down           the ::after claim is the ripple's alone: the element lists no other ::after owner
+ *   ripple-no-motion:control   the button with no ripple layer plays nothing and gets no ripple layer
  *   ripple-inline-style        the only inline declarations on a ripple element are --sgs-ripple-* custom properties
  * Each check has a negative control that reads a different state and must come out red.
  *
@@ -69,11 +69,12 @@ const playing = ( page, selector ) => page.evaluate( ( sel ) => document.querySe
 async function sampleAt( page, selector, t ) {
 	return page.evaluate( ( { sel, time } ) => {
 		const el = document.querySelector( sel );
-		const anim = document.getAnimations().find( ( a ) => a.effect && a.effect.target === el && a.effect.pseudoElement === '::after' );
+		const circle = el.querySelector( ':scope > sgs-ripple > i' );
+		const anim = document.getAnimations().find( ( a ) => a.effect && a.effect.target === circle );
 		if ( ! anim ) return null;
 		anim.pause();
 		anim.currentTime = time;
-		const cs = getComputedStyle( el, '::after' );
+		const cs = getComputedStyle( circle );
 		const scale = new DOMMatrixReadOnly( cs.transform === 'none' ? undefined : cs.transform ).a;
 		return { diameter: parseFloat( cs.width ) * scale, opacity: parseFloat( cs.opacity ), colour: cs.backgroundColor };
 	}, { sel: selector, time: t } );
@@ -102,7 +103,7 @@ async function mainChecks( ctx, url ) {
 				measured: got && { diameter: Math.round( got.diameter * 10 ) / 10, opacity: Math.round( got.opacity * 1000 ) / 1000 },
 				expected: { diameter: Math.round( want.diameter * 10 ) / 10, opacity: Math.round( want.opacity * 1000 ) / 1000 },
 				pass: got ? near( got.diameter, want.diameter, 1.5 ) && near( got.opacity, want.opacity, 0.02 ) : null,
-				why: got ? '' : 'no ::after animation is running on the element',
+				why: got ? '' : 'no circle animation is running in the element',
 			} );
 		}
 		if ( readings[ 325 ] ) {
@@ -152,10 +153,10 @@ async function mainChecks( ctx, url ) {
 		const ran = await page.evaluate( ( sel ) => {
 			const el = document.querySelector( sel );
 			const inner = el.querySelector( '[data-sgs-fx]' );
-			return { played: el.hasAttribute( 'data-sgs-ripple' ) || !! el.querySelector( '[data-sgs-ripple]' ), after: getComputedStyle( inner || el, '::after' ).content, hasFx: !! inner };
+			return { played: el.hasAttribute( 'data-sgs-ripple' ) || !! el.querySelector( '[data-sgs-ripple]' ), layer: !! ( inner || el ).querySelector( 'sgs-ripple' ), hasFx: !! inner };
 		}, SEL.control );
 		await page.mouse.up();
-		rep.check( 'ripple-no-motion:control', { selector: SEL.control, property: 'a ripple after a press, and the ::after content', measured: ran, expected: { played: false }, pass: ! ran.played && ! ran.hasFx } );
+		rep.check( 'ripple-no-motion:control', { selector: SEL.control, property: 'a ripple after a press, and the ripple layer', measured: ran, expected: { played: false }, pass: ! ran.played && ! ran.hasFx } );
 		rep.control( 'ripple-no-motion:control', { selector: SEL.control, property: 'the control read against the ripple fixture, which does play', measured: ran.played, expected: true, red: ! ran.played } );
 	}
 	await close();
@@ -173,8 +174,8 @@ async function reducedChecks( ctx, url ) {
 	await page.mouse.move( down.x, down.y );
 	await page.mouse.down();
 	const calm = await playing( page, SEL.down );
-	// Only the ripple host's own ::after animations count: other effects on the page may run theirs.
-	const anims = await page.evaluate( ( sel ) => { const el = document.querySelector( sel ); return document.getAnimations().filter( ( a ) => a.effect && a.effect.target === el && a.effect.pseudoElement === '::after' ).length; }, SEL.down );
+	// Only the ripple host's own circle counts: other effects on the page may run theirs.
+	const anims = await page.evaluate( ( sel ) => { const el = document.querySelector( sel ); return document.getAnimations().filter( ( a ) => a.effect && a.effect.target?.parentElement?.parentElement === el ).length; }, SEL.down );
 	await page.mouse.up();
 	rep.check( 'ripple-reduced:down', { selector: SEL.down, property: 'a ripple after a press with prefers-reduced-motion: reduce', measured: { playing: calm, afterAnimations: anims }, expected: { playing: false, afterAnimations: 0 }, pass: ! calm && anims === 0 } );
 	await close();

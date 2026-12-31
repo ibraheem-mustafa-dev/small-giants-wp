@@ -481,13 +481,14 @@ img[data-sgs-mc~="background-position"][data-sgs-mc~="translate"] {
 }
 
 /* ── Paint slots (§10, FR-38A-49): one owner per pseudo-element, at most two injected layers. The host rule has
-   zero specificity, so a block's own positioning always wins over it. ── */
+   zero specificity, so a block's own positioning always wins over it. Ripple claims `::after` but paints in its own
+   layer (fx-ripple.css), so the element's own `::after` is left as its block draws it. ── */
 :where([data-sgs-mc~="::before"], [data-sgs-mc~="::after"], [data-sgs-mc~="injected"]) {
 	position: relative;
 	isolation: isolate;
 }
 [data-sgs-mc~="::before"]::before,
-[data-sgs-mc~="::after"]::after {
+[data-sgs-mc~="::after"]:not(:where([data-sgs-fx~="ripple"]))::after {
 	content: "";
 	position: absolute;
 	inset: 0;

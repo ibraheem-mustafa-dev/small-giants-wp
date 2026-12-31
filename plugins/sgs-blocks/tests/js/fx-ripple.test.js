@@ -31,6 +31,8 @@ function mount( attrs ) {
 	return el;
 }
 
+const circle = ( el ) => el.querySelector( ':scope > sgs-ripple > i' );
+
 function fire( el, type, x, y, extra = {} ) {
 	const event = new MouseEvent( type, { clientX: x, clientY: y, bubbles: true, ...extra } );
 	el.dispatchEvent( event );
@@ -134,8 +136,9 @@ describe( 'ripple writer', () => {
 	it( 'clears the play marker when the animation ends and never writes an inline transform or opacity', () => {
 		const el = mount( INDUS );
 		fire( el, 'pointerdown', 60, 70 );
-		ends( el, 'animationend', 'sgs-ripple' );
+		ends( circle( el ), 'animationend', 'sgs-ripple' );
 		expect( el.hasAttribute( 'data-sgs-ripple' ) ).toBe( false );
+		expect( el.querySelector( 'sgs-ripple' ) ).toBeNull();
 		expect( el.getAttribute( 'style' ) ).not.toMatch( /(^|;|\s)(transform|translate|scale|opacity)\s*:/ );
 	} );
 
@@ -155,8 +158,21 @@ describe( 'ripple writer', () => {
 		el.getAnimations = () => [ { animationName: 'sgs-ripple', playState: 'running' } ];
 		fire( el, 'pointerdown', 60, 70 );
 		fire( el, 'pointerdown', 80, 70 );
-		ends( el, 'animationcancel', 'sgs-ripple' );
+		ends( circle( el ), 'animationcancel', 'sgs-ripple' );
 		expect( el.getAttribute( 'data-sgs-ripple' ) ).toBe( 'play' );
+	} );
+
+	it( 'paints each press in one hidden layer of its own, added after the control content', () => {
+		const el = mount( INDUS );
+		el.textContent = 'Send';
+		fire( el, 'pointerdown', 60, 70 );
+		fire( el, 'pointerdown', 80, 70 );
+		expect( el.querySelectorAll( 'sgs-ripple' ) ).toHaveLength( 1 );
+		expect( el.lastElementChild.getAttribute( 'aria-hidden' ) ).toBe( 'true' );
+		expect( el.textContent ).toBe( 'Send' );
+		reduced = true;
+		changeListeners.forEach( ( fn ) => fn() );
+		expect( el.querySelector( 'sgs-ripple' ) ).toBeNull();
 	} );
 
 	it( 'ignores a secondary mouse button', () => {
