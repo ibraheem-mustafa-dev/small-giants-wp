@@ -423,6 +423,33 @@
       ],
       "state": null,
       "why": "22 December 2026: the subtitle or quote fades by its colour (color-mix with the text colour), not by opacity, so a colour set by the operator shows at full strength (8ef470730). `variant` still switches the same look on; opacity is no longer one of the properties it paints."
+    },
+    {
+      "setting": "variant",
+      "part": "sgs-testimonial__footer",
+      "props": [
+        "display"
+      ],
+      "state": null,
+      "why": "The footer row's rule stands before the review form's rule (MM-REST-6 tidy-up), so the review form states only its alignment and top padding: display, flex-wrap and gap come from the row's own rule in every variant, with the values drawn unchanged."
+    },
+    {
+      "setting": "variant",
+      "part": "sgs-testimonial__footer",
+      "props": [
+        "flex-wrap"
+      ],
+      "state": null,
+      "why": "The footer row's rule stands before the review form's rule (MM-REST-6 tidy-up), so the review form states only its alignment and top padding: display, flex-wrap and gap come from the row's own rule in every variant, with the values drawn unchanged."
+    },
+    {
+      "setting": "variant",
+      "part": "sgs-testimonial__footer",
+      "props": [
+        "gap"
+      ],
+      "state": null,
+      "why": "The footer row's rule stands before the review form's rule (MM-REST-6 tidy-up), so the review form states only its alignment and top padding: display, flex-wrap and gap come from the row's own rule in every variant, with the values drawn unchanged."
     }
   ],
   "sgs/card-grid": [
