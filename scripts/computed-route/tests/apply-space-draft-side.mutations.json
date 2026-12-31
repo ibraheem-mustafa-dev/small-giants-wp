@@ -1,0 +1,18 @@
+[
+	{ "file": "lib/apply-space.mjs", "find": "withParts( rootsOf( surface, saved ), { surface, readings } );", "replace": "rootsOf( surface, saved );", "why": "no block is given the parts it may draw" },
+	{ "file": "lib/apply-space.mjs", "find": "...( side && parts ? { drew: side.drawn( root, parts, theirs ) } : {} ),", "replace": "", "why": "the clone does not say which draft elements its parts were read from" },
+	{ "file": "lib/apply-space.mjs", "find": "const paired = also && resolve( finder );", "replace": "const paired = null;", "why": "the draft side claims no element outside the paired one" },
+	{ "file": "lib/apply-space.mjs", "find": "const extra = aside.filter( ( e ) => ! root.contains( e ) );", "replace": "const extra = [];", "why": "a claimed element is not read with the block" },
+	{ "file": "lib/apply-space.mjs", "find": "other !== key && paired && ! holds?.includes( other ) && list.filter(", "replace": "false && list.filter(", "why": "a block reads a part another block claimed" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "...readings.filter( ( x ) => x.block === r.block ), ", "replace": "...readings, ", "why": "a block is given another kind of block's part readings" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "fs.readdirSync( dir ).sort().reverse()", "replace": "fs.readdirSync( dir ).sort()", "why": "an older Fill run's part readings are used" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "String( s.postId ) === String( surface.postId )", "replace": "true", "why": "another page's part readings are used" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "Object.entries( surface.origin?.[ r.key ]?.slots ?? {} )", "replace": "Object.entries( {} )", "why": "the origin file's slots are not read" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "! e.contains( root ) && ! others( e );", "replace": "! e.contains( root );", "why": "an element holding another block is taken as a part" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "&& ! rivals( tpl ).some( ( o ) => o !== root && apart( o, e ) < apart( root, e ) ) ", "replace": "", "why": "a part two blocks could claim goes to both" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "const line = asks && [", "replace": "const line = false && [", "why": "the error line after a field is not read with it" },
+	{ "file": "lib/apply-probes.mjs", "find": "brought.forEach( ( el ) => el.setAttribute( 'data-sgs-error-line', '' ) );", "replace": "", "why": "the draft's error line is not marked" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "&& ! copied( own, tpl ) ", "replace": "", "why": "a repeated block takes parts from its other repeats" },
+	{ "file": "lib/apply-draft-side.mjs", "find": "a[ i ].split( '#' )[ 0 ] === b[ i ].split( '#' )[ 0 ] || ", "replace": "", "why": "another repeat of one element counts as the block's own" },
+	{ "file": "lib/apply-draft-side.mjs", "find": " || b.slice( i ).some( ( step ) => step.includes( '@' ) )", "replace": "", "why": "a card of another list counts as the block's own" }
+]
