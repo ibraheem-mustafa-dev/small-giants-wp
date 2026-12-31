@@ -150,3 +150,17 @@ test( 'the field look of the draft pages goes with the type form, and a failed p
 	assert.equal( found.fields.desktop.input[ 'background-color' ], 'rgb(255, 250, 240)' );
 	await assert.rejects( discoverTypeForms( { nodes: [ { name: 'sgs/buybox' } ], record, records, read, withPage: async ( o ) => ( o.url.includes( '?id=bbb' ) ? VIEWS : Promise.reject( new Error( 'page did not load' ) ) ) } ), /did not load/ );
 } );
+
+test( 'the room between a label and its box, and between two fields, is read and written with the look', async () => {
+	const stacked = await fieldPage( `${ fieldStyle( ROUND, '700 15px sans-serif', 'label{gap:7px}form{display:flex;flex-direction:column;gap:13px;margin:0}' ) }<form><label>Name<input></label><label>Email<input></label><label>Note<textarea></textarea></label></form><form style="margin-top:300px"><label>Far<input></label></form>` );
+	assert.deepEqual( [ stacked.desktop.gap, stacked.desktop.space ], [ [ 7, 7, 7, 7 ], [ 13, 13 ] ] );
+	const apart = await fieldPage( `${ fieldStyle( ROUND, '700 15px sans-serif', 'label{margin-bottom:4px}input{display:block;margin-bottom:9px}' ) }<label for="a">A</label><input id="a"><label for="b">B</label><input id="b">` );
+	assert.deepEqual( [ apart.desktop.gap, apart.desktop.space ], [ [ 4, 4 ], [ 9 ] ] );
+	const fields = drawnFields( [ stacked ] );
+	const css = typeFormCss( FORM, VIEWS, null, fields );
+	const rules = ( selector ) => css.split( `& ${ selector } {` ).slice( 1 ).map( ( r ) => r.split( '}' )[ 0 ] ).join();
+	assert.match( rules( FORM.field ), /row-gap: 7px;/ );
+	assert.match( rules( FORM.label ), /margin-bottom: 0px;/ );
+	assert.match( rules( FORM.form ), /row-gap: 13px;/ );
+	assert.equal( drawnFields( [ await fieldPage( '<input>' ) ] ).desktop.space, undefined, 'one field shows no spacing' );
+} );

@@ -280,3 +280,9 @@ test( 'a file URL of a reached module maps to the declaration holding an offset'
 	assert.equal( declarationAt( file, text.indexOf( 'export async function collectMany' ) + 30 ), 'collectMany' );
 	assert.equal( pathToFileURL( file ).href.startsWith( 'file:///' ), true );
 } );
+
+test( 'MUST FAIL: editing what the type form reader reads forces a fresh read of the form fields (the spacing and the part finder)', () => {
+	assert.equal( changes( 'lib/fill-type-form.mjs', touch( 'fieldSpacing' ) )[ 'type form fields' ], true );
+	assert.equal( changes( 'lib/fill-part-look-page.mjs', touch( 'findPartsInPage' ) )[ 'type form fields' ], true );
+	assert.equal( changes( 'lib/fill-type-form.mjs', touch( 'readChoices' ) )[ 'type form view' ], true );
+} );

@@ -135,6 +135,7 @@ function fieldSpec() {
 			input: { from: 'input', self: true, match: {} },
 			textarea: { from: 'textarea', self: true, match: {} },
 			label: { from: 'input', self: true, match: {}, rel: 'label' },
+			textareaLabel: { from: 'textarea', self: true, match: {}, rel: 'label' },
 		},
 	};
 }
@@ -164,16 +165,38 @@ async function fieldStates( page ) {
 	return { hover, focus: changed( before, await read() ) };
 }
 
+// The room a page leaves between a label and its box, and between one field and the next below it, from the found boxes. A
+// label that wraps its box spaces the two by its own row gap; a field further off than a box's height belongs to another group.
+function fieldSpacing( found ) {
+	const labels = [ ...( found.label || [] ), ...( found.textareaLabel || [] ) ];
+	const across = ( a, b ) => a.x < b.x + b.w && b.x < a.x + a.w;
+	const px = ( v ) => parseFloat( v ) || 0;
+	const gap = [];
+	const fields = [ ...( found.input || [] ), ...( found.textarea || [] ) ].map( ( control ) => {
+		const c = control.box;
+		const wraps = labels.find( ( l ) => across( l.box, c ) && l.box.y <= c.y + 0.5 && l.box.y + l.box.h >= c.y + c.h - 0.5 );
+		const above = wraps || labels.filter( ( l ) => across( l.box, c ) && l.box.y + l.box.h <= c.y + 0.5 && c.y - ( l.box.y + l.box.h ) < c.h ).sort( ( a, b ) => b.box.y - a.box.y )[ 0 ];
+		above && gap.push( Math.round( wraps ? px( wraps.styles[ 'row-gap' ] ) + px( control.styles[ 'margin-top' ] ) : c.y - above.box.y - above.box.h ) );
+		return { x: c.x, w: c.w, h: c.h, top: above ? above.box.y : c.y, bottom: wraps ? wraps.box.y + wraps.box.h : c.y + c.h };
+	} );
+	const space = fields.flatMap( ( a ) => {
+		const next = fields.filter( ( b ) => across( a, b ) && b.top >= a.bottom - 0.5 ).sort( ( m, n ) => m.top - n.top )[ 0 ];
+		return next && next.top - a.bottom < a.h ? [ Math.round( next.top - a.bottom ) ] : [];
+	} );
+	return { gap, space };
+}
+
 // One page of the draft: the style of every field it draws, and each field's label, at every width.
 export async function readDraftFields( page ) {
 	const out = {};
 	const spec = fieldSpec();
-	const props = [ ...new Set( Object.values( FIELD_PROPS ).flat() ) ];
+	const props = [ ...new Set( [ ...Object.values( FIELD_PROPS ).flat(), 'row-gap', 'margin-top' ] ) ];
 	for ( const [ tier, width ] of WIDTHS ) {
 		await page.setViewportSize( { width, height: 900 } );
 		await settleAnimations( page, { floor: 300, cap: 3000 } );
 		const found = await page.evaluate( findPartsInPage, { spec, names: Object.keys( spec.parts ), props, pages: {}, pxTol: PX_TOL } );
 		out[ tier ] = Object.fromEntries( Object.entries( FIELD_PROPS ).map( ( [ kind, names ] ) => [ kind, ( found[ kind ] || [] ).map( ( el ) => Object.fromEntries( names.map( ( p ) => [ p, 'min-height' === p ? `${ Math.round( el.box.h ) }px` : el.styles[ p ] ] ) ) ) ] ) );
+		Object.assign( out[ tier ], fieldSpacing( found ) );
 		if ( 'desktop' === tier ) {
 			out.states = await fieldStates( page );
 		}
@@ -202,6 +225,12 @@ export function drawnFields( pages ) {
 			const lists = pages.map( ( p ) => p[ tier ][ kind ] ).filter( ( l ) => l.length );
 			if ( lists.length ) {
 				out[ tier ][ kind ] = Object.fromEntries( names.map( ( p ) => [ p, commonest( lists.map( ( l ) => ( { value: commonest( l.map( ( s ) => ( { value: s[ p ] } ) ) ), count: l.length } ) ), ( v ) => v.count ) ] ) );
+			}
+		}
+		for ( const name of [ 'gap', 'space' ] ) {
+			const lists = pages.map( ( p ) => p[ tier ][ name ] || [] ).filter( ( l ) => l.length );
+			if ( lists.length ) {
+				out[ tier ][ name ] = commonest( lists.map( ( l ) => ( { value: commonest( l.map( ( value ) => ( { value } ) ) ), count: l.length } ) ), ( v ) => v.count );
 			}
 		}
 	}
@@ -263,9 +292,17 @@ function rulesAt( form, view, snapshot, fields = {} ) {
 		const { transition: _, ...submit } = declarations( view.submit, snapshot );
 		out[ under( form.submit ) ] = { width: '100%', 'box-sizing': 'border-box', ...submit };
 	}
-	for ( const [ kind, style ] of Object.entries( fields ) ) {
+	const { gap, space, ...looks } = fields;
+	for ( const [ kind, style ] of Object.entries( looks ) ) {
 		form[ kind ] && ( out[ under( form[ kind ] ) ] = declarations( style, snapshot ) );
 	}
+	const also = ( selector, style ) => selector && ( out[ under( selector ) ] = { ...out[ under( selector ) ], ...style } );
+	// The drawn gap is the only room between a label and its box, so the label's own margin goes.
+	if ( undefined !== gap ) {
+		also( form.field, { 'row-gap': `${ gap }px` } );
+		also( form.label, { 'margin-bottom': '0px' } );
+	}
+	undefined !== space && also( form.form, { 'row-gap': `${ space }px` } );
 	return out;
 }
 

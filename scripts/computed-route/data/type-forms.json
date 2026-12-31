@@ -16,7 +16,8 @@
 			"submit": ".sgs-gift-card-form__submit",
 			"input": "input.sgs-gift-card-form__input",
 			"textarea": "textarea.sgs-gift-card-form__input",
-			"label": ".sgs-gift-card-form__label"
+			"label": ".sgs-gift-card-form__label",
+			"field": ".sgs-gift-card-form__field"
 		}
 	]
 }
