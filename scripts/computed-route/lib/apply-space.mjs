@@ -548,7 +548,9 @@ export const injectInPage = ( { rules } ) => {
 // appended to; `measure` only reads how far the page is from the draft. `atRest` (the draft's reading at rest, per root) is given
 // for the view a search with nothing to show draws; `words` then holds the settings its words go to.
 // `measured` is every block measured on the page, those `roots` leaves out included, so that no block takes over another's parts.
-export async function closeSpaces( { draft, live, roots, measured = roots, rules, atRest, links, ruled = () => false, log = () => {}, measure = false } ) {
+// `drafts` is this view's draft reading once it has been made: no rule is ever put on the draft, so every judgement of the view holds
+// against that one reading, and what the draft does by itself (a slider on a timer) counts the same every time.
+export async function closeSpaces( { draft, live, roots, measured = roots, rules, atRest, links, ruled = () => false, log = () => {}, measure = false, drafts: held } ) {
 	const resolveSrc = resolveFinder.toString();
 	const kitSrc = selectorKit.toString();
 	const read = async ( page, arg ) => withDrawings( page, await page.evaluate( spaceRead, arg ) );
@@ -558,7 +560,7 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 	// A page's blocks are marked by its first reading, and a rule acts on a marked block alone: a new page is read once before it counts.
 	rules.length && ! await live.evaluate( () => !! window.__space ) && await live.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
 	const lives = await readLive( roots );
-	const drafts = await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc } );
+	const drafts = held ?? await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc } );
 	const kept = [];
 	const words = {};
 	const drawn = ( read ) => read.items.some( ( i ) => ! i.top && ! i.parked );
@@ -731,9 +733,11 @@ export const rootsOf = ( surface, saved ) => surface.pairs.filter( ( t ) => t.re
 const ruledBy = ( ledger, surface, root, rule ) => !! ledgerMatch( ledger, { ref: root.key, surface: surface.name, block: root.block, prop: rule.prop, part: `${ rule.part } ${ rule.part.split( '__' )[ 1 ] ?? '' }`, chain: rule.chain } );
 
 // Measures a surface at one width, on its own rules alone, and keeps the rules that closed a look or a space and still do with all
-// of them on the page: { rules: [ { key, selector, prop, value, width, view } ], off, words: { key: [ { attr, value } ] }, said: [ log lines ],
-// empty: [ { key, side } ] }. `leftOut` names the surface's parts the clone leaves out (apply-space-close.mjs::leftOutIn).
-export async function measureWidth( { browser, surface, saved, ledger = [], links, width, measure = false, leftOut = [], views = eachView } ) {
+// { rules: [ { key, selector, prop, value, width, view } ], off, words: { key: [ { attr, value } ] }, said: [ log lines ],
+// empty: [ { key, side } ], drafts: { view: the draft reading `off` was judged against } }. `leftOut` names the surface's parts the clone
+// leaves out (apply-space-close.mjs::leftOutIn). `held` is what an earlier measureSurfaces found: its draft readings are used again, so a
+// written page is judged against the same draft as the rules it holds.
+export async function measureWidth( { browser, surface, saved, ledger = [], links, width, measure = false, leftOut = [], views = eachView, held } ) {
 	const roots = rootsOf( surface, saved );
 	const forms = roots.filter( ( r ) => 'sgs/form' === r.block );
 	const ruled = ( root, rule ) => ruledBy( ledger, surface, root, rule );
@@ -747,10 +751,13 @@ export async function measureWidth( { browser, surface, saved, ledger = [], link
 	const off = {};
 	const words = {};
 	const said = [];
+	const drafts = {};
+	const before = held?.[ surface.name ]?.drafts?.[ width ] ?? {};
 	let atRest;
 	const mine = () => roots.filter( ( r ) => ! out.has( r.key ) );
 	await open( async ( { draft, live, view } ) => {
-		const found = await closeSpaces( { draft, live, roots: mine(), measured: roots, rules: [ ...rules ], ruled, measure, links, atRest: 'no results' === view ? atRest : undefined, log: ( l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
+		const found = await closeSpaces( { draft, live, roots: mine(), measured: roots, rules: [ ...rules ], ruled, measure, links, atRest: 'no results' === view ? atRest : undefined, drafts: before[ view ], log: ( l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
+		drafts[ view ] = found.drafts;
 		'rest' === view && ( atRest = found.drafts );
 		'rest' === view && found.empty.forEach( ( e ) => empty.set( e.key, e ) );
 		Object.assign( words, found.words );
@@ -761,16 +768,22 @@ export async function measureWidth( { browser, surface, saved, ledger = [], link
 	} );
 	out.size && said.push( `${ surface.name } ${ width }: ${ [ ...out ].join( ', ' ) } left out, the clone does not build it` );
 	if ( rules.length && ! measure ) {
-		const read = async ( pages, list ) => ( await closeSpaces( { ...pages, roots: mine(), measured: roots, rules: list, measure: true } ) ).off;
+		// A round opens each view anew: its first reading of the draft serves every try made while it is open.
+		const read = async ( pages, list ) => {
+			const found = await closeSpaces( { ...pages, roots: mine(), measured: roots, rules: list, measure: true } );
+			drafts[ pages.view ] = pages.drafts = found.drafts;
+			return found.off;
+		};
 		const together = await keepTogether( { views: open, rules, read, most: MOST, log: ( view, l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
 		rules = together.rules;
 		Object.entries( together.off ).forEach( ( [ view, of ] ) => Object.entries( of ).forEach( ( [ key, v ] ) => ( off[ `${ key } ${ width } ${ view }` ] = v ) ) );
 	}
-	return { rules, off, words, said, empty: [ ...empty.values() ] };
+	return { rules, off, words, said, empty: [ ...empty.values() ], drafts };
 }
 
 // Measures `surfaces` at every width, side by side as far as the machine has room (a hosted site is opened by few at a time), in one browser:
-// { surface: { rules, off, words } }. Each width reads and closes on its own; what they found is joined in the order of `widths`, and that order
+// { surface: { rules, off, words, empty, drafts: { width: { view: draft reading } } } }. Each width reads and closes on its own; what they
+// found is joined in the order of `widths`, and that order
 // decides the order of the rules a block is given and which width's words stand. A width that could not be measured stops the step.
 // `one` is for tests.
 export async function measureSurfaces( { surfaces, blocks, launch, site, widths = WIDTHS, log = () => {}, one = measureWidth, build = null, ...how } ) {
@@ -792,7 +805,7 @@ export async function measureSurfaces( { surfaces, blocks, launch, site, widths 
 	}
 	return Object.fromEntries( surfaces.map( ( surface ) => {
 		const of = tasks.filter( ( task ) => task.surface === surface ).map( ( task ) => read.get( task ) );
-		return [ surface.name, { rules: of.flatMap( ( w ) => w.rules ), off: Object.assign( {}, ...of.map( ( w ) => w.off ) ), words: Object.assign( {}, ...of.map( ( w ) => w.words ) ), empty: of.flatMap( ( w, i ) => ( w.empty ?? [] ).map( ( e ) => ( { ...e, width: widths[ i ] } ) ) ) } ];
+		return [ surface.name, { rules: of.flatMap( ( w ) => w.rules ), off: Object.assign( {}, ...of.map( ( w ) => w.off ) ), words: Object.assign( {}, ...of.map( ( w ) => w.words ) ), empty: of.flatMap( ( w, i ) => ( w.empty ?? [] ).map( ( e ) => ( { ...e, width: widths[ i ] } ) ) ), drafts: Object.fromEntries( of.map( ( w, i ) => [ widths[ i ], w.drafts ] ) ) } ];
 	} ) );
 }
 
@@ -915,7 +928,7 @@ export async function spaceStep( { surfaces, blocks, launch, db, ledger, links, 
 	const judged = await save.writeAndCheck( {
 		site, label: `apply-space-${ touched.map( ( s ) => s.name ).join( ',' ) }`, outDir, stamp, ops, patches, blocks, patch: save.patch, keyOf: save.keyOf,
 		// The written page holds the rules itself, so nothing is injected: the measure reads it as a visitor gets it.
-		reread: () => measure( touched, { measure: true } ),
+		reread: () => measure( touched, { measure: true, held: found } ),
 		judge: ( list, reads ) => list.map( ( op ) => {
 			const s = surfaces.find( ( x ) => x.name === op.surface );
 			const { rules, off, words } = found[ op.surface ];

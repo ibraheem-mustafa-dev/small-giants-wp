@@ -25,7 +25,7 @@ export async function keepTogether( { views, rules, read, most, log = () => {} }
 		before = kept.length;
 		off = {};
 		await views( async ( { draft, live, view } ) => {
-			const pages = { draft, live };
+			const pages = { draft, live, view };
 			const none = await read( pages, [] );
 			let now = await read( pages, kept );
 			let worse = worseThan( none, now, most );
