@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { asDrawn, withDrawings } from './apply-ink.mjs';
 import { closeLooks, emptyView, keptStill, lookDiffs, stillOf } from './apply-looks.mjs';
+import { openedViews, writeWords } from './apply-space-states.mjs';
 import { DRAWN_PX, pairWords } from '../../parity/lib/visitor-diff.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -717,8 +718,8 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 }
 
 // The views of one surface at one width: at rest, each further step of a one-step-at-a-time form, the form's error and sent states,
-// and a search with nothing to show.
-export async function eachView( { browser, surface, width, forms, searched, visit } ) {
+// a search with nothing to show, and the opened views (lib/apply-space-states.mjs).
+export async function eachView( { browser, surface, width, forms, searched, opened, visit } ) {
 	// A page that needs a basket (a checkout) is primed in the live tab before it loads.
 	const primed = ( fresh ) => {
 		const tabs = preparedBrowser( fresh, { side: 'live' } );
@@ -787,10 +788,11 @@ export async function eachView( { browser, surface, width, forms, searched, visi
 		}
 		await shown( { draft, live, view: 'no results' }, turn );
 	} );
+	await opened?.( { pair, shown } );
 }
 
 // The paired blocks of a surface: block roots only, never a part found inside one.
-export const rootsOf = ( surface, saved ) => surface.pairs.filter( ( t ) => t.ref && ( t.key ?? t.ref ) === t.ref && ! t.slot && ! t.part && ! t.reveal && t.tpl && saved[ t.ref ] )
+export const rootsOf = ( surface, saved ) => surface.pairs.filter( ( t ) => t.ref && ( t.key ?? t.ref ) === t.ref && ! t.slot && ! t.part && t.tpl && saved[ t.ref ] )
 	.map( ( t ) => ( { key: t.ref, block: saved[ t.ref ].block, draft: { tpl: t.tpl }, live: t.live ?? `.${ t.ref }`, empty: EMPTY_VIEWS[ saved[ t.ref ].block ] } ) );
 
 // Whether an agreed difference covers a rule: asked for the block and for every block the part stands in, the innermost first.
@@ -808,23 +810,32 @@ export async function measureWidth( { browser, surface, saved, ledger = [], link
 	let rules = [];
 	const empty = new Map();
 	let out = null;
-	const open = ( visit ) => views( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), visit: async ( pages ) => {
+	const said = [];
+	const opened = openedViews( { surface, roots, say: ( l ) => said.push( `${ surface.name } ${ width }: ${ l }` ) } );
+	let wanted;
+	const open = ( visit ) => views( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), opened: ( how ) => opened( { ...how, wanted } ), visit: async ( pages ) => {
 		out ??= await leftOutOf( pages.draft, { parts: leftOut, roots } );
 		await visit( pages );
 	} } );
 	const off = {};
 	const words = {};
-	const said = [];
 	const drafts = {};
 	const before = held?.[ surface.name ]?.drafts?.[ width ] ?? {};
 	let atRest;
-	const mine = () => roots.filter( ( r ) => ! out.has( r.key ) );
-	await open( async ( { draft, live, view } ) => {
-		const found = await closeSpaces( { draft, live, roots: mine(), measured: roots, rules: [ ...rules ], ruled, measure, links, atRest: 'no results' === view ? atRest : undefined, drafts: before[ view ], log: ( l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
+	const mine = ( only ) => roots.filter( ( r ) => ! out.has( r.key ) && ( only?.includes( r.key ) ?? true ) );
+	await open( async ( { draft, live, view, only } ) => {
+		const how = { draft, live, roots: mine( only ), measured: roots, ruled, links, atRest: 'no results' === view ? atRest : undefined, drafts: before[ view ] };
+		if ( how.atRest ) {
+			// The words an empty view takes are drawn first, so their looks are read with the rest.
+			Object.assign( words, ( await closeSpaces( { ...how, rules: [ ...rules ], measure: true } ) ).words );
+			await writeWords( live, words, roots );
+		}
+		const found = await closeSpaces( { ...how, rules: [ ...rules ], measure, log: ( l ) => said.push( `${ surface.name } ${ width } ${ view }: ${ l }` ) } );
 		drafts[ view ] = found.drafts;
 		'rest' === view && ( atRest = found.drafts );
 		'rest' === view && found.empty.forEach( ( e ) => empty.set( e.key, e ) );
-		Object.assign( words, found.words );
+		// Where the words were read before they were drawn, that reading stands.
+		how.atRest || Object.assign( words, found.words );
 		Object.entries( found.off ).forEach( ( [ key, v ] ) => ( off[ `${ key } ${ width } ${ view }` ] = v ) );
 		for ( const r of found.kept ) {
 			rules.some( ( x ) => x.key === r.key && x.selector === r.selector && x.prop === r.prop ) || rules.push( { ...r, width, view } );
@@ -832,9 +843,12 @@ export async function measureWidth( { browser, surface, saved, ledger = [], link
 	} );
 	out.size && said.push( `${ surface.name } ${ width }: ${ [ ...out ].join( ', ' ) } left out, the clone does not build it` );
 	if ( rules.length && ! measure ) {
+		// An opened state no kept rule stands in is not opened again.
+		wanted = ( keys ) => rules.some( ( r ) => keys.includes( r.key ) );
 		// A round opens each view anew: its first reading of the draft serves every try made while it is open.
 		const read = async ( pages, list ) => {
-			const found = await closeSpaces( { ...pages, roots: mine(), measured: roots, rules: list, measure: true } );
+			'no results' === pages.view && await writeWords( pages.live, words, roots );
+			const found = await closeSpaces( { ...pages, roots: mine( pages.only ), measured: roots, rules: list, measure: true } );
 			drafts[ pages.view ] = pages.drafts = found.drafts;
 			return found.off;
 		};

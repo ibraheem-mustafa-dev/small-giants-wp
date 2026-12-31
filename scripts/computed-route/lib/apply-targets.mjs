@@ -10,6 +10,7 @@ import { loadSkeleton, skeletonTargets, surfaceFor } from './apply-skeleton.mjs'
 import { pairId } from './reveal-merge.mjs';
 import { ownsWithoutPaired } from './apply-owned.mjs';
 import { ownTemplateOf } from './apply-template-surface.mjs';
+import { revealsOf, signInOf } from './apply-space-states.mjs';
 
 const readJson = ( f, fallback = null ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : fallback );
 
@@ -142,6 +143,7 @@ export async function loadSurfaces( { repo, client, only = null, draftOrigin } )
 	const surfaces = readJson( path.join( build, 'surfaces.json' ), {} );
 	const out = [];
 	const skipped = [];
+	const rows = readJson( path.join( build, 'page-map.json' ), [] );
 	for ( const [ name, s ] of Object.entries( surfaces ) ) {
 		if ( only && ! only.includes( name ) ) {
 			continue;
@@ -157,7 +159,7 @@ export async function loadSurfaces( { repo, client, only = null, draftOrigin } )
 		const cfg = ( await import( pathToFileURL( config ).href ) ).default;
 		const origin = readJson( path.join( build, `${ name }.origin.json` ), {} );
 		const { pairs, refused, disagree } = pairsReport( cfg, origin, readJson( path.join( build, `${ name }.pairs.json` ) ) );
-		out.push( { name, tree: s.tree, drawerTwin: s.drawerTwin ?? null, disagree, origin, postId: postId ? Number( postId ) : null, template, shell: s.shell ?? null, draftIndex: s.draftIndex ?? null, site: s.site, cfg: { ...cfg, draft: { ...cfg.draft, url: draftUrl( cfg.draft.url, draftOrigin ) } }, pairs, refused } );
+		out.push( { name, tree: s.tree, drawerTwin: s.drawerTwin ?? null, disagree, origin, postId: postId ? Number( postId ) : null, template, shell: s.shell ?? null, draftIndex: s.draftIndex ?? null, site: s.site, cfg: { ...cfg, draft: { ...cfg.draft, url: draftUrl( cfg.draft.url, draftOrigin ) } }, pairs, refused, reveals: revealsOf( path.join( build, 'skeleton', `${ name }.inventory.json` ) ), signIn: signInOf( name, s, rows ) } );
 	}
 	return { surfaces: out, skipped };
 }
