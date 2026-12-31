@@ -92,7 +92,7 @@ export function readShopArtefacts( { repo, client } ) {
 	const catalogue = loadCatalogue( repo, client );
 	return {
 		// Read only where a written look is placed.
-		looks: () => lookContext( { client, repo } ),
+		looks: () => lookContext( { client, repo, draftFile: draft } ),
 		entry, key,
 		inventory: json( path.join( build, 'skeleton', `${ key }.inventory.json` ) ),
 		proposal: json( path.join( build, 'skeleton', `${ key }.proposal.json` ) ),

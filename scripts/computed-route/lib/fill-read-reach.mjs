@@ -26,6 +26,7 @@ const BUILTIN = new Set( require( 'module' ).builtinModules );
 // The roots of each kind of read: [ [ file relative to the route folder, [ exported names ] ] ].
 export const READ_ROOTS = Object.freeze( {
 	'draft read': [ [ 'lib/fill-read.mjs', [ 'readDraft' ] ] ],
+	'composed view': [ [ 'lib/composed-read.mjs', [ 'readView' ] ] ],
 	'motion sample': [ [ 'lib/fill-entrance.mjs', [ 'sampleMotion' ] ] ],
 	'appearing parts': [ [ 'lib/fill-appearing.mjs', [ 'readAppearing' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
 	'form steps': [ [ 'lib/fill-form-steps-read.mjs', [ 'discoverFormSteps' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],

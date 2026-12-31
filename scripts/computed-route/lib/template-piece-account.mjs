@@ -255,7 +255,7 @@ export function place( ctx, piece ) {
 		const db = ctx.db || openDb();
 		const supported = supportedAttributesOf( fs.readFileSync( SUPPORT_FILE, 'utf8' ) );
 		// The screen after a new password, where the draft draws one (the account block stands its forms down at that moment).
-		const screen = doneScreen( { root, idx, tokens: parts.tokens, db, looks: lookContext( { client: ctx.client, repo: ctx.repo, db } ) } );
+		const screen = doneScreen( { root, idx, tokens: parts.tokens, db, looks: lookContext( { client: ctx.client, repo: ctx.repo, db, draftFile: path.join( ctx.handoffDir, ctx.draftFile ) } ) } );
 		const placedScreen = Boolean( screen.node ) && placeDoneScreen( tree, node, screen.node );
 		placedScreen && modeBand.push( { id: piece.id, block: 'sgs/container', at: 'beside the account block: the screen after a new password', settings: screen.node.innerBlocks.map( ( b ) => b.name ) } );
 		gaps.push( ...screen.notes );

@@ -14,7 +14,9 @@ import { INHERITED } from './calibrate-props.mjs';
 import { samePaint } from './css-equivalence/tolerance.mjs';
 import { openDb } from './db.mjs';
 import { loadSnapshot } from './normalise.mjs';
+import { readCacheDir } from './fill-read-cache.mjs';
 import { calibrationForNode } from './paint-state.mjs';
+import { UNSTATED } from './composed-read.mjs';
 import { defaultPaint, resolve } from './resolve.mjs';
 import { scopedCssPuts } from './scoped-css-puts.mjs';
 import { prepareLooks } from './setting-record.mjs';
@@ -41,7 +43,7 @@ function whyNot( property, value ) {
 }
 
 // { css, left, rules } for one element, `rules` the same declarations by state ({ '&': [ [ property, value ] ] }). `taken( property )`: a setting of the composed block already holds that resting declaration.
-export function writtenLook( element, taken = () => false ) {
+export function writtenLook( element, taken = () => false, read = {} ) {
 	const rules = [];
 	const byState = {};
 	const left = [];
@@ -65,6 +67,10 @@ export function writtenLook( element, taken = () => false ) {
 			if ( 'style' === attr && taken( name ) ) {
 				continue;
 			}
+			// A value the element's text does not hold is what the opened view showed (`read`), where it was read.
+			if ( 'style' === attr && UNSTATED.test( value ) && read[ name ] ) {
+				continue;
+			}
 			const why = whyNot( name, value );
 			why ? left.push( `${ name }${ at } (${ why })` ) : kept.push( declaration );
 		}
@@ -73,12 +79,20 @@ export function writtenLook( element, taken = () => false ) {
 			byState[ STATES[ attr ] ] = kept.map( ( d ) => [ d.slice( 0, d.indexOf( ':' ) ).trim().toLowerCase(), d.slice( d.indexOf( ':' ) + 1 ).trim() ] );
 		}
 	}
+	// What was read off the opened view (lib/composed-read.mjs): one value where every width agrees, else one for each width.
+	const own = Object.entries( read ).filter( ( [ p ] ) => ! taken( p ) ).map( ( [ p, per ] ) => [ p, 1 === new Set( Object.values( per ) ).size ? per[ 1440 ] : per ] );
+	if ( own.length ) {
+		byState[ '&' ] = [ ...( byState[ '&' ] || [] ), ...own ];
+		const same = own.filter( ( [ , v ] ) => 'string' === typeof v ).map( ( [ p, v ] ) => `${ p }:${ v }` ).join( ';' );
+		same && rules.push( `&{${ same }}` );
+	}
 	return { css: rules.join( ' ' ), left, rules: byState };
 }
 
 // What the resolver needs to answer for one client: the framework database, the client's snapshot and each block's record
 // and site look. Null for a client with no theme snapshot, whose written looks are all Custom CSS.
-export function lookContext( { client, repo = REPO, db = null } = {} ) {
+// `draftFile`: the draft the composer reads, so that what it fills or inherits can be read off the opened view.
+export function lookContext( { client, repo = REPO, db = null, draftFile = null } = {} ) {
 	const file = client ? path.join( repo, 'sites', String( client ), 'theme-snapshot.json' ) : null;
 	if ( ! file || ! fs.existsSync( file ) ) {
 		return null;
@@ -90,7 +104,12 @@ export function lookContext( { client, repo = REPO, db = null } = {} ) {
 		motion: motionDb( open ),
 		// The blocks asked for that have no default record, for fallbackNote.
 		unrecorded: new Set(),
+		// Values read off a view that no setting holds, for fallbackNote.
+		unheld: [],
 		snapshot: loadSnapshot( file ),
+		theme: JSON.parse( fs.readFileSync( file, 'utf8' ) ),
+		draftFile,
+		reads: readCacheDir( path.join( repo, 'sites', String( client ), 'build' ), 'composed-views', { repo } ),
 		calibration: ( block ) => {
 			if ( ! records.has( block ) ) {
 				prepareLooks( [ block ], client, { repo } );
@@ -107,7 +126,8 @@ export function fallbackNote( ctx ) {
 		return 'no theme snapshot could be read, so every written look is Custom CSS and none is a block setting';
 	}
 	const blocks = [ ...( ctx.unrecorded ?? [] ) ];
-	return blocks.length ? `${ blocks.join( ', ' ) } has no default record, so its written look is Custom CSS and not a setting` : null;
+	const unheld = ctx.unheld?.splice( 0 ) ?? [];
+	return [ ...( blocks.length ? [ `${ blocks.join( ', ' ) } has no default record, so its written look is Custom CSS and not a setting` ] : [] ), ...unheld ].join( '; ' ) || null;
 }
 
 // A hover move in pixels, the one kind of movement the motion panel's hover state states as two numbers.
@@ -156,39 +176,61 @@ export function longhands( property, value ) {
 	return [ [ property, value ] ];
 }
 
+// Writes a `padding` or `margin` that differs by width to the block's setting of that name, which holds sides for each
+// device; true when it was written.
+function toDevices( node, property, value, db ) {
+	const attr = /^(padding|margin)$/.test( property ) && db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ? AND attr_type = 'object'" ).get( node.name, property );
+	const per = attr ? WIDTHS.map( ( w ) => longhands( property, value[ w ] ) ) : [];
+	if ( ! attr || ! per.every( Boolean ) ) {
+		return false;
+	}
+	const tiers = [ 'mobile', 'tablet', 'desktop' ].map( ( tier, i ) => [ tier, Object.fromEntries( per[ i ].map( ( [ p, v ] ) => [ p.slice( property.length + 1 ), v ] ) ) ] );
+	setAttr( node, { attr: property, value: { ...node.attributes?.[ property ], ...Object.fromEntries( tiers ) } } );
+	return true;
+}
+
 // Writes each declaration `ctx` has a setting for onto `node` and returns the rule text of the rest.
 function toSettings( node, rules, ctx ) {
 	const calibration = calibrationForNode( ctx.calibration( node.name ), node );
 	calibration || ctx.unrecorded?.add( node.name );
 	const paint = ( property ) => ( calibration ? defaultPaint( calibration, '', property ) : {} );
 	const size = ( rules[ '&' ] || [] ).find( ( [ p ] ) => 'font-size' === p )?.[ 1 ] ?? paint( 'font-size' )[ 1440 ];
-	const every = ( v ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, v ] ) );
-	const fontPx = /px$/.test( size ?? '' ) ? every( parseFloat( size ) ) : {};
+	// A declaration holds one value for every width, or one for each.
+	const every = ( v ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, 'object' === typeof v ? v[ w ] : v ] ) );
+	const fontPx = Object.values( every( size ) ).every( ( v ) => /px$/.test( v ?? '' ) ) ? Object.fromEntries( Object.entries( every( size ) ).map( ( [ w, v ] ) => [ w, parseFloat( v ) ] ) ) : {};
+	// A declaration as [ longhand, { width: value } ], or null where it is not split.
+	const split = ( property, value ) => {
+		const per = WIDTHS.map( ( w ) => longhands( property, every( value )[ w ] ) );
+		return per.every( Boolean ) ? per[ 0 ].map( ( [ p ], i ) => [ p, Object.fromEntries( WIDTHS.map( ( w, j ) => [ w, per[ j ][ i ][ 1 ] ] ) ) ] ) : null;
+	};
 	const rest = [];
 	for ( const [ selector, declarations ] of Object.entries( rules ) ) {
 		const state = '&' === selector ? null : 'hover';
 		// The element's other declarations, which tell settings apart (a flex row is not a stack). CSS draws a flex box that
 		// states no direction as a row.
-		const stated = Object.fromEntries( declarations.flatMap( ( [ p, v ] ) => longhands( p, v ) ?? [] ) );
-		if ( /flex$/.test( stated.display ?? '' ) ) {
-			stated[ 'flex-direction' ] ??= 'row';
+		const siblings = Object.fromEntries( declarations.flatMap( ( [ p, v ] ) => split( p, v ) ?? [] ) );
+		if ( /flex$/.test( siblings.display?.[ 1440 ] ?? '' ) ) {
+			siblings[ 'flex-direction' ] ??= every( 'row' );
 		}
-		const siblings = Object.fromEntries( Object.entries( stated ).map( ( [ p, v ] ) => [ p, every( v ) ] ) );
 		// Longhands an earlier declaration wrote: a later one is written even where it equals the default.
 		const touched = new Set();
 		const kept = declarations.filter( ( [ property, value ] ) => {
 			if ( state && 'transform' === property && toMotion( node, value, ctx ) ) {
 				return false;
 			}
-			const asked = longhands( property, value );
+			// A space the draft draws differently at each width goes to the block's own setting for each device.
+			if ( ! state && 'object' === typeof value && toDevices( node, property, value, ctx.db ) ) {
+				return false;
+			}
+			const asked = split( property, value );
 			const trial = { ...node, attributes: structuredClone( node.attributes || {} ) };
 			const held = asked?.every( ( [ p, v ] ) => {
 				const own = paint( p );
 				// An inherited property is always written: its default paint is the record's surroundings, not this node's.
-				if ( ! state && ! INHERITED.includes( p ) && ! touched.has( p ) && WIDTHS.every( ( w ) => undefined !== own[ w ] && samePaint( p, own[ w ], v ) ) ) {
+				if ( ! state && ! INHERITED.includes( p ) && ! touched.has( p ) && WIDTHS.every( ( w ) => undefined !== own[ w ] && samePaint( p, own[ w ], v[ w ] ) ) ) {
 					return true;
 				}
-				const answer = calibration && resolve( { block: node.name, slot: '', prop: p, state, perWidth: every( v ), siblings, fontPx, current: trial.attributes }, { db: ctx.db, snapshot: ctx.snapshot, calibration } );
+				const answer = calibration && resolve( { block: node.name, slot: '', prop: p, state, perWidth: v, siblings, fontPx, current: trial.attributes }, { db: ctx.db, snapshot: ctx.snapshot, calibration } );
 				answer?.writes?.forEach( ( w ) => setAttr( trial, w ) );
 				answer?.writes?.length && touched.add( p );
 				return !! answer?.writes?.length;
@@ -198,7 +240,10 @@ function toSettings( node, rules, ctx ) {
 			}
 			return ! held;
 		} );
-		kept.length && rest.push( `${ selector }{${ kept.map( ( [ p, v ] ) => `${ p }:${ v }` ).join( ';' ) }}` );
+		// Custom CSS states one value: one that differs by width and no setting holds is named instead.
+		kept.filter( ( [ , v ] ) => 'string' !== typeof v ).forEach( ( [ p ] ) => ctx.unheld?.push( `${ node.name } holds no setting for ${ p }, which the draft draws at a different value on each width` ) );
+		const plain = kept.filter( ( [ , v ] ) => 'string' === typeof v );
+		plain.length && rest.push( `${ selector }{${ plain.map( ( [ p, v ] ) => `${ p }:${ v }` ).join( ';' ) }}` );
 	}
 	return rest.join( ' ' );
 }

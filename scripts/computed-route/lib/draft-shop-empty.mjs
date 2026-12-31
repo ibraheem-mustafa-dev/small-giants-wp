@@ -14,6 +14,7 @@
 import { madeFrom } from './draft-list.mjs';
 import { resolveName, subtree } from './intake-ast.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
+import { composedValues } from './composed-read.mjs';
 import { fallbackNote, putLook, writtenLook } from './written-look.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 
@@ -139,11 +140,36 @@ export function emptyStateOf( { source, list } ) {
 				text: [ text.element === boxElement ? null : text.element, heldBy( look.text ) ],
 				[ inline ? 'link' : 'button' ]: [ action?.element, inline ? linkHolds : undefined ],
 			} );
-			return { title: title?.text || null, text: text.text, action: action?.text || PLAIN_EMPTY.action, inline, clears: clearsOf( L, action?.element ),
+			const state = { title: title?.text || null, text: text.text, action: action?.text || PLAIN_EMPTY.action, inline, clears: clearsOf( L, action?.element ),
 				look: { ...look, ...( written ? { written } : {} ) } };
+			// The draft elements each composed block stands for, and the text element its block is, for what is read off the opened view.
+			return Object.defineProperty( state, 'drawn', { value: {
+				box: { element: boxElement, taken: heldBy( look.box ) },
+				title: { element: title?.element === boxElement ? null : title?.element, taken: heldBy( look.title ), kind: 'h2' },
+				text: { element: text.element === boxElement ? null : text.element, taken: heldBy( look.text ), kind: 'p' },
+				[ inline ? 'link' : 'button' ]: { element: action?.element, taken: inline ? linkHolds : undefined },
+			} } );
 		}
 	}
 	return null;
+}
+
+const readOnce = new WeakMap();
+// Each part's look with what the opened view showed for it (lib/composed-read.mjs), read once for a state: { written, notes }.
+function writtenRead( state, ctx ) {
+	const drawn = ctx && state?.drawn;
+	if ( ! drawn ) {
+		return { written: state?.look?.written, notes: [] };
+	}
+	if ( ! readOnce.has( state ) ) {
+		const { values, notes } = composedValues( ctx, Object.values( drawn ) );
+		const written = { ...state.look.written };
+		for ( const [ part, { element, taken } ] of Object.entries( drawn ) ) {
+			values.has( element ) && ( written[ part ] = writtenLook( element, taken, values.get( element ) ) );
+		}
+		readOnce.set( state, { written, notes } );
+	}
+	return readOnce.get( state );
 }
 
 const NO_RESULTS = 'woocommerce/product-collection-no-results';
@@ -152,15 +178,16 @@ const centre = { desktop: 'center' };
 // Gives the empty state's `part` block the draft's look that its builder has not already set as a setting (with `ctx`,
 // written-look.mjs::lookContext, each declaration as a setting where the block has one), and returns the block.
 export function writeEmptyLook( node, state, part, ctx = null ) {
-	return putLook( node, state?.look?.written?.[ part ], { ctx, label: 'Empty list message', why: 'empty list' } );
+	return putLook( node, writtenRead( state, ctx ).written?.[ part ], { ctx, label: 'Empty list message', why: 'empty list' } );
 }
 
 // What the empty state's look states and the blocks are not given, one line per part. A link in a sentence is not given any
 // of its button's declarations beyond its colour, weight and underline.
 export function emptyLookLeft( state, ctx = null ) {
-	const written = Object.entries( state?.look?.written || {} );
+	const read = writtenRead( state, ctx );
+	const written = Object.entries( read.written || {} );
 	const fallback = written.some( ( [ , w ] ) => w.css ) && fallbackNote( ctx );
-	return [ ...( fallback ? [ `the empty list's look: ${ fallback }` ] : [] ), ...written.flatMap( ( [ part, w ] ) => {
+	return [ ...( fallback ? [ `the empty list's look: ${ fallback }` ] : [] ), ...read.notes, ...written.flatMap( ( [ part, w ] ) => {
 		const left = [ ...w.left, ...( 'link' === part && w.css ? [ `${ w.css } (a link in a sentence takes its colour, weight and underline)` ] : [] ) ];
 		return left.length ? [ `the empty list's ${ part } is not given ${ left.join( ', ' ) }` ] : [];
 	} ) ];

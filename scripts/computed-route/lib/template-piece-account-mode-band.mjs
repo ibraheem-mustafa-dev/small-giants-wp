@@ -15,6 +15,7 @@
 import { below, authForms, holeKey } from './template-piece-account-read.mjs';
 import { modeOf, modeSetBy, wordsInMode, holeName, modesOf } from './template-piece-account-logic.mjs';
 import { boundAttr, ruleAttr, settingEnum } from './template-piece-order-plugin.mjs';
+import { composedValues } from './composed-read.mjs';
 import { fallbackNote, putLook, writtenLook } from './written-look.mjs';
 
 const SIGN_IN = [ 'signin', 'register' ];
@@ -63,6 +64,18 @@ export function viewModes( root, idx, tokens ) {
 
 const HEADING = /^h[1-6]$/;
 
+// The card the views stand in: the nearest box around `panel` that paints a ground of its own and holds nothing but views.
+export function cardOf( panel ) {
+	for ( let p = panel?.parent; p; p = p.parent ) {
+		if ( [ 'sc-if', 'sc-else' ].includes( p.tag ) ) {
+			continue;
+		}
+		const views = p.children.every( ( c ) => [ 'sc-if', 'sc-else' ].includes( c.tag ) );
+		return views && /(^|;)\s*(background(-color)?|border|box-shadow)\s*:/.test( p.attrs.style ?? '' ) ? p : null;
+	}
+	return null;
+}
+
 // The screen the draft shows once a new password is saved, as a container of ordinary blocks shown at that moment (Show to), each carrying
 // its draft element's own literal styles as the block's settings, the rest as Custom CSS (lib/written-look.mjs; what it cannot write is named in the notes): { node, notes }.
 // No node where the draft draws no heading for that moment, or the framework holds no such Show-to value.
@@ -81,8 +94,8 @@ export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 	const notes = [];
 	let at = 0;
 	// `also`: rules for the block's own parts. The hover look is the element's `style-hover`.
-	const styled = ( node, el, also = '' ) => {
-		const look = writtenLook( el );
+	const styled = ( node, el, also = '', read = drawn.values.get( el ) ) => {
+		const look = writtenLook( el, undefined, read );
 		const { left } = look;
 		left.length && notes.push( `the new-password-saved screen's ${ el.tag } is not given ${ left.join( ', ' ) }` );
 		return putLook( node, look, { ctx: looks, also, label: 'New password saved screen', index: `done${ at++ }`, why: 'done screen' } );
@@ -92,6 +105,10 @@ export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 		const attr = attrOf( name, role );
 		return attr ? { name, attributes: { [ attr ]: words, ...extra }, innerBlocks: [] } : null;
 	};
+	const card = cardOf( panel );
+	// What the draft fills or inherits in this view, read off the view opened (lib/composed-read.mjs).
+	const drawn = composedValues( looks, [ ...wrap.children.map( ( el ) => ( { element: el, kind: HEADING.test( el.tag ) ? el.tag : [ 'button', 'a' ].includes( el.tag ) || ! /[\p{L}\p{N}]/u.test( el.text ?? '' ) ? null : 'p' } ) ), { element: wrap, kind: null }, { element: card, kind: null } ] );
+	notes.push( ...drawn.notes );
 	const blocks = wrap.children.map( ( el ) => {
 		const words = el.text;
 		let node = null;
@@ -117,7 +134,9 @@ export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 		node || notes.push( `gap: the new-password-saved screen has a part no block takes (${ el.tag }${ words ? `, ${ JSON.stringify( words ) }` : '' })` );
 		return node;
 	} ).filter( Boolean );
-	const screen = styled( { name: 'sgs/container', attributes: { [ rule ]: RULES.done }, innerBlocks: blocks }, wrap );
+	// The screen stands beside the account block, which draws the draft's card itself, so the screen takes that card's look.
+	const outer = card ? { ...wrap, attrs: { ...wrap.attrs, style: `${ card.attrs.style };${ wrap.attrs.style ?? '' }` } } : wrap;
+	const screen = styled( { name: 'sgs/container', attributes: { [ rule ]: RULES.done }, innerBlocks: blocks }, outer, '', { ...drawn.values.get( card ), ...drawn.values.get( wrap ) } );
 	const fallback = fallbackNote( looks );
 	fallback && notes.push( `the new-password-saved screen: ${ fallback }` );
 	return { node: screen, notes };

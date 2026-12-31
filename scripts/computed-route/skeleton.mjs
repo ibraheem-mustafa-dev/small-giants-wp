@@ -201,7 +201,7 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	// trigger (lib/skeleton-filter-rail.mjs::railPass); so is the commerce region the rules' WooCommerce block stands for whole
 	// (lib/skeleton-commerce-region.mjs::regionRun: the shop's product collection, its cards and their state copies).
 	// A page's own filtered product list goes inside one filterable product collection (lib/skeleton-filter-rail.mjs::listPass).
-	const listed = listPass( { skeleton: r.skeleton, inventory, source: draftSource, rule: facts.decisions.rules?.commerceRegion?.roles?.shop, facets: catalogue?.facets ?? [], looks: lookContext( { client, repo, db } ) } );
+	const listed = listPass( { skeleton: r.skeleton, inventory, source: draftSource, rule: facts.decisions.rules?.commerceRegion?.roles?.shop, facets: catalogue?.facets ?? [], looks: lookContext( { client, repo, db, draftFile } ) } );
 	r.skeleton = listed.skeleton;
 	// The settings the list's own message states are the skeleton's, as every other node's are, so they travel in `decided`.
 	decidePaintingSettings( r.skeleton, db );
