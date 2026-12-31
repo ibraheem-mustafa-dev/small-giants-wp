@@ -3303,5 +3303,261 @@
     "added_commit": null,
     "budget_ms": 10000,
     "order": 373
+  },
+  {
+    "id": "header-force-solid-standalone",
+    "cmd": "php tests/php/run-header-force-solid-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 374
+  },
+  {
+    "id": "header-transparent-tier-off-standalone",
+    "cmd": "php tests/php/run-header-transparent-tier-off-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 375
+  },
+  {
+    "id": "header-z-index-standalone",
+    "cmd": "php tests/php/run-header-z-index-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 376
+  },
+  {
+    "id": "header-scroll-trigger-standalone",
+    "cmd": "php tests/php/run-header-scroll-trigger-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 377
+  },
+  {
+    "id": "motion-axis-scale-standalone",
+    "cmd": "php tests/php/run-motion-axis-scale-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 378
+  },
+  {
+    "id": "motion-clip-edge-standalone",
+    "cmd": "php tests/php/run-motion-clip-edge-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 379
+  },
+  {
+    "id": "motion-clip-edge-close-standalone",
+    "cmd": "php tests/php/run-motion-clip-edge-close-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 380
+  },
+  {
+    "id": "motion-horizontal-panel-per-device-standalone",
+    "cmd": "php tests/php/run-motion-horizontal-panel-per-device-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 381
+  },
+  {
+    "id": "motion-triggers-standalone",
+    "cmd": "php tests/php/run-motion-triggers-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 382
+  },
+  {
+    "id": "motion-loop-delays-standalone",
+    "cmd": "php tests/php/run-motion-loop-delays-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 383
+  },
+  {
+    "id": "nav-tap-floors-standalone",
+    "cmd": "php tests/php/run-nav-tap-floors-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 384
+  },
+  {
+    "id": "responsive-engine-standalone",
+    "cmd": "php tests/php/run-responsive-engine-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 385
+  },
+  {
+    "id": "u10-u14-standalone",
+    "cmd": "php tests/php/run-u10-u14-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 386
+  },
+  {
+    "id": "u5-motion-standalone",
+    "cmd": "php tests/php/run-u5-motion-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 387
+  },
+  {
+    "id": "toast-tick-standalone",
+    "cmd": "php tests/php/run-toast-tick-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 388
+  },
+  {
+    "id": "shadow-dark-standalone",
+    "cmd": "php tests/php/run-shadow-dark-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 389
+  },
+  {
+    "id": "burger-bar-motion-standalone",
+    "cmd": "php tests/php/run-burger-bar-motion-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 390
+  },
+  {
+    "id": "burger-morph-standalone",
+    "cmd": "php tests/php/run-burger-morph-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 391
+  },
+  {
+    "id": "button-preset-touch-standalone",
+    "cmd": "php tests/php/run-button-preset-touch-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 392
+  },
+  {
+    "id": "scrim-cart-standalone",
+    "cmd": "php tests/php/run-scrim-cart-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 393
+  },
+  {
+    "id": "scrim-product-search-standalone",
+    "cmd": "php tests/php/run-scrim-product-search-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 394
+  },
+  {
+    "id": "scrim-gallery-standalone",
+    "cmd": "php tests/php/run-scrim-gallery-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 395
+  },
+  {
+    "id": "scrim-modal-standalone",
+    "cmd": "php tests/php/run-scrim-modal-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 396
+  },
+  {
+    "id": "container-fullwidth-grid-standalone",
+    "cmd": "php tests/php/run-container-fullwidth-grid-standalone.php",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 397
+  },
+  {
+    "id": "close-control-standalone",
+    "cmd": "php tests/php/run-close-control-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 398
+  },
+  {
+    "id": "form-runtime-render-standalone",
+    "cmd": "php tests/php/run-form-runtime-render-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 399
+  },
+  {
+    "id": "cart-badge-letter-spacing-standalone",
+    "cmd": "php tests/php/run-cart-badge-letter-spacing-standalone.php",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 400
+  },
+  {
+    "id": "business-info-open-status-standalone",
+    "cmd": "php tests/php/run-business-info-open-status-standalone.php",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 401
+  },
+  {
+    "id": "container-wrapper-standalone",
+    "cmd": "php tests/php/run-container-wrapper-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 402
+  },
+  {
+    "id": "motion-background-lottie-standalone",
+    "cmd": "php tests/php/run-motion-background-lottie-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 403
+  },
+  {
+    "id": "motion-form-states-standalone",
+    "cmd": "php tests/php/run-motion-form-states-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 3000,
+    "order": 404
+  },
+  {
+    "id": "svg-document-standalone",
+    "cmd": "php tests/php/run-svg-document-standalone.php",
+    "tier": "full",
+    "added_commit": null,
+    "budget_ms": 15000,
+    "order": 405
   }
 ]
