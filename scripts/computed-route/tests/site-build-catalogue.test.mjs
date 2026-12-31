@@ -230,9 +230,10 @@ test( 'photo to come: a fixture is left; the apply PHP sets and clears the marke
 	const write = catalogueApplyPhp( [], {}, {}, null );
 	assert.match( write, /update_post_meta\( \$id, '_sgs_photo_to_come', '1' \)/ );
 	assert.match( write, /delete_post_meta\( \$id, '_sgs_photo_to_come' \)/ );
-	// The thumbnail is set only when the product has none, or carries the placeholder and the draft gives an image; the
+	// The thumbnail is set only when the product has none, wears the plain copy of a picture the draft composes, or carries
+	// the placeholder and the draft gives an image; the
 	// placeholder is the fallback only for a product left with none; the marker follows the thumbnail.
-	assert.match( write, /if \( ! \$thumb \|\| \( 'photo-to-come' !== \$s\['image'\] && \$thumb === \$ptc\(\) \) \) \{/ );
+	assert.match( write, /if \( ! \$thumb \|\| ! empty\( \$s\['replace'\]\['image'\] \) \|\| \( 'photo-to-come' !== \$s\['image'\] && \$thumb === \$ptc\(\) \) \) \{/ );
 	assert.match( write, /if \( ! \$att && ! \$thumb \) \{ \$att = \$image_id\( 'photo-to-come' \); \}/ );
 	assert.match( write, /\$thumb = \(int\) get_post_thumbnail_id\( \$id \);\n\tif \( \$thumb && \$thumb === \$ptc\(\) \) \{\n\t\tupdate_post_meta/ );
 	const read = catalogueStatePhp( [], {} );

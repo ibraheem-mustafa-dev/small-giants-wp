@@ -11,6 +11,7 @@ import { SKU_PREFIX } from './catalogue-read.mjs';
 import { categoryApplyPhp, categoryStatePhp, facetApplyPhp, facetStatePhp } from './site-build-catalogue-facets.mjs';
 import { brandApplyPhp, brandStatePhp } from './site-build-catalogue-brands.mjs';
 import { leftoverApplyPhp, leftoverStatePhp } from './site-build-catalogue-leftovers.mjs';
+import { PICTURE_PHP } from './catalogue-picture.mjs';
 
 // Each attribute's `variesBy` goes on its terms as `_sgs_variesby_value` when they have none; a held product (no
 // variesBy axis, the step's `hold`) is never published.
@@ -21,7 +22,7 @@ const b64 = ( v ) => Buffer.from( JSON.stringify( v ) ).toString( 'base64' );
 
 // The PHP helpers both runs share.
 const HELPERS = `
-// A product category's term id as WordPress finds the term when a product is given it by name (term_exists: the slug, then the
+${ PICTURE_PHP }// A product category's term id as WordPress finds the term when a product is given it by name (term_exists: the slug, then the
 // name, case-insensitively), 0 when there is none; and the catalogue categories a product lacks, compared by that id.
 $sgs_cat_id = function ( $name ) {
 	$f = term_exists( (string) $name, 'product_cat' );
@@ -150,6 +151,9 @@ foreach ( $in as $p ) {
 			'draftMeta' => (string) get_post_meta( $id, '_sgs_draft_product', true ), 'photoToCome' => '' !== (string) get_post_meta( $id, '_sgs_photo_to_come', true ), 'attributes' => $attrs, 'variesBy' => (object) $vb, 'variations' => $vars, 'permalink' => (string) get_permalink( $id ),
 			'variationAttributes' => $vattrs, 'attributeTerms' => (object) $aterms, 'variationRows' => $rows );
 		$row['facets'] = $sgs_product_facets( $id );
+		// Whether the thumbnail, or a gallery picture, is still the plain copy of a picture the draft composes for this product.
+		$sgs_plain = static function ( $att ) use ( $p, $sgs_is_plain ) { foreach ( (array) ( $p['plain'] ?? array() ) as $src ) { if ( $sgs_is_plain( (int) $att, $src ) ) { return true; } } return false; };
+		$row['plain'] = array( 'image' => $sgs_plain( get_post_thumbnail_id( $id ) ), 'gallery' => $wc && (bool) array_filter( $wc->get_gallery_image_ids(), $sgs_plain ) );
 		$row['menuOrder'] = (int) get_post_field( 'menu_order', $id );
 		// The product's pick-group flags as the plugin reads them (Spec 27 FR-27-PS1); null when the site's plugin has no Pick a set rules.
 		$row['pickFlags'] = class_exists( 'SGS\\Blocks\\Configurator_Groups' ) ? (object) \\SGS\\Blocks\\Configurator_Groups::flags_for_product( $id ) : null;
@@ -209,7 +213,7 @@ if ( $base ) {
 		$done[] = 'product base /' . $base;
 	}
 }
-$image_id = function ( $key ) use ( $imgs, $uploads, $sgs_attachment, &$sgs_nofile, &$done, &$issues ) {
+$image_id = function ( $key ) use ( $imgs, $uploads, $sgs_compose, $sgs_attachment, &$sgs_nofile, &$done, &$issues ) {
 	if ( ! isset( $imgs[ $key ] ) ) { return 0; }
 	$sgs_nofile = array();
 	$have = $sgs_attachment( $imgs[ $key ] );
@@ -217,6 +221,18 @@ $image_id = function ( $key ) use ( $imgs, $uploads, $sgs_attachment, &$sgs_nofi
 	if ( $have ) { return $have; }
 	$u = $uploads[ $key ] ?? null;
 	if ( ! $u ) { return 0; }
+	if ( ! empty( $u['compose'] ) ) {
+		if ( ! empty( $u['url'] ) ) {
+			$tmp = download_url( $u['url'] );
+			if ( is_wp_error( $tmp ) ) { $issues[] = 'image ' . $u['url'] . ': ' . $tmp->get_error_message(); return 0; }
+			$u['data'] = base64_encode( (string) file_get_contents( $tmp ) );
+			wp_delete_file( $tmp );
+			unset( $u['url'] );
+		}
+		$composed = $sgs_compose( base64_decode( $u['data'] ), $u['compose'], $u['name'] );
+		if ( '' === $composed ) { $issues[] = 'image ' . $key . ': the picture cannot be composed here (its format, or no GD library)'; return 0; }
+		$u['data'] = base64_encode( $composed );
+	}
 	if ( ! empty( $u['url'] ) ) {
 		// media_sideload_image() refuses an address without an image file extension (a stock photo's), so the file is
 		// downloaded, its type read from its bytes, and named from its stock name or address with that type's extension.
@@ -527,7 +543,7 @@ foreach ( $steps as $s ) {
 		$done[] = $p['draftId'] . ': image attachment ' . $thumb . ' has no file, replaced';
 		$thumb = 0;
 	}
-	if ( ! $thumb || ( '${ PHOTO_TO_COME }' !== $s['image'] && $thumb === $ptc() ) ) {
+	if ( ! $thumb || ! empty( $s['replace']['image'] ) || ( '${ PHOTO_TO_COME }' !== $s['image'] && $thumb === $ptc() ) ) {
 		$att = $s['image'] ? $image_id( $s['image'] ) : 0;
 		if ( ! $att && ! $thumb ) { $att = $image_id( '${ PHOTO_TO_COME }' ); }
 		$att && set_post_thumbnail( $id, $att );
@@ -540,7 +556,7 @@ foreach ( $steps as $s ) {
 		delete_post_meta( $id, '_sgs_photo_to_come' );
 	}
 	$wc = wc_get_product( $id );
-	if ( $s['gallery'] && ! array_filter( $wc->get_gallery_image_ids(), $sgs_file_exists ) ) {
+	if ( $s['gallery'] && ( ! empty( $s['replace']['gallery'] ) || ! array_filter( $wc->get_gallery_image_ids(), $sgs_file_exists ) ) ) {
 		$ids = array_values( array_filter( array_map( $image_id, $s['gallery'] ) ) );
 		if ( $ids ) { $wc->set_gallery_image_ids( $ids ); $wc->save(); }
 	}

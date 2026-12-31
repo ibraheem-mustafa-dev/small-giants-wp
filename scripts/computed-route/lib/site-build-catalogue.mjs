@@ -49,6 +49,7 @@ import { fileURLToPath } from 'node:url';
 import { catalogueFile, loadCatalogue, productAddress } from './catalogue-read.mjs';
 import { catalogueProblems } from './intake-catalogue-run.mjs';
 import { textsOf } from './catalogue-texts.mjs';
+import { composedEntry, imageKey } from './catalogue-picture.mjs';
 import { PHOTO_TO_COME, catalogueApplyPhp, catalogueStatePhp, productBaseFlushPhp } from './site-build-catalogue-php.mjs';
 import { stockFileName, stockKey } from './media-stock.mjs';
 import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planFacets, tallyFacets, writtenFacets } from './site-build-catalogue-facets.mjs';
@@ -75,7 +76,11 @@ export function catalogueImages( repo, catalogue ) {
 	const out = { [ PHOTO_TO_COME ]: { name: path.basename( PHOTO_TO_COME_FILE ), sha: sha256( PHOTO_TO_COME_FILE ) } };
 	for ( const p of catalogue.products ) {
 		for ( const img of [ p.image, ...p.gallery ].filter( Boolean ) ) {
-			if ( img.url ) {
+			if ( p.picture ) {
+				if ( img.url || fs.existsSync( path.join( repo, img.asset ) ) ) {
+					out[ imageKey( img, p.picture ) ] = composedEntry( repo, img, p.picture );
+				}
+			} else if ( img.url ) {
 				const stock = stockKey( img.url );
 				out[ img.url ] = stock ? { url: img.url, stem: stockFileName( stock, '' ) } : { url: img.url };
 			} else if ( ! out[ img.asset ] && fs.existsSync( path.join( repo, img.asset ) ) ) {
@@ -92,8 +97,6 @@ export function catalogueImages( repo, catalogue ) {
 	}
 	return out;
 }
-
-const keyOf = ( img ) => ( img ? img.url || img.asset : null );
 
 // A variable product SGS's product preflight will not publish: none of its attributes is a Google variesBy axis (the
 // catalogue's `no-variesby` gap row). It is made and kept a draft.
@@ -121,10 +124,12 @@ function missing( p, s, state, catalogue ) {
 		out.push( `${ p.image ? 'image' : 'the photo-to-come image' }${ s.imageNoFile ? ` (its attachment ${ s.imageNoFile } has no file)` : '' }` );
 	} else if ( p.image && onPlaceholder ) {
 		out.push( 'image (in place of the photo-to-come image)' );
+	} else if ( s.plain?.image ) {
+		out.push( 'image (as the draft composes it, in place of the plain picture)' );
 	} else if ( Boolean( s.photoToCome ) !== onPlaceholder ) {
 		out.push( onPlaceholder ? 'its photo-to-come marker' : 'its photo-to-come marker cleared (it has its own image)' );
 	}
-	if ( p.gallery.length && ! s.gallery ) {
+	if ( p.gallery.length && ( ! s.gallery || s.plain?.gallery ) ) {
 		out.push( `gallery of ${ p.gallery.length }` );
 	}
 	// A product with no category (the read leaves the default category out) takes the catalogue's; a product the route made also gains
@@ -194,11 +199,11 @@ export function planCatalogue( catalogue, state ) {
 	const filters = writtenFacets( catalogue ).map( ( f ) => `pa_${ f.slug }` );
 	for ( const p of catalogueProducts( catalogue ) ) {
 		const s = state.products.find( ( x ) => x.draftId === p.draftId ) || { id: 0 };
-		const step = { draftId: p.draftId, product: p, image: keyOf( p.image ) || PHOTO_TO_COME, photoToCome: ! p.image, gallery: p.gallery.map( keyOf ), hold: heldDraft( p ), filters };
+		const step = { draftId: p.draftId, product: p, image: imageKey( p.image, p.picture ) || PHOTO_TO_COME, photoToCome: ! p.image, gallery: p.gallery.map( ( i ) => imageKey( i, p.picture ) ), replace: s.plain, hold: heldDraft( p ), filters };
 		const address = productAddress( catalogue, p );
 		if ( ! s.id ) {
-			const imgs = [ p.image, ...p.gallery ].filter( Boolean ).filter( ( i ) => ! state.images[ keyOf( i ) ] ).length;
-			actions.push( { ...step, action: 'create', placeholder: step.photoToCome, say: `create ${ p.draftId } (${ p.sku }) ${ p.type } "${ p.name }" at ${ address }: price ${ p.price }${ p.rrp ? `, RRP ${ p.rrp }` : '' }${ p.variations.length ? `, ${ p.variations.length } variations of ${ p.attributes.map( ( a ) => `${ a.label } (${ a.options.map( ( o ) => o.term ).join( '/' ) })` ).join( ' x ' ) }` : '' }${ p.categories.length ? `, categories ${ p.categories.join( ', ' ) }` : '' }${ p.brand ? `, brand ${ p.brand }` : '' }${ p.image ? `, image ${ state.images[ keyOf( p.image ) ] ? `attachment ${ state.images[ keyOf( p.image ) ] }` : p.image.url ? 'to fetch' : 'to upload' }` : `, image photo to come (${ state.images[ PHOTO_TO_COME ] ? `attachment ${ state.images[ PHOTO_TO_COME ] }` : 'to upload' })` }${ imgs ? ` (${ imgs } image file(s) to add)` : '' }` } );
+			const imgs = [ p.image, ...p.gallery ].filter( Boolean ).filter( ( i ) => ! state.images[ imageKey( i, p.picture ) ] ).length;
+			actions.push( { ...step, action: 'create', placeholder: step.photoToCome, say: `create ${ p.draftId } (${ p.sku }) ${ p.type } "${ p.name }" at ${ address }: price ${ p.price }${ p.rrp ? `, RRP ${ p.rrp }` : '' }${ p.variations.length ? `, ${ p.variations.length } variations of ${ p.attributes.map( ( a ) => `${ a.label } (${ a.options.map( ( o ) => o.term ).join( '/' ) })` ).join( ' x ' ) }` : '' }${ p.categories.length ? `, categories ${ p.categories.join( ', ' ) }` : '' }${ p.brand ? `, brand ${ p.brand }` : '' }${ p.image ? `, image ${ state.images[ step.image ] ? `attachment ${ state.images[ step.image ] }` : p.image.url ? 'to fetch' : 'to upload' }` : `, image photo to come (${ state.images[ PHOTO_TO_COME ] ? `attachment ${ state.images[ PHOTO_TO_COME ] }` : 'to upload' })` }${ imgs ? ` (${ imgs } image file(s) to add)` : '' }` } );
 			continue;
 		}
 		if ( s.fixture ) {
@@ -277,11 +282,11 @@ const parseJson = ( text, what ) => {
 	return JSON.parse( s.slice( start ) );
 };
 
-export const readCatalogueState = ( runPhp, catalogue, images ) => parseJson( runPhp( catalogueStatePhp( catalogueProducts( catalogue ).map( ( p ) => ( { draftId: p.draftId, sku: p.sku, slug: p.slug, categories: p.categories || [], texts: Object.keys( p.texts || {} ) } ) ), images, catalogue ) ), 'the catalogue read' );
+export const readCatalogueState = ( runPhp, catalogue, images ) => parseJson( runPhp( catalogueStatePhp( catalogueProducts( catalogue ).map( ( p ) => ( { draftId: p.draftId, sku: p.sku, slug: p.slug, categories: p.categories || [], texts: Object.keys( p.texts || {} ), plain: p.picture ? [ p.image, ...p.gallery ].filter( Boolean ).map( ( i ) => images[ imageKey( i, p.picture ) ]?.plain ).filter( Boolean ) : [] } ) ), images, catalogue ) ), 'the catalogue read' );
 
 // The uploads an apply needs: every image the site does not hold, with its bytes (an asset) or address.
 function uploadsFor( repo, images, state ) {
-	return Object.fromEntries( Object.entries( images ).filter( ( [ k ] ) => ! state.images[ k ] ).map( ( [ k, v ] ) => [ k, v.url ? { ...v } : { ...v, data: fs.readFileSync( PHOTO_TO_COME === k ? PHOTO_TO_COME_FILE : path.join( repo, k ) ).toString( 'base64' ) } ] ) );
+	return Object.fromEntries( Object.entries( images ).filter( ( [ k ] ) => ! state.images[ k ] ).map( ( [ k, v ] ) => [ k, v.url || v.from?.url ? { ...v, url: v.url || v.from.url } : { ...v, data: fs.readFileSync( PHOTO_TO_COME === k ? PHOTO_TO_COME_FILE : path.join( repo, v.from?.asset || k ) ).toString( 'base64' ) } ] ) );
 }
 
 // Writes `sites.<site>` into catalogue.json (validated first; refused when the file changed shape).

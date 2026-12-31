@@ -30,6 +30,7 @@ import path from 'node:path';
 import { embeddedManifest } from './intake-routing.mjs';
 import { UNREAD, catalogueSources, valueOf } from './catalogue-source.mjs';
 import { codeField, descriptionField, facetFields, imageFields, recordLists } from './catalogue-records.mjs';
+import { pictureFields, pictureOf } from './catalogue-picture.mjs';
 import { basketLines, keyOptions, lineFor, lineKeys } from './catalogue-options.mjs';
 import { omittedChoices } from './catalogue-omitted.mjs';
 import { cardFacts } from './catalogue-card-facts.mjs';
@@ -291,6 +292,7 @@ export function readCatalogue( { repo, client, rows } ) {
 		const { prices } = list;
 		const taken = [ list.key, 'name', prices.price, prices.rrp ].filter( Boolean );
 		const img = imageFields( ctx, list.records, folder, taken );
+		const shows = pictureFields( ctx, list.records );
 		const desc = descriptionField( ctx, list.records, [ ...taken, img.image, img.gallery ].filter( Boolean ) );
 		const facets = facetFields( ctx, list.array ).filter( ( f ) => ! taken.includes( f.field ) );
 		const words = ( f ) => list.records.every( ( r ) => Array.isArray( r[ f ] ) && r[ f ].every( ( x ) => 'string' === typeof x ) );
@@ -332,6 +334,7 @@ export function readCatalogue( { repo, client, rows } ) {
 				price: variations.length ? Math.min( ...variations.map( ( v ) => v.price ) ) : r[ prices.price ], rrp: prices.rrp && 'number' === typeof r[ prices.rrp ] ? r[ prices.rrp ] : null,
 				shortDescription: desc && 'string' === typeof r[ desc ] ? r[ desc ] : null,
 				image: imageOf( r[ img.image ], img, repo, folder ),
+				...( pictureOf( shows, r ) ? { picture: pictureOf( shows, r ) } : {} ),
 				gallery: img.gallery && Array.isArray( r[ img.gallery ] ) ? r[ img.gallery ].map( ( g ) => imageOf( g, { table: null }, repo, folder ) ).filter( Boolean ) : [],
 				categories: catField ? r[ catField ].map( ( c ) => String( catLabels.get( c ) ?? c ) ) : [],
 				brand: brandField ? r[ brandField ] : null,

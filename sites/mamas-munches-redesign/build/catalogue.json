@@ -613,6 +613,11 @@
       "image": {
         "asset": "sites/mamas-munches-redesign/handoff/assets/logo-round.png"
       },
+      "picture": {
+        "share": 66,
+        "aspect": 1,
+        "ground": "#f9d5d3"
+      },
       "gallery": [
         {
           "asset": "sites/mamas-munches-redesign/handoff/assets/logo-round.png"

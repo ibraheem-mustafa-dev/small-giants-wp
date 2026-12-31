@@ -126,6 +126,7 @@
         "code": { "type": "string", "minLength": 1, "description": "The product's code (a model or reference number, lib/catalogue-records.mjs::codeField), written as _sgs_code." },
         "card": { "type": "object", "additionalProperties": false, "description": "The per-product words the draft's product card shows (lib/catalogue-card-facts.mjs), written as the card's per-product meta.", "properties": { "badge": { "type": "string", "minLength": 1, "description": "_sgs_card_badge" }, "note": { "type": "string", "minLength": 1, "description": "_sgs_card_price_note" }, "label": { "type": "string", "minLength": 1, "description": "_sgs_card_cta_label" }, "action": { "enum": ["add", "page"], "description": "_sgs_card_cta_action" } } },
         "image": { "$ref": "#/$defs/image" },
+        "picture": { "type": "object", "additionalProperties": false, "description": "the product's own picture fit and ground (lib/catalogue-picture.mjs): its pictures are composed this way", "properties": { "share": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }, "aspect": { "type": "number", "exclusiveMinimum": 0 }, "ground": { "type": "string", "pattern": "^#[0-9a-f]{6}$" } } },
         "gallery": { "type": "array", "items": { "$ref": "#/$defs/image" } },
         "categories": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "brand": { "type": ["string", "null"] },
