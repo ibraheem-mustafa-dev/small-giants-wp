@@ -223,8 +223,14 @@ test( 'G15 slider: the first slide card is read at the slot the slider\'s card s
 	assert.equal( none.draftSlots?.[ SLOT ], undefined, 'control: no calibrated card slot, none read' );
 } );
 
-test( 'slider: slides no listed block takes keep their proposal; the track\'s row is a missing-features row and a proposal problem', () => {
-	const r = run( sliderPage( { slides: N( 'a', { loop: { list: 'tiles', as: 't', copies: 3 }, attrs: { href: '#' } }, [ N( 'span', { words: ( c ) => `Tile ${ c }`, text: 't.line' } ), N( 'span', { words: '£20', text: 't.price' } ) ] ) } ), SLIDER_LOGIC() );
+test( 'slider: slides no listed block takes, on a track its controls do not scroll, keep their proposal; the track\'s row is a missing-features row and a proposal problem', () => {
+	const page = sliderPage( { slides: N( 'a', { loop: { list: 'tiles', as: 't', copies: 3 }, attrs: { href: '#' } }, [ N( 'span', { words: ( c ) => `Tile ${ c }`, text: 't.line' } ), N( 'span', { words: '£20', text: 't.price' } ) ] ) } );
+	// The track is moved by a state key, not scrolled: a row its controls do not scroll is no scroll row.
+	const track0 = page.kids.find( ( k ) => 'trackRef' === k.o.ref );
+	track0.o.style = 'transform:{{ shift }}';
+	track0.o.holes = [ { id: 1, where: 'style:transform', expr: 'shift', path: 'shift' } ];
+	const moved = SLIDER_LOGIC().replace( /step\( dir, ref \) \{[^\n]*\n/, 'step( dir ) { this.setState( { rev: dir } ); }\n' ).replace( 'tr && tr.scrollTo( { left: i * 300 } );', 'this.setState( { rev: i } );' ).replace( 'trackRef: this.trackRef,', 'trackRef: this.trackRef,\n\t\t\tshift: `translateX(${ this.state.rev * -100 }%)`,' );
+	const r = run( page, moved );
 	const track = row( r, 'Root/7#0' );
 	assert.notEqual( track.rule, 'slider' );
 	assert.match( track.missingFeature, /no listed slider block takes/ );

@@ -1797,6 +1797,24 @@
 				}
 			}
 		},
+		"familyPreconditions": {
+			"arrow": {
+				"scrollArrows": true,
+				"scrollSideways": {
+					"desktop": "on",
+					"tablet": "on",
+					"mobile": "on"
+				}
+			},
+			"dot": {
+				"scrollDots": true,
+				"scrollSideways": {
+					"desktop": "on",
+					"tablet": "on",
+					"mobile": "on"
+				}
+			}
+		},
 		"post": [
 			{
 				"select": ".sgs-container__scroll-nav",

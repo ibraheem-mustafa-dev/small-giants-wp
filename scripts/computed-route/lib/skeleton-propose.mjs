@@ -144,6 +144,13 @@ const count = ( list ) => list.reduce( ( a, n ) => a + 1 + count( n.innerBlocks 
 // A row recorded as handed elsewhere (`handover`: a cursor field's layer) is not the host's.
 export const absorbedIntoHost = ( x ) => ( 'host-unread' === x.class || ( 'host-unread' === x.was && 'site-decision' === x.class ) ) && !! x.host;
 
+// The other resting settings of the part a setting paints: an arrow's slots are those of every setting of the arrow part.
+const partSettingsOf = ( db, block ) => ( name ) => {
+	const rows = attrsFor( db, block );
+	const element = rows.find( ( x ) => x.attr_name === name )?.css_element;
+	return element ? rows.filter( ( x ) => x.css_element === element && ! x.css_state ).map( ( x ) => x.attr_name ) : [];
+};
+
 // o: { inventory, facts, surface, surfaceKind, surfaceName, built (the client's own built post for this surface, from
 // sites/<client>/build/skeleton/built-surfaces.json), motion (template keys whose own animation loops a translate), clientDecisions, picks ({ key: decision }), calKeys (slug ->
 // calibration element keys), calSettings (slug -> the calibration's settings with their slots), states (the surface's handoff
@@ -712,12 +719,7 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 			// by that identity wherever they sit (a header row beside the title, outside the track), and read at the slider's calibrated
 			// control slots (rules.slider.controlSlots); an arrow's slots are those of every setting of the arrow part.
 			if ( slideBlock && r.controls?.length && db ) {
-				const partSettings = ( name ) => {
-					const rows = attrsFor( db, block );
-					const element = rows.find( ( x ) => x.attr_name === name )?.css_element;
-					return element ? rows.filter( ( x ) => x.css_element === element && ! x.css_state ).map( ( x ) => x.attr_name ) : [];
-				};
-				const told = controlSlots( { cfg: R.slider?.controlSlots, e, card: null, m, finder, settings: calSettings( block, node ), controls: r.controls, partSettings } );
+				const told = controlSlots( { cfg: R.slider?.controlSlots, e, card: null, m, finder, settings: calSettings( block, node ), controls: r.controls, partSettings: partSettingsOf( db, block ) } );
 				node.draftSlots = { ...node.draftSlots, ...told.slots };
 				row.slots = { ...row.slots, ...told.slots };
 				node.draftLayers = { ...node.draftLayers, ...told.layers };
@@ -1010,6 +1012,25 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 	}
 	for ( const sl of widgets?.sliders ?? [] ) {
 		sl.missing && rowOf[ sl.track.key ] && ( rowOf[ sl.track.key ].missingFeature = sl.missing );
+		// A scroll row's controls are settings of the block the row was built as (rules.slider.scrollRow).
+		if ( sl.scrollRow ) {
+			const node = nodeOfKey[ sl.track.key ];
+			if ( node?.name === sl.scrollRow.block ) {
+				node.attributes = { ...node.attributes, ...sl.scrollRow.attributes };
+			// Their look is read where the slider blocks' is: the draft's buttons at the row's calibrated arrow and dot parts.
+			const told = db ? controlSlots( { cfg: R.slider.controlSlots, e: sl.track, card: null, m, finder, settings: calSettings( node.name, node ), controls: sl.controls, partSettings: partSettingsOf( db, node.name ) } ) : null;
+			if ( told ) {
+				node.draftSlots = { ...node.draftSlots, ...told.slots };
+				node.draftLayers = { ...node.draftLayers, ...told.layers };
+				node.draftSlotStates = { ...node.draftSlotStates, ...told.states };
+				const row = rowOf[ sl.track.key ];
+				row && ( row.slots = { ...row.slots, ...told.slots }, row.slotNotes = [ ...( row.slotNotes || [] ), ...told.notes ] );
+			}
+			sl.timer && rowOf[ sl.track.key ] && ( rowOf[ sl.track.key ].missingFeature = `the draft's row also turns by itself, which ${ node.name } does not do` );
+			} else {
+				rowOf[ sl.track.key ] && ( rowOf[ sl.track.key ].missingFeature = `the row's arrows and dots are ${ sl.scrollRow.block }'s settings, and the row was built as ${ node?.name ?? 'no block' }` );
+			}
+		}
 	}
 	// A popup that opens by itself is a missing feature of its surface, whose root keeps the modal it is.
 	const timed = cls.timedPopup();

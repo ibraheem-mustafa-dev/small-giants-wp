@@ -1,0 +1,4 @@
+[
+	{ "file": "lib/skeleton-widgets.mjs", "find": "} else if ( scrolls && R.slider.scrollRow ) {", "replace": "} else if ( false ) {", "why": "the row's controls are built as button blocks again" },
+	{ "file": "lib/skeleton-propose.mjs", "find": "node.draftSlots = { ...node.draftSlots, ...told.slots };\n\t\t\t\tnode.draftLayers", "replace": "node.draftLayers", "why": "the row's arrow and dot looks are not read" }
+]

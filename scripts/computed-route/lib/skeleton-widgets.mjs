@@ -609,6 +609,12 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 				model.attributes = Object.fromEntries( [ [ S.arrows, arrows.length > 0 ], [ S.dots, dots.length > 0 ], [ S.autoplay, !! timer ], [ S.speed, speed ], [ S.loop, scrolls ? false : undefined ] ].filter( ( [ a, val ] ) => has( a ) && undefined !== val ) );
 				at.set( track.key, { rule: 'slider', model } );
 				model.parts.forEach( ( x ) => at.set( x.key, { rule: 'sliderControl', model, into: track.key } ) );
+			} else if ( scrolls && R.slider.scrollRow ) {
+				// Controls that scroll a row no slider block takes are the row's own block's arrows and dots: the row stays the box
+				// it is, switches on those the draft draws and takes the draft's buttons (rules.slider.scrollRow).
+				const row = R.slider.scrollRow;
+				model.scrollRow = { block: row.block, attributes: Object.fromEntries( [ [ row.arrows, arrows.length > 0 ], [ row.dots, dots.length > 0 ] ].filter( ( [ , on ] ) => on ) ) };
+				model.parts.forEach( ( x ) => at.set( x.key, { rule: 'sliderControl', model, into: track.key } ) );
 			} else {
 				const held = [ ...new Set( ( R.slider.otherCapabilities || [] ).flatMap( ( c ) => facts.blocksWithCap( c ) ) ) ];
 				model.missing = `a slider of ${ slides.length } slides (item fields ${ model.fields.join( ', ' ) || 'none' }) that no listed slider block takes (${ ( R.slider.blocks || [] ).map( ( b ) => `${ b.block } needs ${ ( b.roles || [] ).join( ' and ' ) }` ).join( '; ' ) }); the blocks with capability ${ ( R.slider.otherCapabilities || [] ).join( ' or ' ) } (${ held.join( ', ' ) || 'none' }) hold no such slides, so the slides keep their proposal`;
