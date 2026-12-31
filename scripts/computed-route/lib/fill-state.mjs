@@ -47,7 +47,7 @@ import { tokenTypes, clientTokens } from './motion-tokens.mjs';
 import { paintOnlyLayer } from './fill-motion-element.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
-import { restHoldWrites, inheritedHolds } from './fill-state-rest-hold.mjs';
+import { restHoldWrites, inheritedHolds, answersAbove, boxRecolours, followingLines } from './fill-state-rest-hold.mjs';
 import { stateDrafts, ancestorLook, ancestorHolds, motionHolds, withNestedLooks } from './fill-state-reach.mjs';
 import { presetHoverLook, hoverCover, linkHoverLook } from './fill-hover-cover.mjs';
 import { hostStateLooks, inheritingSlots } from './fill-state-host.mjs';
@@ -431,6 +431,10 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		const look = state === chosen ? {} : defaultStateLook( cal, state, rest, ctx.at );
 		'hover' === state && [ presetLook, themeLook ].flatMap( ( l ) => Object.entries( l ) ).forEach( ( [ path, props ] ) => ( look[ LOOSE( path ) ] = new Set( [ ...( look[ LOOSE( path ) ] || [] ), ...props ] ) ) );
 		const plan = [];
+		// A part that keeps `mine` while a box round it is recoloured takes only a state setting that holds under the pointer on that
+		// box; otherwise its resting setting holds it (lib/fill-state-rest-hold.mjs).
+		const boxed = ( mine ) => boxRecolours( { targets: rec.targets || [], target, state, mine, cal, taken, stateOf: ( t ) => [ ...stateDrafts( reads, t.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop )?.perWidth } );
+		const answers = ( attr ) => answersAbove( db, rec.name, attr, state );
 		for ( const changed of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
 			// A change of the ground colour is a change of the ground the draft paints, a gradient's included.
 			const prop = 'background-color' === changed ? ground : changed;
@@ -458,7 +462,10 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			const above = ancestorLook( reads, rec, target, state, prop );
 			const inherited = above && [ ...stateDrafts( reads, above.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && d.prop === prop )?.perWidth;
 			const args = { node, block: rec.name, prop, draft: inherited ?? rest[ prop ], baseline: () => undefined, slots, calibration: cal, db, snapshot, log: [], state, siblings: ctx.siblings, rest: composed ? rest[ prop ] : restValue( reads, target.id, prop ) };
-			const res = gap ? { status: 'gap', gap } : resolveProperty( args );
+			let res = gap ? { status: 'gap', gap } : resolveProperty( args );
+			if ( 'color' === prop && 'written' === res.status && ! res.writes.every( ( w ) => answers( w.attr ) ) && boxed( rest[ prop ] ) ) {
+				res = { status: 'gap', gap: 'no-setting', detail: `its ${ state } setting holds only under the pointer on the part itself, and the box round it is what changes its colour` };
+			}
 			// A value only the settings a content writer decided could paint (a brand glyph's hover colour, lib/fill-brand-glyph.mjs)
 			// is held by that decision: it is no gap, and it does not drop the ground held with it.
 			if ( 'gap' === res.status && ! gap && decidedByOwner( args ) ) {
@@ -504,15 +511,20 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		// A part whose resting value is not read, or whose hold waits on a resting row left open, keeps its gap row.
 		// A chosen read is never a resting value, so it has no hold on a resting setting, in any state.
 		const restHold = ( prop, res ) => ! chosen && ( 'written' === res.status || [ 'no-setting', 'unmapped-element', 'uncalibrated' ].includes( res.gap ) ) && rest[ prop ]
-			? restHoldWrites( { node, block: rec.name, target, prop, state, perWidth: rest[ prop ], restValue: restValue( reads, target.id, prop ), siblings: ctx.siblings, cal, db, snapshot, taken } )
+			? restHoldWrites( { node, block: rec.name, target, prop, state, perWidth: rest[ prop ], restValue: restValue( reads, target.id, prop ), siblings: ctx.siblings, cal, db, snapshot, taken, answers: boxed( rest[ prop ] ) ? answers : null } )
 			: null;
 		const writeRest = ( prop, writes ) => {
 			for ( const w of writes ) {
 				taken.set( w.attr, w.value );
 				const { before, after } = setAttr( node, w );
-				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop, state, attr: w.attr, before, after, widths: READ_WIDTHS.filter( ( x ) => undefined !== rest[ prop ][ x ] ), how: 'fill-state-hold-rest', hold: `${ rec.name } changes ${ prop } on ${ state } by itself and the draft does not, and no ${ state } setting holds this part: its own resting setting holds it at the draft's resting value` } );
+				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: target.slot, prop, state, attr: w.attr, before, after, widths: READ_WIDTHS.filter( ( x ) => undefined !== rest[ prop ][ x ] ), how: 'fill-state-hold-rest', hold: `${ rec.name } changes ${ prop } on ${ state }, by itself or through the box round this part, and the draft does not: with no ${ state } setting that can hold it, its own resting setting holds it at the draft's resting value` } );
 			}
 		};
+		// A line with a colour of its own stays while the words it rests in the colour of follow the box.
+		for ( const side of chosen === state ? [] : followingLines( { reads, target, rest, widths: READ_WIDTHS } ) ) {
+			const byRest = ! declared( state, side ) && ! plan.some( ( x ) => x.prop === side ) && boxed( rest[ side ] ) ? restHold( side, { status: 'gap', gap: 'no-setting' } ) : null;
+			byRest && writeRest( side, byRest );
+		}
 		for ( const { prop, res } of plan ) {
 			if ( pairBroken && pair.includes( prop ) && 'written' === res.status ) {
 				out.unmapped.push( gapRow( prop, state, `it is held with ${ pair.find( ( p ) => p !== prop ) }, which cannot be` ) );

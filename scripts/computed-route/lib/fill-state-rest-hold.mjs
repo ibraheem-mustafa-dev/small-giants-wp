@@ -28,9 +28,46 @@ export function ownRestingSettings( cal, slot, prop ) {
 	return Object.entries( cal?.settings || {} ).filter( ( [ , s ] ) => ! s.state && atSlot( s, slot ) && ( s.slots || [ s.slot ] ).every( ( p ) => withinPart( p, slot ) ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) ).map( ( [ attr ] ) => attr );
 }
 
-// Whether a state setting of the part's own element paints `prop` on `state` (so the part has its own state hold, and no resting hold is wanted).
-export function ownStateSetting( cal, slot, prop, state ) {
-	return Object.values( cal?.settings || {} ).some( ( s ) => state === s.state && atSlot( s, slot ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) );
+// Whether a state setting of the part's own element paints `prop` on `state` (so the part has its own state hold, and no resting hold
+// is wanted). `answers( attr )`, where given, counts only the settings whose rule holds under the pointer the part is under.
+export function ownStateSetting( cal, slot, prop, state, answers = null ) {
+	return Object.entries( cal?.settings || {} ).some( ( [ attr, s ] ) => state === s.state && atSlot( s, slot ) && longhands( paintedProps( s ).join( ',' ) ).includes( prop ) && ( ! answers || answers( attr ) ) );
+}
+
+const STATE_MARK = { hover: /:hover/, active: /:active|\.sgs-pressed/ };
+
+// Whether a state setting's rule holds while the pointer is on the box round its element: a selector the setting prints carries the
+// state above the painted element (`.card:hover .title`), where `.card .title:hover` needs the pointer on the element itself. Read
+// from the setting record's printed selectors; a setting with none recorded is taken to hold.
+export function answersAbove( db, block, attr, state ) {
+	const mark = STATE_MARK[ state ];
+	const printed = mark ? db.prepare( 'SELECT selector FROM setting_placements WHERE block_slug = ? AND setting = ? AND selector IS NOT NULL' ).all( block, attr ).map( ( r ) => r.selector ).filter( ( s ) => mark.test( s ) ) : [];
+	const subject = ( s ) => s.replace( /\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, '()' ).trim().split( /\s*[>+~]\s*|\s+/ ).at( -1 );
+	return ! printed.length || printed.some( ( s ) => ! mark.test( subject( s ) ) );
+}
+
+// Whether a box round the part changes the part's colour away from `mine` (its resting value per width) on `state`: a target above it
+// (by slot path) whose draft colour in that state differs, recoloured by a state setting the node holds (`taken`).
+export function boxRecolours( { targets, target, state, mine, stateOf, cal, taken } ) {
+	const above = ( a ) => a !== target && ( '' === a.slot ? '' !== target.slot : String( target.slot ).startsWith( `${ a.slot } ` ) );
+	return Boolean( mine ) && targets.some( ( a ) => {
+		const theirs = above( a ) ? stateOf( a, state ) : null;
+		return Boolean( theirs ) && Object.keys( mine ).some( ( w ) => undefined !== theirs[ w ] && mine[ w ] !== theirs[ w ] )
+			&& Object.entries( cal?.settings || {} ).some( ( [ attr, s ] ) => state === s.state && taken.has( attr ) && atSlot( s, a.slot ) && longhands( paintedProps( s ).join( ',' ) ).includes( 'color' ) );
+	} );
+}
+
+const SIDES = [ 'top', 'right', 'bottom', 'left' ];
+
+// The line colours of a part that would follow words a box recolours: the draft states the line's colour itself and not the words'
+// (so the words change with the box and the line does not), the line is drawn, and it rests in the words' colour, which is what
+// leaves it unwritten by the resting pass.
+export function followingLines( { reads, target, rest, widths } ) {
+	const at = ( from, w ) => from?.[ w ]?.[ target.id ];
+	const stated = ( prop ) => widths.some( ( w ) => ( ( v ) => undefined !== v && ! /currentcolor/i.test( v ) )( at( reads.declared, w )?.[ prop ] ) );
+	return stated( 'color' ) ? [] : SIDES.map( ( side ) => `border-${ side }-color` ).filter( ( prop ) => rest[ prop ] && stated( prop )
+		&& widths.some( ( w ) => parseFloat( at( reads.widths, w )?.styles?.[ prop.replace( 'color', 'width' ) ] ) > 0 )
+		&& widths.every( ( w ) => undefined === rest[ prop ][ w ] || rest[ prop ][ w ] === rest.color?.[ w ] ) );
 }
 
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
@@ -39,9 +76,9 @@ const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 // setting of its own, no resting setting paints it, or the resolver would write another setting or another value than one already set.
 // An empty list means the part is held already (its resting setting carries the draft's value: written by an earlier state of this pass or
 // by the resting pass). { node, block, target, prop, state, perWidth (the part's resting value per width), restValue (the resolver's
-// `rest`), siblings, cal, db, snapshot, taken }.
-export function restHoldWrites( { node, block, target, prop, state, perWidth, restValue, siblings, cal, db, snapshot, taken } ) {
-	if ( ! perWidth || ! Object.keys( perWidth ).length || ownStateSetting( cal, target.slot, prop, state ) ) {
+// `rest`), siblings, cal, db, snapshot, taken, answers (ownStateSetting's, for a part a box above recolours) }.
+export function restHoldWrites( { node, block, target, prop, state, perWidth, restValue, siblings, cal, db, snapshot, taken, answers = null } ) {
+	if ( ! perWidth || ! Object.keys( perWidth ).length || ownStateSetting( cal, target.slot, prop, state, answers ) ) {
 		return null;
 	}
 	const own = ownRestingSettings( cal, target.slot, prop );
