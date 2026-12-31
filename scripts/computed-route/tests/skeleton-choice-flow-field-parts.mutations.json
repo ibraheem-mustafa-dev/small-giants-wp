@@ -1,0 +1,6 @@
+[
+	{"file": "lib/skeleton-choice-flow-tree.mjs", "find": "...drawn.slots }, drawn.reveals );", "replace": "} );", "why": "a field is read by its input alone"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "f.drawn = { ...f.drawn, columnHeading: cell };", "replace": "", "why": "a column heading's own element is not read"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "members[ 0 ].drawn = { ...members[ 0 ].drawn, rowHeading: gutter };", "replace": "", "why": "a row heading's own element is not read"},
+	{"file": "lib/skeleton-choice-flow.mjs", "find": "zone: wrap, drawn: { button },", "replace": "zone: wrap,", "why": "the drop area's button is not read"}
+]

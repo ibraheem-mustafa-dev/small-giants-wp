@@ -111,7 +111,9 @@ export function flowNodes( { model, R, m, view, finder, calSettings = () => ( {}
 		const field = ( f ) => {
 			const e = at( f.key );
 			const slot = e ? inputSlot( f.block ) : null;
-			return read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, e, slot ? { [ slot ]: finder( e ) } : {} );
+			// The field's own drawn parts (column heading, row heading, file button) stand beside its input in the draft, each read as its own slot.
+			const drawn = partsOf( f.block, f.drawn ?? {}, R.slots?.field );
+			return read( { name: f.block, attributes: { ...( f.label ? { label: f.label } : {} ), ...f.attributes }, innerBlocks: [] }, e, { ...( slot ? { [ slot ]: finder( e ) } : {} ), ...drawn.slots }, drawn.reveals );
 		};
 		const parts = s.question ? partsOf( R.question, s.parts || {}, R.slots?.question ) : null;
 		const question = s.question ? read( { name: R.question, attributes: s.question, innerBlocks: [] }, at( s.key ), parts.slots, parts.reveals ) : null;

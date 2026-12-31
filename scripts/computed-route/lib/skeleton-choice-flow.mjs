@@ -412,7 +412,8 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 		if ( drop && [ 'zoneStyle', 'uploadText', 'helpText', 'buttonLabel', 'labelStyle' ].every( ( a ) => has( block, a ) ) ) {
 			// The drop area is the field's own zone: its words are the zone's (the second line is the help line, which the panel
 			// shows), and its first line names the field to screen readers.
-			return { block, label: drop.uploadText, key: k, zone: wrap, attributes: { labelStyle: 'hidden', zoneStyle: 'panel', ...drop } };
+			const button = t.desc( wrap ).find( ( d ) => literal( d ) === drop.buttonLabel );
+			return { block, label: drop.uploadText, key: k, zone: wrap, drawn: { button }, attributes: { labelStyle: 'hidden', zoneStyle: 'panel', ...drop } };
 		}
 		// A label only the control's aria-label gives is read by screen readers: the draft shows no label for the field.
 		const unseen = !! aria && ! BOUND.test( aria ) && ! wrap;
@@ -455,10 +456,17 @@ export function choiceFlowModel( { view, rootKey, R, formControl = null, brands 
 			const above = rowsAbove.find( ( c ) => ! holdsField( c ) && cells( c ).length === own.length && members.every( ( f ) => words( cells( c )[ at( f ) ] ?? '' ) ) );
 			if ( above && ! headed.has( above ) && members.every( ( f ) => has( f.block, 'columnHeading' ) ) ) {
 				headed.add( above );
-				members.forEach( ( f ) => ( f.attributes.columnHeading = words( cells( above )[ at( f ) ] ) ) );
+				members.forEach( ( f ) => {
+					const cell = cells( above )[ at( f ) ];
+					f.attributes.columnHeading = words( cell );
+					f.drawn = { ...f.drawn, columnHeading: cell };
+				} );
 			}
 			const gutter = own.find( ( c ) => ! holdsField( c ) && words( c ) );
-			gutter && has( members[ 0 ].block, 'rowHeading' ) && ( members[ 0 ].attributes.rowHeading = words( gutter ) );
+			if ( gutter && has( members[ 0 ].block, 'rowHeading' ) ) {
+				members[ 0 ].attributes.rowHeading = words( gutter );
+				members[ 0 ].drawn = { ...members[ 0 ].drawn, rowHeading: gutter };
+			}
 		}
 		return list;
 	}
