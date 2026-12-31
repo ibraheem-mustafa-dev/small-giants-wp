@@ -64,5 +64,11 @@
 		"find": "Object.keys( out ).length ? { ...cal",
 		"replace": "true ? { ...cal",
 		"why": "a record with nothing ruled out is copied"
+	},
+	{
+		"file": "lib/fill-look-values.mjs",
+		"find": "value !== held && ",
+		"replace": "",
+		"why": "the value the node holds is taken out, so what the page paints is not known"
 	}
 ]

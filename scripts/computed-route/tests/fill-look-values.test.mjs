@@ -78,3 +78,12 @@ test( 'lookValues: one view per node, the record itself where nothing is ruled o
 	assert.equal( view( groupCal, r.nodes[ 1 ] ), groupCal );
 	assert.equal( view( null, r.nodes[ 0 ] ), null );
 } );
+
+test( 'MUST FAIL: a value the node already holds keeps its readings, however the draft differs: it is what the page paints', () => {
+	const r = run( { columns: 4 } );
+	const cal = panelCal();
+	const holding = { ...r.nodes[ 0 ], node: { ...r.nodes[ 0 ].node, attributes: { style: 'cards' } } };
+	assert.equal( lookValues( r )( cal, holding ), cal );
+	const other = { ...r.nodes[ 0 ], node: { ...r.nodes[ 0 ].node, attributes: { style: 'minimal' } } };
+	assert.deepEqual( Object.keys( lookValues( r )( cal, other ).discovered.style.display.values ), [], 'a node holding another value is not offered it' );
+} );

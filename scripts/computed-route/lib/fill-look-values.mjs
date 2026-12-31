@@ -7,7 +7,8 @@
 //   columns  it fixes a column count on an element the draft lays out as a grid with another count;
 //   border   it draws a border side on an element whose every draft copy has none.
 // The elements are the node's own targets and the blocks inside it whose root the path ends on (`.sgs-mega-group`). An element the
-// draft was not read at says nothing, so a value stays offered there. The view is one object per node, for every pass that
+// draft was not read at says nothing, so a value stays offered there. A value the node already holds stays too: it is what the page
+// paints there, and the passes that ask what is painted already read it. The view is one object per node, for every pass that
 // asks the resolver.
 import { LOOSE } from './resolve.mjs';
 import { LAYOUT_EFFECTS } from './discovered-layout.mjs';
@@ -59,7 +60,8 @@ export function lookValues( { nodes, reads } ) {
 			const out = {};
 			for ( const [ attr, props ] of Object.entries( cal.discovered ) ) {
 				const layout = new Set( LAYOUT_EFFECTS.flatMap( ( l ) => ( 'tier_object' === props[ l ]?.tier ? [] : valueNames( props[ l ] ) ) ) );
-				const gone = [ ...layout ].filter( ( value ) => contradicted( { cal, attr, value, rec, nodes, reads } ) );
+				const held = String( rec.node?.attributes?.[ attr ] );
+				const gone = [ ...layout ].filter( ( value ) => value !== held && contradicted( { cal, attr, value, rec, nodes, reads } ) );
 				if ( gone.length ) {
 					out[ attr ] = Object.fromEntries( Object.entries( props ).map( ( [ p, e ] ) => [ p, withoutValues( e, gone ) ] ) );
 				}
