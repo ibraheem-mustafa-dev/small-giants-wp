@@ -10,7 +10,7 @@ import { fileURLToPath } from 'url';
 import { validate } from '../lib/ledger.mjs';
 import { serveDraft } from '../lib/draft.mjs';
 import { hashTree } from '../../parity/lib/draft-cache.mjs';
-import { draftRuling, readDraftText, ruleDraftText } from '../../parity/lib/text-colour-ruling.mjs';
+import { draftRuling, readDraftText, ruleDraftText, splitRuled } from '../../parity/lib/text-colour-ruling.mjs';
 
 const SCRIPTS = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 const ENTRY = {
@@ -126,4 +126,11 @@ test( 'no reader takes a draft past the ruling: a module that names a draft file
 test( 'no reader takes a draft past the ruling: only lib/draft.mjs serves files to a browser', () => {
 	const serving = sources().filter( ( [ , text ] ) => /\bhttps?\.createServer\(/.test( text ) ).map( ( [ name ] ) => name );
 	assert.deepEqual( serving, [ 'computed-route/lib/draft.mjs' ] );
+} );
+
+test( 'a compared row of words is agreed only where the page shows the colour the entry writes; a border row stays a difference', () => {
+	const entries = [ { id: 'B-1', textColour: { notCopied: [ '#6B655E' ], written: '#141414' } } ];
+	const row = ( kind, what, clone ) => ( { kind, what, draft: 'rgb(107, 101, 94)', clone } );
+	const rows = [ row( 'words', 'colour', 'rgb(20, 20, 20)' ), row( 'words', 'colour', 'rgb(0, 0, 0)' ), row( 'box', 'border', 'rgb(20, 20, 20)' ) ];
+	assert.deepStrictEqual( splitRuled( rows, entries ).agreed, [ rows[ 0 ] ] );
 } );

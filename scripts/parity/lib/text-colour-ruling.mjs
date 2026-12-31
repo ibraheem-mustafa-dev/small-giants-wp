@@ -55,6 +55,11 @@ export function textColourRuling( entries ) {
 	return map.size ? map : null;
 }
 
+// Whether an entry holding `textColour` rules a compared row: the words' colour, the draft's one not copied, the page's the one written.
+export function rulesTextColour( entry, { property, draft, live } ) {
+	return 'color' === property && entry.textColour.notCopied.some( ( c ) => key( c ) === key( draft ) ) && key( entry.textColour.written ) === key( live );
+}
+
 const registerOf = ( folder ) => path.join( folder, '..', 'build', 'qa', 'divergences.json' );
 const listed = ( dir ) => ( fs.existsSync( dir ) ? fs.readdirSync( dir ).sort().map( ( f ) => path.join( dir, f ) ) : [] );
 
@@ -176,4 +181,25 @@ export function readDraftText( file ) {
 export function rulingStamp( folder ) {
 	const rule = draftRuling( folder );
 	return rule ? crypto.createHash( 'sha256' ).update( JSON.stringify( [ [ ...rule.ruling ], [ ...rule.names ] ] ) ).update( fs.readFileSync( new URL( import.meta.url ) ) ).digest( 'hex' ) : '';
+}
+
+// A hint row's value is the placeholder's colour and opacity, "rgb(1, 2, 3) 1": the colour, and the opacity the ruling leaves alone.
+const HINT = /^(.*\))\s+(\S+)$/;
+
+// Splits compared rows (lib/visitor-diff.mjs::diffReadings) into the differences and those the register's text colours rule: a
+// word's or a field's colour, and a field's hint. For a check whose draft side was read from a server that does not rule the text.
+export function splitRuled( rows, entries ) {
+	const held = entries.filter( ( e ) => e.textColour );
+	const one = ( draft, live ) => held.some( ( e ) => rulesTextColour( e, { property: 'color', draft, live } ) );
+	const ruled = ( r ) => {
+		if ( 'words' !== r.kind && 'field' !== r.kind ) {
+			return false;
+		}
+		if ( 'colour' === r.what ) {
+			return one( r.draft, r.clone );
+		}
+		const [ d, c ] = 'hint' === r.what ? [ String( r.draft ).match( HINT ), String( r.clone ).match( HINT ) ] : [];
+		return !! d && !! c && d[ 2 ] === c[ 2 ] && one( d[ 1 ], c[ 1 ] );
+	};
+	return { rows: rows.filter( ( r ) => ! ruled( r ) ), agreed: rows.filter( ruled ) };
 }
