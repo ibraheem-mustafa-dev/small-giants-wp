@@ -212,15 +212,16 @@ const rise = [ { opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, tran
 const p = ( c ) => document.querySelector( '.' + c );
 // A reveal a script steps frame by frame: the browser states no time for it.
 const stepped = ( el, ms, write ) => { const from = performance.now(); const step = () => { const t = Math.min( performance.now() - from, ms ); write( el, t / ms ); t < ms && requestAnimationFrame( step ); }; step(); };
-// A stall counted in work, not in time: a held clock does not move while a script runs.
-const stall = () => { let x = 0; for ( let i = 0; i < 4e8; i++ ) x += i % 7; window.sink = x; };
+// A stall of at least 900ms on a clock that runs, however fast or busy the machine; a held clock does not move while a script
+// runs, so there it is only the work. It is started by the frame-timed entrance itself, so it always falls before that ends.
+const stall = () => { const from = performance.now(); let x = 0; for ( let i = 0; i < 5e7; i++ ) x += i % 7; window.sink = x; if ( performance.now() > from ) while ( performance.now() - from < 900 ); };
 window.play = ( slow, hand = true ) => {
 	p( 'plain' ).animate( rise, { duration: 300, delay: 1300, fill: 'backwards' } );
 	p( 'late' ).animate( rise, { duration: 300 } );
 	p( 'drift' ).animate( rise, { duration: 300 } );
 	stepped( p( 'drift' ), 1000, ( el, k ) => { el.style.scale = 1 + k / 5; } );
-	hand && stepped( p( 'hand' ), 600, ( el, k ) => { el.style.opacity = 0.2 + 0.8 * k; } );
-	slow && setTimeout( stall, 200 );
+	let due = slow;
+	hand && stepped( p( 'hand' ), 600, ( el, k ) => { el.style.opacity = 0.2 + 0.8 * k; if ( due && k >= 0.25 && k < 1 ) { due = false; stall(); } } );
 };
 </script></body></html>`;
 
@@ -388,6 +389,7 @@ const GATED_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>body
 test( 'MUST FAIL: entrance sampling sets the surface\'s state before it probes, so a drawer\'s entrance is read from the open drawer', async () => {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-entrance-opener-' ) );
 	fs.writeFileSync( path.join( dir, 'index.html' ), GATED_HTML );
+	// The page's clock is held and stepped a frame at a time, so a busy machine cannot miss the 600ms rise.
 	const served = await serveDraft( dir );
 	try {
 		const jobs = [ { id: 'panel', finder: '.panel' } ];
@@ -396,13 +398,13 @@ test( 'MUST FAIL: entrance sampling sets the surface\'s state before it probes, 
 			opened.push( opener.state );
 			await page.evaluate( () => window.openPanel() );
 		};
-		const closed = await sampleMotion( { url: served.url, jobs, windowMs: 1500, sweep: null } );
+		const closed = await sampleMotion( { held: true, url: served.url, jobs, windowMs: 1500, sweep: null } );
 		assert.deepEqual( Object.keys( closed.entrances.panel ), [], 'negative control: with no opener the closed surface is not found' );
-		const withOpener = await sampleMotion( { url: served.url, jobs, windowMs: 3000, sweep: null, opener: { state: 'open', component: 'Root', keys: {}, expect: [] }, openWith } );
+		const withOpener = await sampleMotion( { held: true, url: served.url, jobs, windowMs: 3000, sweep: null, opener: { state: 'open', component: 'Root', keys: {}, expect: [] }, openWith } );
 		assert.deepEqual( opened, [ 'open', 'open', 'open' ], 'the state is set at each of the three widths' );
 		assert.deepEqual( Object.keys( withOpener.entrances.panel ).sort(), [ '1440', '375', '768' ] );
 		assert.equal( withOpener.entrances.panel[ 1440 ]?.trigger, 'load' );
-		await sampleMotion( { url: served.url, jobs, windowMs: 400, sweep: null, opener: { state: null, refused: [] }, openWith } );
+		await sampleMotion( { held: true, url: served.url, jobs, windowMs: 400, sweep: null, opener: { state: null, refused: [] }, openWith } );
 		assert.equal( opened.length, 3, 'an opener that refused its state sets nothing' );
 	} finally {
 		await served.close();
