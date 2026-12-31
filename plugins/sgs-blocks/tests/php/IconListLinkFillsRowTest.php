@@ -1,7 +1,7 @@
 <?php
 /**
- * sgs/icon-list: a linked row in the flex marker modes has its link grow over the row's own vertical padding (the <li> keeps its box);
- * every other row is unchanged.
+ * sgs/icon-list: a linked row is one link in every marker mode. The link covers the row's marker, padding and words, and the
+ * icon's own hover, press and focus rules also answer the row's; the row keeps its box.
  *
  * Run with: vendor/bin/phpunit --filter IconListLinkFillsRowTest
  *
@@ -25,31 +25,36 @@ final class IconListLinkFillsRowTest extends TestCase {
 		return $this->render_block( 'sgs/icon-list', array_merge( array( 'items' => array( $item ) ), $extra ) );
 	}
 
-	public function test_a_linked_flex_row_grows_its_link_over_the_row_padding(): void {
-		$out = $this->list( array( 'itemPaddingBlock' => '12px' ) );
-
-		$this->assertStringContainsString( 'class="sgs-icon-list__item sgs-icon-list__item--linked"', $out['html'] );
-		$this->assertStringContainsString( '.sgs-icon-list__item.sgs-icon-list__item--linked .sgs-icon-list__text{align-self:stretch;display:flex;flex-direction:column;}', $out['css'] );
-		$this->assertStringContainsString( '.sgs-icon-list__item--linked .sgs-icon-list__item-link{flex:1 1 auto;display:grid;align-content:center;margin-block:calc(-1 * 12px);padding-block:12px;}', $out['css'] );
-		$this->assertStringContainsString( '.sgs-icon-list__item{padding-block:12px;}', $out['css'], 'the row keeps its own padding, so its box never changes' );
-	}
-
-	public function test_no_padding_setting_prints_no_link_rules(): void {
-		$out = $this->list( array() );
-
-		$this->assertStringNotContainsString( 'align-self:stretch', $out['css'] );
-		$this->assertStringNotContainsString( 'align-content:center', $out['css'] );
-	}
-
-	public function test_list_item_marker_modes_cover_the_row_without_changing_its_layout(): void {
-		foreach ( array( 'bullet', 'numbered', 'none' ) as $mode ) {
+	public function test_the_link_covers_the_whole_row_in_every_marker_mode(): void {
+		foreach ( array( 'icon', 'emoji', 'bullet', 'numbered', 'none' ) as $mode ) {
 			$out = $this->list( array( 'itemPaddingBlock' => '12px', 'markerType' => $mode ) );
-			$this->assertStringContainsString( '.sgs-icon-list__item{padding-block:12px;}', $out['css'], $mode . ': the row keeps its padding' );
-			$this->assertStringContainsString( '.sgs-icon-list__item--linked{position:relative;}', $out['css'], $mode );
-			$this->assertStringContainsString( '.sgs-icon-list__item--linked .sgs-icon-list__item-link::after{content:"";position:absolute;inset:0;}', $out['css'], $mode );
-			$this->assertStringNotContainsString( 'align-content:center', $out['css'], $mode . ': not the flex-marker layout' );
-			$this->assertStringNotContainsString( 'display:flow-root', $out['css'], $mode . ': the text stays inline' );
+			$this->assertStringContainsString( 'class="sgs-icon-list__item sgs-icon-list__item--linked"', $out['html'], $mode );
+			$this->assertStringContainsString( '.sgs-icon-list__item{padding-block:12px;}', $out['css'], $mode . ': the row keeps its own padding, so its box never changes' );
+			$this->assertStringNotContainsString( 'align-content:center', $out['css'], $mode . ': no layout of its own for a linked row' );
 		}
+		$style = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/icon-list/style.css' );
+		$this->assertMatchesRegularExpression( '/\.sgs-icon-list__item--linked\s*\{\s*position:\s*relative;/', $style );
+		$this->assertMatchesRegularExpression( '/\.sgs-icon-list__item--linked \.sgs-icon-list__item-link::after\s*\{[^}]*inset:\s*0;/', $style );
+	}
+
+	public function test_the_icons_own_hover_and_focus_rules_answer_the_linked_row(): void {
+		$css = $this->list(
+			array(
+				'markerType'      => 'icon',
+				'iconColour'      => '#ffffff',
+				'iconColourHover' => '#d8ca50',
+			)
+		)['css'];
+
+		$this->assertStringContainsString( '.sgs-icon-list__icon:is(:hover,:where(.sgs-icon-list__item--linked:hover) *)', $css );
+		$this->assertStringContainsString( ':is(:focus-visible,:where(.sgs-icon-list__item--linked:has(:focus-visible)) *)', $css );
+		$this->assertDoesNotMatchRegularExpression( '/\.sgs-icon-list__icon:hover[\s,{>]/', $css, 'no icon rule is left answering the icon alone' );
+	}
+
+	public function test_a_linked_rows_text_slides_by_margin_so_the_covering_link_stays_on_the_row(): void {
+		$css = $this->list( array( 'itemTextShiftHover' => 6 ) )['css'];
+
+		$this->assertMatchesRegularExpression( '/sgs-icon-list__item--linked[^{]*:hover[^{]*\{transform:none;margin-left:6px;margin-right:-6px;\}/', $css );
 	}
 
 	public function test_an_unlinked_row_has_no_linked_class(): void {

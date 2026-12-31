@@ -113,6 +113,18 @@
 	line-height: 1.5;
 }
 
+/* A linked row is one link: its empty ::after covers the whole row, so the marker, the padding and the words all press and
+   hover it. */
+.sgs-icon-list__item--linked {
+	position: relative;
+}
+
+.sgs-icon-list__item--linked .sgs-icon-list__item-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
 /* Individual item */
 .sgs-icon-list__item {
 	display: flex;

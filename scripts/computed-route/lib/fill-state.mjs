@@ -48,7 +48,7 @@ import { paintOnlyLayer } from './fill-motion-element.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { restHoldWrites, inheritedHolds } from './fill-state-rest-hold.mjs';
-import { stateDrafts, ancestorLook, ancestorHolds, motionHolds } from './fill-state-reach.mjs';
+import { stateDrafts, ancestorLook, ancestorHolds, motionHolds, withNestedLooks } from './fill-state-reach.mjs';
 import { presetHoverLook, hoverCover, linkHoverLook } from './fill-hover-cover.mjs';
 import { hostStateLooks, inheritingSlots } from './fill-state-host.mjs';
 import { currentIndicatorWrites } from './fill-current-indicator.mjs';
@@ -714,7 +714,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 			const indicator = currentIndicatorWrites( { node, ref, rec, target, cal, db, snapshot, reads, taken } );
 			out.writes.push( ...indicator.writes );
 			out.unmapped.push( ...indicator.unmapped );
-			const drafts = stateDrafts( reads, target.id );
+			const drafts = withNestedLooks( reads, rec, target, stateDrafts( reads, target.id ) );
 			const ctx = stateContext( reads, target.id );
 			const hidden = SURFACE_BLOCKS.includes( rec.name ) && hiddenAtRest( reads, target.id );
 			const tokenLooks = {};

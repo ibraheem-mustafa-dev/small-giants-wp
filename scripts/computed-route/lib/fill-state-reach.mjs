@@ -1,5 +1,5 @@
 // Where a state look of a target comes from (Spec 48 FR-48-81): the draft's state looks per target (stateDrafts), the
-// ancestor whose pointer-state look an element's inherited property follows (ancestorLook), and the motion part whose
+// ancestor whose pointer-state look an element's inherited property follows (ancestorLook), the look a part takes from the draft's own parent of it (withNestedLooks), and the motion part whose
 // sgsMotion hover layer holds a target's hover transform (motionHolds). Used by lib/fill-state.mjs.
 import { READ_WIDTHS } from './fill-read.mjs';
 import { TIMING_PROPS } from './fill-timing.mjs';
@@ -55,6 +55,40 @@ export function stateDrafts( reads, id ) {
 		}
 	}
 	return out;
+}
+
+// A part's state looks, with the hovered parent taken from the draft's own nesting where the block prints the part outside it (an
+// icon the draft draws inside its link, which the block prints beside the link): the pointer on the draft's parent changes the
+// part's inherited colour, and CSS inheritance cannot carry that in the clone, so the part's own state setting takes it. A part
+// takes it that draws text or a glyph, declares no colour of its own, rests in the parent's colour and has no look of that state
+// itself. The parent is the nearest target round it that declares a colour, at rest or in the state.
+// drafts: stateDrafts( reads, target.id ), added to and returned.
+export function withNestedLooks( reads, rec, target, drafts ) {
+	const snap = ( t, w ) => reads.widths?.[ w ]?.[ t.id ];
+	const inked = READ_WIDTHS.some( ( w ) => snap( target, w )?.iconKind || snap( target, w )?.text );
+	const declared = ( t ) => READ_WIDTHS.some( ( w ) => undefined !== reads.declared?.[ w ]?.[ t.id ]?.color );
+	if ( ! inked || declared( target ) ) {
+		return drafts;
+	}
+	const holds = ( a ) => a !== target && READ_WIDTHS.some( ( w ) => snap( target, w )?.el?.startsWith( `${ snap( a, w )?.el }.` ) );
+	const depth = ( a ) => Math.max( ...READ_WIDTHS.map( ( w ) => snap( a, w )?.el?.length ?? 0 ) );
+	const slotAbove = ( a ) => ( '' === a.slot ? '' !== target.slot : target.slot.startsWith( `${ a.slot } ` ) );
+	const around = ( rec.targets || [] ).filter( holds ).map( ( a ) => ( { a, looks: stateDrafts( reads, a.id ) } ) ).sort( ( x, y ) => depth( y.a ) - depth( x.a ) );
+	for ( const state of [ 'hover', 'active' ] ) {
+		const key = `${ state }||color`;
+		const near = drafts.has( key ) ? null : around.find( ( x ) => declared( x.a ) || x.looks.has( key ) );
+		const look = near?.looks.get( key );
+		if ( ! look ) {
+			continue;
+		}
+		// Every target of the parent's element is that one parent: the block nests the part in it if any of them is a slot above.
+		const parent = around.filter( ( x ) => depth( x.a ) === depth( near.a ) );
+		const rests = READ_WIDTHS.every( ( w ) => snap( target, w )?.styles?.color === undefined || snap( near.a, w )?.styles?.color === undefined || snap( target, w ).styles.color === snap( near.a, w ).styles.color );
+		if ( rests && ! parent.some( ( x ) => slotAbove( x.a ) ) ) {
+			drafts.set( key, { state, prop: 'color', pseudo: '', perWidth: look.perWidth, byCode: look.byCode, read: look.read } );
+		}
+	}
+	return drafts;
 }
 
 // The ancestor target whose `state` look the element's inherited `prop` follows: a pointer state (hover, active) holds on

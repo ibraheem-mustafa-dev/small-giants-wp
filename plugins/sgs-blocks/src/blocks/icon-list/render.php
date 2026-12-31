@@ -494,20 +494,6 @@ if ( '' !== $item_padding_inline ) {
 // option-picker's precedent for overriding a static default). ---
 if ( '' !== $item_padding_block ) {
 	$scoped_css[] = "{$item_row_sel}{padding-block:{$item_padding_block};}";
-	// A linked row makes the whole padded row the click target, with the <li>'s box, the marker and the text exactly where
-	// they were. In the flex marker modes (icon, emoji) the link grows over the row's own vertical padding (a negative
-	// margin cancels its padding) and centres its text; the text span stretches to the row's content height and hands it
-	// to the link. In the list-item modes (bullet, numbered, none) the text is inline in the row's own line box, so any
-	// change of display would change the row's height; the link instead carries an empty ::after that covers the row
-	// (the <li> is its containing block), the stretched-link pattern: the click and hover area is the row, the layout is
-	// untouched. Unlinked rows keep the plain padding above.
-	if ( in_array( $marker_type, array( 'icon', 'emoji' ), true ) ) {
-		$scoped_css[] = "{$item_row_sel}.sgs-icon-list__item--linked .sgs-icon-list__text{align-self:stretch;display:flex;flex-direction:column;}";
-		$scoped_css[] = "{$item_row_sel}.sgs-icon-list__item--linked .sgs-icon-list__item-link{flex:1 1 auto;display:grid;align-content:center;margin-block:calc(-1 * {$item_padding_block});padding-block:{$item_padding_block};}";
-	} else {
-		$scoped_css[] = "{$item_row_sel}.sgs-icon-list__item--linked{position:relative;}";
-		$scoped_css[] = "{$item_row_sel}.sgs-icon-list__item--linked .sgs-icon-list__item-link::after{content:\"\";position:absolute;inset:0;}";
-	}
 }
 // Text colour (flat-or-gradient, resting + hover) — scoped to the item text
 // element, never the root <ul>, matching the block's declared css:color slot.
@@ -845,6 +831,18 @@ if ( $sgs_ilist_text_shift > 0 ) {
 		$scoped_css[] = $sgs_ilist_shift_foc . '{transform:translateX(' . $sgs_ilist_text_shift . 'px);}';
 		$scoped_css[] = $item_row_sel . ':has(:focus-visible):dir(rtl) .sgs-icon-list__text{transform:translateX(-' . $sgs_ilist_text_shift . 'px);}';
 	}
+	// A linked row moves its words by margin: a transform would make the text the containing block of the link's covering
+	// ::after, and the marker would drop out of the link while the row is hovered. Equal and opposite margins keep the width.
+	$sgs_ilist_linked_sel = $item_row_sel . '.sgs-icon-list__item--linked';
+	$sgs_ilist_slide      = static function ( string $selector, int $px ): string {
+		return "{$selector}{transform:none;margin-left:{$px}px;margin-right:" . ( -$px ) . 'px;}';
+	};
+	$scoped_css[]         = "{$sgs_ilist_linked_sel} .sgs-icon-list__text{transition:margin " . sgs_item_motion_transition( $attributes ) . ';}';
+	$scoped_css[]         = sgs_hover_media_wrap( $sgs_ilist_slide( SGS_HOVER_NOT_TOUCH . ' ' . $sgs_ilist_linked_sel . ':hover .sgs-icon-list__text', $sgs_ilist_text_shift ) . $sgs_ilist_slide( SGS_HOVER_NOT_TOUCH . ' ' . $sgs_ilist_linked_sel . ':hover:dir(rtl) .sgs-icon-list__text', -$sgs_ilist_text_shift ) );
+	if ( ! sgs_focus_rests_active() ) {
+		$scoped_css[] = $sgs_ilist_slide( $sgs_ilist_linked_sel . ':has(:focus-visible) .sgs-icon-list__text', $sgs_ilist_text_shift ) . $sgs_ilist_slide( $sgs_ilist_linked_sel . ':has(:focus-visible):dir(rtl) .sgs-icon-list__text', -$sgs_ilist_text_shift );
+	}
+	$scoped_css[] = "@media (prefers-reduced-motion: reduce){{$sgs_ilist_linked_sel} .sgs-icon-list__text{transition:none;margin-left:0 !important;margin-right:0 !important;}}";
 	$scoped_css[] = '@media (prefers-reduced-motion: reduce){' . $text_sel . '{transition:none;}' . $sgs_ilist_shift_to . ',' . $sgs_ilist_shift_foc . ',' . $item_row_sel . ':hover:dir(rtl) .sgs-icon-list__text,' . $item_row_sel . ':has(:focus-visible):dir(rtl) .sgs-icon-list__text{transform:none;}}';
 }
 if ( 'numbered' === $marker_type ) {
@@ -965,7 +963,7 @@ foreach ( $resolved_items as $item ) {
 			: $icon_colour_hover_gradient;
 		$item_sel                  = "{$root_sel} .sgs-icon-list__item:nth-child({$sgs_icon_list_item_idx}) .sgs-icon-list__icon";
 		$item_grad_selector        = in_array( $item_source, array( 'dashicon', 'emoji' ), true ) ? $item_sel : "{$item_sel} svg";
-		$item_grad                 = sgs_icon_gradient_states_css( $item_source, $item_icon_gradient, $item_icon_gradient_hover, $uid . '-ig-' . $sgs_icon_list_item_idx, $item_grad_selector );
+		$item_grad                 = sgs_icon_gradient_states_css( $item_source, $item_icon_gradient, $item_icon_gradient_hover, $uid . '-ig-' . $sgs_icon_list_item_idx, $item_grad_selector, $item_sel, $item_grad_selector === $item_sel ? '' : ' svg' );
 		$svg                       = sgs_svg_inject_defs( $svg, $item_grad['defs_base'] );
 		$svg                       = sgs_svg_inject_defs( $svg, $item_grad['defs_hover'] );
 		if ( $item_grad['css'] ) {
@@ -1090,7 +1088,17 @@ $wrapper_tag   = $render_landmark ? 'nav' : 'div';
 
 // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- $wrapper_attributes from WP core; $items_html/$heading_html built with esc_url/wp_kses_post/esc_attr above; $scoped_css pre-sanitised (sgs_css_length_value()/sgs_css_keyword_sanitise()/allowlists/wp_style_engine_get_styles/sgs_colour_value/sgs_typography_css_rule) + wrapped in wp_strip_all_tags.
 if ( $scoped_css ) {
-	echo '<style>' . wp_strip_all_tags( implode( '', $scoped_css ) ) . '</style>';
+	// A linked row's link covers its marker, so the icon never takes the pointer itself: a linked row's hover, touch press
+	// and keyboard focus count as the icon's own, at the same specificity.
+	$sgs_ilist_css = preg_replace_callback(
+		'/(\.sgs-icon-list__icon(?::not\(\.sgs-b-t\))*)(:hover|:focus-visible|\.sgs-pressed)(?![\w-])/',
+		static function ( array $m ): string {
+			$row = ':focus-visible' === $m[2] ? ':has(:focus-visible)' : $m[2];
+			return $m[1] . ':is(' . $m[2] . ',:where(.sgs-icon-list__item--linked' . $row . ') *)';
+		},
+		implode( '', $scoped_css )
+	);
+	echo '<style>' . wp_strip_all_tags( $sgs_ilist_css ) . '</style>';
 }
 
 if ( $needs_wrapper ) {
