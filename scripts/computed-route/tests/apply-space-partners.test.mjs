@@ -50,14 +50,26 @@ test( 'MUST FAIL: a field whose type is the word on its label is still found wit
 	assert.deepEqual( rules.map( ruleText ), [ '.sgs-x__named{margin-bottom:8px}' ] );
 } );
 
-// A reading of one block, as spaceRead returns it, from [ kind, name, x, width ].
-const reading = ( list ) => ( { root: { x: 0, y: 0, w: 900, h: 60 }, items: list.map( ( [ kind, name, x, w ] ) => ( { kind, name, x, y: 10, w, h: 'words' === kind ? 20 : w, lh: 'words' === kind ? 20 : 0, nested: false, parked: false, top: false, tag: 'svg', sel: `.p${ x }`, chain: [], look: { width: `${ w }px`, height: `${ w }px`, color: 'rgb(0, 0, 0)' } } ) ) } );
+// A reading of one block, as spaceRead returns it, from [ kind, name, x, width, y ].
+const reading = ( list ) => ( { root: { x: 0, y: 0, w: 900, h: 60 }, items: list.map( ( [ kind, name, x, w, y = 10 ] ) => ( { kind, name, x, y, w, h: 'words' === kind ? 20 : w, lh: 'words' === kind ? 20 : 0, nested: false, parked: false, top: false, tag: 'svg', sel: `.p${ x }`, chain: [], look: { width: `${ w }px`, height: `${ w }px`, color: 'rgb(0, 0, 0)' } } ) ) } );
 const widths = ( found ) => found.fix.filter( ( f ) => 'width' === f.prop ).map( ( f ) => `${ f.item.sel } ${ f.value }` ).sort();
 
 test( 'MUST FAIL: icons are paired by where they stand, whether the words are written before them or after', () => {
 	const draft = reading( [ [ 'words', 'Baked', 40, 100 ], [ 'picture', '', 10, 20 ], [ 'words', 'Made', 340, 100 ], [ 'picture', '', 310, 24 ] ] );
 	const clone = reading( [ [ 'picture', '', 11, 18 ], [ 'words', 'Baked', 40, 100 ], [ 'picture', '', 311, 18 ], [ 'words', 'Made', 340, 100 ] ] );
 	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [ '.p11 20px', '.p311 24px' ] );
+} );
+
+test( 'MUST FAIL: a picture centred in a frame that the clone draws elsewhere is found under its frame\'s corner, whatever the words round it did', () => {
+	const draft = reading( [ [ 'words', 'Above', 40, 100, 0 ], [ 'box', '', 0, 200, 100 ], [ 'picture', '', 80, 40, 180 ], [ 'words', 'Below', 40, 100, 320 ] ] );
+	const clone = reading( [ [ 'words', 'Above', 40, 100, 0 ], [ 'box', '', 0, 200, 40 ], [ 'picture', '', 80, 38, 121 ], [ 'words', 'Below', 40, 100, 170 ] ] );
+	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [ '.p80 40px' ] );
+} );
+
+test( 'MUST FAIL: a frame is placed before what stands in it, however the two are written', () => {
+	const draft = reading( [ [ 'words', 'Above', 0, 100, 370 ], [ 'picture', '', 80, 40, 480 ], [ 'box', '', 0, 200, 400 ], [ 'words', 'Side', 300, 100, 400 ] ] );
+	const clone = reading( [ [ 'words', 'Above', 0, 100, 370 ], [ 'picture', '', 80, 38, 331 ], [ 'box', '', 0, 200, 250 ], [ 'words', 'Side', 300, 100, 250 ] ] );
+	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [ '.p80 40px' ] );
 } );
 
 test( 'MUST FAIL: in a block with no words, an icon is paired with the one standing in the same place in the block, however far down the page each side\'s block is', () => {
@@ -67,12 +79,24 @@ test( 'MUST FAIL: in a block with no words, an icon is paired with the one stand
 	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [ '.p10 40px', '.p310 44px' ] );
 } );
 
-test( 'MUST FAIL: an icon is found by the word above it when the space between it and the word below is of another height', () => {
-	const down = ( read, ys ) => ( { ...read, items: read.items.map( ( i, n ) => ( { ...i, y: ys[ n ] } ) ) } );
-	const list = [ [ 'words', 'Above', 40, 100 ], [ 'picture', '', 10, 40 ], [ 'words', 'Below', 40, 100 ] ];
-	const draft = down( reading( list ), [ 0, 150, 260 ] );
-	const clone = down( reading( [ list[ 0 ], [ 'picture', '', 10, 38 ], list[ 2 ] ] ), [ 30, 180, 230 ] );
-	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [ '.p10 40px' ] );
+test( 'MUST FAIL: a part with no words is found by the label in its row when the word nearest it is a count matched elsewhere', () => {
+	const draft = reading( [ [ 'words', 'Polarised only', 24, 129, 100 ], [ 'words', '4', 330, 8, 95 ], [ 'picture', '', 309, 24, 97 ] ] );
+	const clone = reading( [ [ 'words', 'Polarised only', 24, 129, 40 ], [ 'words', '4', 274, 8, 0 ], [ 'picture', '', 309, 20, 37 ] ] );
+	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [ '.p309 24px' ] );
+} );
+
+test( 'a word of another row that has moved as far as an icon has does not place it', () => {
+	const draft = reading( [ [ 'words', 'Baked', 40, 100 ], [ 'words', 'Made', 300, 100, 100 ], [ 'picture', '', 10, 24 ] ] );
+	const clone = reading( [ [ 'words', 'Baked', 40, 100 ], [ 'words', 'Made', 300, 100, 160 ], [ 'picture', '', 10, 20, 70 ] ] );
+	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [] );
+} );
+
+test( 'MUST FAIL: icons close together in one row take one partner each, and one the clone lacks takes none', () => {
+	const row = ( sizes, y ) => sizes.map( ( w, i ) => w && [ 'picture', '', 10 + 30 * i, w, y ] ).filter( Boolean );
+	const draft = reading( [ [ 'words', 'Share', 130, 50, 100 ], [ 'words', '4', 70, 8, 95 ], ...row( [ 21, 22, 23, 24 ], 100 ) ] );
+	const words = [ [ 'words', 'Share', 130, 50, 40 ], [ 'words', '4', 70, 8, 300 ] ];
+	assert.deepEqual( widths( lookDiffs( draft, reading( [ ...words, ...row( [ 20, 20, 20, 20 ], 40 ) ] ) ) ), [ '.p10 21px', '.p100 24px', '.p40 22px', '.p70 23px' ] );
+	assert.deepEqual( widths( lookDiffs( draft, reading( [ ...words, ...row( [ 20, 20, 0, 20 ], 40 ) ] ) ) ), [ '.p10 21px', '.p100 24px', '.p40 22px' ] );
 } );
 
 test( 'MUST FAIL: an icon with nothing near it has no partner, however many are left over on each side', () => {

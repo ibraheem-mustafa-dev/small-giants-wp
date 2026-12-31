@@ -1,8 +1,8 @@
 // Which part of the draft each part of the clone is, for Apply's last pass (apply-space.mjs, apply-looks.mjs, apply-ink.mjs). Parts that
 // say the same and stand in the same place are partners; then the rest of the worded parts, by their words. A part with no words has
 // only its place to tell it from its neighbours: it is paired with the part of its kind standing there, or has no partner. "There" is
-// among the words round it and, for one those do not place, under its own block's top left corner (`blocks`: each side's block); last,
-// exactly as far from any one of those words as the draft's stands from it.
+// among the words round it and, for one those do not place, under the top left corner of its own block (the innermost paired part
+// around it, else the block read: `blocks`, each side's) or moved as a word of its own row has moved.
 import { driftAt, pairPlaces, pairWords } from '../../parity/lib/visitor-diff.mjs';
 
 // An icon, an empty box, a dot, a drop-down or a field with no placeholder: its name is its kind alone (apply-space.mjs spaceRead).
@@ -10,29 +10,22 @@ const mute = ( part ) => /^[a-z]+:$/.test( part.name );
 
 const centre = ( p ) => ( { x: p.x + p.w / 2, y: p.y + p.h / 2 } );
 
-// Content of another height can stand between a part and its nearest word, or that word can be in a bar fixed to the window, so its
-// shift is not the part's. A part still unpaired is the clone's of its kind that stands, within 8px and at its size, where one of the
-// words within 200px of the draft's puts it: the closest fit first.
-function byAnyWord( draft, clone, words ) {
-	const fits = [];
-	draft.forEach( ( part ) => {
-		const d = { ...part, ...part.box };
-		const at = centre( d );
-		const shifts = words.map( ( [ w, v ] ) => ( { far: Math.abs( centre( w ).y - at.y ) + Math.abs( centre( w ).x - at.x ) * 0.3, by: v.y - w.y } ) ).filter( ( s ) => s.far < 200 );
-		clone.filter( ( c ) => c.kind === part.kind ).forEach( ( other ) => {
-			const c = { ...other, ...other.box };
-			if ( Math.abs( d.w - c.w ) > 8 || Math.abs( d.h - c.h ) > 8 || Math.abs( at.x - centre( c ).x ) > 8 ) {
-				return;
-			}
-			const off = Math.min( ...shifts.map( ( s ) => Math.abs( at.y + s.by - centre( c ).y ) ) );
-			if ( off <= 8 ) {
-				fits.push( [ off + Math.abs( at.x - centre( c ).x ), part, other ] );
-			}
-		} );
-	} );
-	const taken = new Set();
-	return fits.sort( ( a, b ) => a[ 0 ] - b[ 0 ] ).filter( ( [ , d, c ] ) => ! taken.has( d ) && ! taken.has( c ) && taken.add( d ).add( c ) ).map( ( [ , d, c ] ) => [ d, c ] );
-}
+// Where a part the words round it do not place may stand, as how far down from its place under its block's corner. Its own block is
+// the innermost paired part around it (`pairs`), so it stands as it did under that part's corner; or it has moved as a word of its own
+// row (one its height crosses) has, where that puts it nearer a part of its kind of the clone. The word nearest a part can be another
+// row's, or a repeated one ("4") matched elsewhere on the page. `words`: the paired words; `others`: the clone's parts still to pair;
+// `blocks`: each side's block.
+const placedBy = ( words, pairs, others, blocks ) => ( part ) => {
+	const [ left, top ] = [ part.x + blocks[ 0 ].x, part.y + blocks[ 0 ].y ];
+	const moved = ( [ d, c ] ) => c.y - d.y - blocks[ 1 ].y + blocks[ 0 ].y;
+	const size = ( p ) => p.w * p.h;
+	const holds = ( p ) => p.x <= left && p.y <= top && p.x + p.w >= left + part.w && p.y + p.h >= top + part.h && size( p ) > size( part );
+	const [ around ] = pairs.filter( ( [ d ] ) => holds( d ) ).sort( ( [ a ], [ b ] ) => size( a ) - size( b ) );
+	const row = words.filter( ( [ d ] ) => d.y < top + part.h && top < d.y + d.h ).map( moved );
+	const places = others.filter( ( c ) => c.kind === part.kind ).map( ( c ) => centre( { ...c, ...c.box } ) ).map( ( c ) => ( { x: c.x - blocks[ 1 ].x, y: c.y - blocks[ 1 ].y } ) );
+	const miss = ( by ) => Math.min( ...places.map( ( c ) => Math.hypot( c.x - centre( part ).x, c.y - centre( part ).y - by ) ) );
+	return row.reduce( ( best, by ) => ( miss( by ) < miss( best ) ? by : best ), around ? moved( around ) : 0 );
+};
 
 export function partners( draft, clone, blocks ) {
 	const worded = [ draft, clone ].map( ( list ) => list.filter( ( p ) => ! mute( p ) ) );
@@ -50,9 +43,14 @@ export function partners( draft, clone, blocks ) {
 	const said = pairWords( ...unpaired( worded, here ) );
 	const wordless = [ draft, clone ].map( ( list ) => list.filter( mute ) );
 	const shown = alike( wordless, ( p ) => p.kind );
-	const held = blocks ? alike( unpaired( wordless, shown ), ( p ) => p.kind, blocks, () => 0 ) : [];
-	const round = byAnyWord( ...unpaired( unpaired( wordless, shown ), held ), words );
-	const pairs = [ ...here, ...said.pairs, ...shown, ...held, ...round ];
+	const rest = unpaired( wordless, shown );
+	// Boxes first, so that a box placed here is the block of what stands in it.
+	const known = [ ...here, ...said.pairs, ...shown ];
+	for ( const kind of blocks ? [ ...new Set( rest[ 0 ].map( ( p ) => p.kind ) ) ].sort( ( a, b ) => ( 'box' === b ) - ( 'box' === a ) ) : [] ) {
+		const of = rest.map( ( list ) => list.filter( ( p ) => kind === p.kind ) );
+		known.push( ...placed( ...of, blocks, placedBy( words, [ ...known ], of[ 1 ], blocks ) ) );
+	}
+	const pairs = known;
 	const [ left, right ] = unpaired( [ draft, clone ], pairs );
 	return { pairs, left, right };
 }
