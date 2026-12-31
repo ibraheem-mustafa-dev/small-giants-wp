@@ -135,6 +135,16 @@
    "path": "styles.css",
    "value": "@media (max-width: 1159px) { .sgs-site-header .sgs-business-info-wrap--phone { display: none; } }",
    "why": "The header's rule below 1160px, set by hand (1c6b7a6dc)."
+  },
+  {
+   "path": "settings.custom.focus.ring",
+   "value": "var(--wp--preset--color--acc)",
+   "why": "The draft's focus colour is var(--acc) (tokens/spacing.css --focus-color) and this site's palette has no accent slug, which the extractor writes (69e6bcddf)."
+  },
+  {
+   "path": "settings.custom.focus.ringOnDark",
+   "value": "var(--wp--preset--color--acc)",
+   "why": "The draft's focus colour is var(--acc) (tokens/spacing.css --focus-color) and this site's palette has no accent slug, which the extractor writes (69e6bcddf)."
   }
  ]
 }

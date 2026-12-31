@@ -27,7 +27,7 @@ test( 'the rest of the font scale is the extractor\'s for this draft: regular 16
 } );
 
 test( 'control: the content the extractor does not produce survives the re-extraction', () => {
-	assert.ok( eye.settings.custom.accentSets && Object.keys( eye.settings.custom.accentSets ).length, 'accentSets survives' );
+	assert.equal( eye.settings.custom.accentSets, undefined, 'accent sets are read from the draft, which has removed its sage and navy options' );
 	assert.ok( eye.settings.custom.measuredDiagramPresets && Object.keys( eye.settings.custom.measuredDiagramPresets ).length, 'measuredDiagramPresets survives' );
 	assert.equal( eye.settings.custom.focus.ring, 'var(--wp--preset--color--acc)', 'the focus ring stays on the palette\'s acc slug (the extractor maps it to accent, a fault)' );
 	assert.ok( eye._sgsExtractor?.draft_css_sha256 && eye._sgsExtractor?.manifest_sha256, 'the freshness keys are kept' );
