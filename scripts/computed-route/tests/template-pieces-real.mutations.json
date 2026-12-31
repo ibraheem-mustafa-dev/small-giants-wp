@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/template-pieces-context.mjs",
-		"find": "\t\tdraftSource: draftPath && fs.existsSync( draftPath ) ? fs.readFileSync( draftPath, 'utf8' ) : null,",
+		"find": "\t\tdraftSource: draftPath && fs.existsSync( draftPath ) ? readDraftText( draftPath ) : null,",
 		"replace": "\t\tdraftSource: null,",
 		"why": "the draft's logic is not read"
 	},
