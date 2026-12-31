@@ -6,6 +6,8 @@
 //   - narrow (the row's own min-content less 3px): the card above the row is the column's width and the icon is drawn narrower;
 //   - wide: the card is the column's width and the icon keeps its size.
 // RED CONTROL: the same page with a `1fr` column and a rigid icon widens the card past the column.
+// The six columns of the width grid (container widths 560, 480, 400, 320px and up) have the same floor: a one-track field
+// holding content wider than the column keeps the six tracks equal. RED CONTROL: `repeat(6, 1fr)` tracks do not.
 //
 // Run: node tests/playwright/form-column-zero-floor.check.mjs   (Playwright's Chromium on the PATH)
 import { createRequire } from 'module';
@@ -62,6 +64,21 @@ const wide = await boxes( css, 500 );
 check( Math.abs( wide.card - 500 ) < 0.5 && Math.abs( wide.icon - ICON ) < 0.5, `wide: the card is 500 and the icon ${ ICON } (${ wide.card }, ${ wide.icon })` );
 const old = await boxes( css + OLD, narrow );
 check( old.card > narrow + 1 && Math.abs( old.icon - ICON ) < 0.5, `red control: a 1fr column and a rigid icon widen the card (${ old.card } for ${ narrow })` );
+// The six tracks of the width grid beside a one-track cell holding 900px of unbreakable content.
+async function tracks( styles, width, modifier = '' ) {
+	const page = await browser.newPage( { viewport: { width: 1000, height: 800 } } );
+	await page.setContent( `<!doctype html><style>body{margin:0}${ styles }</style><div class="sgs-form ${ modifier }" style="width:${ width }px"><div class="sgs-form__inner"><div class="sgs-form-field sgs-form-field--auto"><div style="width:900px;height:4px"></div></div></div></div>` );
+	const out = await page.evaluate( () => getComputedStyle( document.querySelector( '.sgs-form__inner' ) ).gridTemplateColumns.split( ' ' ).map( Number.parseFloat ) );
+	await page.close();
+	return out;
+}
+const even = ( t ) => 6 === t.length && Math.max( ...t ) - Math.min( ...t ) < 1;
+for ( const [ width, modifier ] of [ [ 370, 'sgs-form--field-cols-320' ], [ 450, 'sgs-form--field-cols-400' ], [ 530, 'sgs-form--field-cols-480' ], [ 600, '' ] ] ) {
+	const t = await tracks( css, width, modifier );
+	check( even( t ), `${ width }px ${ modifier }: six equal tracks beside wide content (${ t.join( ' ' ) })` );
+}
+const bare = await tracks( css.replaceAll( 'repeat(6, minmax(0, 1fr))', 'repeat(6, 1fr)' ), 600 );
+check( ! even( bare ), `red control: 1fr tracks widen for their content (${ bare.join( ' ' ) })` );
 await browser.close();
 
 console.log( failures.length ? `${ failures.length } failed` : 'all passed' );

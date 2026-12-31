@@ -76,7 +76,7 @@
 @container sgs-form (min-width: 560px) {
 	.sgs-form__inner,
 	.sgs-form-step {
-		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 	}
 }
 
@@ -148,7 +148,7 @@
 @container sgs-form (min-width: 480px) {
 	.sgs-form--field-cols-480 .sgs-form__inner,
 	.sgs-form--field-cols-480 .sgs-form-step {
-		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 	}
 
 	.sgs-form--field-cols-480 .sgs-form-field--half {
@@ -163,7 +163,7 @@
 @container sgs-form (min-width: 400px) {
 	.sgs-form--field-cols-400 .sgs-form__inner,
 	.sgs-form--field-cols-400 .sgs-form-step {
-		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 	}
 
 	.sgs-form--field-cols-400 .sgs-form-field--half {
@@ -178,7 +178,7 @@
 @container sgs-form (min-width: 320px) {
 	.sgs-form--field-cols-320 .sgs-form__inner,
 	.sgs-form--field-cols-320 .sgs-form-step {
-		grid-template-columns: repeat(6, 1fr);
+		grid-template-columns: repeat(6, minmax(0, 1fr));
 	}
 
 	.sgs-form--field-cols-320 .sgs-form-field--half {
