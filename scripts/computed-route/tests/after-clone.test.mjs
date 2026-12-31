@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { choiceOf, measuresOf, ownFaults } from '../lib/after-clone-own.mjs';
+import { roomOf } from '../lib/after-clone-room.mjs';
 import { changed, shares } from '../lib/after-clone-act.mjs';
 import { gapLines, gaps, noteGaps, stretchedSaid } from '../lib/after-clone-gaps.mjs';
 import { actedFaults, agreed, drifts, noteGrowth, oneEach, viewFaults } from '../lib/after-clone-judge.mjs';
@@ -1760,4 +1761,24 @@ test( 'the summary says how many boxes only follow something else, each once a p
 	const s = ( surface, name, width ) => ( { surface, name, width, end: 'foot', draft: 20, clone: 40, by: 'Plan' } );
 	assert.match( stretchedSaid( [ s( 'home', 'A', 375 ), s( 'home', 'A', 767 ), s( 'shop', 'A', 375 ), s( 'home', 'B', 375 ) ] ), /^3 boxes .*\(stretched\)$/ );
 	assert.match( fs.readFileSync( path.join( HERE, '..', 'after-clone.mjs' ), 'utf8' ), /log\( stretchedSaid\( result\.stretched \) \)/ );
+} );
+
+test( 'a box one side alone fills further is taller for that, and so is every box round it: none says its height', () => {
+	const nest = ( h, ...more ) => page1( text( 'Our plans', 10 ), boxed( 'All plans', 0, 100, 600, h + 80 ), text( 'Pick one', 110 ), boxed( 'Plan', 20, 140, 400, h ), { ...text( 'Family plan', 150 ), x: 30 }, ...more );
+	assert.deepEqual( kinds( nest( 40 ), nest( 70, { ...text( 'Sent every month', 180 ), x: 30 } ) ).filter( ( k ) => /height|room|what is in it/.test( k ) ), [] );
+} );
+
+test( 'a part read alone on one side is not given the ground of the whole page the other side was read as', () => {
+	const drawer = () => [ boxed( 'Menu', 0, 0, 300, 400, { ground: 'white' } ), text( 'Shop', 20 ), text( 'About us', 60 ), text( 'Contact', 100 ) ];
+	const read = ( h, ground, items ) => ( { ...page1( ...items ), root: { x: 0, y: 0, w: 1 < h / 400 ? 1440 : 300, h, look: { ground } } } );
+	const whole = ( a, b ) => ownFaults( a, b ).rows.filter( ( r ) => 'the whole of this part' === r.name ).map( ( r ) => r.what );
+	assert.deepEqual( whole( read( 400, 'rgb(255, 255, 255)', drawer() ), read( 3000, 'rgb(20, 20, 20)', drawer() ) ), [] );
+	assert.deepEqual( whole( read( 400, 'rgb(255, 255, 255)', drawer() ), read( 400, 'rgb(20, 20, 20)', drawer() ) ), [ 'ground' ], 'both read alone' );
+} );
+
+test( 'a choice scrolled out of sight in a list, laid out below its window, is not what a box is measured to; nor is the part of a picture that does not show', () => {
+	const left = ( ...items ) => { const box = boxed( 'Material', 0, 100, 300, 130 ); return roomOf( box, page1( box, text( 'Metal', 110 ), ...items ).items ).letters; };
+	const list = [ text( 'Acetate', 150 ), { ...text( 'Titanium', 190 ), rolls: true, away: true } ];
+	assert.equal( left( ...list ), 60 );
+	assert.equal( left( { ...text( 'A frame', 150 ), kind: 'picture', h: 60, ratio: 200 / 60, cut: '0 0 0 20' } ), 40 );
 } );

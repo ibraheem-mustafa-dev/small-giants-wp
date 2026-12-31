@@ -423,7 +423,7 @@ test( 'a part is read once it holds still, whatever moves it; what moves without
 } );
 
 test( 'a panel whose heading is squeezed when more arrives in it, late, is read as it ends up', async () => {
-	const html = '<body style="margin:0"><style>aside{position:fixed;inset:0 0 auto auto;width:300px;transform:translateX(300px);transition:transform .2s;visibility:hidden}.on aside{transform:none;visibility:visible}p{margin:0;height:69px;transition:height .6s linear}.late p{height:59px}</style><main><h1>Our shop</h1><button onclick="document.body.classList.add(\'on\');setTimeout(()=>document.body.classList.add(\'late\'),620)">Show details</button></main><aside><p style="background:#fcc">Details</p></aside></body>';
+	const html = '<body style="margin:0"><style>aside{position:fixed;inset:0 0 auto auto;width:300px;transform:translateX(300px);transition:transform .2s;visibility:hidden}.on aside{transform:none;visibility:visible}p{margin:0;height:69px;transition:height .3s linear .5s}.late p{height:59px}</style><main><h1>Our shop</h1><button onclick="document.body.classList.add(\'on\');">Show details</button></main><aside><p style="background:#fcc">Details</p></aside></body>';
 	const pages = { draft: { page: await browser.newPage() }, clone: { page: await browser.newPage() } };
 	try {
 		await Promise.all( [ 'draft', 'clone' ].map( async ( s ) => {
@@ -432,7 +432,16 @@ test( 'a panel whose heading is squeezed when more arrives in it, late, is read 
 		} ) );
 		pages.renew = async () => false;
 		pages.reroot = async () => {};
-		const { views } = await pressTour( pages, { draft: await readPage( pages.draft.page ), clone: await readPage( pages.clone.page ) }, { reload: async () => {} } );
+		const read = { draft: await readPage( pages.draft.page ), clone: await readPage( pages.clone.page ) };
+		// More arrives in the panel just as it is looked for, and its heading gives way only after two readings would have agreed.
+		for ( const { page } of [ pages.draft, pages.clone ] ) {
+			const evaluate = page.evaluate.bind( page );
+			page.evaluate = async ( fn, ...more ) => {
+				'newLayer' === fn.name && false === more[ 0 ] && await evaluate( () => document.body.classList.add( 'late' ) );
+				return evaluate( fn, ...more );
+			};
+		}
+		const { views } = await pressTour( pages, read, { reload: async () => {} } );
 		const [ view ] = views;
 		assert.match( view.state, /Show details/ );
 		assert.deepEqual( [ 'draft', 'clone' ].map( ( s ) => view[ s ].items.find( ( i ) => 'words' === i.kind ).y < 60 && view[ s ].items.filter( ( i ) => 'box' === i.kind ).map( ( i ) => i.h ) ), [ [ 59 ], [ 59 ] ] );
