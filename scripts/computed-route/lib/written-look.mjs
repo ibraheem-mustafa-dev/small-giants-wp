@@ -1,6 +1,6 @@
 // The look an element states, for a block composed from the draft's markup. A view the draft shows only in a state of its own
 // (a list that comes up empty, a saved password) is read by no browser pass, so the element's literal `style` and `style-hover`
-// declarations are the block's reading: each goes to the block's own setting through Fill's resolver
+// declarations are the block's reading: a hover move goes to the motion panel, each other declaration to the block's own setting through Fill's resolver
 // (lib/resolve.mjs::resolve), a value the block already paints by default is left to it, and only what no setting holds is the
 // block's Custom CSS. A view states one value for every width. What cannot be written as it stands (a value the draft's logic
 // fills, one of the draft's own variables, movement, another state) is returned by name, for the run's notes.
@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { loadCalibration } from './cache.mjs';
+import { motionDb } from './motion-db.mjs';
 import { INHERITED } from './calibrate-props.mjs';
 import { samePaint } from './css-equivalence/tolerance.mjs';
 import { openDb } from './db.mjs';
@@ -83,8 +84,12 @@ export function lookContext( { client, repo = REPO, db = null } = {} ) {
 		return null;
 	}
 	const records = new Map();
+	const open = db ?? openDb();
 	return {
-		db: db ?? openDb(),
+		db: open,
+		motion: motionDb( open ),
+		// The blocks asked for that have no default record, for fallbackNote.
+		unrecorded: new Set(),
 		snapshot: loadSnapshot( file ),
 		calibration: ( block ) => {
 			if ( ! records.has( block ) ) {
@@ -94,6 +99,32 @@ export function lookContext( { client, repo = REPO, db = null } = {} ) {
 			return records.get( block );
 		},
 	};
+}
+
+// Says that written looks went to Custom CSS because the settings could not be asked, or null where they could.
+export function fallbackNote( ctx ) {
+	if ( ! ctx ) {
+		return 'no theme snapshot could be read, so every written look is Custom CSS and none is a block setting';
+	}
+	const blocks = [ ...( ctx.unrecorded ?? [] ) ];
+	return blocks.length ? `${ blocks.join( ', ' ) } has no default record, so its written look is Custom CSS and not a setting` : null;
+}
+
+// A hover move in pixels, the one kind of movement the motion panel's hover state states as two numbers.
+const MOVE = /^translate(?:\(\s*(-?[\d.]+)(?:px)?\s*(?:,\s*(-?[\d.]+)(?:px)?\s*)?\)|([XY])\(\s*(-?[\d.]+)(?:px)?\s*\))$/;
+
+// Writes a hover `transform` that only moves the element to the block's motion panel (`sgsMotion`, the block's root), which
+// also drops the button style's built-in lift; true when it was written.
+function toMotion( node, value, ctx ) {
+	const found = MOVE.exec( value );
+	const root = ctx.motion?.targetsOf( node.name ).some( ( t ) => 'root' === t.target ) && ctx.motion.field( 'hover.state', 'values.translateX' );
+	if ( ! found || ! root || node.attributes?.sgsMotion ) {
+		return false;
+	}
+	const [ , x, y = '0', axis, one ] = found;
+	const [ translateX, translateY ] = axis ? ( 'X' === axis ? [ one, 0 ] : [ 0, one ] ) : [ x, y ];
+	setAttr( node, { attr: 'sgsMotion', value: { v: 1, elements: { root: { hover: { state: { values: { translateX: Number( translateX ), translateY: Number( translateY ) } } } } } } } );
+	return true;
 }
 
 // The tokens of a value, a function's own spaces kept inside it.
@@ -128,6 +159,7 @@ export function longhands( property, value ) {
 // Writes each declaration `ctx` has a setting for onto `node` and returns the rule text of the rest.
 function toSettings( node, rules, ctx ) {
 	const calibration = calibrationForNode( ctx.calibration( node.name ), node );
+	calibration || ctx.unrecorded?.add( node.name );
 	const paint = ( property ) => ( calibration ? defaultPaint( calibration, '', property ) : {} );
 	const size = ( rules[ '&' ] || [] ).find( ( [ p ] ) => 'font-size' === p )?.[ 1 ] ?? paint( 'font-size' )[ 1440 ];
 	const every = ( v ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, v ] ) );
@@ -145,6 +177,9 @@ function toSettings( node, rules, ctx ) {
 		// Longhands an earlier declaration wrote: a later one is written even where it equals the default.
 		const touched = new Set();
 		const kept = declarations.filter( ( [ property, value ] ) => {
+			if ( state && 'transform' === property && toMotion( node, value, ctx ) ) {
+				return false;
+			}
 			const asked = longhands( property, value );
 			const trial = { ...node, attributes: structuredClone( node.attributes || {} ) };
 			const held = asked?.every( ( [ p, v ] ) => {
@@ -168,11 +203,23 @@ function toSettings( node, rules, ctx ) {
 	return rest.join( ' ' );
 }
 
+// A button the draft states no hover look for holds still: the button style's own lift and hover colours are switched off.
+function holdStill( node, rules, db ) {
+	if ( ! rules[ '&' ] || rules[ '&:hover' ] || ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = 'builtInHoverLift'" ).get( node.name ) ) {
+		return;
+	}
+	setAttr( node, { attr: 'builtInHoverLift', value: false } );
+	for ( const rest of [ 'colourBackground', 'colourText' ] ) {
+		rest in ( node.attributes || {} ) && setAttr( node, { attr: `${ rest }Hover`, value: node.attributes[ rest ] } );
+	}
+}
+
 // Writes one element's look on `node`: its settings first (with `ctx`, lookContext), then as Custom CSS what no setting holds,
 // with `also`, the rules the composer adds of its own. With no `index` the scope key comes from the rule text, so two nodes
 // share a key only when they hold the same rule.
 export function putLook( node, look, { ctx = null, also = '', label, why, index } ) {
 	const own = ctx && look?.rules ? toSettings( node, look.rules, ctx ) : look?.css ?? '';
+	ctx && look?.rules && holdStill( node, look.rules, ctx.db );
 	const css = [ own, also ].filter( Boolean ).join( ' ' );
 	if ( ! css ) {
 		return node;

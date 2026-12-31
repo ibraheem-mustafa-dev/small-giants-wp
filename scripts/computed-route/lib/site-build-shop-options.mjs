@@ -1009,9 +1009,10 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 	// words for its listing, in every template's product collection that lists the page's own query.
 	const state = emptyStateOf( { source: artefacts.source, list: ev.listed } );
 	const address = artefacts.address || '/shop/';
-	if ( fillShopEmpty( work, state, address, artefacts.looks?.() ) ) {
+	const looks = artefacts.looks?.();
+	if ( fillShopEmpty( work, state, address, looks ) ) {
 		lines.push( `empty shop -> woocommerce/product-collection-no-results with ${ state ? 'the draft\'s words' : 'the theme\'s sentence' } and a button to ${ address }` );
-		notes.push( ...emptyLookLeft( state ).map( ( l ) => `shop options: ${ l }` ) );
+		notes.push( ...emptyLookLeft( state, looks ).map( ( l ) => `shop options: ${ l }` ) );
 	}
 	const swatchGap = swatchGapOf( ev );
 	if ( swatchGap.value && placeSwatchGap( work, swatchGap.value ) ) {

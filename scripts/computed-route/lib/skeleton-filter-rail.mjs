@@ -355,5 +355,5 @@ export function listPass( { skeleton, inventory, source = null, rule, facets = [
 	const place = ( l ) => l.flatMap( ( n ) => ( n === listing ? [ n, none ] : [ { ...n, ...( n.innerBlocks ? { innerBlocks: place( n.innerBlocks ) } : {} ) } ] ) );
 	const inside = place( holder.slice( first, last + 1 ) );
 	holder.splice( first, last - first + 1, { name: rule.block, attributes, innerBlocks: inside } );
-	return { skeleton: clean( tree ), run: { id: 'filtered-list', block: rule.block, at: key, run: [ key ] }, notes: [ `the page's filtered product list at ${ key } is one filterable product collection holding its filters`, ...emptyLookLeft( state ) ], problems: [] };
+	return { skeleton: clean( tree ), run: { id: 'filtered-list', block: rule.block, at: key, run: [ key ] }, notes: [ `the page's filtered product list at ${ key } is one filterable product collection holding its filters`, ...emptyLookLeft( state, looks ) ], problems: [] };
 }

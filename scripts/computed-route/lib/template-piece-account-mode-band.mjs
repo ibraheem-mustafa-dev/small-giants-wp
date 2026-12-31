@@ -15,7 +15,7 @@
 import { below, authForms, holeKey } from './template-piece-account-read.mjs';
 import { modeOf, modeSetBy, wordsInMode, holeName, modesOf } from './template-piece-account-logic.mjs';
 import { boundAttr, ruleAttr, settingEnum } from './template-piece-order-plugin.mjs';
-import { putLook, writtenLook } from './written-look.mjs';
+import { fallbackNote, putLook, writtenLook } from './written-look.mjs';
 
 const SIGN_IN = [ 'signin', 'register' ];
 const LOST = [ 'request', 'sent', 'reset' ];
@@ -107,7 +107,9 @@ export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 			node && styled( node, el );
 		} else if ( words && ! el.children.length && ! /[\p{L}\p{N}]/u.test( words ) ) {
 			node = blockOf( 'sgs/icon', 'icon-emoji', words, { iconSource: 'emoji' } );
-			node && styled( node, el, '& .sgs-icon__emoji{font-size:inherit;line-height:1}' );
+			// A glyph the draft gives no colour takes the text's (its shape too, which the glyph inherits from): the block's own default may be its ground's colour.
+			const ink = /(^|;)\s*color\s*:/.test( el.attrs.style ?? '' ) ? '' : 'color:inherit;';
+			node && styled( node, el, `${ ink && '& .sgs-icon__shape{color:inherit} ' }& .sgs-icon__emoji{${ ink }font-size:inherit;line-height:1}` );
 		} else if ( words && ! el.children.length ) {
 			node = blockOf( 'sgs/text', 'text-content', words );
 			node && styled( node, el );
@@ -116,6 +118,8 @@ export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 		return node;
 	} ).filter( Boolean );
 	const screen = styled( { name: 'sgs/container', attributes: { [ rule ]: RULES.done }, innerBlocks: blocks }, wrap );
+	const fallback = fallbackNote( looks );
+	fallback && notes.push( `the new-password-saved screen: ${ fallback }` );
 	return { node: screen, notes };
 }
 

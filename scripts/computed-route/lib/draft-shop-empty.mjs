@@ -14,7 +14,7 @@
 import { madeFrom } from './draft-list.mjs';
 import { resolveName, subtree } from './intake-ast.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
-import { putLook, writtenLook } from './written-look.mjs';
+import { fallbackNote, putLook, writtenLook } from './written-look.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 
 const HOLE = /^\s*\{\{\s*([\w$]+)\s*\}\}\s*$/;
@@ -157,11 +157,13 @@ export function writeEmptyLook( node, state, part, ctx = null ) {
 
 // What the empty state's look states and the blocks are not given, one line per part. A link in a sentence is not given any
 // of its button's declarations beyond its colour, weight and underline.
-export function emptyLookLeft( state ) {
-	return Object.entries( state?.look?.written || {} ).flatMap( ( [ part, w ] ) => {
+export function emptyLookLeft( state, ctx = null ) {
+	const written = Object.entries( state?.look?.written || {} );
+	const fallback = written.some( ( [ , w ] ) => w.css ) && fallbackNote( ctx );
+	return [ ...( fallback ? [ `the empty list's look: ${ fallback }` ] : [] ), ...written.flatMap( ( [ part, w ] ) => {
 		const left = [ ...w.left, ...( 'link' === part && w.css ? [ `${ w.css } (a link in a sentence takes its colour, weight and underline)` ] : [] ) ];
 		return left.length ? [ `the empty list's ${ part } is not given ${ left.join( ', ' ) }` ] : [];
-	} );
+	} ) ];
 }
 
 // Writes the empty state into the `woocommerce/product-collection-no-results` block of each product collection of `tree` that

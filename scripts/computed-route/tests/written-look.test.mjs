@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadCalibration } from '../lib/cache.mjs';
 import { openDb } from '../lib/db.mjs';
+import { motionDb } from '../lib/motion-db.mjs';
 import { loadSnapshot } from '../lib/normalise.mjs';
-import { longhands, putLook, writtenLook } from '../lib/written-look.mjs';
+import { fallbackNote, longhands, putLook, writtenLook } from '../lib/written-look.mjs';
 
 const HERE = import.meta.dirname;
 const CLIENT = 'mamas-munches-redesign';
@@ -35,4 +36,23 @@ test( 'a shorthand is asked side by side, and a border states all four sides', (
 	assert.equal( longhands( 'border', '0' ).length, 4 );
 	assert.equal( longhands( 'border', '2px solid rgb(1, 2, 3)' ).length, 12 );
 	assert.equal( longhands( 'background', 'url(a.png) center' ), null );
+} );
+
+test( 'MUST FAIL: a hover move in pixels is the motion panel\'s, not Custom CSS', () => {
+	const a = put( { ...ctx, motion: motionDb( ctx.db ) } );
+	assert.deepEqual( a.sgsMotion.elements.root.hover.state.values, { translateX: -3, translateY: -3 } );
+	assert.equal( a.sgsCustomCss, '&{height:60px}' );
+} );
+
+test( 'a look that could not be asked for as settings says so', () => {
+	assert.match( fallbackNote( null ), /no theme snapshot/ );
+	assert.equal( fallbackNote( { unrecorded: new Set() } ), null );
+	assert.match( fallbackNote( { unrecorded: new Set( [ 'sgs/button' ] ) } ), /sgs\/button has no default record/ );
+} );
+
+test( 'MUST FAIL: a button the draft states no hover look for holds still', () => {
+	const a = putLook( { name: 'sgs/button', attributes: {} }, writtenLook( { attrs: { style: 'background:#141414;height:44px' } } ), { ctx, label: 'x', why: 'x' } ).attributes;
+	assert.equal( a.builtInHoverLift, false );
+	assert.equal( a.colourBackgroundHover, a.colourBackground );
+	assert.equal( put( ctx ).builtInHoverLift, undefined );
 } );

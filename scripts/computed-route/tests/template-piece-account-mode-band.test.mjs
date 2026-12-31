@@ -104,6 +104,7 @@ test( 'MUST FAIL: the screen after a new password becomes ordinary blocks shown 
 	assert.deepEqual( notes, [
 		'the new-password-saved screen\'s h2 is not given font-size (filled by the draft\'s logic)',
 		'the new-password-saved screen\'s button is not given transition (movement)',
+		'the new-password-saved screen: no theme snapshot could be read, so every written look is Custom CSS and none is a block setting',
 	], 'what cannot be written is named' );
 	assert.equal( node.attributes.sgsConditionLoggedIn, 'account-password-saved' );
 	assert.deepEqual( node.innerBlocks.map( ( b ) => b.name ), [ 'sgs/icon', 'sgs/text', 'sgs/heading', 'sgs/button' ] );
