@@ -13,8 +13,8 @@
 	},
 	{
 		"file": "lib/site-build-catalogue.mjs",
-		"find": "texts: Object.keys( p.texts || {} ), plain:",
-		"replace": "texts: [], plain:",
+		"find": "texts: Object.keys( p.texts || {} ), variationTexts:",
+		"replace": "texts: [], variationTexts:",
 		"why": "the read never asks the site for the texts, so a fresh read plans them again"
 	},
 	{
