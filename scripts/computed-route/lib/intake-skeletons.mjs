@@ -45,6 +45,7 @@ import { siteOf, calKeysFor, assertSkeletonPaints } from './skeleton-context.mjs
 import { recordForIntakeRun } from './skeleton-record.mjs';
 import { headerOpens } from './header-opens.mjs';
 import { drawerCopyOf } from './mega-drawer-copy.mjs';
+import { readKeys, unreadButtons } from './intake-unread-buttons.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SURFACE_KINDS = [ 'header', 'footer', 'drawer', 'menu', 'form', 'modal', 'global', 'page' ];
@@ -482,6 +483,8 @@ export async function proposeSkeletons( { folder, harPath, surfaces, client, db 
 	const out = [];
 	const gaps = [];
 	const runs = [];
+	// The draft elements any surface's inventory holds, for the buttons none does (lib/intake-unread-buttons.mjs).
+	const read = new Set();
 	const fail = ( s, error, into = { out, gaps } ) => {
 		into.gaps.push( gap( 'skeleton', `${ s.component }:${ s.rootTpl }`, `${ s.slug }: ${ error }` ) );
 		into.out.push( { surface: s.slug, id: s.id, kind: s.kind, name: s.name, route: s.route, ...( s.panel ? { panel: s.panel } : {} ), inventory: null, rows: [], counts: null, problems: [], gap: error } );
@@ -549,6 +552,7 @@ export async function proposeSkeletons( { folder, harPath, surfaces, client, db 
 							log( `${ s.slug }: a strip of the ${ absorbed.get( inventory.checks.rootKey ) } surface; proposed there` );
 							continue;
 						}
+						readKeys( inventory, path.basename( g.file ).replace( /\.dc\.html$/, '' ) ).forEach( ( k ) => read.add( k ) );
 						inventoriesDir && fs.writeFileSync( path.join( inventoriesDir, `${ s.slug }.json` ), `${ JSON.stringify( { ...inventory, sources } ) }
 ` );
 						if ( f.error ) {
@@ -580,6 +584,13 @@ export async function proposeSkeletons( { folder, harPath, surfaces, client, db 
 		}
 	} finally {
 		ownDb && theDb?.close?.();
+	}
+	// Named only when this run read every surface of the export: over a subset, "unread" would mean nothing.
+	const asked = new Set( surfaces.map( ( s ) => s.slug ) );
+	if ( census && everySurface().every( ( s ) => asked.has( s.slug ) ) ) {
+		for ( const b of unreadButtons( { sources: census.sources || [], read } ) ) {
+			gaps.push( gap( 'unread-button', `${ b.component }:${ b.tpl }`, `"${ b.name }" is a button no reading covers, so it takes its token's look unmeasured` ) );
+		}
 	}
 	const order = new Map( surfaces.map( ( s, i ) => [ s.slug, i ] ) );
 	out.sort( ( a, b ) => order.get( a.surface ) - order.get( b.surface ) );
