@@ -15,7 +15,7 @@ import { recogniseBehaviour, effectRows } from '../lib/motion-behaviours.mjs';
 import { motionFixtureDb } from './fixtures/motion-fixture-db.mjs';
 
 const schema = loadMotionSchema();
-const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/container': [], 'sgs/brand-strip': [], 'sgs/nav-bar-menu': [] } ) ) );
+const mdb = motionDb( openDb( motionFixtureDb( { 'sgs/container': [], 'sgs/brand-strip': [], 'sgs/nav-bar-menu': [], 'sgs/accordion': [] } ) ) );
 const SNAPSHOT = { settings: { custom: {} } };
 const EASE = 'cubic-bezier(.16,.84,.32,1)';
 const MINUS = '−';
@@ -243,8 +243,8 @@ test( 'a handler whose formula is neither a position times a size nor an offset 
 	const odd = { ...MAGNET, id: 'P-16', properties: [ { property: 'translate', formula: 'pointer position in element with easing curve f(x)' } ] };
 	const r1 = run( [ node( 0, 'sgs/container', '10' ) ], [ odd ], hosted( '10', 'data-pull' ) );
 	assert.match( reasons( r1.out ).join( '\n' ), /P-16: .*neither a position in the element times a size nor an offset from its centre times a factor/ );
-	const r2 = run( [ node( 0, 'sgs/nav-bar-menu', '10' ) ], [ MAGNET ], hosted( '10', 'data-pull' ) );
-	assert.match( reasons( r2.out ).join( '\n' ), /P-1: magnet: sgs\/nav-bar-menu does not offer magnet/ );
+	const r2 = run( [ node( 0, 'sgs/accordion', '10' ) ], [ MAGNET ], hosted( '10', 'data-pull' ) );
+	assert.match( reasons( r2.out ).join( '\n' ), /P-1: magnet: sgs\/accordion does not offer magnet/ );
 } );
 
 test( 'records the existing writers handle are written, not rebuilt: a scroll entrance, a load entrance with a delay, a scale-down entrance and a float loop', () => {

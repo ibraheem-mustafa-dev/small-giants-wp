@@ -99,6 +99,7 @@ import { lookJobs } from './lib/setting-record.mjs';
 import { pairingWatch } from './lib/skeleton-part-census.mjs';
 import { layoutGapsLine } from './lib/part-look-layout-gaps.mjs';
 import { unreadParts } from './lib/fill-unread.mjs';
+import { notOfferedLine } from './lib/motion-effects.mjs';
 import { listSmallTargets, targetsLine } from './lib/small-targets.mjs';
 import { allowMissingPaintArg, allowMissingPaintArgs } from './lib/paint-gate.mjs';
 import { routeHash, withRoute } from './lib/fill-open.mjs';
@@ -1442,11 +1443,14 @@ async function siteRun( argv, openRecord ) {
 	const builtFrom = ( key ) => ( builtTrees.has( key ) ? path.join( REPO, builtTrees.get( key ) ) : null );
 	const complete = completenessOf( { stages, pages: reachedPages } );
 	await completeRuns( { runs: complete.runs.map( ( r ) => ( { ...r, tree: builtFrom( r.key ) } ) ), built: complete.built, note } );
-	// What a person decides on after the run (never a failure): the layout no setting holds, and the controls drawn under 44px.
+	// What a person decides on after the run (never a failure): the layout no setting holds, the effects a block does not
+	// offer, and the controls drawn under 44px.
 	const gapsLine = layoutGapsLine( filledRuns );
 	gapsLine && console.log( gapsLine );
 	const unread = unreadParts( { runs: filledRuns, file: filledRuns.length ? path.join( dir, 'unread-parts.txt' ) : null } );
 	unread.line && console.log( unread.line );
+	const notOffered = notOfferedLine( filledRuns );
+	notOffered && console.log( notOffered );
 	if ( filledRuns.length && ( stages.includes( 'build' ) || stages.includes( 'apply' ) ) ) {
 		await listSmallTargets( { pages: filledRuns, dir } ).then( ( r ) => console.log( targetsLine( r.rows, r.unread, r.file ) ), ( e ) => console.log( `controls under 44px: not listed (${ String( e.message || e ).slice( 0, 200 ) })` ) );
 	}

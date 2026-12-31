@@ -89,6 +89,28 @@ export const PANEL_LISTS = {
 	entrance: { list: 'entrance.text', layer: 'entrance.text', def: 'EntranceTextEffect' },
 };
 
+// The end of the refusal for an effect the offer list does not give a block, and the refusal read back out of a row's reason.
+const OFFER_LIST = '(generated-fx-qualifying-blocks.json)';
+const NOT_OFFERED = /(?:^|: )([a-z0-9-]+\/[a-z0-9-]+) does not offer ([a-z0-9-]+) \(generated-fx-qualifying-blocks\.json\)$/;
+
+// The run's line naming each effect a block does not offer, so it was not written, with the surfaces that asked for it;
+// null when every effect was offered. runs: [ { key, out (the Fill run folder) } ].
+export function notOfferedLine( runs ) {
+	const refused = new Map();
+	for ( const { key, out } of runs ) {
+		const file = path.join( out, 'unmapped.json' );
+		for ( const row of fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [] ) {
+			const said = NOT_OFFERED.exec( row.reason || '' );
+			if ( said ) {
+				const name = `${ said[ 1 ] } ${ said[ 2 ] }`;
+				refused.set( name, ( refused.get( name ) || new Set() ).add( key ) );
+			}
+		}
+	}
+	const named = [ ...refused ].sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ).map( ( [ name, keys ] ) => `${ name } (${ [ ...keys ].join( ', ' ) })` );
+	return named.length ? `effects a block does not offer, not written: ${ named.join( '; ' ) }; each is a row of that surface's unmapped.json` : null;
+}
+
 // Where an effect goes on a block: the target itself when the editor would offer the effect there, the block's root
 // when the effect only fits a block (a marquee drives the block's own lane, so a draft that moves the lane's track is
 // the block's marquee). Returns { target } or { refused }.
@@ -98,7 +120,7 @@ export function placeEffect( { block, target, effect }, { schema, offers } ) {
 		return { refused: `${ effect } is not an effect of the motion schema` };
 	}
 	if ( ! ( offers.qualifying[ block ] || [] ).includes( effect ) ) {
-		return { refused: `${ block } does not offer ${ effect } (generated-fx-qualifying-blocks.json)` };
+		return { refused: `${ block } does not offer ${ effect } ${ OFFER_LIST }` };
 	}
 	const elements = offers.elementsOf( block );
 	const levels = meta[ 'x-target-level' ] || [];

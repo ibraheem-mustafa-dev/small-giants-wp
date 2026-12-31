@@ -571,6 +571,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `lib/context-keys.js` | script-call | The one answer to "is this context key consumed?" for check-dead-controls.js, check-editor-render-parity.js and the wiring-fingerprint gate. A key is… |
 | `lib/db-ahead.js` | script-call | db_ahead.py decides, and names the blocks the branch changed; this file only runs `python db_ahead.py --json` and wraps the answer. A gate that… |
 | `lib/db_ahead.py` | manifest+script-call | tell "the framework DB is ahead of this branch" from "this branch is ahead of the DB". |
+| `lib/drawn_buttons.py` | script-call | Which blocks draw a button of their own, read from their shipped files. |
 | `lib/e14-js-leaf.js` | script-call | E14: a control whose element no PHP markup emits because front-end JS builds it (`const time = el( 'span', 'sgs-x__time', '0:00' );`). |
 | `lib/e14-markup-splice.js` | script-call | E14 markup splice (triage section 7, gap 13). |
 | `lib/e14-unknown-tag.js` | script-call | E14: a bare tag in a declaring selector (`.x figcaption`) against an element whose tag name the markup builds at run time (`<%1$s class="x__cap">`). |

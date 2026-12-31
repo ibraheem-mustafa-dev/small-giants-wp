@@ -5,7 +5,7 @@ Spec: .claude/specs/38-SGS-MOTION-SYSTEM.md section 2 (placement taxonomy) and s
 
 Reads
 - The effect side, from `sgs-framework.db` (`$SGS_FRAMEWORK_DB` overrides the path) via `_load_qualifying_effects`: `fx_effects.effect` and `fx_effects.requires` for rows whose `scope` is `block` or `element`. Rows of any other scope (site, paired, flavour) never reach a block panel.
-- The block side, from the shipped files only (never the DB): each block's `block.json`, its `edit.js`, its `style.css` / `style.scss` and its `*.php`.
+- The block side, from the shipped files only (never the DB): each block's `block.json`, its `edit.js`, its `style.css` / `style.scss` and its `*.php`, plus the `includes/` helpers its render calls (`lib/drawn_buttons.py`).
 
 Requirement tokens (`_block_provisions` derives the set a block provides; an effect is offered when its `requires` is in that set)
 - `none`: always met. Never makes a block a host by itself.
@@ -19,11 +19,12 @@ Requirement tokens (`_block_provisions` derives the set a block provides; an eff
 - `surface`: `supports.sgs.containerKind` is set to any value, or a `backgroundImage*` attribute exists.
 - `image`: `_raster_image_blocks` finds a rendered raster image, or an adopted media slot lists image among its kinds.
 - `panel` is not a `requires` value. `supports.sgs.fx.motionSurface` true provides it, which makes the block a host without any specific requirement.
+- `button` is not a `requires` value either. `lib/drawn_buttons.py::drawn_buttons` provides it: a declared part open to motion, or the block root, is printed on a button. Such a block is offered every `none` effect, which is what `sgs/button` is offered for being a button; alone it brings no `surface` or `image` effect.
 
 Offer rules (`compute_map`)
 - A block with `supports.sgs.hideExtensions` containing `fx` gets nothing.
 - An effect named in `EXACT_MATCH_BLOCKS` is offered only on the listed blocks and counts as a specific match there.
-- A block is a host when it meets a specific requirement or provides `panel`. A host is offered every `none` effect and every effect whose requirement is in `EXTENDS_ONLY_REQUIREMENTS` (`surface`, `image`) that it meets. Those requirements are met by nearly every block, so they extend a host and never create one.
+- A block is a host when it meets a specific requirement or provides `panel`. A block that only provides `button` is offered the `none` effects. A host is offered every `none` effect and every effect whose requirement is in `EXTENDS_ONLY_REQUIREMENTS` (`surface`, `image`) that it meets. Those requirements are met by nearly every block, so they extend a host and never create one.
 - Then `supports.sgs.fx.providesNatively` effects are removed, and `ROOT_SCROLL_EFFECTS` are removed unless the root scrolls (`_root_scroll_blocks`) or `supports.sgs.fx.draggable` is true. A block left with no effects is omitted.
 
 Output
@@ -33,7 +34,7 @@ Output
 Modes
 - No flag: write the JSON.
 - `--check`: compute in memory, exit 1 naming the file when the committed JSON differs.
-- `--self-test`: `self_test` asserts every marquee-hook block is offered `marquee` and no other block is; that blocks with only paint provisions are not hosts; and, by mutating `EXTENDS_ONLY_REQUIREMENTS` to empty, that the paint-only control can go red.
+- `--self-test`: `self_test` asserts every block that draws a button is offered every `none` effect `sgs/button` is offered; that every marquee-hook block is offered `marquee` and no other block is; that blocks with only paint provisions are not hosts; and, by mutating `EXTENDS_ONLY_REQUIREMENTS` to empty, that the paint-only control can go red.
 """
 from __future__ import annotations
 
@@ -46,6 +47,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from framework_db import framework_db_path  # noqa: E402
+from drawn_buttons import drawn_buttons  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -509,6 +511,7 @@ def _block_provisions(
     x_scroll_blocks: set[str],
     raster_image_blocks: set[str],
     marquee_blocks: frozenset[str] | set[str] = frozenset(),
+    button_blocks: frozenset[str] | set[str] = frozenset(),
 ) -> set[str]:
     """The set of requirement tokens this block satisfies."""
     provisions: set[str] = set()
@@ -576,6 +579,10 @@ def _block_provisions(
     # reaching for a script-side map again.
     if fx_supports.get("motionSurface") is True:
         provisions.add("panel")
+
+    # 'button' — the block prints a button of its own (lib/drawn_buttons.py), so what acts on a button is offered.
+    if block_slug in button_blocks:
+        provisions.add("button")
 
     # 'surface' — a paintable background a cursor-reactive field can be laid
     # onto (FR-38-25, 2026-08-01). Derived exactly as that FR defines an
@@ -657,6 +664,7 @@ def compute_map() -> dict[str, list[str]]:
     root_scroll_blocks = _root_scroll_blocks()
     raster_image_blocks = _raster_image_blocks()
     marquee_blocks = _marquee_track_blocks()
+    button_blocks = set(drawn_buttons(BLOCKS_DIR))
     qualifying_effects = _load_qualifying_effects()
 
     result: dict[str, list[str]] = {}
@@ -684,7 +692,7 @@ def compute_map() -> dict[str, list[str]]:
             continue
 
         provisions = _block_provisions(
-            block_slug, block_json, richtext_blocks, x_scroll_blocks, raster_image_blocks, marquee_blocks
+            block_slug, block_json, richtext_blocks, x_scroll_blocks, raster_image_blocks, marquee_blocks, button_blocks
         )
 
         # PASS 1 — effects with a SPECIFIC structural requirement the block meets. These decide whether a block is a
@@ -716,8 +724,11 @@ def compute_map() -> dict[str, list[str]]:
         # A paint requirement (`surface`, `image`) is met by nearly every block, so it never makes a block a host
         # either (EXTENDS_ONLY_REQUIREMENTS). Every other requirement is a structural fact (a marquee track, a
         # scroller, inline SVG, text, a section), and a block that has it gets the effect that needs it.
-        if specific or panel_forced:
-            offered = sorted(specific + permissive + extends_only)
+        # A block that draws a button of its own is offered the `none` effects even when it is no host: the button is
+        # what they act on. That alone brings no paint effect (EXTENDS_ONLY_REQUIREMENTS).
+        host = bool(specific) or panel_forced
+        if host or "button" in provisions:
+            offered = sorted(specific + permissive + (extends_only if host else []))
 
             # NATIVE-CAPABILITY EXCLUSION (added 2026-07-31, Wave C).
             #
@@ -776,11 +787,22 @@ def _render_json(fx_map: dict[str, list[str]]) -> str:
 def self_test() -> int:
     """Assert the derived map against facts the tree itself states. Needs the DB.
 
-    Positive: every block whose render prints the marquee hook is offered `marquee`. Negative controls: a block that
+    Positive: every block that draws a button is offered every `none` effect, and every block whose render prints the marquee hook is offered `marquee`. Negative controls: a block that
     prints no marquee hook is not offered it, and a paint-only block (a `surface` provision and nothing structural)
     is not made a host by a `surface` effect."""
     fx_map = compute_map()
     failures = []
+    button_blocks = set(drawn_buttons(BLOCKS_DIR))
+    anywhere = {e for e, requires in _load_qualifying_effects() if requires == "none" and e not in EXACT_MATCH_BLOCKS}
+    if not button_blocks:
+        failures.append("positive control vacuous: no block draws a button")
+    for name in sorted(button_blocks):
+        sgs = _load_block_jsons()[name].get("supports", {}).get("sgs", {})
+        if "fx" in (sgs.get("hideExtensions") or []):
+            continue
+        expected = anywhere - set((sgs.get("fx") or {}).get("providesNatively", []))
+        if missing := sorted(expected - set(fx_map.get(name, []))):
+            failures.append(f"{name} draws a button but is not offered {', '.join(missing)}")
     marquee_blocks = _marquee_track_blocks()
     for name in sorted(marquee_blocks):
         hidden = _load_block_jsons()[name].get("supports", {}).get("sgs", {}).get("hideExtensions") or []
@@ -800,7 +822,7 @@ def self_test() -> int:
         if "fx" not in (j.get("supports", {}).get("sgs", {}).get("hideExtensions") or [])
         and n not in exact_hosts
         and (provisions := _block_provisions(
-            n, j, _richtext_blocks(), _x_scroll_track_blocks(), _raster_image_blocks(), marquee_blocks
+            n, j, _richtext_blocks(), _x_scroll_track_blocks(), _raster_image_blocks(), marquee_blocks, button_blocks
         ))
         and provisions <= EXTENDS_ONLY_REQUIREMENTS
     )
@@ -821,7 +843,7 @@ def self_test() -> int:
     for failure in failures:
         print(f"[generate-fx-qualifying-blocks] SELF-TEST FAIL: {failure}", file=sys.stderr)
     if not failures:
-        print(f"[generate-fx-qualifying-blocks] self-test OK ({len(marquee_blocks)} marquee block(s), {len(paint_only)} paint-only block(s) left out)")
+        print(f"[generate-fx-qualifying-blocks] self-test OK ({len(button_blocks)} block(s) with a button, {len(marquee_blocks)} marquee block(s), {len(paint_only)} paint-only block(s) left out)")
     return 1 if failures else 0
 
 

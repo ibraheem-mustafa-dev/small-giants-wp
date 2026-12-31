@@ -3559,5 +3559,13 @@
     "added_commit": null,
     "budget_ms": 15000,
     "order": 405
+  },
+  {
+    "id": "drawn-buttons-self-test",
+    "cmd": "python scripts/lib/drawn_buttons.py --self-test",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 4000,
+    "order": 406
   }
 ]

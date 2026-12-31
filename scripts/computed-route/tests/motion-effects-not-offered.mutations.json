@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/motion-effects.mjs",
+		"find": ".add( key ) );",
+		"replace": " );",
+		"why": "the line names a refused effect without the surfaces that asked for it"
+	},
+	{
+		"file": "lib/motion-effects.mjs",
+		"find": "return { refused: `${ block } does not offer ${ effect } ${ OFFER_LIST }` };",
+		"replace": "return { refused: `${ block } lacks ${ effect } ${ OFFER_LIST }` };",
+		"why": "the refusal is worded so the run's line no longer reads it back"
+	}
+]
