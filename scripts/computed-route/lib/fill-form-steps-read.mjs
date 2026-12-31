@@ -414,6 +414,25 @@ export function controlTargets( rec, hit, donor, reveal ) {
 	return made;
 }
 
+// The origin row (lib/fill-skeleton.mjs::originMap's shape) of a block the step reading paired: its element, the parts read
+// inside it and the state that shows them. A tick field's element is the option row the draft draws for it.
+const stepRow = ( tpl, targets, reveal ) => {
+	const slots = Object.fromEntries( targets.filter( ( t ) => t.slot && t.finder?.tpl ).map( ( t ) => [ t.slot, t.finder.tpl ] ) );
+	return { tpl, ...( Object.keys( slots ).length ? { slots } : {} ), ...( reveal ? { reveal } : {} ) };
+};
+
+// Writes those rows into the surface's origin map, so Apply pairs each block and compares it on the step that shows it. refs: the
+// cr-ref of each node, by index. A block the map already pairs keeps its row.
+export function withSteps( origin, nodes, refs ) {
+	for ( const n of nodes ) {
+		const ref = refs[ n.index ];
+		if ( n.stepRow && ref && ! origin[ ref ]?.tpl ) {
+			const decided = Object.keys( n.node.decided ?? {} ).length ? { decided: structuredClone( n.node.decided ) } : {};
+			origin[ ref ] = { ...origin[ ref ], fingerprint: null, ...decided, ...n.stepRow };
+		}
+	}
+}
+
 // Gives the found controls to their field nodes, then every field still without an element the targets of the first read field
 // of its own block. fields: every field record of the form; hits: Map record -> { hit, reveal }.
 export function addStepTargets( fields, hits ) {
@@ -421,7 +440,9 @@ export function addStepTargets( fields, hits ) {
 	const given = [];
 	for ( const [ rec, { hit, reveal } ] of hits ) {
 		const donor = donors.find( ( d ) => templateOf( rootTarget( d ).finder.tpl ) === templateOf( hit.key ) );
-		rec.targets.push( ...controlTargets( rec, hit, donor, reveal ) );
+		const made = controlTargets( rec, hit, donor, reveal );
+		rec.targets.push( ...made );
+		rec.stepRow = stepRow( hit.key, made, reveal );
 		given.push( rec );
 	}
 	const read = [ ...donors, ...given ];
@@ -573,8 +594,10 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		// A sub-heading found only after its press is read in the state the press made.
 		const headTarget = ( rec, hit, reveal ) => {
 			const shown = hit.keys ? { component, keys: hit.keys } : reveal;
+			const from = rec.targets.length;
 			rec.targets.push( { id: `${ rec.index }:`, index: rec.index, slot: '', finder: { tpl: hit.key }, scoped: false, state: null, lookOnly: true, reveal: shown } );
 			( hit.padded ?? [] ).forEach( ( key, i ) => rec.targets.push( { id: `${ rec.index }:inner-${ i }`, index: rec.index, slot: `inner-${ i }`, finder: { tpl: key }, scoped: true, state: null, lookOnly: true, innerPadding: true, reveal: shown } ) );
+			rec.stepRow = stepRow( hit.key, rec.targets.slice( from ), shown );
 		};
 		opening.forEach( ( rec, f ) => {
 			const hit = first?.[ steps[ 0 ].length + f ];

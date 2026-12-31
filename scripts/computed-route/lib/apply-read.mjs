@@ -5,7 +5,7 @@
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { attachStateReads, stateReads } from './apply-hover.mjs';
 import { openDraft, openLive } from './pairs-page.mjs';
-import { readRevealGroups } from './apply-reveal-read.mjs';
+import { readLaterSteps, readRevealGroups } from './apply-reveal-read.mjs';
 
 const PIXEL = Buffer.from( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64' );
 
@@ -74,6 +74,28 @@ export function preparedBrowser( browser, { side, clock = null } ) {
 			return page;
 		},
 	};
+}
+
+// The state reads of `extras` for the items read on this page, added to their facts (at 1440 alone).
+async function withStates( page, read, items, { extras, width, side } ) {
+	if ( 1440 !== width || ! extras ) {
+		return read;
+	}
+	const here = ( key ) => items.some( ( i ) => i.key === key );
+	const mine = ( all ) => Object.fromEntries( Object.entries( all ?? {} ).filter( ( [ key ] ) => here( key ) ) );
+	const wanted = { ...extras, hover: ( extras.hover || [] ).filter( here ), probes: ( extras.probes || [] ).filter( here ), groups: ( extras.groups || [] ).filter( here ), parts: mine( extras.parts ), reach: mine( extras.reach ) };
+	if ( wanted.hover.length || wanted.probes.length || wanted.groups.length || Object.keys( wanted.parts ).length || Object.keys( wanted.reach ).length ) {
+		const finderOf = ( key ) => items.find( ( i ) => i.key === key ).finder;
+		attachStateReads( read, await stateReads( page, { extras: wanted, finderOf, resolveSrc: resolveFinder.toString(), side } ) );
+	}
+	return read;
+}
+
+// The items whose element is on show (lib/apply-reveal-read.mjs::readLaterSteps).
+function drawnOf( { items, resolveSrc } ) {
+	// eslint-disable-next-line no-new-func
+	const find = new Function( `return (${ resolveSrc });` )();
+	return items.filter( ( i ) => find( i.finder ) );
 }
 
 // In-page: { key: facts } for each { key, finder }, the height of the page's sticky header and the recorded animate calls.
@@ -233,10 +255,9 @@ export async function readSurface( { browser, surface, side, width, props, extra
 			const ready = 'live' === side || ( await page.evaluate( () => document.querySelectorAll( '[data-dc-tpl]' ).length > 40 ) );
 			if ( ready ) {
 				const read = await page.evaluate( factsOf, { items, props, resolveSrc: resolveFinder.toString() } );
-				if ( 1440 === width && ( extras?.hover?.length || extras?.probes?.length || extras?.groups?.length || Object.keys( extras?.reach ?? {} ).length ) ) {
-					const finderOf = ( key ) => items.find( ( i ) => i.key === key ).finder;
-					attachStateReads( read, await stateReads( page, { extras: { ...extras, hover: ( extras.hover || [] ).filter( ( k ) => items.some( ( i ) => i.key === k ) ), probes: ( extras.probes || [] ).filter( ( k ) => items.some( ( i ) => i.key === k ) ), groups: ( extras.groups || [] ).filter( ( k ) => items.some( ( i ) => i.key === k ) ), reach: Object.fromEntries( Object.entries( extras.reach ?? {} ).filter( ( [ k ] ) => items.some( ( i ) => i.key === k ) ) ) }, finderOf, resolveSrc: resolveFinder.toString(), side } ) );
-				}
+				await withStates( page, read, items, { extras, width, side } );
+				// Elements read in a state of their own: their facts, then their state reads on the page that shows them.
+				const readShown = async ( pg, list ) => withStates( pg, await pg.evaluate( factsOf, { items: list, props, resolveSrc: resolveFinder.toString() } ), list, { extras, width, side } );
 				if ( 'draft' === side && surface.pairs.some( ( p ) => p.reveal ) ) {
 					const shown = await readRevealGroups( {
 						open: ( cfg, w, state ) => open( shim, cfg, w, state ),
@@ -244,10 +265,20 @@ export async function readSurface( { browser, surface, side, width, props, extra
 						width,
 						pairs: surface.pairs,
 						ready: ( pg ) => pg.evaluate( () => document.querySelectorAll( '[data-dc-tpl]' ).length > 40 ),
-						readPage: ( pg, pairs ) => pg.evaluate( factsOf, { items: itemsOf( pairs ), props, resolveSrc: resolveFinder.toString() } ),
+						readPage: ( pg, pairs ) => readShown( pg, itemsOf( pairs ) ),
 					} );
 					Object.assign( read.facts, shown.facts );
 					read.animate.push( ...shown.animate );
+				}
+				if ( 'live' === side && surface.pairs.some( ( p ) => p.reveal ) ) {
+					const later = await readLaterSteps( {
+						open: () => open( shim, surface.cfg, width ),
+						items: itemsOf( surface.pairs.filter( ( p ) => p.reveal ) ).filter( ( i ) => ! ( i.key in read.facts ) ),
+						drawn: ( pg, list ) => pg.evaluate( drawnOf, { items: list, resolveSrc: resolveFinder.toString() } ),
+						readPage: readShown,
+					} );
+					Object.assign( read.facts, later.facts );
+					read.animate.push( ...later.animate );
 				}
 				return read;
 			}

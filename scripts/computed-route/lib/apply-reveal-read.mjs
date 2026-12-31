@@ -6,6 +6,7 @@
 import { setDraftState } from './intake-state.mjs';
 import { revealId } from './reveal-merge.mjs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
+import { holdPosts, nextStep } from '../../parity/lib/visitor-steps.mjs';
 
 // The pairs that need a reveal state, grouped by it: [ { reveal, pairs } ].
 export function revealGroups( pairs ) {
@@ -53,6 +54,37 @@ export async function readRevealGroups( { open, cfg, width, pairs, readPage, rea
 		if ( ! done ) {
 			throw new Error( `the draft did not render in the state ${ JSON.stringify( group.reveal.keys ) } at ${ width }` );
 		}
+	}
+	return out;
+}
+
+// The live side's reveal elements the loaded page does not draw: a form's later steps, each read on the first step that draws it,
+// every storing request answered in the browser. items: the pairs' finders ({ key, finder }); drawn( page, items ): those of
+// them on show; readPage( page, items ): their facts. An element no step draws stays unread.
+export async function readLaterSteps( { open, items, drawn, readPage } ) {
+	const out = { facts: {}, animate: [] };
+	if ( ! items.length ) {
+		return out;
+	}
+	const page = await open();
+	try {
+		await holdPosts( page );
+		let waiting = items;
+		for ( let step = 2; step <= 6 && waiting.length && await nextStep( page ); step++ ) {
+			// The pointer and the focus stay where the step was left, and either repaints what it is on.
+			await page.mouse.move( 1, 1 );
+			await page.evaluate( () => document.activeElement?.blur() );
+			await settleAnimations( page, { floor: 500, cap: 3000 } );
+			const here = await drawn( page, waiting );
+			if ( here.length ) {
+				const read = await readPage( page, here );
+				Object.assign( out.facts, read.facts );
+				out.animate.push( ...( read.animate || [] ) );
+				waiting = waiting.filter( ( i ) => ! ( i.key in out.facts ) );
+			}
+		}
+	} finally {
+		await page.close();
 	}
 	return out;
 }

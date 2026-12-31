@@ -1,0 +1,4 @@
+[
+	{"file": "lib/apply-probes.mjs", "find": "! group.some( says ) && group.length > 2", "replace": "! states.includes( true ) && group.length > 2", "why": "tiles that state their choice are never read by paint"},
+	{"file": "lib/apply-probes.mjs", "find": "await page.mouse.move( 1, 1 );\n\tawait settleAfter( page, 700 );\n\tconst plan", "replace": "const plan", "why": "a pointer left on a tile paints its hover look"}
+]

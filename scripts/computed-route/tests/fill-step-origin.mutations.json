@@ -1,0 +1,5 @@
+[
+	{"file": "lib/fill-form-steps-read.mjs", "find": "rec.stepRow = stepRow( hit.key, made, reveal );", "replace": "", "why": "a found control is a pairing"},
+	{"file": "lib/fill-form-steps-read.mjs", "find": "slots } : {} ), ...( reveal ? { reveal } : {} ) };", "replace": "slots } : {} ) };", "why": "the row carries the step that shows it"},
+	{"file": "lib/fill-form-steps-read.mjs", "find": "n.stepRow && ref && ! origin[ ref ]?.tpl", "replace": "n.stepRow && ref", "why": "a block already paired keeps its row"}
+]

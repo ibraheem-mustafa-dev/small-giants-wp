@@ -1,0 +1,4 @@
+[
+	{"file": "lib/apply-reveal-read.mjs", "find": "waiting = waiting.filter( ( i ) => ! ( i.key in out.facts ) );", "replace": "waiting = [];", "why": "every step is walked until each element is read"},
+	{"file": "lib/apply-reveal-read.mjs", "find": "await page.evaluate( () => document.activeElement?.blur() );", "replace": "", "why": "focus left on a field repaints it"}
+]

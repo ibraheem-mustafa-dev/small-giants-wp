@@ -241,8 +241,10 @@ export function tilesOf( root, matchers, resting ) {
 	const group = [ ...( first.parentElement?.children ?? [] ) ].filter( ( e ) => e.tagName === first.tagName );
 	const on = ( e ) => matchers.some( ( m ) => e.hasAttribute( m.attr ) && ( null === m.value ? 'false' !== e.getAttribute( m.attr ) : e.getAttribute( m.attr ) === m.value ) ) || !! e.querySelector( 'input:checked' );
 	let states = group.map( on );
-	// Plain buttons say nothing: the tile alone in its paint, among two or more that share another, is the one chosen.
-	if ( ! states.includes( true ) && group.length > 2 ) {
+	const says = ( e ) => matchers.some( ( m ) => e.hasAttribute( m.attr ) ) || !! e.querySelector( 'input[type=radio], input[type=checkbox]' );
+	// Plain buttons say nothing: the tile alone in its paint, among two or more that share another, is the one chosen. Where any
+	// tile states whether it is chosen, the paint says nothing about it.
+	if ( ! group.some( says ) && group.length > 2 ) {
 		const looks = group.map( ( e ) => {
 			const s = getComputedStyle( e );
 			return [ s.backgroundColor, s.color, s.borderTopColor ].join( '|' );
@@ -416,6 +418,9 @@ async function pickTile( page, { finder, resolveSrc, matchers, index, at, args }
 // read as it stands, or with none picked the resting tile clicked and read. Multi: choosing another tile (the resting one where a tile
 // is drawn picked, else the one after it) leaves the chosen tile chosen or not.
 async function tileProbe( page, { finder, resolveSrc, matchers } ) {
+	// A pointer left over a tile paints its hover look, which reads as a different state.
+	await page.mouse.move( 1, 1 );
+	await settleAfter( page, 700 );
 	const plan = await tilePlan( page, { finder, resolveSrc, matchers } );
 	if ( ! plan ) {
 		return null;

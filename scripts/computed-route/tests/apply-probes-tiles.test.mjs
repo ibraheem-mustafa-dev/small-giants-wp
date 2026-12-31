@@ -2,7 +2,7 @@
 // and for plain buttons that only paint it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tilesOf } from '../lib/apply-probes.mjs';
+import { probeRead, tilesOf } from '../lib/apply-probes.mjs';
 import { restingCopyIndex } from '../lib/resting-copy.mjs';
 
 const MATCHERS = [ { attr: 'aria-pressed', value: 'true', state: 'current' } ];
@@ -33,4 +33,22 @@ test( 'negative control: ARIA states decide where given, and two tiles or one sh
 	assert.deepEqual( plan( [ { bg: NAVY, aria: 'false' }, { aria: 'true' }, {} ] ), [ 0, 1 ] );
 	assert.deepEqual( plan( [ { bg: NAVY }, {} ] ), [ 0, null ] );
 	assert.deepEqual( plan( [ {}, {}, {} ] ), [ 0, null ] );
+} );
+
+test( 'MUST FAIL: where the tiles state whether they are chosen, one painted apart is not read as the chosen one', () => {
+	assert.deepEqual( plan( [ { aria: 'false' }, { bg: NAVY, aria: 'false' }, { aria: 'false' } ] ), [ 0, null ] );
+} );
+
+test( 'MUST FAIL: the pointer is moved off the tiles before they are planned', async () => {
+	const log = [];
+	const page = {
+		mouse: { move: async () => log.push( 'move' ) },
+		waitForTimeout: async () => {},
+		evaluate: async ( fn, arg ) => {
+			Array.isArray( arg ) && String( arg[ 3 ] ).startsWith( 'function tilesOf' ) && log.push( 'plan' );
+			return null;
+		},
+	};
+	await probeRead( page, { keys: [ 'a' ], finderOf: () => '.a', resolveSrc: '', tpls: {}, blocks: { a: 'sgs/form-field-tiles' }, side: 'live', matchers: MATCHERS } );
+	assert.deepEqual( log, [ 'move', 'plan' ] );
 } );

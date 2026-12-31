@@ -39,7 +39,7 @@ import { markedProps } from './lib/fill-odd-row.mjs';
 import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './lib/fill-open.mjs';
 import { innerOpens } from './lib/fill-open-inner.mjs';
 import { discoverAppearing } from './lib/fill-appearing.mjs';
-import { discoverFormSteps } from './lib/fill-form-steps-read.mjs';
+import { discoverFormSteps, withSteps } from './lib/fill-form-steps-read.mjs';
 import { discoverFormSent } from './lib/fill-form-sent.mjs';
 import { widthStateKeys } from './lib/state-reach.mjs';
 import { openerRefusals } from './lib/fill-opener-refusals.mjs';
@@ -358,6 +358,7 @@ export async function fillSurface( o ) {
 		// The fields of a multi-step form's later steps are read on the step that shows them (lib/fill-form-steps-read.mjs).
 		const draftFolder = formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } );
 		const formSteps = await laps.lap( 'form steps', () => discoverFormSteps( { cache: readCache, nodes, calFor, records: handoffRecords, facts, rootComponent: intakeParts.rootComponent, folder: draftFolder, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
+		withSteps( origin, nodes, flat.map( ( n ) => refOf( n ) ) );
 		const formSent = await laps.lap( 'form sent view', () => discoverFormSent( { cache: readCache, nodes, facts, rootComponent: intakeParts.rootComponent, opener, folder: draftFolder, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
 		const reads = await laps.lap( 'draft read', () => readDraftCached( readCache, { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } ) );
 		// A finder that resolves to another kind of element than the one the skeleton was written on reads the wrong element (lib/fill-finder-tag.mjs).
