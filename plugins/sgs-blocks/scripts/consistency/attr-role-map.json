@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 17238,
+    "row_count": 17239,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -8447,6 +8447,7 @@
     "sgs/icon-list::headingWritingMode": "select-from-enum",
     "sgs/icon-list::icon": "enum-class-probe",
     "sgs/icon-list::iconBackgroundColour": "color",
+    "sgs/icon-list::iconBackgroundColourHover": "color",
     "sgs/icon-list::iconBoxBorderColour": "color",
     "sgs/icon-list::iconBoxBorderColourHover": "color",
     "sgs/icon-list::iconBoxBorderWidth": "visual",

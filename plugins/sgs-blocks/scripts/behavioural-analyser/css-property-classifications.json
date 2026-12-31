@@ -24482,6 +24482,16 @@
     },
     {
       "slug": "sgs/icon-list",
+      "attr": "iconBackgroundColourHover",
+      "fields": {
+        "css_property": "background-color",
+        "role": "color",
+        "css_element": "item-icon",
+        "css_state": "hover"
+      }
+    },
+    {
+      "slug": "sgs/icon-list",
       "attr": "iconBoxSize",
       "fields": {
         "css_property": "height,width",
