@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "! held.has( g.head ) && drawsOwnSize( { e, path: g.head, elements, words: g.words } )",
+		"replace": "false",
+		"why": "a part the block draws at a fixed size of its own is never read, so another size in the draft is neither written nor listed"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "&& !! setPx( stated.width ) && !! setPx( stated.height ) ",
+		"replace": "",
+		"why": "a draft element that states no size is read as if it did"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
+		"find": "&& 1 === new Set( sizes ).size ",
+		"replace": "",
+		"why": "a part whose size changes with the screen counts as one of a fixed size"
+	}
+]

@@ -40,7 +40,7 @@
 // items are read at the element in the same place only when it is the same sort of element (words, glyph, control, picture or
 // blank). Nothing here names a block, a part or a class.
 import { copylessKey } from './fact-key.mjs';
-import { looksOfEntry } from './skeleton-paint-conservation.mjs';
+import { looksOfEntry, styleOf } from './skeleton-paint-conservation.mjs';
 import { paintedProps } from './css-families.mjs';
 import { contentParts, partName } from './skeleton-part-content.mjs';
 
@@ -400,6 +400,19 @@ export function besideHost( host, elements, kids ) {
 	}
 	const inside = within( host );
 	return elements.filter( ( e ) => e !== host && ! inside.has( e ) && ! within( e ).has( host ) );
+}
+
+// A length stated in px, or null for anything else (auto, a percentage, nothing).
+const setPx = ( v ) => ( /^\d+(\.\d+)?px$/.test( String( v ?? '' ).trim() ) ? String( v ).trim() : null );
+
+// Whether the block draws the part at `path` at a fixed size of its own and the draft element states one too: one element of the
+// block, holding no words, whose default look has the same px width and height at every width; and a draft element that holds no
+// words and states its width and height in px. Such an element is read at the part's slot even where no setting paints its looks,
+// so Fill compares its size, and a different one is written to the block's Custom CSS.
+function drawsOwnSize( { e, path, elements, words } ) {
+	const sizes = Object.values( elements[ path ] || {} ).map( ( v ) => ( setPx( v?.width ) && setPx( v?.height ) ? `${ v.width } ${ v.height }` : '' ) );
+	const stated = styleOf( e.attrs?.style );
+	return ! words && '' === String( e.allText ?? '' ).trim() && !! setPx( stated.width ) && !! setPx( stated.height ) && 1 === new Set( sizes ).size && '' !== sizes[ 0 ];
 }
 
 // The slots and readings of a host's absorbed elements the slot walk left. host: the block's draft element; absorbed:
@@ -1035,7 +1048,14 @@ function pairCore( { host, absorbed = [], beside = [], kids, isNode = () => fals
 				continue;
 			}
 			if ( ! inherit() ) {
-				out.unpainted.push( { key: e.key, part: g.head, looks } );
+				if ( ! held.has( g.head ) && drawsOwnSize( { e, path: g.head, elements, words: g.words } ) ) {
+					out.slots[ g.head ] = finder( e );
+					held.add( g.head );
+					placedAt.set( g.head, e );
+					out.paired.push( { key: e.key, part: g.head, slots: [ g.head ] } );
+				} else {
+					out.unpainted.push( { key: e.key, part: g.head, looks } );
+				}
 				continue;
 			}
 		}
