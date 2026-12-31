@@ -682,7 +682,7 @@
 	}
 
 	.sgs-choice-flow--layout-showcase.sgs-choice-flow--fit-screen:not(.sgs-choice-flow--fit-guarded) .sgs-choice-flow-question__options--grid > .sgs-choice-flow-question__option > .sgs-choice-flow-question__option-button {
-		flex: 1 1 auto;
+		flex: 0 1 auto;
 	}
 
 	.sgs-choice-flow--layout-showcase.sgs-choice-flow--fit-screen:not(.sgs-choice-flow--fit-guarded) .sgs-choice-flow-question__option-button:has(> .sgs-choice-flow-question__option-media) {

@@ -39,6 +39,10 @@ test( 'option cards shrink their picture row to a 56px floor, and rows give way 
 	expect( rulesWith( question, '.sgs-choice-flow-question__options--grid:has(' ) ).toMatch( /grid-auto-rows:\s*minmax\(\s*0,\s*auto\s*\)/ );
 } );
 
+test( 'an option card in a row gives up height and never takes the room a taller card beside it leaves', () => {
+	expect( rulesWith( question, '.sgs-choice-flow-question__option > .sgs-choice-flow-question__option-button' ) ).toMatch( /flex:\s*0 1 auto/ );
+} );
+
 test( 'the fit uses no !important and no viewport-unit height', () => {
 	for ( const css of [ flow, question ] ) {
 		const fit = css.slice( css.indexOf( 'Height fit' ) );
