@@ -11,6 +11,11 @@
 @import "./configurator.css";
 
 
+/* The root round WooCommerce's own parts for a product the buy box does not draw: no box, so the page lays them out as before. */
+.sgs-buybox-fallback {
+	display: contents;
+}
+
 .sgs-buybox {
 	display: flex;
 	flex-direction: column;

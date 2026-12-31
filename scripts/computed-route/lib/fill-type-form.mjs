@@ -1,0 +1,230 @@
+// The look of a product type's own form (Spec 48 FR-48-109). The shared product template is read in one view of the draft; another
+// view of the same page may draw a product type the buy box hands to WooCommerce (data/type-forms.json). That view's choices, their
+// heading and box, and its add button are read at every width, and written as the buy box's Custom CSS on the parts the type prints.
+import fs from 'node:fs';
+import { settleAnimations } from '../../parity/lib/devtools.mjs';
+import { mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
+import { scopedCssPuts } from './scoped-css-puts.mjs';
+import { tokenised } from './fill-residual-css.mjs';
+import { pageInputs } from './fill-read-cache.mjs';
+import { setAttr } from './tree.mjs';
+
+export const TYPE_FORMS = JSON.parse( fs.readFileSync( new URL( '../data/type-forms.json', import.meta.url ), 'utf8' ) ).forms;
+
+const WIDTHS = [ [ 'desktop', 1440 ], [ 'tablet', 768 ], [ 'mobile', 375 ] ];
+const TEXT = [ 'font-family', 'font-size', 'font-weight', 'color' ];
+const BOX = [ 'background-color', 'border-top-width', 'border-top-style', 'border-top-color', 'border-top-left-radius', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ];
+const CONTROL = [ ...TEXT, ...BOX, 'min-height', 'box-shadow', 'transform', 'transition' ];
+const HEAD = [ ...TEXT, 'letter-spacing', 'text-transform' ];
+
+// The other views of a surface's handoff record: each state reached by a query of its own, one address per state.
+export function otherViews( record ) {
+	const own = String( record?.route || '' ).replace( /^[^?]*/, '' );
+	const queries = ( record?.states || [] ).map( ( s ) => String( s.how_to_reach || '' ).split( '|' )[ 0 ].trim() );
+	return [ ...new Set( queries.filter( ( q ) => q.startsWith( '?' ) && q !== own ) ) ];
+}
+
+// In the draft page: the set of choices whose words all match, with its heading, box and add button. Null when the view draws none.
+export function readChoices( [ choiceWords, submitWords, props ] ) {
+	const choice = new RegExp( choiceWords, 'u' );
+	const submit = new RegExp( submitWords, 'i' );
+	const shown = ( e ) => e.getBoundingClientRect().width > 0 && 'hidden' !== getComputedStyle( e ).visibility;
+	const buttons = [ ...document.querySelectorAll( 'button' ) ].filter( shown );
+	const sets = new Map();
+	for ( const b of buttons.filter( ( x ) => choice.test( x.textContent.trim() ) ) ) {
+		sets.set( b.parentElement, [ ...( sets.get( b.parentElement ) || [] ), b ] );
+	}
+	const found = [ ...sets ].find( ( [ , list ] ) => list.length > 1 );
+	if ( ! found ) {
+		return null;
+	}
+	const [ group, list ] = found;
+	const read = ( e, names ) => Object.fromEntries( names.map( ( p ) => [ p, getComputedStyle( e ).getPropertyValue( p ) ] ) );
+	const control = ( e ) => {
+		const style = read( e, props.control );
+		if ( ! parseFloat( style[ 'min-height' ] ) ) {
+			style[ 'min-height' ] = `${ Math.round( e.getBoundingClientRect().height ) }px`;
+		}
+		return style;
+	};
+	// The chosen one is the choice painted unlike the rest.
+	const paint = ( e ) => [ 'background-color', 'box-shadow', 'border-top-color', 'color', 'transform' ].map( ( p ) => getComputedStyle( e ).getPropertyValue( p ) ).join( '|' );
+	const odd = list.filter( ( e ) => 1 === list.filter( ( o ) => paint( o ) === paint( e ) ).length );
+	const chosen = 1 === odd.length || ( 2 === odd.length && 2 === list.length ) ? odd[ 0 ] : null;
+	const rest = list.find( ( e ) => e !== chosen );
+	rest.setAttribute( 'data-sgs-type-form', 'choice' );
+	const add = buttons.find( ( b ) => submit.test( b.textContent.trim() ) && group.compareDocumentPosition( b ) & Node.DOCUMENT_POSITION_FOLLOWING );
+	add?.setAttribute( 'data-sgs-type-form', 'submit' );
+	// The box round the choices: the nearest ancestor that paints a fill or an edge and holds no other control.
+	let box = null;
+	for ( let e = group.parentElement, up = 0; e && up < 2 && ! box; e = e.parentElement, up++ ) {
+		const s = getComputedStyle( e );
+		const paints = ! /^(transparent|rgba\(.*, 0\))$/.test( s.backgroundColor ) || parseFloat( s.borderTopWidth ) > 0;
+		box = paints && e.querySelectorAll( 'button,input,select,textarea,a[href]' ).length === list.length ? e : null;
+	}
+	const head = [ group.previousElementSibling, group.parentElement === box ? null : group.parentElement.previousElementSibling ].find( ( e ) => e && shown( e ) && ! e.querySelector( 'button,input' ) && e.textContent.trim().length <= 60 ) || null;
+	const rects = list.map( ( e ) => e.getBoundingClientRect() );
+	const g = getComputedStyle( group );
+	return {
+		columns: rects.filter( ( r ) => Math.abs( r.top - rects[ 0 ].top ) < 8 ).length,
+		equal: Math.max( ...rects.map( ( r ) => r.width ) ) - Math.min( ...rects.map( ( r ) => r.width ) ) < 2,
+		rowGap: parseFloat( g.rowGap ) || 0,
+		columnGap: parseFloat( g.columnGap ) || 0,
+		viewport: window.innerWidth,
+		width: Math.round( ( box || group ).getBoundingClientRect().width ),
+		box: box ? read( box, props.box ) : null,
+		head: head ? { style: read( head, props.head ), below: Math.round( group.getBoundingClientRect().top - head.getBoundingClientRect().bottom ) } : null,
+		rest: control( rest ),
+		chosen: chosen ? control( chosen ) : null,
+		tick: !! chosen && ! [ 'none', 'normal' ].includes( getComputedStyle( chosen, '::after' ).content ),
+		submit: add ? control( add ) : null,
+	};
+}
+
+const changed = ( from, to ) => Object.fromEntries( Object.entries( to || {} ).filter( ( [ p, v ] ) => from?.[ p ] !== v ) );
+
+// What hovering changes on a marked control.
+async function hovered( page, mark ) {
+	const target = page.locator( `[data-sgs-type-form="${ mark }"]` );
+	if ( ! await target.count() ) {
+		return {};
+	}
+	const read = () => target.evaluate( ( e, names ) => Object.fromEntries( names.map( ( p ) => [ p, getComputedStyle( e ).getPropertyValue( p ) ] ) ), CONTROL.filter( ( p ) => 'min-height' !== p ) );
+	await page.mouse.move( 0, 0 );
+	await settleAnimations( page, { floor: 200, cap: 2000 } );
+	const before = await read();
+	await target.hover();
+	await settleAnimations( page, { floor: 400, cap: 3000 } );
+	const after = await read();
+	await page.mouse.move( 0, 0 );
+	return changed( before, after );
+}
+
+// One view of the draft read for one type's form at every width: { desktop, tablet, mobile, hover } or null.
+export async function readTypeView( page, form ) {
+	const out = {};
+	const props = { control: CONTROL, box: BOX, head: HEAD };
+	for ( const [ tier, width ] of WIDTHS ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await settleAnimations( page, { floor: 300, cap: 3000 } );
+		out[ tier ] = await page.evaluate( readChoices, [ form.choiceWords, form.submitWords, props ] );
+		if ( ! out[ tier ] ) {
+			return null;
+		}
+		if ( 'desktop' === tier ) {
+			out.hover = { choice: await hovered( page, 'choice' ), submit: await hovered( page, 'submit' ) };
+		}
+	}
+	return out;
+}
+
+// The declarations a read style writes: the box sides folded, the palette and font tokens named.
+function declarations( style, snapshot ) {
+	const out = {};
+	const s = { ...style };
+	if ( 'padding-top' in s ) {
+		s.padding = [ 'padding-top', 'padding-right', 'padding-bottom', 'padding-left' ].map( ( p ) => s[ p ] ).join( ' ' );
+	}
+	for ( const [ p, v ] of Object.entries( s ) ) {
+		if ( /^padding-/.test( p ) || v === undefined || '' === v ) {
+			continue;
+		}
+		const prop = p.replace( 'border-top-left-radius', 'border-radius' ).replace( 'border-top-', 'border-' );
+		out[ prop ] = tokenised( prop, v, snapshot ).value;
+	}
+	return out;
+}
+
+const rule = ( selector, decls ) => Object.keys( decls ).length ? `${ selector } { ${ Object.entries( decls ).map( ( [ p, v ] ) => `${ p }: ${ v };` ).join( ' ' ) } }` : '';
+const under = ( selector ) => `& ${ selector }`;
+
+// One width's rules as selector -> declarations.
+function rulesAt( form, view, snapshot ) {
+	const { transition, ...rest } = declarations( view.rest, snapshot );
+	const group = { display: 'grid', 'grid-template-columns': view.equal ? `repeat(${ view.columns }, minmax(0, 1fr))` : 'none', gap: `${ view.rowGap }px ${ view.columnGap }px`, margin: '0', 'min-width': '0', ...( view.box ? declarations( view.box, snapshot ) : {} ) };
+	const out = {
+		// A view that sets the choices in a column of the page holds the whole form to that column.
+		[ under( form.form ) ]: { 'max-width': view.width < view.viewport * 0.6 ? `${ view.width }px` : 'none' },
+		[ under( form.group ) ]: group,
+		[ under( form.cell ) ]: { display: 'grid' },
+		[ under( form.choice ) ]: { width: '100%', 'box-sizing': 'border-box', 'justify-content': 'center', ...rest },
+		[ form.spanning.map( under ).join( ', ' ) ]: { 'grid-column': '1 / -1' },
+	};
+	if ( view.head ) {
+		out[ under( form.head ) ] = { float: 'left', width: '100%', 'grid-column': '1 / -1', padding: '0', margin: `0 0 ${ Math.max( 0, view.head.below - view.rowGap ) }px`, ...declarations( view.head.style, snapshot ) };
+	}
+	if ( view.chosen ) {
+		out[ under( form.chosen ) ] = changed( rest, declarations( changed( view.rest, view.chosen ), snapshot ) );
+		if ( ! view.tick ) {
+			out[ `${ under( form.chosen ) }::after` ] = { content: 'none' };
+		}
+	}
+	if ( view.submit ) {
+		const { transition: _, ...submit } = declarations( view.submit, snapshot );
+		out[ under( form.submit ) ] = { width: '100%', 'box-sizing': 'border-box', ...submit };
+	}
+	return out;
+}
+
+// The Custom CSS of a read view: the desktop rules, what tablet and mobile change, the hover looks and the transitions.
+export function typeFormCss( form, views, snapshot = null ) {
+	const base = rulesAt( form, views.desktop, snapshot );
+	const css = Object.entries( base ).map( ( [ sel, d ] ) => rule( sel, 'max-width' in d && 'none' === d[ 'max-width' ] ? {} : d ) );
+	for ( const tier of [ 'tablet', 'mobile' ] ) {
+		const body = Object.entries( rulesAt( form, views[ tier ], snapshot ) )
+			.map( ( [ sel, d ] ) => rule( sel, changed( base[ sel ], d ) ) ).filter( Boolean ).join( ' ' );
+		body && css.push( mediaRule( TIER_RANGES[ tier ], body ) );
+	}
+	const moves = [];
+	for ( const [ kind, sel, restStyle ] of [ [ 'choice', form.hover, views.desktop.rest ], [ 'submit', `${ form.submit }:hover`, views.desktop.submit ] ] ) {
+		if ( ! restStyle ) {
+			continue;
+		}
+		css.push( rule( under( sel ), declarations( views.hover?.[ kind ] || {}, snapshot ) ) );
+		const speed = restStyle.transition;
+		speed && ! /^(all )?0s|^none/.test( speed ) && moves.push( rule( under( 'choice' === kind ? form.choice : form.submit ), { transition: speed } ) );
+	}
+	moves.length && css.push( `@media (prefers-reduced-motion: no-preference) { ${ moves.join( ' ' ) } }` );
+	return css.filter( Boolean ).join( ' ' );
+}
+
+// The type forms the draft draws in other views of this surface: [ { form, query, views } ]. Read only where the surface holds a
+// buy box, which prints the type's own form.
+export async function discoverTypeForms( { nodes, record, read, opener = null, cache = null, log = () => {}, withPage = null } ) {
+	const out = [];
+	if ( opener || ! read?.url || ! nodes.some( ( r ) => 'sgs/buybox' === r.name ) ) {
+		return out;
+	}
+	const withDraftPage = withPage || ( await import( './fill-read.mjs' ) ).withDraftPage;
+	for ( const query of otherViews( record ) ) {
+		const url = new URL( query, read.url ).href;
+		for ( const form of TYPE_FORMS.filter( ( f ) => ! out.some( ( o ) => o.form === f ) ) ) {
+			const readIt = () => withDraftPage( { ...read, url }, ( page ) => readTypeView( page, form ) );
+			const views = cache ? await cache.run( 'type form view', { inputs: { ...pageInputs( { ...read, url } ), form, read: 1 }, read: readIt } ) : await readIt();
+			if ( views ) {
+				out.push( { form, query, views } );
+				log( `type form: the ${ form.type }'s own form read in the draft view ${ query }` );
+			}
+		}
+	}
+	return out;
+}
+
+// The writes on the surface's buy box, which wraps the type's form: { writes, notes }.
+export function typeFormWrites( { read, nodes, flat, refOf, snapshot = null } ) {
+	const writes = [];
+	const notes = [];
+	for ( const rec of nodes.filter( ( r ) => 'sgs/buybox' === r.name ) ) {
+		const node = flat[ rec.index ];
+		for ( const { form, query, views } of read ) {
+			const css = typeFormCss( form, views, snapshot );
+			const label = `The ${ form.type }'s own form, as the draft's view ${ query } draws it`;
+			for ( const { attr, value } of css ? scopedCssPuts( node, { css, index: rec.index, why: 'type form', label } ) : [] ) {
+				const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );
+				writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: '(content)', attr, before, after, widths: [], how: 'content' } );
+			}
+			css && notes.push( `${ refOf( node ) } ${ rec.name }: ${ label }` );
+		}
+	}
+	return { writes, notes };
+}

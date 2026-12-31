@@ -83,6 +83,18 @@ require_once dirname( __DIR__, 3 ) . '/includes/helpers-colour-variants.php';
 $buybox_core_fallback_parts = sgs_buybox_core_fallback_parts();
 $buybox_core_fallback       = $buybox_core_fallback_parts['head'] . $buybox_core_fallback_parts['cart'];
 
+// A product the buy box does not draw keeps the block's root round WooCommerce's parts, so the block's Custom CSS and classes
+// reach them (the gift card's form among them). The root draws no box of its own (style.css).
+$buybox_print_core_fallback = static function () use ( $buybox_core_fallback ) {
+	// Read before do_blocks(), which renders other blocks.
+	$root = get_block_wrapper_attributes( array( 'class' => 'sgs-buybox-fallback' ) );
+	$body = do_blocks( $buybox_core_fallback );
+	if ( '' !== trim( $body ) ) {
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core's wrapper attributes and pre-sanitised block output.
+		echo '<div ' . $root . '>' . $body . '</div>';
+	}
+};
+
 // usesContext['postId'] resolves to the current queried post on a PDP template.
 $buybox_post_id = isset( $block->context['postId'] ) ? absint( $block->context['postId'] ) : 0;
 if ( 0 === $buybox_post_id ) {
@@ -105,16 +117,14 @@ $attributes = sgs_buybox_gallery_sticker_from_product( $attributes, $buybox_post
 /* ── 2. Guard: WooCommerce absent or no product ──────────────────────────── */
 
 if ( ! class_exists( 'WooCommerce' ) || $buybox_post_id <= 0 ) {
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- do_blocks output is pre-sanitised.
-	echo do_blocks( $buybox_core_fallback );
+	$buybox_print_core_fallback();
 	return;
 }
 
 $product = wc_get_product( $buybox_post_id );
 
 if ( ! $product instanceof \WC_Product ) {
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	echo do_blocks( $buybox_core_fallback );
+	$buybox_print_core_fallback();
 	return;
 }
 
@@ -130,8 +140,7 @@ if ( $product->is_type( 'variable' ) ) {
 }
 
 if ( null === $manifest ) {
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	echo do_blocks( $buybox_core_fallback );
+	$buybox_print_core_fallback();
 	return;
 }
 
@@ -549,8 +558,7 @@ if ( '' !== $buybox_instalments_note ) {
 
 if ( strlen( wp_json_encode( $context ) ) > sgs_configurator_context_cap_bytes( (int) $product->get_id() ) ) {
 	// Cap exceeded — fall back to core WC blocks.
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	echo do_blocks( $buybox_core_fallback );
+	$buybox_print_core_fallback();
 	return;
 }
 

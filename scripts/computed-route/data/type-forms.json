@@ -1,0 +1,19 @@
+{
+	"_doc": "A product type whose own form the buy box hands to WooCommerce, and how the draft's view of it is recognised. choiceWords: the words every choice of that view matches. submitWords: the words of the view's own add button. The selectors are the parts of the form that type prints.",
+	"forms": [
+		{
+			"type": "gift card",
+			"choiceWords": "^\\p{Sc}\\s?\\d[\\d,]*(\\.\\d{2})?$",
+			"submitWords": "^add\\b",
+			"form": ".sgs-gift-card-form",
+			"group": ".sgs-gift-card-form__amounts",
+			"head": ".sgs-gift-card-form__legend",
+			"cell": ".sgs-gift-card-form__amount",
+			"choice": ".sgs-gift-card-form__amount-label",
+			"chosen": ".sgs-gift-card-form__radio:checked + .sgs-gift-card-form__amount-label",
+			"hover": ".sgs-gift-card-form__radio:hover + .sgs-gift-card-form__amount-label",
+			"spanning": [ ".sgs-gift-card-form__amount:has( .sgs-gift-card-form__radio[value=\"custom\"] )", ".sgs-gift-card-form__amounts > .sgs-gift-card-form__field" ],
+			"submit": ".sgs-gift-card-form__submit"
+		}
+	]
+}

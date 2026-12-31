@@ -131,6 +131,7 @@ import { draftDefectsFile, writeDraftDefects } from './lib/draft-defects-file.mj
 import { presetWrites, dropPresetMotion } from './lib/fill-preset.mjs';
 import { mountVersions, versionDefaults } from './lib/fill-mount-version.mjs';
 import { formWrites, attrDef } from './lib/fill-form.mjs';
+import { discoverTypeForms, typeFormWrites } from './lib/fill-type-form.mjs';
 import { formInsetWrites, foldFormInset, formGridWrites, foldFormGrid, foldSubmitSpace, submitSpaceWrites } from './lib/fill-form-inset.mjs';
 import { rowStateWrites } from './lib/fill-row-states.mjs';
 import { formTileLookWrites } from './lib/fill-form-tile-look.mjs';
@@ -363,6 +364,8 @@ export async function fillSurface( o ) {
 		const formSteps = await laps.lap( 'form steps', () => discoverFormSteps( { cache: readCache, nodes, calFor, records: handoffRecords, facts, rootComponent: intakeParts.rootComponent, folder: draftFolder, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
 		withSteps( origin, nodes, flat.map( ( n ) => refOf( n ) ) );
 		const formSent = await laps.lap( 'form sent view', () => discoverFormSent( { cache: readCache, nodes, facts, rootComponent: intakeParts.rootComponent, opener, folder: draftFolder, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
+		// Another view of this page may draw a product type's own form, which the buy box hands to WooCommerce (lib/fill-type-form.mjs).
+		const typeForms = await laps.lap( 'type forms', () => discoverTypeForms( { cache: readCache, nodes, record: handoffRecord, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {} }, log } ) );
 		const reads = await laps.lap( 'draft read', () => readDraftCached( readCache, { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } ) );
 		// A finder that resolves to another kind of element than the one the skeleton was written on reads the wrong element (lib/fill-finder-tag.mjs).
 		const misread = finderTagProblems( { nodes, reads } );
@@ -604,6 +607,9 @@ export async function fillSurface( o ) {
 		result.unmapped.push( ...forms.unmapped );
 		result.settled.push( ...forms.settled );
 		result.notes.push( ...forms.notes );
+		const typed = typeFormWrites( { read: typeForms, nodes, flat, refOf, snapshot } );
+		result.writes.push( ...typed.writes );
+		result.notes.push( ...typed.notes );
 		// A form card's inset its body wrapper gave the steps is the form's own padding (lib/fill-form-inset.mjs).
 		const inset = formInsetWrites( { nodes, flat, refOf, has: ( b, a ) => !! attrDef( db, b, a ) } );
 		result.writes.unshift( ...variants );
