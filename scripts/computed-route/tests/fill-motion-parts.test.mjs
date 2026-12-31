@@ -120,7 +120,7 @@ const nested = ( logo ) => {
 	const out = motionWrites( { nodes, flat, refOf: ( x ) => x.ref, records: [ LETTERS ], mdb: nestedDb, schema, rawSnapshot: { settings: { custom: {} } }, template: NESTED, hasAttr: () => true } );
 	return { out, attrs: flat.map( ( f ) => f.attributes ) };
 };
-const nestedDb = motionDb( openDb( motionFixtureDb( { 'sgs/responsive-logo': [], 'sgs/container': [] } ) ) );
+const nestedDb = motionDb( openDb( motionFixtureDb( { 'sgs/info-box': [], 'sgs/container': [] } ) ) );
 
 test( 'MUST FAIL: a part record is never also read as a behaviour or stagger of the blocks around its holder', () => {
 	const { attrs } = nested( 'sgs/info-box' );

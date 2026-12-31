@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/fill-state.mjs",
-		"find": "if ( ! calSameBox( cal, target.slot, at ) ) {",
+		"find": "if ( ! calSameBox( cal, target.slot, at ) || ! partPresent( { path: at, block: rec.name, node, db, cal } ) ) {",
 		"replace": "if ( false ) {",
 		"why": "an effect on a smaller box than the element read is held on the element"
 	},
