@@ -369,12 +369,16 @@ function shortened( of ) {
 	return of.filter( ( [ p ] ) => ! placed || 'justify-self' !== p ).map( ( [ p, v ] ) => ( placed && 'align-self' === p ? placed : [ p, 'grid-area' === p ? v.replace( / \/ span 1$/, '' ).replace( /^([^/]+\/[^/]+) \/ span 1$/, '$1' ) : v ] ) );
 }
 
+// A selector is written under the block's scope, except one that names the scope itself (`:root:has(&) …`: a part the theme draws outside
+// the block), which is written as it stands.
+const scoped = ( sel ) => ( sel.startsWith( ':root' ) ? sel : `& ${ sel }` );
+
 // Neighbouring rules ([ { sel, props } ]) as one text: every rule's widest values, then one query for what tablets and phones share, one
 // for tablets and one for phones, each holding every rule's values there. A later rule's value would have stood above an earlier rule's narrower
 // one, so where the two share a property the later rule states its value again inside the query.
 function groupText( rules ) {
 	const body = ( of ) => shortened( of ).map( ( [ p, v ] ) => `${ p }: ${ v }` ).join( '; ' );
-	const text = ( sel, of ) => ( of.length ? [ `& ${ sel } { ${ body( of ) }; }` ] : [] );
+	const text = ( sel, of ) => ( of.length ? [ `${ scoped( sel ) } { ${ body( of ) }; }` ] : [] );
 	const at = ( d, w ) => d.values[ w ] ?? d.values[ 1440 ];
 	const changed = ( d, w ) => undefined !== d.values[ w ] && d.values[ w ] !== d.values[ 1440 ];
 	const shared = ( d ) => changed( d, 768 ) && d.values[ 768 ] === d.values[ 375 ];
@@ -422,7 +426,7 @@ const alikeRules = ( rows, state ) => {
 		const key = JSON.stringify( [ still, values ] );
 		alike.set( key, { sels: [ ...( alike.get( key )?.sels || [] ), `${ single( sel ) }:${ state }` ], props: alike.get( key )?.props ?? props } );
 	}
-	return [ ...alike.values() ].map( ( { sels, props } ) => groupText( [ { sel: sels.join( ', & ' ), props } ] ) );
+	return [ ...alike.values() ].map( ( { sels, props } ) => groupText( [ { sel: sels.map( ( sel, i ) => ( i ? scoped( sel ) : sel ) ).join( ', ' ), props } ] ) );
 };
 
 // The hover rules of a block: parts with one hover look between them share a rule, inside a query that leaves out a touch screen, where a tap

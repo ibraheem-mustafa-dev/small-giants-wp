@@ -4,6 +4,8 @@
 //   like       the part whose settings also paint this one (a current menu tab beside the menu links): only what the draft draws differently is
 //              written, and what it takes off is written as nothing
 //   leave      the looks `like` does not compare: the live element holds words the draft's does not, and keeps that part's room for them
+//   only       the only looks written from the draft's (none: an empty list); the live element's others are the theme's to decide
+//   bottomEdge the live element stands on the screen's bottom edge: the padding under it also keeps the device's safe area
 //   whole      the live element wears another part's or the theme's look (a button that is a link): every look is written, and one the draft does
 //              not draw is written as nothing
 //   sized      the sizes the draft states for it that its content does not give it: width, height, min-height, transform
@@ -87,9 +89,15 @@ function sizesOf( { sized, instances } ) {
 	} ).filter( Boolean ) ];
 }
 
+// The padding under a box from its `padding` shorthand, with the device's safe area added.
+const safeBottom = ( padding ) => {
+	const sides = clean( padding ).split( /\s+(?![^(]*\))/ );
+	return sides[ 0 ] ? `calc(${ sides[ 2 ] ?? sides[ 0 ] } + env(safe-area-inset-bottom, 0px))` : null;
+};
+
 // `read( part, instances )` gives a part's looks ({ property, draft: { width: value }, conflicts }) as no setting held any of them.
 export function beyondLooks( { part, entry, reads, read } ) {
-	const { selector, like = null, leave = [], whole = false, sized = [], split = {}, odd = null, first = null, cap = null, fills = null, glyphs = null, reached = null, yields = {}, itemColour = null } = 'string' === typeof entry ? { selector: entry } : entry;
+	const { selector, like = null, leave = [], whole = false, sized = [], split = {}, odd = null, first = null, cap = null, fills = null, glyphs = null, reached = null, yields = {}, itemColour = null, only: kept = null, bottomEdge = false } = 'string' === typeof entry ? { selector: entry } : entry;
 	const instances = reads[ part ] || {};
 	const out = [];
 	const put = ( look, more = {} ) => out.push( { part, property: look.property, draft: look.draft, ...( look.conflicts ? { conflicts: look.conflicts } : {} ), ...( look.normal ? { normal: look.normal } : {} ), state: 'rest', selector, beyond: true, ...( like ? { like: true } : {} ), ...( yields[ look.property ] ? { yields: yields[ look.property ] } : {} ), ...more } );
@@ -146,7 +154,7 @@ export function beyondLooks( { part, entry, reads, read } ) {
 	const asLike = ( look ) => same( look.draft, base.find( ( b ) => b.property === look.property )?.draft );
 	// A line on other sides than the `like` part's has the same style and colour by name, and none of its own on the sides that part leaves bare.
 	const ownLine = !! like && looks.some( ( l ) => 'border-width' === l.property && ! asLike( l ) );
-	for ( const look of looks.filter( ( l ) => ! leave.includes( l.property ) ) ) {
+	for ( const look of looks.filter( ( l ) => ! leave.includes( l.property ) && ( ! kept || kept.includes( l.property ) ) ) ) {
 		const others = reached ? apart( look.property ) : [];
 		if ( others.length ) {
 			// The two rules weigh the same, so the one written later wins: the others' look first, then the reached one over it.
@@ -159,6 +167,8 @@ export function beyondLooks( { part, entry, reads, read } ) {
 		}
 	}
 	Object.entries( NOTHING ).filter( ( [ property ] ) => ! leave.includes( property ) && ( whole || base?.some( ( b ) => b.property === property ) ) && ! looks.some( ( l ) => l.property === property ) ).forEach( ( [ property, value ] ) => put( { property, draft: { [ WIDEST ]: value } }, { direct: true } ) );
+	const padding = bottomEdge && looks.find( ( l ) => 'padding' === l.property );
+	padding && put( { property: 'padding-bottom', draft: Object.fromEntries( Object.entries( padding.draft ).map( ( [ w, v ] ) => [ w, safeBottom( v ) ] ) ) }, { direct: true } );
 	sizesOf( { sized, instances } ).forEach( ( look ) => put( look, { direct: true, sized: true } ) );
 	if ( fills ) {
 		const draft = Object.fromEntries( WIDTHS.map( ( w ) => {

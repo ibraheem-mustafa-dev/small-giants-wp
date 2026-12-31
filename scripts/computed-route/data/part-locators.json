@@ -7224,6 +7224,12 @@
 						{ "from": "filterPanel", "match": { "holdsAnchor": "filterHeading", "boxed": true, "hasMany": { "match": { "tag": [ "button" ], "ariaExpanded": true }, "atLeast": 2 } }, "largest": true },
 						{ "from": "filterPanel", "self": true, "match": {} }
 					]
+				},
+				"filterFooter": {
+					"_comment": "The strip of buttons under the filter groups (clear, show the results): the boxed bar right across the drawer holding two or more buttons with words and no filter group. A drawer without one has no such part.",
+					"from": "filterPanel",
+					"match": { "boxed": true, "spansAnchor": "filterSheet", "lacksAnchor": "filterHeading", "lacks": { "ariaExpanded": true }, "hasMany": { "match": { "tag": [ "button" ], "text": "words" }, "atLeast": 2 } },
+					"pick": "last"
 				}
 			},
 			"parts": {
@@ -7300,6 +7306,8 @@
 					}
 				},
 				"filter-drawer": { "sameAs": "filterSheet", "keepInitial": [ "border-top-width", "border-right-width", "border-bottom-width", "border-left-width" ] },
+				"filter-footer": { "sameAs": "filterFooter" },
+				"filter-footer-button": { "from": "filterFooter", "match": { "tag": [ "button" ], "text": "words" } },
 				"filter-header": {
 					"from": "filterPanel",
 					"match": { "holdsAnchor": "filterHeading", "has": { "control": true, "ariaExpanded": false }, "lacks": { "ariaExpanded": true }, "spansAnchor": "filterSheet" },
