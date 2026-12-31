@@ -12,6 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { parseInstanceKey, templateKey, templateKeyOf } from './fact-key.mjs';
 import { declaredProps } from './intake-props.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const SUFFIX = '.dc.html';
 const HOST = /^(.+)@(\d+)#\d+$/;
@@ -23,7 +24,7 @@ export function versionDefaults( folder ) {
 		return out;
 	}
 	for ( const file of fs.readdirSync( folder ).filter( ( f ) => f.endsWith( SUFFIX ) ) ) {
-		const decl = declaredProps( fs.readFileSync( path.join( folder, file ), 'utf8' ) );
+		const decl = declaredProps( readDraftText( path.join( folder, file ) ) );
 		const v = decl.props?.version;
 		if ( v && 'enum' === v.editor && Array.isArray( v.options ) && v.options.length ) {
 			out[ file.slice( 0, -SUFFIX.length ) ] = null === v.default || undefined === v.default ? null : String( v.default );

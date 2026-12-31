@@ -6,6 +6,7 @@ import http from 'http';
 import path from 'path';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
+import { draftRuling, ruleDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const SERVE_SCRIPT = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'tools', 'serve-draft.mjs' );
 
@@ -79,7 +80,7 @@ function byteRange( header, size ) {
 	return start > end || start >= size ? null : { start, end };
 }
 
-function respond( root, index, req, res ) {
+function respond( root, index, rule, req, res ) {
 	if ( ! [ 'GET', 'HEAD' ].includes( req.method ) ) {
 		res.writeHead( 405, { Allow: 'GET, HEAD' } ).end();
 		return;
@@ -94,7 +95,12 @@ function respond( root, index, req, res ) {
 		res.writeHead( 301, { Location: encodeURI( hit.redirect ) } ).end();
 		return;
 	}
-	const size = fs.statSync( hit.file ).size;
+	// A file the site's text colour ruling changes is served as ruled (parity/lib/text-colour-ruling.mjs).
+	const source = rule ? fs.readFileSync( hit.file ) : null;
+	const text = source && source.toString( 'utf8' );
+	const ruled = source && ruleDraftText( text, hit.file, rule );
+	const body = source && ( ruled === text ? source : Buffer.from( ruled ) );
+	const size = body ? body.length : fs.statSync( hit.file ).size;
 	const headers = { 'Content-Type': contentType( hit.file ), 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
 	const range = req.headers.range ? byteRange( req.headers.range, size ) : undefined;
 	if ( null === range ) {
@@ -107,14 +113,18 @@ function respond( root, index, req, res ) {
 		res.end();
 		return;
 	}
+	if ( body ) {
+		res.end( body.subarray( start, end + 1 ) );
+		return;
+	}
 	fs.createReadStream( hit.file, { start, end } ).on( 'error', () => res.destroy() ).pipe( res );
 }
 
 // The server's request listener: respond() guarded, so one request that throws (a file gone between its lookup and its read, a header
 // Node refuses) is answered 500, or cut off when its answer had started, and never ends the process serving every other request.
-export const requestHandler = ( root, index ) => ( req, res ) => {
+export const requestHandler = ( root, index, rule = draftRuling( root ) ) => ( req, res ) => {
 	try {
-		respond( root, index, req, res );
+		respond( root, index, rule, req, res );
 	} catch {
 		res.headersSent ? res.destroy() : res.writeHead( 500 ).end();
 	}

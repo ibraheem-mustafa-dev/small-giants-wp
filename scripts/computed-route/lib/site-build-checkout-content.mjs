@@ -64,6 +64,7 @@ import { blockRows } from './db.mjs';
 import { draftLinksFor, elementHandler, resolveDraftLink } from './draft-link.mjs';
 import { blocksOf, findBlock, insertBlock, newBlock, removeBlock, wrapBlocks } from './checkout-content-markup.mjs';
 import { summaryRead, summarySets } from './site-build-checkout-fold.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 export const WC = {
 	checkout: 'woocommerce/checkout',
@@ -171,7 +172,7 @@ export function readWooArtefacts( { repo, client, template } ) {
 	return {
 		key, entry,
 		inventory: json( path.join( build, 'skeleton', `${ key }.inventory.json` ) ),
-		source: draft && fs.existsSync( draft ) ? fs.readFileSync( draft, 'utf8' ) : null,
+		source: draft && fs.existsSync( draft ) ? readDraftText( draft ) : null,
 		file: entry.draftIndex || '',
 	};
 }

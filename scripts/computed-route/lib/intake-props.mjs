@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { walkAst } from './intake-census-logic.mjs';
 import { logicModel, mountedProps, conditionKeys } from './intake-defects-keys.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const CAMEL = 'sc-camel-';
 const decode = ( name ) => ( name.startsWith( CAMEL ) ? name.slice( CAMEL.length ).replace( /-([a-z])/g, ( _, c ) => c.toUpperCase() ) : name );
@@ -98,7 +99,7 @@ export function propVariants( { folder, census } ) {
 			gaps.push( { construct: 'prop-variant', draftId: comp, error: 'mounted by a parent but not in the census sources' } );
 			continue;
 		}
-		const decl = declaredProps( fs.readFileSync( path.join( folder, src.file ), 'utf8' ) );
+		const decl = declaredProps( readDraftText( path.join( folder, src.file ) ) );
 		if ( decl.error ) {
 			gaps.push( { construct: 'prop-variant', draftId: comp, error: decl.error } );
 			continue;

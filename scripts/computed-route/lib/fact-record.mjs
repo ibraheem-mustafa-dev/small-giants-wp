@@ -25,6 +25,7 @@ import { readReadme } from './read-readme.mjs';
 import { openSandbox } from './intake-sandbox.mjs';
 import { draftTokenLookup } from './draft-tokens.mjs';
 import { effectTemplateOf, EFFECT_TEMPLATE } from './motion-behaviour-settings.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -154,7 +155,13 @@ export async function buildFactRecord( { folder, client, entry, harPath = null, 
 		const surfaces = readSurfaces( { records: surfaceFile.data?.records || [], template } );
 		surfaceFile.error && surfaces.gaps.push( { construct: 'surfaces', draftId: 'surfaces.json', error: `surfaces.json could not be read: ${ surfaceFile.error }` } );
 		const logic = await readLogic( { sandbox: sb, entry, sources, template, widths, surfaces: surfaces.surfaces } );
-		const animationFile = readJson( path.join( folder, 'animations.json' ) );
+		// Read as ruled (parity/lib/text-colour-ruling.mjs), with readJson's answer shape.
+		let animationFile;
+		try {
+			animationFile = { data: JSON.parse( readDraftText( path.join( folder, 'animations.json' ) ) ) };
+		} catch ( e ) {
+			animationFile = { error: e.message };
+		}
 		const animations = readAnimations( { records: animationFile.data?.records || [], template } );
 		animationFile.error && animations.gaps.push( { construct: 'animations', draftId: 'animations.json', error: `animations.json could not be read: ${ animationFile.error }` } );
 		const assets = readAssets( { folder, template, logicPaths: logicAssetPaths( logic ) } );

@@ -12,6 +12,7 @@
 import fs from 'fs';
 import path from 'path';
 import { colourHex } from './tokens.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 // In-page. in: [ rootSelector ]. { page: { ground, text, htmlBg, bodyBg }, grounds: { [path]: colour }, texts: { [path]:
 // characters }, channels: { [path]: 'whatsapp' }, footers: [{ path, ground, own }] } with raw computed colour strings;
@@ -76,7 +77,7 @@ export function readGrounds( [ rootSelector ] ) {
 export function statusUsage( folder ) {
 	const rows = new Map();
 	for ( const file of fs.readdirSync( folder ).filter( ( f ) => f.endsWith( '.dc.html' ) ) ) {
-		const text = fs.readFileSync( path.join( folder, file ), 'utf8' );
+		const text = readDraftText( path.join( folder, file ) );
 		for ( const tagText of text.match( /<[a-z][a-z0-9-]*\b[^<>]*>/gi ) || [] ) {
 			const kind = /\brole\s*=\s*["']status["']|\baria-live\s*=\s*["']polite["']/i.test( tagText ) ? 'status'
 				: /\brole\s*=\s*["']alert["']|\baria-live\s*=\s*["']assertive["']/i.test( tagText ) ? 'alert' : null;

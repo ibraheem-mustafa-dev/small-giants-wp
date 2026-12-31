@@ -10,7 +10,6 @@
 import fs from 'fs';
 import path from 'path';
 import { sameValue } from './compare.mjs';
-import { rulesTextColour } from './text-colour-ruling.mjs';
 
 export function loadDivergences( cfgPath, cfg ) {
 	if ( ! cfg.divergences ) {
@@ -70,7 +69,7 @@ export function divergenceFor( entries, ctx, diff ) {
 	// An entry with a `path` (FR-48-9) covers only the row on that element path and wins over a path-less entry.
 	const hits = entries.filter( ( e ) => stateOk( e ) &&
 		( e.pseudo ?? null ) === ( diff.pseudo ?? null ) &&
-		( e.textColour ? rulesTextColour( e, { property: diff.key, draft: diff.draft, live: diff.live } ) : '*' === e.property || e.property === diff.key ) &&
+		( '*' === e.property || e.property === diff.key ) &&
 		( ! e.widths || e.widths.includes( ctx.width ) ) &&
 		( undefined === e.path || e.path === diff.path ) &&
 		( '*' === e.node || e.node === diff.ref || ( diff.block && e.node.includes( '/' ) && blockClass( e.node ) === diff.block ) ) &&

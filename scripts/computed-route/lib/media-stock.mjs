@@ -15,6 +15,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { STOCK_HOSTS } from './intake-sandbox.mjs';
 import { isThisMember, keyName, loadDraft, resolveName } from './intake-ast.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 export const MAX_STOCK_BYTES = 8 * 1024 * 1024;
 export const MAX_STOCK_WIDTH = 2400;
@@ -122,7 +123,7 @@ export function stockSurvey( repo, client, hosts = STOCK_HOSTS ) {
 		found.set( key, row );
 	};
 	for ( const file of drafts ) {
-		const text = fs.readFileSync( path.join( dir, file ), 'utf8' );
+		const text = readDraftText( path.join( dir, file ) );
 		for ( const m of text.matchAll( URL_RE ) ) {
 			const key = stockKey( m[ 0 ], hosts );
 			if ( key ) {

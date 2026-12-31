@@ -29,6 +29,7 @@ import { parseColour, snapColour, toHex } from './normalise.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
 import { variantSpec, coveringVariant } from './fill-item-variant.mjs';
 import { NO_PAINT_SQL, paintsCss } from './db.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 // The clone-coverage IDs this module writes (lib/clone-coverage.mjs::declaredWrites holds each entry's write to it).
 export const COVERAGE_WRITES = [
@@ -364,7 +365,7 @@ export function itemLinkRules( decisions = JSON.parse( fs.readFileSync( DECISION
 }
 
 // The draft file's own text (its stylesheets are read from it); null without one.
-export const draftSheet = ( folder, index ) => ( index && fs.existsSync( path.join( folder, index ) ) ? fs.readFileSync( path.join( folder, index ), 'utf8' ) : null );
+export const draftSheet = ( folder, index ) => ( index && fs.existsSync( path.join( folder, index ) ) ? readDraftText( path.join( folder, index ) ) : null );
 
 // The text decoration a draft link states at rest and when pointed at: its own style and style-hover, then the draft file's plain
 // `a` and `a:hover` rules (`sheet` is the file's text), then the browser's underline. Null where that cannot be told: no draft file,

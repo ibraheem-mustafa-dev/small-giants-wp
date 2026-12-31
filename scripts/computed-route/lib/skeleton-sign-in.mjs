@@ -21,6 +21,7 @@ import { templateKeyOf, parseTemplateKey } from './fact-key.mjs';
 import { fieldProperties, customerSourceOf } from './template-piece-account-greeting.mjs';
 import { boundAttr, ruleAttr, SUPPORT_FILE, supportedAttributesOf } from './template-piece-order-plugin.mjs';
 import { blockSchema } from './resolve.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..', '..' );
@@ -122,7 +123,7 @@ function customerText( source, idx, names ) {
 
 // The customer source's facts for one draft folder: { fields, keyTokens, keys, source }.
 export function customerFacts( folder ) {
-	const template = fs.readdirSync( folder ).filter( ( f ) => f.endsWith( '.dc.html' ) ).map( ( f ) => fs.readFileSync( path.join( folder, f ), 'utf8' ) ).join( '\n' );
+	const template = fs.readdirSync( folder ).filter( ( f ) => f.endsWith( '.dc.html' ) ).map( ( f ) => readDraftText( path.join( folder, f ) ) ).join( '\n' );
 	const customer = customerSourceOf( CUSTOMER_FILE );
 	return { fields: fieldProperties( template ), keyTokens: JSON.parse( fs.readFileSync( PARTS_FILE, 'utf8' ) ).customerKeys || {}, keys: customer.keys, source: customer.source };
 }

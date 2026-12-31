@@ -5,7 +5,7 @@ import path from 'path';
 import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 import { blockClass as slugClass, partCovers } from '../../parity/lib/divergences.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
-import { rulesTextColour, textColourProblems } from '../../parity/lib/text-colour-ruling.mjs';
+import { textColourProblems } from '../../parity/lib/text-colour-ruling.mjs';
 import { replaceFile, withFileLock } from './file-lock.mjs';
 
 // Rule names an entry may use instead of a value, each with its meaning. An unknown rule name fails the run.
@@ -92,7 +92,7 @@ export function match( entries, row ) {
 	const stateOk = ( e ) => '*' === e.state || ( 'hover' === e.state ? 'hover' === row.kind : e.state === row.state );
 	const hits = entries.filter( ( e ) => stateOk( e ) &&
 		( e.pseudo ?? null ) === ( row.pseudo ?? null ) &&
-		( e.textColour ? rulesTextColour( e, row ) : '*' === e.property || e.property === row.property ) &&
+		( '*' === e.property || e.property === row.property ) &&
 		( ! e.widths || e.widths.includes( row.width ) ) &&
 		( undefined === e.path || !! rowPaths( row )?.includes( e.path ) ) &&
 		( undefined === row.part || partCovers( e.part, row.part ) ) &&

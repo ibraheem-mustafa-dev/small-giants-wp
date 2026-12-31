@@ -6,11 +6,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { declaredAttr } from './fill-behaviour.mjs';
 import { settle } from './apply-chrome-records.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 // The component source of a client's draft: every `.dc.html` of its handoff folder, joined.
 export function loadDraftSource( repo, client ) {
 	const dir = path.join( repo, 'sites', client, 'handoff' );
-	return fs.existsSync( dir ) ? fs.readdirSync( dir ).filter( ( f ) => f.endsWith( '.dc.html' ) ).sort().map( ( f ) => fs.readFileSync( path.join( dir, f ), 'utf8' ) ).join( '\n' ) : '';
+	return fs.existsSync( dir ) ? fs.readdirSync( dir ).filter( ( f ) => f.endsWith( '.dc.html' ) ).sort().map( ( f ) => readDraftText( path.join( dir, f ) ) ).join( '\n' ) : '';
 }
 
 // The body of the method `name` in the component source, by brace matching from its declaration; '' when it is not declared.

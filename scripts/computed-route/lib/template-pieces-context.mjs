@@ -56,6 +56,7 @@ import { skeletonProblems } from './fill-skeleton.mjs';
 import { openDb } from './db.mjs';
 import { conservationRows, identityOf, paintProblems, unreadList, STRICT_DEFAULT } from './skeleton-paint-conservation.mjs';
 import { recordFor, openersFor, recordView } from './skeleton-record.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 // The builders the pass runs, by piece kind.
 export const BUILDERS = { buybox, gift, 'product-field': productField, 'product-text': productText, 'shop-sort': shopSort, order, 'woo-layout': wooLayout, 'woo-content': wooContent, frame, account, related, breadcrumbs, rating, reviews };
@@ -116,7 +117,7 @@ export function pieceContext( { repo, client, entry, inventory, pieces = [], fac
 		inventory,
 		shopParts: loadShopParts( buildDir ),
 		draftFile,
-		draftSource: draftPath && fs.existsSync( draftPath ) ? fs.readFileSync( draftPath, 'utf8' ) : null,
+		draftSource: draftPath && fs.existsSync( draftPath ) ? readDraftText( draftPath ) : null,
 		productFields: productFieldsOf( folder ),
 		factRecord: pieces.some( ( p ) => FACT_KINDS.includes( p.kind ) ) ? facts || loadFacts( client, { repo } ) : null,
 		rootComponent: draftFile ? pageKeyOf( draftFile ) : null,

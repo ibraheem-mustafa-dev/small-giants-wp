@@ -42,6 +42,7 @@ import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
 import { isFormFieldBlock } from './db.mjs';
 import { needsArgument } from './needs-argument.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 export const COVERAGE_WRITES = [
 	'aria-role:checkbox',
@@ -613,7 +614,7 @@ export function formSources( folder, facts, component = null ) {
 	}
 	for ( const name of fs.readdirSync( folder ).filter( ( n ) => n.endsWith( '.dc.html' ) ) ) {
 		const component = name.slice( 0, -'.dc.html'.length );
-		const text = fs.readFileSync( path.join( folder, name ), 'utf8' );
+		const text = readDraftText( path.join( folder, name ) );
 		const copy = requiredCopyOf( text );
 		if ( component === schema?.component || copy.byType || Object.keys( copy.fields ).length ) {
 			out[ component ] = text;

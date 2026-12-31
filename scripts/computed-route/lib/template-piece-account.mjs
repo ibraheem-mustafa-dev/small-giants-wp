@@ -41,6 +41,7 @@ import { applyGreeting, customerSourceOf, fieldProperties, greetingPlan } from '
 import { SUPPORT_FILE, supportedAttributesOf } from './template-piece-order-plugin.mjs';
 import { below, formWords, hasPassword, inventoryTree, looseLines, plain, promptParts, signedInWords, tabWords, templateTree } from './template-piece-account-read.mjs';
 import { logicOf } from './template-piece-account-logic.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const ACCOUNT_PARTS_FILE = path.resolve( HERE, '..', 'data', 'account-parts.json' );
@@ -159,7 +160,7 @@ export function place( ctx, piece ) {
 			gaps.push( `sign-in forms: ${ file } is not in the handoff folder` );
 			return false;
 		}
-		const text = fs.readFileSync( at, 'utf8' );
+		const text = readDraftText( at );
 		const root = templateTree( parseTemplate( text ) );
 		const f = formWords( root, parts.tokens );
 		const t = tabWords( root, f.forms );
@@ -247,7 +248,7 @@ export function place( ctx, piece ) {
 	// The band's words on the other views of a sign-in page (lib/template-piece-account-mode-band.mjs).
 	const modeBand = [];
 	if ( 'form' === mode && ctx.draftFile && ctx.handoffDir && fs.existsSync( path.join( ctx.handoffDir, ctx.draftFile ) ) ) {
-		const text = fs.readFileSync( path.join( ctx.handoffDir, ctx.draftFile ), 'utf8' );
+		const text = readDraftText( path.join( ctx.handoffDir, ctx.draftFile ) );
 		const root = templateTree( parseTemplate( text ) );
 		const idx = logicOf( text );
 		const db = ctx.db || openDb();

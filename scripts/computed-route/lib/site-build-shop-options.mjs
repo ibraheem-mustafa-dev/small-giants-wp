@@ -52,6 +52,7 @@ import { placeShopLayout } from './site-build-shop-layout.mjs';
 import { loadAddPress } from './draft-add-press.mjs';
 import { draftTokenLookup, resolvedOrRaw } from './draft-tokens.mjs';
 import { GRID_TIERS, PHONE, WIDE, firstRow, gridOf as gridRead } from './grid-track.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 export const SHOP_OPTIONS = JSON.parse( fs.readFileSync( path.join( HERE, '..', 'data', 'shop-options.json' ), 'utf8' ) ).options;
@@ -93,7 +94,7 @@ export function readShopArtefacts( { repo, client } ) {
 		inventory: json( path.join( build, 'skeleton', `${ key }.inventory.json` ) ),
 		proposal: json( path.join( build, 'skeleton', `${ key }.proposal.json` ) ),
 		tree: json( copyFile( build, 'archive-product' ) ) || ( entry.tree ? json( path.join( build, entry.tree ) ) : null ),
-		source: draft && fs.existsSync( draft ) ? fs.readFileSync( draft, 'utf8' ) : null,
+		source: draft && fs.existsSync( draft ) ? readDraftText( draft ) : null,
 		productFields: productFieldsOf( folder ),
 		catalogue,
 		handoff: folder,

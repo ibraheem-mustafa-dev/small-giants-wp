@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
+import { rulingStamp } from './text-colour-ruling.mjs';
 // The key a draft walk is cached under (draft-live-walk.mjs `--draft-cache`): the config, width, states walked, lean and
 // self flags, and the snapshot schema. Bump SNAPSHOT_VERSION whenever collect.mjs or a state pass adds or changes a
 // snapshot field: a rule reading a field an older cached draft lacks (`textless`, `bare`, a state's `icon`) would read
@@ -63,7 +64,8 @@ export function hashTree( dir ) {
 		}
 	};
 	walk( dir );
-	return sha( ...files.flatMap( ( f ) => [ slashed( path.relative( dir, f ) ), fs.readFileSync( f ) ] ) );
+	const stamp = rulingStamp( dir );
+	return sha( ...files.flatMap( ( f ) => [ slashed( path.relative( dir, f ) ), fs.readFileSync( f ) ] ), ...( stamp ? [ stamp ] : [] ) );
 }
 
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]+)\1/g;

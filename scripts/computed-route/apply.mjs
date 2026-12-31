@@ -73,6 +73,7 @@ import { openDb } from './lib/db.mjs';
 import { draftLinksFor } from './lib/draft-link.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
 import { spaceStep } from './lib/apply-space.mjs';
+import { readDraftText } from '../parity/lib/text-colour-ruling.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '..', '..' );
@@ -373,8 +374,8 @@ async function main() {
 	fs.mkdirSync( tmp, { recursive: true } );
 	const ledger = clientLedger( path.join( REPO, 'sites', client, 'build' ) );
 	const recordsFile = path.join( REPO, 'sites', client, 'handoff', 'animations.json' );
-	const records = fs.existsSync( recordsFile ) ? JSON.parse( fs.readFileSync( recordsFile, 'utf8' ) ).records : [];
-	const handoff = fs.existsSync( recordsFile ) ? JSON.parse( fs.readFileSync( recordsFile, 'utf8' ) ) : {};
+	const records = fs.existsSync( recordsFile ) ? JSON.parse( readDraftText( recordsFile ) ).records : [];
+	const handoff = fs.existsSync( recordsFile ) ? JSON.parse( readDraftText( recordsFile ) ) : {};
 	// Each surface runs its own draft as Root, so each has its own index (a one-file-per-page handoff).
 	const indexes = new Map();
 	const indexOf = ( surface ) => {

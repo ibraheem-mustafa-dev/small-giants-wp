@@ -26,6 +26,7 @@ import { fnWrites, ownWrites } from './intake-pagemap-flow-openers.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { templateKey } from './fact-key.mjs';
 import { DECISIONS_FILE } from './skeleton-facts.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const GLYPH_ONLY = /^[^\p{L}\p{N}]*$/u;
 
@@ -256,7 +257,7 @@ export function validationDisplayWrites( { node, block, factRecord, component, f
 	const under = ( root ) => Object.values( els ).map( ( e ) => e.template ).filter( ( t ) => t && ( t.key === root || ( t.parentChain || [] ).includes( root ) ) );
 	const form = ( record.roots || [] ).flatMap( under ).find( ( t ) => 'form' === t.tag );
 	const file = path.join( folder || '', `${ record.dc }.dc.html` );
-	const script = folder && fs.existsSync( file ) ? fs.readFileSync( file, 'utf8' ) : '';
+	const script = folder && fs.existsSync( file ) ? readDraftText( file ) : '';
 	const read = validationDisplayOf( { formAttrs: form?.attrs || {}, script } );
 	if ( 'inline' !== read.mode ) {
 		out.notes.push( `${ read.why }: the form keeps its inline messages with the popup (validationDisplay both)` );

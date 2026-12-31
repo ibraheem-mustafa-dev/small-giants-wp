@@ -1,93 +1,129 @@
 // parity/lib/text-colour-ruling.mjs: a site's register may say a draft text colour is not copied and which colour is written instead
-// (Spec 48 FR-48-137). It rules the colour of words alone, in what the route reads off the draft and in the checks' rows.
+// (Spec 48 FR-48-137). It rules the colour of words alone, and it applies at one point: the draft's own text as it is read, served to a
+// browser (lib/draft.mjs::serveDraft) or read off disk (readDraftText).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { match, validate } from '../lib/ledger.mjs';
-import { ledgerIndex } from '../lib/apply-ledger.mjs';
-import { divergenceFor } from '../../parity/lib/divergences.mjs';
-import { recolourDraftRead, recolourPartReads, splitRuled, textColourRuling } from '../../parity/lib/text-colour-ruling.mjs';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { validate } from '../lib/ledger.mjs';
+import { serveDraft } from '../lib/draft.mjs';
+import { hashTree } from '../../parity/lib/draft-cache.mjs';
+import { draftRuling, readDraftText, ruleDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
-const PALE = 'rgb(107, 101, 94)';
-const FAINT = 'rgb(163, 156, 144)';
-const INK = 'rgb(20, 20, 20)';
+const SCRIPTS = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 const ENTRY = {
 	id: 'B-1', scope: 'Every surface', node: '*', state: '*', property: 'text-colour', expected: { rule: 'bean-choice' },
 	textColour: { notCopied: [ '#6B655E', '#77716A' ], written: '#141414' }, reason: 'hard to read', decided: '2026-12-30 ruling',
 };
-const ruling = textColourRuling( [ ENTRY ] );
+const TOKENS = ':root{--ink:#141414;--pale:#6B655E;--paler:var(--pale);--faint:#A39C90}';
+
+// A site folder holding a draft of one page, with or without the ruling.
+function site( entries, files = {} ) {
+	const root = fs.mkdtempSync( path.join( os.tmpdir(), 'ruled-' ) );
+	const folder = path.join( root, 'handoff' );
+	fs.mkdirSync( path.join( folder, 'tokens' ), { recursive: true } );
+	fs.mkdirSync( path.join( root, 'build', 'qa' ), { recursive: true } );
+	entries && fs.writeFileSync( path.join( root, 'build', 'qa', 'divergences.json' ), JSON.stringify( entries ) );
+	for ( const [ name, text ] of Object.entries( { 'tokens/colors.css': TOKENS, ...files } ) ) {
+		fs.writeFileSync( path.join( folder, name ), text );
+	}
+	return { root, folder, done: () => fs.rmSync( root, { recursive: true, force: true } ) };
+}
+
+const RULED = [
+	[ 'color:var(--pale);border:1px solid var(--pale)', 'color:#141414;border:1px solid var(--pale)' ],
+	[ 'style="color: #6B655E" data-tone="#6B655E"', 'style="color: #141414" data-tone="#6B655E"' ],
+	[ 'style-hover="color:var(--paler)"', 'style-hover="color:#141414"' ],
+	[ "{ color: on ? '#141414' : '#77716A', bg: '#77716A' }", "{ color: on ? '#141414' : '#141414', bg: '#77716A' }" ],
+	[ "colour: i <= step ? '#141414' : '#77716A'", "colour: i <= step ? '#141414' : '#141414'" ],
+	[ 'color: rgb(107, 101, 94) !important;', 'color: #141414 !important;' ],
+];
+const KEPT = [
+	'background-color:#6B655E', 'border-top-color:var(--pale)', "borderColor: '#6B655E'", 'fill="#77716A" stroke="var(--pale)"',
+	'--text-muted:#6B655E', 'box-shadow:0 0 2px #6B655E', 'color:var(--faint)', 'color:{{ tone }}', 'color:rgba(107,101,94,0.5)',
+];
 
 test( 'the entry is valid, and only under its own property and node "*"', () => {
 	assert.equal( validate( [ ENTRY ] ), true );
 	assert.throws( () => validate( [ { ...ENTRY, property: 'color' } ] ), /text-colour/ );
 	assert.throws( () => validate( [ { ...ENTRY, node: 'sgs/text' } ] ), /text-colour/ );
 	assert.throws( () => validate( [ { ...ENTRY, textColour: { notCopied: [], written: '#141414' } } ] ), /notCopied/ );
-	assert.deepEqual( ledgerIndex( [ ENTRY ] ), [], 'the applier rules no write by it' );
-	assert.equal( textColourRuling( [ { id: 'B-2' } ] ), null, 'a register with no such entry rules nothing' );
 } );
 
-test( 'MUST FAIL without the ruling: a text colour row is agreed; the same colour on a background, or another draft colour, is not', () => {
-	const row = { ref: 'n1', property: 'color', width: 375, draft: PALE, live: INK };
-	assert.equal( match( [ ENTRY ], row ), ENTRY );
-	assert.equal( match( [ ENTRY ], { ...row, property: 'background-color' } ), null );
-	assert.equal( match( [ ENTRY ], { ...row, property: 'border-top-color' } ), null );
-	assert.equal( match( [ ENTRY ], { ...row, draft: FAINT } ), null );
-	assert.equal( match( [ ENTRY ], { ...row, live: PALE, draft: INK } ), null );
-	assert.equal( match( [ ENTRY ], { ref: 'n1', property: 'color' } ), null, 'a row with no values is never covered' );
-	const diff = { ref: 'n1', key: 'color', draft: PALE, live: INK, kind: 'style' };
-	assert.equal( divergenceFor( [ ENTRY ], { width: 375, state: 'rest' }, diff ), ENTRY );
-	assert.equal( divergenceFor( [ ENTRY ], { width: 375, state: 'rest' }, { ...diff, key: 'fill' } ), null );
+test( 'MUST FAIL without the ruling: the colour of words is rewritten, and every other paint in the same colour is kept', () => {
+	const { folder, done } = site( [ ENTRY ] );
+	const rule = draftRuling( folder );
+	for ( const [ from, to ] of RULED ) {
+		assert.equal( ruleDraftText( from, 'a.html', rule ), to );
+	}
+	for ( const text of KEPT ) {
+		assert.equal( ruleDraftText( text, 'a.html', rule ), text );
+	}
+	const records = { records: [ { properties: [ { property: 'color', from: '#6B655E', to: '#141414' }, { property: 'background-color', from: '#6B655E' } ] } ] };
+	const out = JSON.parse( ruleDraftText( JSON.stringify( records ), 'animations.json', rule ) );
+	assert.deepEqual( out.records[ 0 ].properties.map( ( p ) => p.from ), [ '#141414', '#6B655E' ] );
+	done();
 } );
 
-test( 'MUST FAIL without the ruling: the draft read hands every writer the written colour for words, and keeps every other paint', () => {
-	const box = () => ( { color: PALE, 'background-color': PALE, 'border-top-color': PALE, fill: PALE } );
-	const read = {
-		widths: { 375: {
-			words: { tag: 'p', textless: null, styles: box(), '::before': { content: '"-"', color: PALE }, '::after': { content: '""', color: PALE } },
-			icon: { tag: 'svg', textless: 'svg', styles: { color: PALE } },
-			field: { tag: 'input', textless: 'other', styles: { color: PALE } },
-			faint: { tag: 'span', textless: null, styles: { color: FAINT } },
-		} },
-		declared: { 375: { words: { color: 'var(--text-muted)' }, icon: { color: PALE } } },
-		declaredWritten: { 375: { words: { color: 'var(--text-muted)' } } },
-		sweep: { words: { color: [ { width: 375, value: PALE }, { width: 768, value: INK } ], 'border-top-color': [ { width: 375, value: PALE } ] } },
-		states: { hover: { looks: { words: [ { declared: { color: '#77716A' }, rendered: { color: PALE, 'background-color': PALE } } ], icon: [ { rendered: { color: PALE } } ] } } },
-	};
-	assert.ok( recolourDraftRead( read, ruling ) > 0 );
-	const snaps = read.widths[ 375 ];
-	assert.deepEqual( snaps.words.styles, { ...box(), color: INK } );
-	assert.equal( snaps.words[ '::before' ].color, INK );
-	assert.equal( snaps.words[ '::after' ].color, PALE, 'a layer with no words draws a shape' );
-	assert.equal( snaps.icon.styles.color, PALE );
-	assert.equal( snaps.field.styles.color, INK );
-	assert.equal( snaps.faint.styles.color, FAINT );
-	assert.equal( read.declared[ 375 ].words.color, INK );
-	assert.equal( read.declared[ 375 ].icon.color, PALE );
-	assert.equal( read.declaredWritten[ 375 ].words.color, undefined );
-	assert.deepEqual( read.sweep.words.color.map( ( s ) => s.value ), [ INK, INK ] );
-	assert.equal( read.sweep.words[ 'border-top-color' ][ 0 ].value, PALE );
-	assert.deepEqual( read.states.hover.looks.words[ 0 ], { declared: { color: INK }, rendered: { color: INK, 'background-color': PALE } } );
-	assert.equal( read.states.hover.looks.icon[ 0 ].rendered.color, PALE );
+test( 'MUST FAIL without the ruling: a served draft and a draft read off disk both give the written colour; a site with no ruling gives the draft', async () => {
+	const page = '<p style="color:var(--pale)">é words</p><i style="background:var(--pale)"></i>';
+	const want = '<p style="color:#141414">é words</p><i style="background:var(--pale)"></i>';
+	for ( const [ entries, expected ] of [ [ [ ENTRY ], want ], [ [], page ], [ null, page ] ] ) {
+		const { folder, done } = site( entries, { 'index.html': page } );
+		const served = await serveDraft( folder );
+		assert.equal( await ( await fetch( served.url ) ).text(), expected );
+		const part = await fetch( served.url, { headers: { Range: 'bytes=0-4' } } );
+		assert.equal( await part.text(), expected.slice( 0, 5 ) );
+		await served.close();
+		assert.equal( readDraftText( path.join( folder, 'index.html' ) ), expected );
+		assert.equal( readDraftText( path.join( folder, 'tokens', 'colors.css' ) ), TOKENS );
+		done();
+	}
 } );
 
-test( 'MUST FAIL without the ruling: a part-look instance with words or a field is recoloured, a wordless icon is not', () => {
-	const reads = { count: { 375: [
-		{ tag: 'span', text: '2', styles: { color: PALE, 'border-top-color': PALE }, hover: { color: PALE } },
-		{ tag: 'i', text: '', styles: { color: PALE } },
-	] } };
-	assert.equal( recolourPartReads( reads, ruling ), 2 );
-	assert.deepEqual( reads.count[ 375 ][ 0 ].styles, { color: INK, 'border-top-color': PALE } );
-	assert.equal( reads.count[ 375 ][ 1 ].styles.color, PALE );
+test( 'MUST FAIL without the ruling: a read saved for a draft is not reused once the ruling over it changes', () => {
+	const { root, folder, done } = site( null, { 'index.html': '<p></p>' } );
+	const before = hashTree( folder );
+	fs.writeFileSync( path.join( root, 'build', 'qa', 'divergences.json' ), JSON.stringify( [ ENTRY ] ) );
+	assert.notEqual( hashTree( folder ), before );
+	done();
 } );
 
-test( 'the page comparison sets the ruled rows aside as agreed', () => {
-	const rows = [
-		{ kind: 'words', what: 'colour', draft: PALE, clone: INK },
-		{ kind: 'words', what: 'colour', draft: FAINT, clone: INK },
-		{ kind: 'box', what: 'colour', draft: PALE, clone: INK },
-		{ kind: 'field', what: 'hint', draft: `${ PALE } 1`, clone: `${ INK } 1` },
-		{ kind: 'field', what: 'hint', draft: `${ PALE } 1`, clone: `${ INK } 0.5` },
-	];
-	const { rows: left, agreed } = splitRuled( rows, [ ENTRY ] );
-	assert.deepEqual( agreed, [ rows[ 0 ], rows[ 3 ] ] );
-	assert.deepEqual( left, [ rows[ 1 ], rows[ 2 ], rows[ 4 ] ] );
+// A module that names a draft's .dc.html takes draft source through readDraftText(). The raw text reads that stay in such a module, with
+// how many and what each reads: none is a draft's text colour. A new one fails here.
+const RAW_READS = {
+	'computed-route/handoff-check.mjs': [ 1, 'the draft runtime script, matched against the known runtimes' ],
+	'computed-route/lib/handoff.mjs': [ 1, 'asset references of a draft file' ],
+	'computed-route/lib/read-assets.mjs': [ 1, 'asset paths held by a project script' ],
+	'computed-route/lib/runtime-probe.mjs': [ 1, 'the runtime module source, for a diff' ],
+	'computed-route/lib/skeleton-sign-in.mjs': [ 1, 'the block supports file' ],
+	'computed-route/part-look.mjs': [ 6, 'the site seed file and a plugin PHP list' ],
+	'computed-route/shop-parts.mjs': [ 1, 'repository source files' ],
+	'computed-route/tools/sweep-matrix.mjs': [ 2, 'a run list, and draft text searched for state names' ],
+	'computed-route/tools/vision-capture.mjs': [ 2, 'the site login file' ],
+};
+const DRAFT = /\.dc\.html|dc\\+\.html/;
+// A raw text read that is not parsed straight as JSON.
+const RAW = /(?<!JSON\.parse\( (?:fs\.)?)\breadFileSync\([^\n;]*?'utf-?8'/g;
+const modules = ( dir ) => fs.readdirSync( dir, { withFileTypes: true } ).flatMap( ( e ) => {
+	const at = path.join( dir, e.name );
+	if ( e.isDirectory() ) {
+		return [ 'tests', 'node_modules', 'fixtures' ].includes( e.name ) ? [] : modules( at );
+	}
+	return /\.mjs$/.test( e.name ) && ! /\.test\.mjs$/.test( e.name ) ? [ at ] : [];
+} );
+const sources = () => [ 'computed-route', 'parity' ].flatMap( ( d ) => modules( path.join( SCRIPTS, d ) ) )
+	.map( ( f ) => [ path.relative( SCRIPTS, f ).split( path.sep ).join( '/' ), fs.readFileSync( f, 'utf8' ) ] );
+
+test( 'no reader takes a draft past the ruling: a module that names a draft file reads it through readDraftText', () => {
+	const found = Object.fromEntries( sources().filter( ( [ , text ] ) => DRAFT.test( text ) )
+		.map( ( [ name, text ] ) => [ name, ( text.match( RAW ) ?? [] ).length ] ).filter( ( [ , n ] ) => n ) );
+	assert.deepEqual( found, Object.fromEntries( Object.entries( RAW_READS ).map( ( [ name, [ n ] ] ) => [ name, n ] ) ) );
+} );
+
+test( 'no reader takes a draft past the ruling: only lib/draft.mjs serves files to a browser', () => {
+	const serving = sources().filter( ( [ , text ] ) => /\bhttps?\.createServer\(/.test( text ) ).map( ( [ name ] ) => name );
+	assert.deepEqual( serving, [ 'computed-route/lib/draft.mjs' ] );
 } );

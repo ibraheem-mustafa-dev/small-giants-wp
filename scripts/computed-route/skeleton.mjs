@@ -63,6 +63,7 @@ import { railPass, listPass } from './lib/skeleton-filter-rail.mjs';
 import { panelGiftPass, panelUpsellPass } from './lib/skeleton-panel-gift.mjs';
 import { catalogueProducts } from './lib/site-build-cart-content.mjs';
 import { readTargets, recordSites } from './lib/site-targets.mjs';
+import { readDraftText } from '../parity/lib/text-colour-ruling.mjs';
 
 const FINALISER_PROMPT = 'scripts/computed-route/prompts/skeleton-finaliser.md';
 
@@ -190,7 +191,7 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	// The catalogue products with a pick group a page's inline pick builder becomes the buy box of (lib/skeleton-pick-builder.mjs).
 	const builders = builderProducts( { catalogue, template, commerce } );
 	const draftFile = p.draftDir && p.draftIndex ? path.join( p.draftDir, p.draftIndex ) : null;
-	const draftSource = draftFile && fs.existsSync( draftFile ) ? fs.readFileSync( draftFile, 'utf8' ) : null;
+	const draftSource = draftFile && fs.existsSync( draftFile ) ? readDraftText( draftFile ) : null;
 	const r = propose( { inventory, facts, formLinks, refs, draftLinks: draftLinksFor( { repo, client } ), surface: ctx.slug, singlePost: 'single' === template, surfaceKind: ctx.kind, surfaceName: ctx.name, draftSource, commerce, products, builders, facets: commerce ? null : catalogue?.facets ?? null, saleOf: saleOfFor( { repo, client, catalogue } ), built: ctx.built, carried: carriedIds( { repo, client, site, rootComponent: served ? ctx.rootComponent : null, liveMenus: liveMenusOf( { repo, site } ) } ), motion: served ? servedMotion( ctx.motion, ctx.rootComponent ) : ctx.motion, animations: ctx.animations, clientDecisions, rootComponent: served ? ctx.rootComponent : null, picks: readPicks( p.picks ), calKeys: calKeysFor( client, cache ), calTags: calTagsFor( client, cache ), calSettings: calSettingsFor( client, cache ), calParts: calPartsFor( client, cache ), states: ctx.states, thresholds: ctx.thresholds, pageMap: ctx.pageMap, surfaceId: ctx.id, surfaceRoute: ctx.route, db } );
 	// A template's working pieces (the buy box, the bound title, the shop's sorting) replace the draft's imitation of them (data/template-pieces.json).
 	// Paint conservation is then checked again on the tree with the pieces in it, its lines replacing the proposal's; the paint

@@ -16,6 +16,7 @@ import { ancestors, below, noteSwitches, switchWords } from './template-piece-gi
 import { giftSettings, offerBox, offerDraft, sideOfLines } from './site-build-cart-content.mjs';
 import { GIFT } from './site-build-checkout-content.mjs';
 import { treeNodes } from './template-piece-draft.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 export const CART = 'sgs/cart';
 const PANEL_MODES = [ 'drawer', 'flyout' ];
@@ -100,7 +101,7 @@ export function panelUpsellPass( { tree, records = [], draftDir, mainFile, produ
 	if ( ! carts.length || ! draftDir || ! mainFile ) {
 		return out;
 	}
-	const found = panelFiles( { carts, records, draftDir, mainFile } ).flatMap( ( f ) => panelOffers( fs.readFileSync( f, 'utf8' ) ).map( ( x ) => ( { ...x, file: path.basename( f ) } ) ) );
+	const found = panelFiles( { carts, records, draftDir, mainFile } ).flatMap( ( f ) => panelOffers( readDraftText( f ) ).map( ( x ) => ( { ...x, file: path.basename( f ) } ) ) );
 	out.notes.push( ...found.flatMap( ( x ) => x.gaps ) );
 	const offers = found.filter( ( x ) => x.offer );
 	if ( 1 !== offers.length ) {
@@ -125,7 +126,7 @@ export function panelGiftPass( { tree, records = [], draftDir, mainFile, setting
 	if ( ! carts.length || ! draftDir || ! mainFile ) {
 		return out;
 	}
-	const found = panelFiles( { carts, records, draftDir, mainFile } ).flatMap( ( f ) => panelSwitches( fs.readFileSync( f, 'utf8' ) ).map( ( s ) => ( { ...s, file: path.basename( f ) } ) ) );
+	const found = panelFiles( { carts, records, draftDir, mainFile } ).flatMap( ( f ) => panelSwitches( readDraftText( f ) ).map( ( s ) => ( { ...s, file: path.basename( f ) } ) ) );
 	if ( 1 !== found.length ) {
 		found.length && out.notes.push( `${ found.length } tick boxes in the basket panel each show a note box (${ found.map( ( s ) => s.file ).join( ', ' ) }), so none is placed as the gift switch` );
 		return out;

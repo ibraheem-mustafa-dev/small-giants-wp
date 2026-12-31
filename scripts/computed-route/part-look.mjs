@@ -55,8 +55,6 @@ import { draftLinksFor, linkWrite, resolveDraftLink } from './lib/draft-link.mjs
 import { signInFilesOf } from './lib/skeleton-commerce-region.mjs';
 import { reportMarkdown, totalsOf } from './lib/part-look-report.mjs';
 import { loadSnapshot } from './lib/normalise.mjs';
-import { load as loadRegister } from './lib/ledger.mjs';
-import { recolourPartReads, textColourRuling } from '../parity/lib/text-colour-ruling.mjs';
 import { applyBuiltinButtons, declaredButtons, joinModesAndButtons } from './lib/fill-builtin-button.mjs';
 import { hoverPartsOf } from './lib/part-look-hover.mjs';
 import { entranceHomes } from './lib/part-look-entrance.mjs';
@@ -243,8 +241,6 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 	} catch ( e ) {
 		snapshotNote = `no theme snapshot read (${ e.message.split( '\n' )[ 0 ] }): colours and font families are written as literals`;
 	}
-	// The text colours the site's register says are not copied, replaced in every draft read (parity/lib/text-colour-ruling.mjs).
-	const textRuling = textColourRuling( loadRegister( path.join( buildDir, 'qa', 'divergences.json' ) ) );
 	const db = openDb();
 	// The state vocabulary the main state reader hovers the located parts against (lib/part-look-hover.mjs::readHover).
 	const stateRows = statesVocabulary( db ).rows;
@@ -416,7 +412,6 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 				continue;
 			}
 			( { reads, stackBelow, holders = {} } = got );
-			recolourPartReads( reads, textRuling );
 			// A part every other part of the group is read from (the basket drawer's panel) that the draft read did not locate makes the
 			// surface's whole read empty: a refusal, never a quiet report of unpaired parts.
 			// The account's lost-password views, which a visitor reaches only from the sign-in form: each of the group's `viewParts` is read in its view.

@@ -10,6 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const chromium = { launch: async ( ...a ) => { const { chromium: real } = await import( 'playwright' ); return real.launch( ...a ); } }; // loaded when a browser is first opened
 import { assertSiteContact } from './lib/site-contact.mjs';
+import { readDraftText } from '../parity/lib/text-colour-ruling.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 const flag = ( name, fallback = null ) => {
@@ -71,7 +72,7 @@ export async function applyOptions( { repo = REPO, client, site: named = null, o
 	if ( ! /^local-[a-z0-9-]+$/.test( site ?? '' ) ) {
 		throw new Error( `${ site } is not a local mirror` );
 	}
-	const records = JSON.parse( fs.readFileSync( path.join( repo, 'sites', client, 'handoff', 'animations.json' ), 'utf8' ) ).records;
+	const records = JSON.parse( readDraftText( path.join( repo, 'sites', client, 'handoff', 'animations.json' ) ) ).records;
 	const tpl = progressTpl( records );
 	if ( ! tpl ) {
 		say( 'the handoff holds no scroll record that scales an element along X: no progress bar option to set' );

@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { parseTokenCss } from './tokens.mjs';
 import { resolveVars, resolvedOrRaw } from '../../parity/lib/css-vars.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const ROOTISH = /^(:root|html|:host)$/i;
 const cache = new Map();
@@ -21,10 +22,10 @@ export function draftTokens( folder ) {
 	const found = [];
 	const dir = path.join( folder, 'tokens' );
 	for ( const f of fs.existsSync( dir ) ? fs.readdirSync( dir ).filter( ( n ) => n.toLowerCase().endsWith( '.css' ) ).sort() : [] ) {
-		found.push( ...parseTokenCss( fs.readFileSync( path.join( dir, f ), 'utf8' ), `tokens/${ f }` ) );
+		found.push( ...parseTokenCss( readDraftText( path.join( dir, f ) ), `tokens/${ f }` ) );
 	}
 	for ( const f of fs.readdirSync( folder ).filter( ( n ) => n.endsWith( '.dc.html' ) ).sort() ) {
-		for ( const m of fs.readFileSync( path.join( folder, f ), 'utf8' ).matchAll( /<style[^>]*>([\s\S]*?)<\/style>/gi ) ) {
+		for ( const m of readDraftText( path.join( folder, f ) ).matchAll( /<style[^>]*>([\s\S]*?)<\/style>/gi ) ) {
 			found.push( ...parseTokenCss( m[ 1 ], f ) );
 		}
 	}

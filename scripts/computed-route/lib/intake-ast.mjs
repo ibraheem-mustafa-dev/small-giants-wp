@@ -9,6 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { parse, parseExpression } from '@babel/parser';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const ENTITIES = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
 // Decodes the HTML character references an attribute value can carry (an unknown reference is kept as written).
@@ -396,7 +397,7 @@ export function classMethod( idx, name ) {
 // One draft file read and cut: { file, text, cut, tags (template start tags with `line` and `col`), idx (parsed logic, null when
 // there is none or it failed), error (the cut or parse error text, else null) }.
 export function loadDraft( folder, file ) {
-	const text = fs.readFileSync( path.join( folder, file ), 'utf8' );
+	const text = readDraftText( path.join( folder, file ) );
 	const d = { file, text, cut: null, tags: [], idx: null, error: null };
 	try {
 		d.cut = splitDraft( text );

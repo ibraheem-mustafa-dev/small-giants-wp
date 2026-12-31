@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { openDb } from './lib/db.mjs';
 import { readShopSurfaces } from './lib/shop-parts-read.mjs';
 import { ShopPartsError, buildRecord, loadVocab, resolveVocab } from './lib/shop-parts.mjs';
+import { readDraftText } from '../parity/lib/text-colour-ruling.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..' );
 
@@ -43,7 +44,7 @@ export function draftSurfaces( client, repo = REPO ) {
 		return null;
 	}
 	const records = JSON.parse( readFileSync( path.join( draft, 'surfaces.json' ), 'utf8' ) ).records;
-	const sources = Object.fromEntries( readdirSync( draft ).filter( ( f ) => f.endsWith( '.dc.html' ) ).map( ( f ) => [ f, readFileSync( path.join( draft, f ), 'utf8' ) ] ) );
+	const sources = Object.fromEntries( readdirSync( draft ).filter( ( f ) => f.endsWith( '.dc.html' ) ).map( ( f ) => [ f, readDraftText( path.join( draft, f ) ) ] ) );
 	return readShopSurfaces( { records, sources } );
 }
 

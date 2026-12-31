@@ -95,7 +95,6 @@ import { motionWrites, widestSample } from './lib/fill-motion.mjs';
 import { openWords } from './lib/motion-states.mjs';
 import { customCssEffectIds } from './lib/effect-css-equivalent.mjs';
 import { draftCssOf, templateOf } from './lib/fill-behaviour.mjs';
-import { recolourDraftRead, recolourLooks, textColourRuling } from '../parity/lib/text-colour-ruling.mjs';
 import { groupBindings, noFactsWarning } from './lib/fill-binding-group.mjs';
 import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
@@ -173,6 +172,7 @@ import { branchesShown } from './lib/fill-data-branches.mjs';
 import { surfaceRefusal } from './lib/skeleton-commerce-refusal.mjs';
 import { dropUnrendered } from './lib/fill-unrendered-tiers.mjs';
 import { swatchChipsOf } from './lib/site-build-shop-options.mjs';
+import { readDraftText } from '../parity/lib/text-colour-ruling.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const REPO = path.resolve( HERE, '../..' );
@@ -326,7 +326,7 @@ export async function fillSurface( o ) {
 		intakeData && ! intakeData.breakpoints?.length && log( 'note: intake.json holds no breakpoints, so no state key bounds a width (re-run intake if the draft has breakpoints)' );
 		// The export's animation records: the applier plays a mega panel's box from them on the header's menu (lib/fill-open.mjs::openedContent).
 		const animationsFile = path.join( repo, 'sites', o.client, 'handoff', 'animations.json' );
-		const animations = skeletonRecord && fs.existsSync( animationsFile ) ? JSON.parse( fs.readFileSync( animationsFile, 'utf8' ) ).records || [] : [];
+		const animations = skeletonRecord && fs.existsSync( animationsFile ) ? JSON.parse( readDraftText( animationsFile ) ).records || [] : [];
 		const opener = stateOpener( { entry, skeleton: skeletonRecord, record: handoffRecord, parent: handoffRecords.find( ( r ) => r.id === handoffRecord?.parent ) ?? null, facts, rootComponent: intakeParts.rootComponent, widthKeys, animations, open: openWords( vocab.rows ) } );
 		// The items of the open surface that open on their own (a drawer's accordion rows) are read in their open state too (lib/fill-open-inner.mjs).
 		opener && ( opener.inner = innerOpens( { opener, records: handoffRecords, facts, widthKeys, rootComponent: intakeParts.rootComponent } ) );
@@ -369,10 +369,6 @@ export async function fillSurface( o ) {
 		if ( astray.length ) {
 			throw new Error( `agreed differences that match nothing:\n- ${ astray.join( '\n- ' ) }` );
 		}
-		// A text colour the site's register says is not copied is replaced here, in what was read, so every writer works from the colour it writes (parity/lib/text-colour-ruling.mjs).
-		const textRuling = textColourRuling( divergenceLedger.entries() );
-		const recoloured = recolourDraftRead( reads, textRuling ) + recolourLooks( [ ...formSent.views.values() ], textRuling );
-		recoloured && log( `text colour: ${ recoloured } read value(s) take the colour the register writes` );
 		const inlineLines = foldInlineLine( { reads, nodes, flat, refOf, scope: o.surface, entries: divergenceLedger.entries(), calFor } );
 		divergenceLedger.add( inlineLines.ledger );
 		inlineLines.lines.forEach( ( line ) => log( `inline line: ${ line }` ) );
@@ -456,7 +452,7 @@ export async function fillSurface( o ) {
 		const conditionsFile = draftIndex ? path.join( formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } ), draftIndex ) : null;
 		if ( conditionsFile && fs.existsSync( conditionsFile ) ) {
 			const shown = inventoriesOfDraft( { buildDir, surfaces, draftIndex } );
-			result.unread.push( ...( shown.elements.length ? unshownConditions( { source: fs.readFileSync( conditionsFile, 'utf8' ), inventory: shown, component: path.basename( draftIndex, '.dc.html' ) } ) : [] ).map( ( u ) => ( { node: '', block: '', ...u } ) ) );
+			result.unread.push( ...( shown.elements.length ? unshownConditions( { source: readDraftText( conditionsFile ), inventory: shown, component: path.basename( draftIndex, '.dc.html' ) } ) : [] ).map( ( u ) => ( { node: '', block: '', ...u } ) ) );
 		}
 		// FR-48-81: each target's state looks, through the settings that hold their states.
 		// The main pass's unmapped rows are passed on: a held state value is not written beside a resting value the main pass left open (lib/fill-state.mjs::holdDefaults).

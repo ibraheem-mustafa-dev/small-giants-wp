@@ -8,11 +8,8 @@
 // saved to <out>.lost.json (lib/visitor-lost.mjs), and the exit code is 3. The comparison does not start without it: a site with
 // no earlier comparison says so, `--was "none: <why>"`. Both read pages at rest: a hover is not in them.
 //
-// --register names the site's agreed differences (sites/<client>/build/qa/divergences.json): a text colour it says is not copied is
-// saved under `agreed`, not as a difference (lib/text-colour-ruling.mjs).
-//
 // Usage: node scripts/parity/visitor-compare.mjs --open <module.mjs> --pages home,shop --out <folder> --was <folder>
-//        [--widths 1440,768,375] [--jobs 2] [--no-steps] [--register <divergences.json>]
+//        [--widths 1440,768,375] [--jobs 2] [--no-steps]
 //   <module.mjs> exports opener( browser, 'draft'|'clone', page, width ) => an opened Playwright page.
 import fs from 'fs';
 import path from 'path';
@@ -22,7 +19,6 @@ import { readVisitor } from './lib/visitor-read.mjs';
 import { diffReadings, groupRows, DRAWN_PX } from './lib/visitor-diff.mjs';
 import { holdPosts, nextStep } from './lib/visitor-steps.mjs';
 import { lostSince, savedPages } from './lib/visitor-lost.mjs';
-import { splitRuled } from './lib/text-colour-ruling.mjs';
 
 const { chromium } = await import( pathToFileURL( playwrightIndex( { here: path.dirname( fileURLToPath( import.meta.url ) ) } ) ) );
 const args = process.argv.slice( 2 );
@@ -42,7 +38,6 @@ if ( ! first && path.resolve( was ) === path.resolve( out ) ) {
 	console.error( 'visitor-compare: --was and --out are the same folder, so there would be nothing to compare with' );
 	process.exit( 2 );
 }
-const register = opt( 'register' ) ? JSON.parse( fs.readFileSync( opt( 'register' ), 'utf8' ) ) : [];
 const { opener } = await import( pathToFileURL( path.resolve( opt( 'open' ) ) ) );
 fs.mkdirSync( out, { recursive: true } );
 
@@ -113,13 +108,11 @@ async function one( job ) {
 				await settle( p );
 				return read( p );
 			} ) );
-			const found = diffReadings( ...got );
-			const { paired } = found;
-			const { rows, agreed } = splitRuled( found.rows, register );
+			const { rows, paired } = diffReadings( ...got );
 			if ( ! paired ) {
 				throw new Error( 'no word is on both sides: the two pages are not the same page' );
 			}
-			save( job, step, { paired, height: got.map( ( g ) => g.height ), moving: got.map( ( g ) => g.moving ), rows, ...( agreed.length ? { agreed } : {} ) } );
+			save( job, step, { paired, height: got.map( ( g ) => g.height ), moving: got.map( ( g ) => g.moving ), rows } );
 			console.log( `${ job.page } ${ job.width }${ step > 1 ? ` step ${ step }` : '' }: ${ paired } words paired, ${ rows.length } differences in ${ groupRows( rows ).length } kinds` );
 			if ( args.includes( '--no-steps' ) ) {
 				break;

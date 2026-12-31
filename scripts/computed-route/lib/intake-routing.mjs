@@ -12,6 +12,7 @@ import {
 } from './intake-ast.mjs';
 import { ancestors, elementTree } from './intake-pagemap-surfaces.mjs';
 import { valuesOf } from './shop-parts-logic.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 const EXTERNAL = /^([a-z][a-z0-9+.-]*:|\/\/)/i;
 const tagId = ( d, t ) => `${ d.file }:${ t.line }:${ t.col } <${ t.name }${ attrOf( t, 'aria-label' ) ? ` aria-label="${ attrOf( t, 'aria-label' ) }"` : '' }>`;
@@ -25,7 +26,7 @@ export function loadExport( folder ) {
 	const drafts = files.filter( ( f ) => f.endsWith( '.dc.html' ) );
 	const [ mounted, linked ] = [ new Set(), new Set() ];
 	for ( const f of drafts ) {
-		for ( const t of scanTags( fs.readFileSync( path.join( folder, f ), 'utf8' ) ) ) {
+		for ( const t of scanTags( readDraftText( path.join( folder, f ) ) ) ) {
 			if ( 'dc-import' === t.name && attrOf( t, 'name' ) ) {
 				mounted.add( `${ attrOf( t, 'name' ) }.dc.html` );
 			}

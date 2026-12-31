@@ -14,6 +14,7 @@ import { templateOf } from './motion-behaviour-settings.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { READ_WIDTHS } from './fill-read.mjs';
 import { timeToMs } from './resolve.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 export const COVERAGE_WRITES = [
 	'css-function:circle',
@@ -308,7 +309,7 @@ export function draftCssOf( draftDir, draftIndex = null ) {
 		return [];
 	}
 	const files = draftIndex ? [ draftIndex ] : fs.readdirSync( draftDir ).filter( ( f ) => /\.html$/.test( f ) );
-	return files.map( ( f ) => path.join( draftDir, f ) ).filter( ( f ) => fs.existsSync( f ) ).map( ( f ) => fs.readFileSync( f, 'utf8' ) );
+	return files.map( ( f ) => path.join( draftDir, f ) ).filter( ( f ) => fs.existsSync( f ) ).map( ( f ) => readDraftText( f ) );
 }
 
 // A fact record's template in the shape behaviourIndex reads: { elements: { <key>: { attrs } }, scrolled: { <key>: [ look ] } },

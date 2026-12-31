@@ -12,6 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { openSandbox } from './intake-sandbox.mjs';
 import { cssDecls, motionKind } from './intake-census-logic.mjs';
+import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 // Tags and attributes the runtime's template namespace (sc-*) defines; any other sc-* name is an unknown construct.
 export const KNOWN_SC_TAGS = new Set( [ 'sc-if', 'sc-for', 'sc-helmet', 'sc-raw-select', 'sc-raw-table', 'sc-raw-tbody', 'sc-raw-thead', 'sc-raw-tfoot', 'sc-raw-tr', 'sc-raw-td', 'sc-raw-th' ] );
@@ -182,7 +183,7 @@ export async function draftSources( { folder, entry, harPath = null, sandbox = n
 			if ( ! fs.existsSync( abs ) ) {
 				throw new Error( `${ file }: imported but not in the export` );
 			}
-			return { file, ...cutDraft( fs.readFileSync( abs, 'utf8' ) ) };
+			return { file, ...cutDraft( readDraftText( abs ) ) };
 		};
 		const page = await sb.visit( entry );
 		const root = await page.evaluate( () => window.__dcRootName() );
@@ -236,7 +237,7 @@ function helmetScripts( folder, elements ) {
 		if ( ! abs.startsWith( path.resolve( folder ) + path.sep ) || ! fs.existsSync( abs ) ) {
 			return { src, error: 'not a file in the export' };
 		}
-		return { src, file: path.relative( folder, abs ).split( path.sep ).join( '/' ), text: fs.readFileSync( abs, 'utf8' ) };
+		return { src, file: path.relative( folder, abs ).split( path.sep ).join( '/' ), text: readDraftText( abs ) };
 	} );
 }
 
