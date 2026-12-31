@@ -9,7 +9,9 @@
 //     hold, a width bound, a placeholder or the router's own `page` key is never set;
 //   - nested: with each of those states on, the controls inside it are clicked the same way (a choice that shows an address
 //     block, a business type that shows more fields); a change that shows new elements and hides none is kept as the state's
-//     keys plus the change's. One level only: a nested state is never probed again, and at most MAX_NESTED are kept.
+//     keys plus the change's. One level only: a nested state is never probed again, and at most MAX_NESTED are kept. A click
+//     that changes what the state set, hides content and shows a button no state has read (a button shown only once a choice
+//     is made, met again by stepping back) is kept too, so that button is read.
 // A state counts only when the root then holds an element (key, tag and text) the opening state does not. Every state is put
 // on with lib/intake-state.mjs::setDraftState, the same path the pairing and the applier use.
 import { settleWork, watchWork } from './pending-work.mjs';
@@ -31,6 +33,9 @@ export function handoffRecords( { repo, client } ) {
 const SLOT = 'reveal';
 // The signature of a drawn mark (an svg and its parts): its going away is not content hidden (countSigs).
 const DRAWN = /\|(svg|path|circle|line|polyline|polygon|rect|g|use)\|/;
+// A signature (countSigs) of a button or summary, and a signature's shape: its template and tag, its words left out.
+const CONTROL = /^[^|]*\|(button|summary)\|/;
+const shapeOf = ( sig ) => sig.split( '|', 2 ).join( '|' );
 const WIDTH_KEY = /^(w|width|vw)$/i;
 const ROUTE_KEY = 'page';
 
@@ -353,6 +358,8 @@ export async function discoverNested( page, { root, parents, seen, settle, log =
 		}
 		await restoreDraftState( page, SLOT );
 	}
+	// The controls read so far, by shape: a control is the same one whatever its words say in another state.
+	const controls = new Set( Object.keys( known ).filter( ( sig ) => CONTROL.test( sig ) ).map( shapeOf ) );
 	for ( const parent of parents ) {
 		if ( found.length >= MAX_NESTED ) {
 			log( `reveal: nested states stop at ${ MAX_NESTED }` );
@@ -385,10 +392,36 @@ export async function discoverNested( page, { root, parents, seen, settle, log =
 			const addedKey = JSON.stringify( Object.keys( now ).filter( ( sig ) => ( now[ sig ] || 0 ) > ( base[ sig ] || 0 ) ).sort() );
 			const fresh = keeps && grew( known, now ) && ! adds.has( addedKey );
 			fresh && adds.add( addedKey );
+			fresh && Object.keys( now ).filter( ( sig ) => CONTROL.test( sig ) ).forEach( ( sig ) => controls.add( shapeOf( sig ) ) );
 			fresh && found.push( { component: parent.component, keys, covers: [], merged: false, source: 'nested', of: revealId( parent ), label: `${ JSON.stringify( parent.keys ) } then ${ JSON.stringify( st.keys ) }` } );
 			await restoreDraftState( page, SLOT );
 			await setDraftState( page, parent );
 			await settle();
+		}
+		// A control no state has shown: a click that changes what the parent state set, takes content out and puts up a control
+		// not read so far (a button the draft shows only once a choice is made, met again by stepping back to that choice) is a
+		// state too, so the control is read. It replaces what the parent shows, so it is read as a state of its own and not as
+		// one that adds to the parent (`of`).
+		for ( const t of toggles ) {
+			const unread = ( t.added || [] ).filter( ( sig ) => CONTROL.test( sig ) && ! controls.has( shapeOf( sig ) ) );
+			const goesBack = t.deltas.some( ( d ) => d.key in parent.keys ) && t.deltas.every( ( d ) => d.component === parent.component );
+			if ( ! t.removed || t.swap || ! unread.length || ! goesBack || found.length >= MAX_NESTED ) {
+				continue;
+			}
+			const keys = { ...parent.keys, ...Object.fromEntries( t.deltas.map( ( d ) => [ d.key, d.after ] ) ) };
+			const id = JSON.stringify( [ parent.component, keys ] );
+			if ( seen.has( id ) || ! await setDraftState( page, { component: parent.component, keys } ) ) {
+				continue;
+			}
+			await settle();
+			const now = await page.evaluate( countSigs, root );
+			const shown = Object.keys( now ).filter( ( sig ) => CONTROL.test( sig ) && ! controls.has( shapeOf( sig ) ) );
+			seen.add( id );
+			if ( shown.length ) {
+				shown.forEach( ( sig ) => controls.add( shapeOf( sig ) ) );
+				found.push( { component: parent.component, keys, covers: [], merged: false, source: 'control', label: `${ JSON.stringify( parent.keys ) } then ${ t.label }` } );
+			}
+			await restoreDraftState( page, SLOT );
 		}
 		await restoreDraftState( page, SLOT );
 	}
