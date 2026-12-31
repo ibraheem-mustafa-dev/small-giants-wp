@@ -73,8 +73,8 @@
 	},
 	{
 		"file": "lib/foundation-parts.mjs",
-		"find": "\treturn replace\n\t\t? { to: 'committed'",
-		"replace": "\treturn false\n\t\t? { to: 'committed'",
+		"find": "\tif ( replace ) {\n\t\treturn { to: 'committed'",
+		"replace": "\tif ( false ) {\n\t\treturn { to: 'committed'",
 		"why": "--replace-snapshot is ignored"
 	},
 	{
