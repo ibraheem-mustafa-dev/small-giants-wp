@@ -91,6 +91,23 @@ export function withNestedLooks( reads, rec, target, drafts ) {
 	return drafts;
 }
 
+// The write by which a block round this element recolours the words it inherits on `state`: this pass put the draft's
+// colour for that state on an element of another block that the draft draws round this one, that colour differs from the
+// element's resting one, and this element states no colour of its own. A hover hold on the element's own setting would keep its words still under the pointer while the
+// draft's change with the box. writes: the pass's state writes so far (parents come before what they hold). Returns the
+// write or null.
+export function recolouredRound( { reads, nodes, writes, rec, target, state } ) {
+	const stated = ( v ) => undefined !== v && ! /^(inherit|currentcolor|unset)$/i.test( String( v ).trim() );
+	if ( READ_WIDTHS.some( ( w ) => stated( reads.declared?.[ w ]?.[ target.id ]?.color ) ) ) {
+		return null;
+	}
+	const at = ( t, w ) => reads.widths?.[ w ]?.[ t.id ]?.el;
+	const round = ( a ) => READ_WIDTHS.some( ( w ) => at( target, w )?.startsWith( `${ at( a, w ) }.` ) );
+	const changes = ( a ) => ( ( look ) => !! look && READ_WIDTHS.some( ( w ) => ( ( rest, v ) => undefined !== rest && undefined !== v && rest !== v )( reads.widths?.[ w ]?.[ a.id ]?.styles?.color, look[ w ] ) ) )( stateDrafts( reads, a.id ).get( `${ state }||color` )?.perWidth );
+	const painted = ( x ) => ( nodes.find( ( r ) => r.index === x.index )?.targets || [] ).some( ( a ) => a.slot === x.slot && round( a ) && changes( a ) );
+	return writes.find( ( x ) => 'fill-state' === x.how && x.state === state && 'color' === x.prop && x.index !== rec.index && painted( x ) ) || null;
+}
+
 // The ancestor target whose `state` look the element's inherited `prop` follows: a pointer state (hover, active) holds on
 // every ancestor of the element under the pointer, so an element that declares no `prop` of its own at any read width
 // takes the nearest ancestor target's (rec.targets, by slot path) that declares `prop` at rest or in that state, and it

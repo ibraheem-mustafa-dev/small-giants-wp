@@ -1,7 +1,7 @@
 // Applier family: states, verify only (lib/apply-state-verify.mjs). A draft element's real-pointer hover look (lib/apply-hover.mjs)
 // against the live block's: each property that differs is a row naming the setting the DB holds for it in the hover state
-// (block_attributes.css_state), which Fill writes; the family writes only the gradient ground a hover keeps and the removal of a
-// stray hover (lib/apply-stray.mjs). Scale, translate and rotate belong to the block's sgsMotion hover layer and are left to the motion family. A press (:active)
+// (block_attributes.css_state), which Fill writes; the family writes only the gradient ground a hover keeps (a hover with no draft
+// record is reported, lib/apply-stray.mjs). Scale, translate and rotate belong to the block's sgsMotion hover layer and are left to the motion family. A press (:active)
 // look on a button lives in the theme snapshot (lib/snapshot-tokens.mjs::pressTokens): the item is a no-setting row carrying
 // `snapshot: press look` and the token values in `tokens`, for the caller to merge.
 import { MOTION_LOOKS } from './apply-hover.mjs';

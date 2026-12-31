@@ -9,7 +9,6 @@ import { recogniseBehaviour } from './motion-behaviours.mjs';
 import { MOTION_LOOKS } from './apply-hover.mjs';
 import { carriesHook, recordsFor, siblingTpl } from './apply-records.mjs';
 import { idOfTpl } from './apply-owned.mjs';
-import { parseColour, slugColourOf, toHex } from './normalise.mjs';
 
 const names = new WeakMap();
 
@@ -103,21 +102,13 @@ export function strayRemovals( { doc, part, wanted, recs, records, foreign, temp
 
 // Hover settings the draft lacks. A hover setting is written only from a draft hover record that targets the element, but "no record
 // found" is not proof the draft has no hover (parts, other surfaces' records and stylesheet hovers are not all in the record set), so
-// only what is proven is removed. For a paired block whose own draft elements (its tpl, the ids its node owns, the ids it reaches that
-// no other pair holds) hold no hover record:
-//   - a stored text hover colour equal to the element's own resting colour at every width read is a copied-in no-op that blocks an
-//     ancestor's hover: removed;
-//   - any other hover setting on the block's own element (shadow, border, background, lift, a colour that differs from rest) is an
-//     `unchecked` row naming the settings;
-//   - a part or element-prefixed hover (a setting whose element is not the wrapper, or named number*, drawer*, caption*, header*, icon*)
-//     is never touched here.
+// none is removed: a hover colour Fill holds at the resting value is written on purpose (lib/fill-state.mjs::holdDefaults). For a
+// paired block whose own draft elements (its tpl, the ids its node owns, the ids it reaches that no other pair holds) hold no hover
+// record, each hover setting on the block's own element is named in one `unchecked` row. A part or element-prefixed hover (a setting
+// whose element is not the wrapper, or named number*, drawer*, caption*, header*, icon*) is not listed.
 const PART_NAMED = /^(?:number|drawer|caption|header|icon)[A-Z]/;
-const colourOf = ( value, snapshot ) => {
-	const held = slugColourOf( snapshot, value ) ?? parseColour( value );
-	return held ? toHex( held ) : null;
-};
 
-export function strayHovers( { target, block, saved, surface, recordsIndex, db, draft, live, snapshot } ) {
+export function strayHovers( { target, block, saved, surface, recordsIndex, db, draft } ) {
 	if ( ! db || ! block || target.slot || ! draft?.[ 1440 ] ) {
 		return [];
 	}
@@ -127,14 +118,7 @@ export function strayHovers( { target, block, saved, surface, recordsIndex, db, 
 		return [];
 	}
 	const filled = ( v ) => undefined !== v && null !== v && '' !== v && false !== v && ! ( v && 'object' === typeof v && ! Object.keys( v ).length );
-	const rows = db.prepare( "SELECT attr_name, css_property, css_element FROM block_attributes WHERE block_slug = ? AND css_state = 'hover'" ).all( block )
+	const rows = db.prepare( "SELECT attr_name, css_element FROM block_attributes WHERE block_slug = ? AND css_state = 'hover'" ).all( block )
 		.filter( ( r ) => ( ! r.css_element || 'wrapper' === r.css_element ) && ! PART_NAMED.test( r.attr_name ) && filled( saved?.[ r.attr_name ] ) );
-	const rest = [ 1440, 768, 375 ].map( ( w ) => live?.[ w ]?.styles?.color ).filter( Boolean ).map( ( c ) => colourOf( c ) );
-	const noop = ( r ) => 'color' === r.css_property && rest.length > 0 && 'string' === typeof saved[ r.attr_name ] && rest.every( ( c ) => c && c === colourOf( saved[ r.attr_name ], snapshot ) );
-	const remove = rows.filter( noop ).map( ( r ) => r.attr_name );
-	const review = rows.filter( ( r ) => ! noop( r ) ).map( ( r ) => r.attr_name );
-	return [
-		...( remove.length ? [ { status: 'op', prop: 'stray hover', state: 'hover', why: `${ target.tpl } has no hover record in the draft and ${ remove.join( ', ' ) } repeats its resting colour, which only blocks an ancestor's hover: removed`, writes: remove.map( ( attr ) => ( { attr, unset: true } ) ), checks: [] } ] : [] ),
-		...( review.length ? [ { status: 'unchecked', prop: 'stray hover', state: 'hover', why: `hover with no draft record found: ${ review.join( ', ' ) }` } ] : [] ),
-	];
+	return rows.length ? [ { status: 'unchecked', prop: 'stray hover', state: 'hover', why: `hover with no draft record found: ${ rows.map( ( r ) => r.attr_name ).join( ', ' ) }` } ] : [];
 }

@@ -35,7 +35,7 @@ One process checks every block asked for (`still_due`), with all the plans read 
 
 ## A state setting's look
 
-`settingFacts[*].look` holds what the block changes by itself in a setting's state: a value is kept only where a rule that tests the state paints it, on the element, on an element above it that it takes the value from, through a custom property or as the text colour a border follows (`site_look.py::StatePaint`; switch `state-paint`). A rule that prints the resting value again is kept, because the draft's resting value can differ from it; a value the element only carries (a link's weight, hovered or not) is not the block's change, and Fill would hold it off (`fill-state.mjs::holdDefaults`).
+`settingFacts[*].look` holds what the block changes by itself in a setting's state: a value is kept only where a rule that tests the state paints it, on the element, on an element above it that it takes the value from or through a custom property (`site_look.py::StatePaint`; switch `state-paint`). Two values are no look of the block's and are left out: a border, outline or decoration colour that only follows the text colour, and letters made transparent to show a gradient clipped to them. A rule that prints the resting value again is kept, because the draft's resting value can differ from it; a value the element only carries (a link's weight, hovered or not) is not the block's change, and Fill would hold it off (`fill-state.mjs::holdDefaults`).
 
 ## The shared look store
 

@@ -66,7 +66,7 @@ test( 'the rows are read in the target\'s own component, never the page\'s eleme
 	assert.deepEqual( recordsOf( { target: { tpl: `${ MOUNT }/76#0` }, recordsIndex } ).map( ( r ) => r.id ), [ 'TR-2' ] );
 } );
 
-test( 'a row that hovers in the draft keeps the menu\'s hover colour from being removed as stray', () => {
+test( 'a row that hovers in the draft keeps the menu\'s hover colour from being reported as stray', () => {
 	const db = { prepare: () => ( { all: () => [ { attr_name: 'navColourHover', css_property: 'color', css_element: null } ] } ) };
 	const out = strayHovers( { target: menu(), block: 'sgs/nav-drawer-menu', saved: { navColourHover: '#000000' }, surface: { pairs: [] }, recordsIndex: recordIndex( records.slice( 0, 2 ), 'Home' ), db, draft: { 1440: {} }, live: { 1440: { styles: { color: 'rgb(0, 0, 0)' } } } } );
 	assert.deepEqual( out, [] );

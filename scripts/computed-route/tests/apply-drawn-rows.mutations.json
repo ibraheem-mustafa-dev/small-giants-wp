@@ -8,7 +8,7 @@
 	{ "file": "lib/apply-records.mjs", "find": "?? 'Root/' }${ id }#0`", "replace": "&& 'Root/' }${ id }#0`", "why": "owned ids are read in the main draft" },
 	{ "file": "lib/apply-chrome-records.mjs", "find": "siblingTpl( target.tpl, id )", "replace": "`Root/${ id }#0`", "why": "chrome rules read the main draft" },
 	{ "file": "lib/apply-motion-calls.mjs", "find": "siblingTpl( target.tpl, id )", "replace": "`Root/${ id }#0`", "why": "motion reads the main draft" },
-	{ "file": "lib/apply-stray.mjs", "find": "siblingTpl( target.tpl, id )", "replace": "`Root/${ id }#0`", "why": "a hovering row is missed and the colour removed" },
+	{ "file": "lib/apply-stray.mjs", "find": "siblingTpl( target.tpl, id )", "replace": "`Root/${ id }#0`", "why": "a hovering row is missed and the menu's hover reported as stray" },
 	{ "file": "lib/apply-records.mjs", "find": "return target.drawn;", "replace": "return [];", "why": "item card hover cannot see the rows" },
 	{ "file": "lib/apply-drawer-entrance.mjs", "find": "delayAt( st, Math.max( 0, rids.findIndex( ( id ) => owns.has( id ) ) ) )", "replace": "st.offset", "why": "the rows restart the run at its first delay" },
 	{ "file": "lib/apply-drawer-core.mjs", "find": "recordsFor( recordsIndex, siblingTpl( tpl, id ) )", "replace": "recordsFor( recordsIndex, `Root/${ id }#0` )", "why": "inner records come from the main draft" },

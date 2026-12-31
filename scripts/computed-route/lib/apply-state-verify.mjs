@@ -2,8 +2,8 @@
 // cover of lib/fill-hover-cover.mjs, lib/fill-timing.mjs), through the one resolver, at each part the draft draws. The applier reads
 // the live page with a real pointer at 1440 and reports a look that still differs from the draft as a `differs` row naming the
 // settings that hold it, so a miss of Fill shows in the run and a second writer never overwrites what Fill saved.
-// Two writes stay Apply's, because Fill writes neither: the gradient ground a hover keeps (lib/apply-family-state.mjs) and the removal
-// of a hover setting the draft lacks (lib/apply-stray.mjs::strayHovers).
+// One write stays Apply's, because Fill does not make it: the gradient ground a hover keeps (lib/apply-family-state.mjs). A hover
+// setting the draft lacks is reported, never removed (lib/apply-stray.mjs::strayHovers).
 import { stateItem } from './apply-state-resolve.mjs';
 import { paintingSlots } from './fill-state-parts.mjs';
 

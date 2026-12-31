@@ -1,11 +1,10 @@
-// A stored hover is removed only when proven a no-op; every other hover with no record found is left for review.
+// A stored hover with no draft record is named for review and never removed.
 // Run: node --test tests/apply-stray-hover.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { state } from '../lib/apply-family-state.mjs';
 import { recordIndex } from '../lib/apply-records.mjs';
 import { strayHovers } from '../lib/apply-stray.mjs';
-import { parseColour } from '../lib/normalise.mjs';
 import { openDb } from '../lib/db.mjs';
 
 const db = openDb();
@@ -18,26 +17,21 @@ const surface = { pairs: [ card, heading ] };
 const index = recordIndex( [ cardRec ], 'D' );
 const navy = 'rgb(44, 62, 80)';
 const read = ( color ) => ( { 1440: { styles: { color } }, 768: { styles: { color } }, 375: { styles: { color } } } );
-const snapshot = { palette: [ { slug: 'text-dark', colour: parseColour( navy ) } ], roles: { heading: 'text-dark' } };
-const run = ( target, saved, block, live = read( navy ) ) => strayHovers( { target, block, saved, surface, recordsIndex: index, db, draft: read( navy ), live, snapshot } );
+const run = ( target, saved, block ) => strayHovers( { target, block, saved, surface, recordsIndex: index, db, draft: read( navy ), live: read( navy ) } );
 
-test( 'a text hover colour equal to the element resting colour (a slug, a colour role or a hex) is removed', () => {
-	for ( const stored of [ 'text-dark', 'heading', '#2C3E50' ] ) {
-		const [ item ] = run( heading, { textColourHover: stored }, 'sgs/heading' );
-		assert.equal( item.status, 'op' );
-		assert.deepEqual( item.writes, [ { attr: 'textColourHover', unset: true } ] );
+test( 'MUST FAIL: a text hover colour equal to the element resting colour (a slug or a hex) is kept and reported', () => {
+	for ( const stored of [ 'text-dark', '#2C3E50', '#D8CA50' ] ) {
+		const out = run( heading, { textColourHover: stored }, 'sgs/heading' );
+		assert.deepEqual( out.map( ( i ) => i.status ), [ 'unchecked' ] );
+		assert.ok( ! out.some( ( i ) => i.writes ) );
 	}
 } );
 
-test( 'negative controls: a different hover colour, a card shadow, a process-steps number hover and a drawer shift are kept', () => {
-	assert.deepEqual( run( heading, { textColourHover: '#D8CA50' }, 'sgs/heading' ).map( ( i ) => i.status ), [ 'unchecked' ], 'a different colour is reviewed, not removed' );
+test( 'negative controls: a card shadow is reported, a process-steps number hover and a drawer shift are not listed', () => {
 	const shadow = run( heading, { shadowHover: '0 8px 20px rgba(0,0,0,.2)' }, 'sgs/container' );
 	assert.deepEqual( shadow.map( ( i ) => [ i.status, /hover with no draft record found: shadowHover/.test( i.why ) ] ), [ [ 'unchecked', true ] ] );
-	assert.deepEqual( run( heading, { numberColourHover: 'text-dark', numberBackgroundHover: 'primary' }, 'sgs/process-steps' ), [], 'number* hovers are never touched' );
-	assert.deepEqual( run( heading, { drawerLinkTextShiftHover: 4, drawerCardHoverLift: 3 }, 'sgs/mega-panel' ), [], 'drawer* hovers are never touched' );
-	// Resting colour unread, or different at one width: nothing is proven.
-	assert.deepEqual( run( heading, { textColourHover: 'text-dark' }, 'sgs/heading', {} ).map( ( i ) => i.status ), [ 'unchecked' ] );
-	assert.deepEqual( run( heading, { textColourHover: 'text-dark' }, 'sgs/heading', { ...read( navy ), 375: { styles: { color: 'rgb(255, 255, 255)' } } } ).map( ( i ) => i.status ), [ 'unchecked' ] );
+	assert.deepEqual( run( heading, { numberColourHover: 'text-dark', numberBackgroundHover: 'primary' }, 'sgs/process-steps' ), [], 'number* hovers are never listed' );
+	assert.deepEqual( run( heading, { drawerLinkTextShiftHover: 4, drawerCardHoverLift: 3 }, 'sgs/mega-panel' ), [], 'drawer* hovers are never listed' );
 } );
 
 test( 'negative control: an element whose draft has a hover record keeps its hover', () => {

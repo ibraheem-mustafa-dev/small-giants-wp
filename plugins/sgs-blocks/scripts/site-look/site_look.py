@@ -1126,7 +1126,9 @@ VAR_NAME = re.compile(r'var\(\s*(--[\w-]+)')
 class StatePaint:
     """What a page's own rules paint in the states it holds. A state look is what the block changes by itself in that
     state, so a value no rule of the state prints (a weight the element inherits, hovered or not) is not part of it, while
-    a rule that prints the resting value over again is: another site's resting value differs from it."""
+    a rule that prints the resting value over again is: another site's resting value differs from it. Two values are no
+    look of the block's: a border, outline or decoration colour that only follows the text colour (it moves with whatever
+    holds the text colour), and letters a painting technique makes transparent to show a gradient clipped to them."""
 
     def __init__(self, page):
         self.page, self.nodes, self.memo, self.tests = page, path_elements(page), {}, {}
@@ -1168,13 +1170,18 @@ class StatePaint:
             return True  # a companion or the scrim, keyed by read_page alone: its reading is kept whole
         return self._painted(el, pseudo or None, prop, width)
 
+    def _clipped(self, el, pseudo, prop, width) -> bool:
+        """Whether the value is the gradient technique's own: letters transparent so the background clipped to them shows."""
+        if prop not in ('color', '-webkit-text-fill-color'):
+            return False
+        raw = self.page.raw(el, pseudo, width)
+        return str(raw.get(prop)).lower() == 'transparent' and 'text' in (raw.get('background-clip'), raw.get('-webkit-background-clip'))
+
     def _painted(self, el, pseudo, prop, width) -> bool:
+        if self._clipped(el, pseudo, prop, width):
+            return False
         own, reads, moved = self._declared(el, pseudo, width)
         if prop in own or reads.get(prop, set()) & moved:
-            return True
-        # a border, outline or decoration colour that is not set, or set to currentcolor, is the text colour
-        if prop.endswith('-color') and prop != 'background-color' and self._painted(el, pseudo, 'color', width) \
-                and str(self.page.raw(el, pseudo, width).get(prop) or 'currentcolor').lower() == 'currentcolor':
             return True
         if prop not in CP.INHERITED and prop not in EXTRA_INHERITED or prop in reads:
             return False

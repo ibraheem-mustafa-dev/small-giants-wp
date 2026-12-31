@@ -48,7 +48,7 @@ import { paintOnlyLayer } from './fill-motion-element.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
 import { restHoldWrites, inheritedHolds, answersAbove, boxRecolours, followingLines } from './fill-state-rest-hold.mjs';
-import { stateDrafts, ancestorLook, ancestorHolds, motionHolds, withNestedLooks } from './fill-state-reach.mjs';
+import { stateDrafts, ancestorLook, ancestorHolds, motionHolds, withNestedLooks, recolouredRound } from './fill-state-reach.mjs';
 import { presetHoverLook, hoverCover, linkHoverLook } from './fill-hover-cover.mjs';
 import { hostStateLooks, inheritingSlots } from './fill-state-host.mjs';
 import { currentIndicatorWrites } from './fill-current-indicator.mjs';
@@ -350,7 +350,7 @@ function decidedByOwner( args ) {
 // open: the main pass's unmapped rows. A held value is the draft's resting value written into the state setting, so it is written only
 // with the resting value it holds against: while a row of the same element's resting property is open (the main pass refused it, its
 // per-width shape goes to the width ladder later), the hold is a gap row, never a lone state value beside a resting value no setting holds.
-export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot = null, reads, drafts, held, interaction, taken = new Map(), open = [] } ) {
+export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot = null, reads, drafts, held, interaction, taken = new Map(), open = [], round = () => null } ) {
 	const out = { writes: [], unmapped: [], held: [] };
 	// A target read in a state at rest (target.state: a slider's current dot, draftSlotStates) shows that state's look, not the
 	// resting look the block's own hover starts from; where the node has a resting copy of the same part, that copy holds the
@@ -435,6 +435,8 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		// box; otherwise its resting setting holds it (lib/fill-state-rest-hold.mjs).
 		const boxed = ( mine ) => boxRecolours( { targets: rec.targets || [], target, state, mine, cal, taken, stateOf: ( t ) => [ ...stateDrafts( reads, t.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop )?.perWidth } );
 		const answers = ( attr ) => answersAbove( db, rec.name, attr, state );
+		// Words a block round this one recolours in the state take no colour hold here (lib/fill-state-reach.mjs::recolouredRound).
+		const outer = round( state );
 		for ( const changed of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
 			// A change of the ground colour is a change of the ground the draft paints, a gradient's included.
 			const prop = 'background-color' === changed ? ground : changed;
@@ -454,6 +456,10 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			const from = follows( state, prop );
 			if ( from ) {
 				out.held.push( { node: ref, slot: target.slot, prop, state, reason: `default-state: ${ prop } follows ${ from.slot || 'the root' }, whose ${ state } look the draft declares, so the element changes with it` } );
+				continue;
+			}
+			if ( 'color' === prop && outer ) {
+				out.held.push( { node: ref, slot: target.slot, prop, state, reason: `default-state: color follows ${ outer.block } round this block, whose own ${ state } look changes it, and the element states no colour of its own` } );
 				continue;
 			}
 			const gap = ! rest[ prop ] ? `the draft's resting ${ prop } was not read on this element` : stateGap( state, held );
@@ -487,7 +493,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 			}
 			for ( const [ effect, prop ] of ( setting.effects || [] ).flatMap( ( e ) => longhands( propOf( e ) ).map( ( p ) => [ e, p ] ) ) ) {
 				const paintedByWritten = Object.entries( cal.settings ).some( ( [ a, o ] ) => o.state === state && writtenNow.has( a ) && longhands( paintedProps( o ).join( ',' ) ).includes( prop ) && ( o.slots || [ o.slot ] ).some( ( x ) => LOOSE( x ) === LOOSE( pathOf( effect ) ) ) );
-				if ( plan.some( ( x ) => x.prop === prop ) || declared( state, prop ) || ! rest[ prop ] || paintedByWritten || READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || paintedProps( setting ).some( ( p ) => rest[ prop ][ w ] === stateLook( p, w ) ) ) ) {
+				if ( ( 'color' === prop && outer ) || plan.some( ( x ) => x.prop === prop ) || declared( state, prop ) || ! rest[ prop ] || paintedByWritten || READ_WIDTHS.every( ( w ) => undefined === rest[ prop ][ w ] || paintedProps( setting ).some( ( p ) => rest[ prop ][ w ] === stateLook( p, w ) ) ) ) {
 					continue;
 				}
 				// The effect lands on the element or on a part of it the same box (a bordered root whose border the icon's shape paints).
@@ -839,7 +845,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: unlined.slot, prop: 'text-decoration-line', state: null, attr: w.attr, before, after, widths: Object.keys( unlined.included ).map( Number ), how: unlined.how } );
 			}
 			if ( ! hidden ) {
-				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open } );
+				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open, round: ( state ) => recolouredRound( { reads, nodes, writes: out.writes, rec, target, state } ) } );
 				out.writes.push( ...hold.writes );
 				out.unmapped.push( ...hold.unmapped );
 				out.held.push( ...hold.held );

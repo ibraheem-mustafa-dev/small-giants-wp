@@ -1,5 +1,5 @@
 // A step that runs after Fill reads what is already there before it writes (lib/apply-late-write.mjs and the steps it covers):
-// a late removal keeps what the block would otherwise paint (stray hover holds), a shadow saved whole is left alone
+// a late removal keeps what the block would otherwise paint (stored hover values), a shadow saved whole is left alone
 // (lib/shadow-setting.mjs), a value a block setting already took is not stated again (lib/part-look-item-spacing.mjs), a colour
 // that follows the text colour is never a rule (lib/fill-colour-echo.mjs), what the draft's own flow needed is undone when the
 // flow changes (lib/apply-drawer-pin.mjs), and part-look reads declared values as Fill does (lib/part-look-declared.mjs).
@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 import { openDb } from '../lib/db.mjs';
 import { fixtureDb } from './fixtures/framework-db.mjs';
 import { lateWrites, paintsInState, takenFrom } from '../lib/apply-late-write.mjs';
-import { strayHovers } from '../lib/apply-stray.mjs';
 import { itemCardHover } from '../lib/apply-chrome-cards.mjs';
 import { hoverRule } from '../lib/apply-chrome-hover.mjs';
 import { recordIndex } from '../lib/apply-records.mjs';
@@ -36,28 +35,25 @@ const unset = ( ...attrs ) => attrs.map( ( attr ) => ( { attr, unset: true } ) )
 const record = ( settings ) => ( { elements: { '': {} }, settings: Object.fromEntries( Object.entries( settings ).map( ( [ attr, [ property, effects ] ] ) => [ attr, { slot: '', property, state: 'hover', effects: effects.map( ( e ) => `|${ e }` ) } ] ) ) } );
 const paintsFor = ( block, cal, { attributes = {}, rawSnapshot = null } = {} ) => ( attr ) => paintsInState( { db, block, attributes, attr, calFor: () => cal, rawSnapshot } );
 
-const stray = ( { block, saved, colour, cal, rawSnapshot } ) => {
-	const live = { 1440: { styles: { color: colour } } };
-	const [ item ] = strayHovers( { target: { ref: 'r', tpl: 'Root/1#0' }, block, saved, surface: { pairs: [] }, recordsIndex: recordIndex( [], 'D' ), db, draft: live, live, snapshot: null } );
-	return lateWrites( { op: { ...item, surface: 'home', postId: 7, ref: 'r', block, family: 'state' }, saved, paints: paintsFor( block, cal, { attributes: saved, rawSnapshot } ) } );
-};
+// A late step taking every saved hover value off.
+const stray = ( { block, saved, cal, rawSnapshot } ) => lateWrites( { op: op( unset( ...Object.keys( saved ).filter( ( k ) => k.includes( 'Hover' ) ) ), { block } ), saved, paints: paintsFor( block, cal, { attributes: saved, rawSnapshot } ) } );
 
 test( 'MUST FAIL: a hover hold on a button whose preset paints a hover text colour is kept', () => {
 	const rawSnapshot = { settings: { custom: { buttonPresets: { primary: { 'hover-text': '#D8CA50' } } } } };
-	const r = stray( { block: 'sgs/button', saved: { colourTextHover: '#2C3E50', inheritStyle: 'primary' }, colour: 'rgb(44, 62, 80)', cal: record( { colourBackgroundHover: [ 'background-color', [ 'background-color' ] ] } ), rawSnapshot } );
+	const r = stray( { block: 'sgs/button', saved: { colourTextHover: '#2C3E50', inheritStyle: 'primary' }, cal: record( { colourBackgroundHover: [ 'background-color', [ 'background-color' ] ] } ), rawSnapshot } );
 	assert.deepEqual( r.writes, [] );
 	assert.match( r.refused[ 0 ].why, /colourTextHover would lose .* paints this by itself/ );
 } );
 
 test( 'MUST FAIL: a menu colour held on a block whose own stylesheet changes it on hover is kept', () => {
 	const cal = record( { navColourHover: [ 'color', [ 'color' ] ], navBgHover: [ 'background-color', [ 'background-color', 'color' ] ] } );
-	const r = stray( { block: 'sgs/nav-bar-menu', saved: { navColourHover: '#111111' }, colour: 'rgb(17, 17, 17)', cal } );
+	const r = stray( { block: 'sgs/nav-bar-menu', saved: { navColourHover: '#111111' }, cal } );
 	assert.equal( r.writes.length, 0 );
 } );
 
-test( 'the legitimate opposite: a copied-in hover on a block that paints nothing on hover is still removed', () => {
+test( 'the legitimate opposite: a hover on a block that paints nothing on hover is still removed', () => {
 	const cal = record( { textColourHover: [ 'color', [ 'color' ] ], backgroundColourHover: [ 'background-color', [ 'background-color' ] ] } );
-	const r = stray( { block: 'sgs/text', saved: { textColourHover: '#111111' }, colour: 'rgb(17, 17, 17)', cal } );
+	const r = stray( { block: 'sgs/text', saved: { textColourHover: '#111111' }, cal } );
 	assert.deepEqual( r.writes, [ { attr: 'textColourHover', unset: true } ] );
 	assert.equal( r.refused.length, 0 );
 } );
