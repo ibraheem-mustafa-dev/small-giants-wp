@@ -63,6 +63,7 @@ import { tiltPerspective } from './fill-tilt-perspective.mjs';
 import { otherDrawingPaint } from './fill-icon.mjs';
 import { controlPartSlot } from './fill-control-part.mjs';
 import { textareaBox, ownMarginsInGap } from './fill-own-part-looks.mjs';
+import { ALIGN, CHILD_ALIGN, unlistedAlignment, sameAlignAxis } from './fill-align-row.mjs';
 import { onRootClass, scopedSelector, partNotPrinted } from './fill-scoped-selector.mjs';
 export { onRootClass };
 import { reachesChildren } from './fill-parent-preset.mjs';
@@ -88,7 +89,6 @@ export const centringShift = ( v ) => {
 	const t = String( v ?? '' ).replace( /\s+/g, '' );
 	return /^(translate[XY]?\((-50%|0(px|%)?)(,(-50%|0(px|%)?))?\))+$/.test( t ) && t.includes( '-50%' );
 };
-const ALIGN = /^(justify-content|align-items|align-content|justify-items|align-self|justify-self)$/;
 // The properties the motion layer holds at rest: its `rest` fields' CSS properties, and `transform` (with `rotate`) where
 // a rest field is a rotation custom property the transform reads (`--sgs-rot-rest`). Read once per database.
 const rests = new WeakMap();
@@ -416,7 +416,8 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 		return { cls: 'outside', cause: 'default-state: the block paints a state look the draft lacks (the gap is a setting that turns it off)' };
 	}
 	// A position keyword the setting's list of choices cannot hold has no setting: written as CSS with the offsets it places.
-	const unlisted = 'position' === canonicalName( prop ) && / is not one of /.test( reason );
+	// So is an alignment word the list lacks.
+	const unlisted = ( 'position' === canonicalName( prop ) && / is not one of /.test( reason ) ) || unlistedAlignment( row, Object.values( statedValues( row ) ) );
 	// Not a state's look on the root: that is its parts' own (lib/fill-text-home.mjs judges root text at rest only).
 	const unpaired = /^unpaired-part:/.test( reason ) && ! ( row.state && '' === ( row.slot ?? '' ) );
 	if ( ! /^no-setting:/.test( reason ) && ! unlisted && ! unpaired ) {
@@ -1171,7 +1172,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				refuse( r, `${ target.slot } names one copy of a repeated part; a rule there would style that copy alone` );
 				continue;
 			}
-			! control && copySlot !== target.slot && out.notes.push( `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ copySlot })` );
+			// Said by the write itself: a row refused below, or dropped with a refused copy, writes no rule.
+			const everyCopy = ! control && copySlot !== target.slot ? `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ copySlot })` : undefined;
 			const unprinted = partNotPrinted( { block: rec.name, attributes: node.attributes, slot: cssSlot, db } );
 			if ( unprinted ) {
 				refuse( r, unprinted );
@@ -1228,7 +1230,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			}
 			// A property that lays out the element's children acts only where the block's part lays them out as the draft's
 			// element does: the same display (and flex direction) at every width, by calibration's default paint. An `inline-flex`
-			// or `inline-grid` box lays its children out as a `flex` or `grid` one does.
+			// or `inline-grid` box lays its children out as a `flex` or `grid` one does. `align-items` needs only the same axis on
+			// both boxes, each a flex or grid one.
 			if ( CONTAINER.test( prop ) ) {
 				const differs = widths.map( ( w ) => {
 					const at = reads.widths?.[ w ]?.[ target.id ] || {};
@@ -1237,7 +1240,8 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 					// A row gap of nothing from a draft block onto the block's column closes the column's own gap.
 					const closes = 'row-gap' === prop && 'block' === draft.display && zeroGapOnClone( { prop, value: all[ w ], children: at.layoutChildren, cal, slot: target.slot, width: w } );
 					const off = closes ? [] : keys.filter( ( k ) => undefined === draft[ k ] || innerDisplay( paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' ) !== innerDisplay( draft[ k ] ) );
-					return off.length ? `${ off.map( ( k ) => `${ k } ${ paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' } against the draft's ${ draft[ k ] ?? '(unread)' }` ).join( ', ' ) } at ${ w }` : null;
+					const alike = 'align-items' === prop && sameAlignAxis( draft, ( k ) => paintAt( cal, target.slot, k, w )?.value );
+					return off.length && ! alike ? `${ off.map( ( k ) => `${ k } ${ paintAt( cal, target.slot, k, w )?.value ?? '(unmeasured)' } against the draft's ${ draft[ k ] ?? '(unread)' }` ).join( ', ' ) } at ${ w }` : null;
 				} ).filter( Boolean );
 				if ( differs.length ) {
 					refuse( r, `${ prop } lays out children, and the block's part lays them out differently from the draft's element (${ differs.join( '; ' ) })` );
@@ -1325,15 +1329,19 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				const others = ranges.filter( ( s ) => ! SPREADS.test( s.value ) );
 				if ( spread.last ) {
 					const slot = `${ cssSlot } > ${ LOOSE( spread.last.child ) }`;
-					decls.push( { r: { row: { ...row, property: spread.last.side }, target, pin: true }, prop: spread.last.side, state, pseudo, guard: '', over, slot, ranges: shares.map( ( s ) => ( { range: s.range, value: 'auto' } ) ), widths: stated, refs: [] } );
+					decls.push( { r: { row: { ...row, property: spread.last.side }, target, pin: true }, prop: spread.last.side, state, pseudo, guard: '', over, slot, ranges: shares.map( ( s ) => ( { range: s.range, value: 'auto' } ) ), widths: stated, refs: [], everyCopy } );
 					out.answered.push( { ...answer( row, stated ), settledDetail: `${ why }; the draft's last box takes the free space (${ spread.last.side } auto on ${ slot })` } );
 				} else {
 					refuse( r, `${ prop }: ${ why }, so sharing the free space out would spread them apart` );
 				}
-				others.length && spread.last && decls.push( { r, prop, state, pseudo, guard, over, slot: cssSlot, ranges: others, widths: stated, refs } );
+				others.length && spread.last && decls.push( { r, prop, state, pseudo, guard, over, slot: cssSlot, ranges: others, widths: stated, refs, everyCopy } );
 				continue;
 			}
-			decls.push( { r, prop, state, pseudo, guard, over, slot: boxed ?? cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs } );
+			decls.push( { r, prop, state, pseudo, guard, over, slot: boxed ?? cssSlot, ranges, widths: Array.isArray( row.modeWidths ) ? widths : stated, refs, everyCopy } );
+			// A block's own layout can set the children's alignment, which outranks the row's: an alignment word no setting holds is
+			// written on the direct children too.
+			const child = ! r.pin && ! state && ! cssSlot.includes( '::' ) && unlistedAlignment( row, Object.values( statedValues( row ) ) ) ? CHILD_ALIGN[ prop ] : undefined;
+			child && decls.push( { of: prop, r: { row: { ...row, property: child }, target, pin: true }, prop: child, state, pseudo, guard, over, slot: `${ cssSlot } > *`.trim(), ranges, widths: stated, refs } );
 			// A margin of the block's own between two children the gap spaces goes with the gap (lib/fill-own-part-looks.mjs).
 			for ( const m of state ? [] : ownMarginsInGap( { prop, slot: cssSlot, cal, widths: stated, targets: rec.targets, reads } ) ) {
 				decls.push( { r: { row: { ...row, property: m.prop }, target, pin: true }, prop: m.prop, state, pseudo, guard, over, slot: m.slot, ranges: ranges.map( ( s ) => ( { range: s.range, value: '0px' } ) ), widths: stated, refs: [], goesWith: prop } );
@@ -1349,9 +1357,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		const copyKey = ( slot, prop, state ) => JSON.stringify( [ LOOSE( slot ), prop, state ?? null ] );
 		const refusedCopies = new Set( out.refused.filter( ( x ) => x.node === refOf( node ) && /:nth-of-type\(/.test( x.slot ) ).map( ( x ) => copyKey( x.slot, canonicalName( x.property ), x.state ) ) );
 		decls.splice( 0, decls.length, ...decls.filter( ( d ) => {
-			const lays = d.goesWith ?? d.prop;
+			// The children's alignment goes with the row's (`of`): it is one rule, listed once.
+			const lays = d.goesWith ?? d.of ?? d.prop;
 			const held = CONTAINER.test( lays ) && /:nth-of-type\(/.test( d.r.target.slot ) && ! /:nth-of-type\(/.test( d.slot ) && refusedCopies.has( copyKey( d.r.target.slot, lays, d.state ) );
-			held && ! d.goesWith && refuse( d.r, `${ d.prop } lays out children, another copy of this repeated part was refused it, and a rule on the part's class would paint that copy too` );
+			held && ! d.goesWith && ! d.of && refuse( d.r, `${ d.prop } lays out children, another copy of this repeated part was refused it, and a rule on the part's class would paint that copy too` );
 			return ! held;
 		} ) );
 		// One rule per part, state and width range.
@@ -1390,6 +1399,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			out.writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: `(residual css) ${ x.prop }`, covers: props.join( ', ' ), attr: x.attr, before, after, widths: [ ...new Set( decls.flatMap( ( d ) => d.widths ) ) ].sort( ( a, b ) => a - b ), how: PASS } );
 		}
 		out.bytes += bytes;
+		out.notes.push( ...new Set( decls.map( ( d ) => d.everyCopy ).filter( Boolean ) ) );
 		const why = 'all five equivalence layers failed and no setting of the block paints it on this part';
 		for ( const g of rules ) {
 			const pinned = g.decls.filter( ( x ) => x.d.r.pin ).map( ( x ) => x.prop );
