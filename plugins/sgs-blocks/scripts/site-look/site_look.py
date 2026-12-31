@@ -1171,10 +1171,18 @@ class StatePaint:
         return self._painted(el, pseudo or None, prop, width)
 
     def _clipped(self, el, pseudo, prop, width) -> bool:
-        """Whether the value is the gradient technique's own: letters transparent so the background clipped to them shows."""
+        """Whether the value is the gradient technique's own: letters made transparent so the background clipped to them
+        shows, read on the element that states the colour, for the letters and for a colour that follows them."""
+        raw = self.page.raw(el, pseudo, width)
+        if prop.endswith('-color') and prop != 'background-color' and str(raw.get(prop) or 'currentcolor').lower() == 'currentcolor':
+            prop = 'color'
         if prop not in ('color', '-webkit-text-fill-color'):
             return False
-        raw = self.page.raw(el, pseudo, width)
+        while str(raw.get(prop) or 'inherit').lower() in ('inherit', 'unset', 'currentcolor'):
+            el, pseudo = el if pseudo else el.parent, None
+            if not isinstance(el, Tag) or el.name == '[document]':
+                return False
+            raw = self.page.raw(el, pseudo, width)
         return str(raw.get(prop)).lower() == 'transparent' and 'text' in (raw.get('background-clip'), raw.get('-webkit-background-clip'))
 
     def _painted(self, el, pseudo, prop, width) -> bool:

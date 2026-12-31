@@ -42,13 +42,16 @@ def test_a_colour_that_only_follows_the_text_colour_is_no_look_of_its_own():
 
 def test_letters_made_transparent_for_a_gradient_are_no_look_and_flat_transparent_text_is():
     css = ('.sgs-x__g:hover{background-image:linear-gradient(red,blue);-webkit-background-clip:text;background-clip:text;color:transparent}'
-           '.sgs-x__f:hover{color:transparent}')
-    html = '<div class="sgs-x"><a class="sgs-x__g"><span class="sgs-x__i">A</span></a><a class="sgs-x__f">B</a></div>'
+           '.sgs-x__f:hover{color:transparent}.sgs-x__l{color:inherit}a:hover{color:inherit}')
+    html = '<div class="sgs-x"><a class="sgs-x__g"><span class="sgs-x__i">A</span><a class="sgs-x__l">C</a></a><a class="sgs-x__f">B</a></div>'
     p = SL.StatePaint(SL.CP.Page(html, [css], 'x', held=('hover',)))
     clipped, inner, flat = '.sgs-x__g', '.sgs-x__g > .sgs-x__i', '.sgs-x__f'
     assert {clipped, inner, flat} <= set(p.nodes)
     assert not p(clipped, 'color', 1440) and not p(inner, 'color', 1440) and not p(clipped, 'border-top-color', 1440)
     assert p(clipped, 'background-image', 1440) and p(flat, 'color', 1440)
+    # a link told to inherit, inside the clipped box, records the technique's marker too
+    link = next(k for k in p.nodes if k.endswith('.sgs-x__l'))
+    assert not p(link, 'color', 1440) and not p(link, 'text-decoration-color', 1440)
 
 
 def test_a_shorthand_a_pseudo_element_and_a_custom_property_count():
