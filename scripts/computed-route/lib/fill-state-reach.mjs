@@ -65,7 +65,7 @@ export function stateDrafts( reads, id ) {
 // drafts: stateDrafts( reads, target.id ), added to and returned.
 export function withNestedLooks( reads, rec, target, drafts ) {
 	const snap = ( t, w ) => reads.widths?.[ w ]?.[ t.id ];
-	const inked = READ_WIDTHS.some( ( w ) => snap( target, w )?.iconKind || snap( target, w )?.text );
+	const inked = READ_WIDTHS.some( ( w ) => snap( target, w )?.iconKind || snap( target, w )?.text || snap( target, w )?.svg?.followsColour );
 	const declared = ( t ) => READ_WIDTHS.some( ( w ) => undefined !== reads.declared?.[ w ]?.[ t.id ]?.color );
 	if ( ! inked || declared( target ) ) {
 		return drafts;

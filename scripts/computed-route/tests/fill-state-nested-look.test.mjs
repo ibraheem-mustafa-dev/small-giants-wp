@@ -28,7 +28,7 @@ const reads = ( { iconEl = '1.0.0', iconRest = WHITE, iconDeclared = {} } = {} )
 	widths: Object.fromEntries( W.map( ( w ) => [ w, {
 		root: { el: '1', tag: 'ul', styles: {} },
 		link: { el: '1.0', tag: 'a', text: 'Call us', styles: { color: WHITE } },
-		icon: { el: iconEl, tag: 'svg', iconKind: 'svg', styles: { color: iconRest } },
+		icon: { el: iconEl, tag: 'svg', text: '', textless: 'svg', svg: { followsColour: true }, styles: { color: iconRest } },
 	} ] ) ),
 	declared: Object.fromEntries( W.map( ( w ) => [ w, { link: { color: WHITE }, icon: iconDeclared } ] ) ),
 	states: Object.fromEntries( W.map( ( w ) => [ w, { looks: { link: [ { states: [ 'hover' ], declared: { color: GOLD }, rendered: { color: GOLD } } ] } } ] ) ),
