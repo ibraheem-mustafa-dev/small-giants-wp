@@ -15,8 +15,7 @@
 import { below, authForms, holeKey } from './template-piece-account-read.mjs';
 import { modeOf, modeSetBy, wordsInMode, holeName, modesOf } from './template-piece-account-logic.mjs';
 import { boundAttr, ruleAttr, settingEnum } from './template-piece-order-plugin.mjs';
-import { scopedCssPuts } from './scoped-css-puts.mjs';
-import { setAttr } from './tree.mjs';
+import { putLook, writtenLook } from './written-look.mjs';
 
 const SIGN_IN = [ 'signin', 'register' ];
 const LOST = [ 'request', 'sent', 'reset' ];
@@ -62,12 +61,11 @@ export function viewModes( root, idx, tokens ) {
 	return out;
 }
 
-// A draft element's own literal declarations: a value filled by the draft's logic and a transition are left to the block.
-const literalCss = ( style ) => String( style ?? '' ).split( ';' ).map( ( d ) => d.trim() ).filter( ( d ) => d.includes( ':' ) && ! d.includes( '{{' ) && ! d.startsWith( 'transition' ) ).join( ';' );
 const HEADING = /^h[1-6]$/;
 
 // The screen the draft shows once a new password is saved, as a container of ordinary blocks shown at that moment (Show to), each carrying
-// its draft element's own literal styles as Custom CSS: { node, notes }. No node where the draft draws no heading for that moment, or the
+// its draft element's own literal styles as Custom CSS
+// (lib/written-look.mjs, what it cannot write named in the notes): { node, notes }. No node where the draft draws no heading for that moment, or the
 // framework holds no such Show-to value.
 export function doneScreen( { root, idx, tokens, db } ) {
 	const none = ( note = null ) => ( { node: null, notes: note ? [ note ] : [] } );
@@ -83,12 +81,11 @@ export function doneScreen( { root, idx, tokens, db } ) {
 	}
 	const notes = [];
 	let at = 0;
-	const styled = ( node, sheets ) => {
-		const css = sheets.filter( ( [ , style ] ) => literalCss( style ) ).map( ( [ selector, style ] ) => `${ selector }{${ literalCss( style ) }}` ).join( ' ' );
-		for ( const put of css ? scopedCssPuts( node, { css, label: 'New password saved screen', index: `done${ at++ }`, why: 'done screen' } ) : [] ) {
-			setAttr( node, { attr: put.attr, value: put.value, merge: 'replace' } );
-		}
-		return node;
+	// `also`: rules for the block's own parts. The hover look is the element's `style-hover`.
+	const styled = ( node, el, also = '' ) => {
+		const { css, left } = writtenLook( el );
+		left.length && notes.push( `the new-password-saved screen's ${ el.tag } is not given ${ left.join( ', ' ) }` );
+		return putLook( node, [ css, also ].filter( Boolean ).join( ' ' ), { label: 'New password saved screen', index: `done${ at++ }`, why: 'done screen' } );
 	};
 	const attrOf = ( name, role ) => db.prepare( 'SELECT attr_name FROM block_attributes WHERE block_slug = ? AND role = ? AND attr_type = ? ORDER BY id' ).all( name, role, 'string' )[ 0 ]?.attr_name ?? null;
 	const blockOf = ( name, role, words, extra = {} ) => {
@@ -101,24 +98,24 @@ export function doneScreen( { root, idx, tokens, db } ) {
 		if ( HEADING.test( el.tag ) ) {
 			const level = settingEnum( db, 'sgs/heading', 'level' ).find( ( v ) => v === el.tag );
 			node = blockOf( 'sgs/heading', 'text-content', words, level ? { level } : {} );
-			node && styled( node, [ [ '&', el.attrs.style ] ] );
+			node && styled( node, el );
 		} else if ( [ 'button', 'a' ].includes( el.tag ) ) {
 			// `?` is the page itself without WooCommerce's flag, so it opens on the sign-in form.
 			node = blockOf( 'sgs/button', 'text-content', words );
 			const href = node && attrOf( 'sgs/button', 'link-href' );
 			href && ( node.attributes[ href ] = '?' );
-			node && styled( node, [ [ '& .sgs-button', el.attrs.style ], [ '& .sgs-button:hover', el.attrs[ 'style-hover' ] ] ] );
+			node && styled( node, el );
 		} else if ( words && ! el.children.length && ! /[\p{L}\p{N}]/u.test( words ) ) {
 			node = blockOf( 'sgs/icon', 'icon-emoji', words, { iconSource: 'emoji' } );
-			node && styled( node, [ [ '&', el.attrs.style ], [ '& .sgs-icon__emoji', 'font-size:inherit;line-height:1' ] ] );
+			node && styled( node, el, '& .sgs-icon__emoji{font-size:inherit;line-height:1}' );
 		} else if ( words && ! el.children.length ) {
 			node = blockOf( 'sgs/text', 'text-content', words );
-			node && styled( node, [ [ '&', el.attrs.style ] ] );
+			node && styled( node, el );
 		}
 		node || notes.push( `gap: the new-password-saved screen has a part no block takes (${ el.tag }${ words ? `, ${ JSON.stringify( words ) }` : '' })` );
 		return node;
 	} ).filter( Boolean );
-	const screen = styled( { name: 'sgs/container', attributes: { [ rule ]: RULES.done }, innerBlocks: blocks }, [ [ '&', wrap.attrs.style ] ] );
+	const screen = styled( { name: 'sgs/container', attributes: { [ rule ]: RULES.done }, innerBlocks: blocks }, wrap );
 	return { node: screen, notes };
 }
 

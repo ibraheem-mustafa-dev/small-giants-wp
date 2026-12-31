@@ -13,7 +13,7 @@ import path from 'node:path';
 import { readCatalogue } from '../lib/catalogue-read.mjs';
 import { brandPage, draftLinksFor, resolveDraftLink } from '../lib/draft-link.mjs';
 import { shopQuery } from '../lib/draft-shop-query.mjs';
-import { emptyStateOf, fillShopEmpty } from '../lib/draft-shop-empty.mjs';
+import { emptyStateOf, fillShopEmpty, emptyLookLeft } from '../lib/draft-shop-empty.mjs';
 import { planShopBlocks, readShopArtefacts } from '../lib/site-build-shop-options.mjs';
 import { findBlocks } from '../lib/site-build-shop-blocks.mjs';
 import { REPO } from './fixtures/skeleton-widgets/build.mjs';
@@ -153,6 +153,39 @@ test( 'MUST FAIL: the empty shop takes the look the draft states inline, and non
 	assert.deepEqual( look.title, { fontSize: { desktop: 28 }, fontWeight: '500', textColour: '#141414', margin: { desktop: { bottom: '8px' } } } );
 	assert.deepEqual( look.text, { textColour: '#6B655E', margin: { desktop: { top: '0px', right: '0px', bottom: '20px', left: '0px' } } } );
 	assert.deepEqual( emptyStateOf( storeSource() ).look, { box: {}, title: {}, text: {} } );
+} );
+
+test( 'MUST FAIL: the empty list\'s button takes the draft\'s written look on its own element, on both composers\' state', () => {
+	const tree = listing();
+	const state = emptyStateOf( EYE_CARE() );
+	fillShopEmpty( tree, state, '/shop/' );
+	const [ button ] = findBlocks( tree, 'sgs/button' );
+	assert.equal( button.attributes.sgsCustomCss, '&{background:#141414;color:#FAF8F5;border:0;min-height:44px;padding:0 20px;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}' );
+	assert.match( button.attributes.sgsCustomCssId, /^[a-z0-9]{4,16}$/ );
+	const [ title ] = findBlocks( tree, 'sgs/heading' );
+	assert.equal( title.attributes.sgsCustomCss, '&{font-family:\'Playfair Display\',serif}', 'what a setting holds is not written a second time' );
+	assert.deepEqual( emptyLookLeft( state ), [] );
+} );
+
+test( 'negative control: an empty list whose draft states no look gets no Custom CSS', () => {
+	const tree = listing();
+	fillShopEmpty( tree, emptyStateOf( storeSource() ), '/shop/' );
+	assert.equal( JSON.stringify( tree ).includes( 'sgsCustomCss' ), false );
+	fillShopEmpty( tree, null, '/shop/' );
+	assert.equal( JSON.stringify( tree ).includes( 'sgsCustomCss' ), false );
+} );
+
+test( 'MUST FAIL: a look the logic fills, a draft variable and movement are named, and a hover is written', () => {
+	const source = `<x-dc><sc-if value="{{ none }}"><div style="gap:{{ g }}"><p>Nothing here.</p><button style="height:{{ h }};color:var(--ink);letter-spacing:1px;transition:color .2s" style-hover="color:#000" style-focus="outline:0">Again</button></div></sc-if><sc-for list="{{ shown }}" as="p">{{ p.name }}</sc-for></x-dc>
+<script type="text/x-dc" data-dc-script>class Component extends DCLogic { renderVals() { const shown = M.products.filter( ( p ) => p.price < 9 ); return { shown, none: shown.length === 0 }; } }</script>`;
+	const state = emptyStateOf( { source, list: '{{ shown }}' } );
+	const tree = listing();
+	fillShopEmpty( tree, state, '/shop/' );
+	assert.equal( findBlocks( tree, 'sgs/button' )[ 0 ].attributes.sgsCustomCss, '&{letter-spacing:1px} &:hover{color:#000}' );
+	assert.deepEqual( emptyLookLeft( state ), [
+		'the empty list\'s box is not given gap (filled by the draft\'s logic)',
+		'the empty list\'s button is not given height (filled by the draft\'s logic), color (a variable of the draft\'s own), transition (movement), style-focus (a state that is not written)',
+	] );
 } );
 
 const listing = ( inherit = true, inner = [ { name: 'woocommerce/product-template' }, { name: 'woocommerce/product-collection-no-results', innerBlocks: [ { name: 'sgs/text', attributes: { text: 'theme' } } ] } ] ) => [ { name: 'woocommerce/product-collection', attributes: { query: { inherit } }, innerBlocks: inner } ];

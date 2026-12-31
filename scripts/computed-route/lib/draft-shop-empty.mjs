@@ -5,14 +5,16 @@
 //     is made from, for emptiness (`! <list>.length` or `<list>.length === 0`, alone or inside a condition);
 //   - its words are the texts inside it (the first a title when there are two or more, the next the sentence, its button or
 //     link the action's words);
-//   - its look is the part the draft states inline: the box's padding, border and corners, and the title's and the sentence's
-//     size, weight, colour (the box's where they state none) and margins (the button keeps the site's own button look; one
-//     written inside the sentence is a link in it, with the weight and underline the draft states);
+//   - its look is what the draft states inline. The box's padding, border and corners, and the title's and the sentence's
+//     size, weight, colour (the box's where they state none) and margins are settings; every other declaration, and the
+//     button's whole look, is the block's Custom CSS (lib/written-look.mjs), and what neither takes is named in the notes. A
+//     button written inside the sentence is a link in it, with the weight and underline the draft states;
 //   - `clears`: the state keys its button sets back, which name the filters it clears;
 //   - a draft with no empty state gets the theme's own sentence.
 import { madeFrom } from './draft-list.mjs';
 import { resolveName, subtree } from './intake-ast.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
+import { putLook, writtenLook } from './written-look.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 
 const HOLE = /^\s*\{\{\s*([\w$]+)\s*\}\}\s*$/;
@@ -85,7 +87,21 @@ function lookOf( element, inherited ) {
 	return { ...( size ? { fontSize: { desktop: Number( size ) } } : {} ), ...( s[ 'font-weight' ] ? { fontWeight: s[ 'font-weight' ] } : {} ), ...( colour ? { textColour: colour } : {} ), ...( margin ? { margin: { desktop: margin } } : {} ) };
 }
 
-// { title, text, action, inline, clears, look: { box, title, text, link } } of the empty state the shop's draft (`source`) shows for its listing's
+// The settings an element's inline declarations became, as the test of a property a setting already holds.
+const heldBy = ( look ) => ( name ) => Boolean( ( look.padding && /^padding(-|$)/.test( name ) ) || ( look.margin && /^margin(-|$)/.test( name ) )
+	|| ( look.borderWidth && 'border' === name ) || ( look.borderRadius && 'border-radius' === name )
+	|| ( look.fontSize && 'font-size' === name ) || ( look.fontWeight && 'font-weight' === name ) || ( look.textColour && 'color' === name ) );
+// What a link inside a sentence takes from the draft's button.
+const linkHolds = ( name ) => 'color' === name || 'font-weight' === name || name.startsWith( 'text-decoration' );
+
+// What the settings do not hold of each part's look: { box, title, text, button, link } of { css, left }, or null where that is nothing.
+function writtenOf( parts ) {
+	const out = Object.entries( parts ).filter( ( [ , [ element ] ] ) => element ).map( ( [ part, [ element, taken ] ] ) => [ part, writtenLook( element, taken ) ] )
+		.filter( ( [ , w ] ) => w.css || w.left.length );
+	return out.length ? Object.fromEntries( out ) : null;
+}
+
+// { title, text, action, inline, clears, look: { box, title, text, link, written } } of the empty state the shop's draft (`source`) shows for its listing's
 // list (`list`, the listing loop's `{{ name }}`), or null.
 export function emptyStateOf( { source, list } ) {
 	const L = source && list ? logicOf( source ) : null;
@@ -111,11 +127,19 @@ export function emptyStateOf( { source, list } ) {
 		if ( rest.length ) {
 			const title = rest.length > 1 ? rest[ 0 ] : null;
 			const text = rest[ title ? 1 : 0 ];
-			const box = declared( elements( sc )[ 0 ] );
+			const boxElement = elements( sc )[ 0 ];
+			const box = declared( boxElement );
 			const padding = sides( box, 'padding' );
 			const inline = Boolean( action && elements( text.element ).includes( action.element ) );
+			const look = { box: { ...( padding ? { padding: { desktop: padding } } : {} ), ...frameOf( box ) }, ...( inline ? { link: linkLookOf( action.element ) } : {} ), title: title ? lookOf( title.element, box.color ) : {}, text: lookOf( text.element, box.color ) };
+			const written = writtenOf( {
+				box: [ boxElement, heldBy( look.box ) ],
+				title: [ title?.element, heldBy( look.title ) ],
+				text: [ text.element, heldBy( look.text ) ],
+				[ inline ? 'link' : 'button' ]: [ action?.element, inline ? linkHolds : undefined ],
+			} );
 			return { title: title?.text || null, text: text.text, action: action?.text || PLAIN_EMPTY.action, inline, clears: clearsOf( L, action?.element ),
-				look: { box: { ...( padding ? { padding: { desktop: padding } } : {} ), ...frameOf( box ) }, ...( inline ? { link: linkLookOf( action.element ) } : {} ), title: title ? lookOf( title.element, box.color ) : {}, text: lookOf( text.element, box.color ) } };
+				look: { ...look, ...( written ? { written } : {} ) } };
 		}
 	}
 	return null;
@@ -124,17 +148,31 @@ export function emptyStateOf( { source, list } ) {
 const NO_RESULTS = 'woocommerce/product-collection-no-results';
 const centre = { desktop: 'center' };
 
+// Gives the empty state's `part` block what no setting holds of the draft's look, and returns the block.
+export function writeEmptyLook( node, state, part ) {
+	return putLook( node, state?.look?.written?.[ part ]?.css, { label: 'Empty list message', why: 'empty list' } );
+}
+
+// What the empty state's look states and the blocks are not given, one line per part. A link in a sentence is not given any
+// of its button's declarations beyond its colour, weight and underline.
+export function emptyLookLeft( state ) {
+	return Object.entries( state?.look?.written || {} ).flatMap( ( [ part, w ] ) => {
+		const left = [ ...w.left, ...( 'link' === part && w.css ? [ `${ w.css } (a link in a sentence takes its colour, weight and underline)` ] : [] ) ];
+		return left.length ? [ `the empty list's ${ part } is not given ${ left.join( ', ' ) }` ] : [];
+	} );
+}
+
 // Writes the empty state into the `woocommerce/product-collection-no-results` block of each product collection of `tree` that
 // lists the page's own query. `state`: emptyStateOf's answer (null: the theme's own sentence); `address`: the shop's. Mutates
 // `tree`. Returns how many blocks changed.
 export function fillShopEmpty( tree, state, address ) {
 	const { title, text, action, look = {} } = state || PLAIN_EMPTY;
 	const inner = [
-		...( title ? [ { name: 'sgs/heading', attributes: { content: title, level: 'h2', textAlign: centre, ...look.title } } ] : [] ),
-		{ name: 'sgs/text', attributes: { text, textAlign: centre, ...look.text } },
-		{ name: 'sgs/button', attributes: { label: action, url: address } },
+		...( title ? [ writeEmptyLook( { name: 'sgs/heading', attributes: { content: title, level: 'h2', textAlign: centre, ...look.title } }, state, 'title' ) ] : [] ),
+		writeEmptyLook( { name: 'sgs/text', attributes: { text, textAlign: centre, ...look.text } }, state, 'text' ),
+		writeEmptyLook( { name: 'sgs/button', attributes: { label: action, url: address } }, state, 'button' ),
 	];
-	const box = { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...look.box }, innerBlocks: inner };
+	const box = writeEmptyLook( { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...look.box }, innerBlocks: inner }, state, 'box' );
 	let changed = 0;
 	const walk = ( nodes ) => nodes.forEach( ( n ) => {
 		if ( 'woocommerce/product-collection' !== n.name || ! n.attributes?.query?.inherit ) {

@@ -38,7 +38,7 @@
 
 import { judgedWidth } from './per-width.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
-import { PLAIN_EMPTY, emptyStateOf } from './draft-shop-empty.mjs';
+import { PLAIN_EMPTY, emptyLookLeft, emptyStateOf, writeEmptyLook } from './draft-shop-empty.mjs';
 import { escText } from './skeleton-inline-flow.mjs';
 import { openedGroups } from './reveal-groups.mjs';
 
@@ -296,8 +296,8 @@ function emptyWords( state, facets ) {
 	const url = `#clear-${ cleared.join( ',' ) || 'filters' }`;
 	const text = state.inline ? `${ esc( state.text ) } <a href="${ url }">${ esc( state.action ) }</a>` : esc( state.text );
 	return [
-		{ name: 'sgs/text', attributes: { text, textAlign: centre, ...state.look.text, ...state.look.link }, innerBlocks: [] },
-		...( state.inline ? [] : [ { name: 'sgs/button', attributes: { label: state.action, url }, innerBlocks: [] } ] ),
+		writeEmptyLook( { name: 'sgs/text', attributes: { text, textAlign: centre, ...state.look.text, ...state.look.link }, innerBlocks: [] }, state, 'text' ),
+		...( state.inline ? [] : [ writeEmptyLook( { name: 'sgs/button', attributes: { label: state.action, url }, innerBlocks: [] }, state, 'button' ) ] ),
 	];
 }
 
@@ -330,7 +330,7 @@ export function listPass( { skeleton, inventory, source = null, rule, facets = [
 	const list = items[ 0 ]?.membership?.find( ( x ) => 'sc-for' === x.kind )?.list ?? null;
 	const state = emptyStateOf( { source, list: list?.replace( /[{}\s]/g, '' ) } );
 	const centre = { desktop: 'center' };
-	const none = { name: 'woocommerce/product-collection-no-results', attributes: {}, innerBlocks: [ { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...state?.look.box }, innerBlocks: emptyWords( state, facets ) } ] };
+	const none = { name: 'woocommerce/product-collection-no-results', attributes: {}, innerBlocks: [ writeEmptyLook( { name: 'sgs/container', attributes: { tagName: 'div', layout: 'flex', flexDirection: 'column', alignItems: centre, ...state?.look.box }, innerBlocks: emptyWords( state, facets ) }, state, 'box' ) ] };
 	// One card stands for every product the list shows: it names no product of its own (the collection gives it one).
 	const { productId, ...bound } = cards[ 0 ].attributes || {};
 	const card = { ...cards[ 0 ], attributes: bound, itemTemplate: true, eachRecord: true };
@@ -355,5 +355,5 @@ export function listPass( { skeleton, inventory, source = null, rule, facets = [
 	const place = ( l ) => l.flatMap( ( n ) => ( n === listing ? [ n, none ] : [ { ...n, ...( n.innerBlocks ? { innerBlocks: place( n.innerBlocks ) } : {} ) } ] ) );
 	const inside = place( holder.slice( first, last + 1 ) );
 	holder.splice( first, last - first + 1, { name: rule.block, attributes, innerBlocks: inside } );
-	return { skeleton: clean( tree ), run: { id: 'filtered-list', block: rule.block, at: key, run: [ key ] }, notes: [ `the page's filtered product list at ${ key } is one filterable product collection holding its filters` ], problems: [] };
+	return { skeleton: clean( tree ), run: { id: 'filtered-list', block: rule.block, at: key, run: [ key ] }, notes: [ `the page's filtered product list at ${ key } is one filterable product collection holding its filters`, ...emptyLookLeft( state ) ], problems: [] };
 }

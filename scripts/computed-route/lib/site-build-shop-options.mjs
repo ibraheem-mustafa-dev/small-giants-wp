@@ -44,7 +44,7 @@ import { productFieldsOf } from './template-pieces-context.mjs';
 import { toggleFacet, toggleStatePhp } from './site-build-catalogue-toggle.mjs';
 import { loadCatalogue } from './catalogue-read.mjs';
 import { isCut } from './draft-list.mjs';
-import { emptyStateOf, fillShopEmpty } from './draft-shop-empty.mjs';
+import { emptyLookLeft, emptyStateOf, fillShopEmpty } from './draft-shop-empty.mjs';
 import { permalinkOf } from './fill-route.mjs';
 import { findBlock, holdsShopPanel, placeFilterSwitch, placeFilterToggle, placeShopHeading, placeShopLine, placeShopSettings, SHOP_COPY, SHOP_SETTINGS } from './site-build-shop-blocks.mjs';
 import { shopFacts } from './draft-shop-query.mjs';
@@ -1008,6 +1008,7 @@ export function planShopBlocks( artefacts, tree, termSlug = '' ) {
 	const address = artefacts.address || '/shop/';
 	if ( fillShopEmpty( work, state, address ) ) {
 		lines.push( `empty shop -> woocommerce/product-collection-no-results with ${ state ? 'the draft\'s words' : 'the theme\'s sentence' } and a button to ${ address }` );
+		notes.push( ...emptyLookLeft( state ).map( ( l ) => `shop options: ${ l }` ) );
 	}
 	const swatchGap = swatchGapOf( ev );
 	if ( swatchGap.value && placeSwatchGap( work, swatchGap.value ) ) {

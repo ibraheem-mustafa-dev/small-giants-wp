@@ -101,13 +101,16 @@ const screenOf = ( saved, over = seeded ) => doneScreen( { ...read( { saved } ),
 
 test( 'MUST FAIL: the screen after a new password becomes ordinary blocks shown at that moment, with the draft\'s literal styles', () => {
 	const { node, notes } = screenOf( SCREEN );
-	assert.deepEqual( notes, [] );
+	assert.deepEqual( notes, [
+		'the new-password-saved screen\'s h2 is not given font-size (filled by the draft\'s logic)',
+		'the new-password-saved screen\'s button is not given transition (movement)',
+	], 'what cannot be written is named' );
 	assert.equal( node.attributes.sgsConditionLoggedIn, 'account-password-saved' );
 	assert.deepEqual( node.innerBlocks.map( ( b ) => b.name ), [ 'sgs/icon', 'sgs/text', 'sgs/heading', 'sgs/button' ] );
 	const [ mark, line, heading, button ] = node.innerBlocks.map( ( b ) => b.attributes );
 	assert.deepEqual( [ mark.iconSource, mark.emojiChar, line.text, heading.content, heading.level, button.label, button.url ], [ 'emoji', '✓', 'all sorted', 'Updated', 'h2', 'Sign in →', '?' ] );
 	assert.match( heading.sgsCustomCss, /^&\{margin:0\}$/, 'a value the draft fills in is left to the block' );
-	assert.match( button.sgsCustomCss, /& \.sgs-button\{height:60px\} & \.sgs-button:hover\{background:#FFF\}/ );
+	assert.equal( button.sgsCustomCss, '&{height:60px} &:hover{background:#FFF}', 'the scope class is on the button itself, so the rule is on the block\'s own element' );
 	assert.equal( new Set( [ node, ...node.innerBlocks ].map( ( b ) => b.attributes.sgsCustomCssId ) ).size, 5, 'each block has its own scope' );
 } );
 
