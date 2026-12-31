@@ -8,16 +8,22 @@
 //     between the two arrows, above the bar and at both of its ends;
 //   the block's built-in hover growth of an arrow and a dot gives way to what the draft's control does under the pointer
 //     (nothing, or the move it declares), and an arrow whose shadow the draft does not change under the pointer holds that
-//     shadow as its hover shadow too (`arrowShadowHover`), in place of the block's built-in shadow lift.
+//     shadow as its hover shadow too (`arrowShadowHover`), in place of the block's built-in shadow lift;
+//   the change of current dot moves at the draft's pace (width and colour, with the button's width around the painted dot),
+//     off under reduced motion, in the same Custom CSS: no motion setting reaches a dot.
 import { blockSchema } from './resolve.mjs';
 import { setAttr } from './tree.mjs';
 import { settled } from './fill-resolve-element.mjs';
 import { mediaRule, scopedCssPuts, tierRanges } from './fill-width-gate.mjs';
+import { transitionEntries } from './fill-timing.mjs';
 
 const WIDTHS = [ 375, 768, 1440 ];
 const PART = /__scroll-nav\b.*__arrow(?::nth-of-type\((\d+)\))?$/;
 const DOTS = /__scroll-nav\b.*__dots$/;
 const DOT = /__scroll-nav\b.*__dot(?::nth-of-type\(\d+\))?::before$/;
+const DOT_SLOT = /__scroll-nav\b.*__dot(?::nth-of-type\(\d+\))?(?:::before)?$/;
+// What differs between the current dot and the others, by the draft's transitioned property.
+const EASED = { width: [ 'width', 'min-width' ], background: [ 'background-color' ], 'background-color': [ 'background-color' ] };
 const SYMBOL = /^[^\p{L}\p{N}\s]{1,2}$/u;
 const MOVES = [ 'transform', 'translate', 'scale' ];
 // The block padding a sideways row takes back with an equal negative margin, to hold a focus ring
@@ -111,6 +117,34 @@ export function hoverCss( states, id, selector ) {
 	return `${ selector } { ${ decls.join( '; ' ) }; }`;
 }
 
+// The draft's ease of the change of current dot at one width, from a dot that is not the current one; '' where its dots
+// change at once. Where the width is eased, the other dots' buttons hold their own width as a floor, so a button's width
+// runs between the two dots' widths with the painted dot inside it.
+export function dotEaseCss( read ) {
+	if ( ! read?.rect?.w ) {
+		return '';
+	}
+	const eased = new Map();
+	for ( const e of transitionEntries( read.styles || {} ) ) {
+		const duration = e[ 'transition-duration' ];
+		const delay = parseFloat( e[ 'transition-delay' ] ) ? ` ${ e[ 'transition-delay' ] }` : '';
+		const properties = 'all' === e.property ? [ ...EASED.width, ...EASED.background ] : EASED[ e.property ] || [];
+		for ( const p of parseFloat( duration ) ? properties : [] ) {
+			eased.set( p, `${ p } ${ duration } ${ e[ 'transition-timing-function' ] }${ delay }` );
+		}
+	}
+	if ( ! eased.size ) {
+		return '';
+	}
+	const dot = '& .sgs-container__scroll-nav .sgs-container__dot';
+	const rules = [ `${ dot }::before { transition: ${ [ ...eased.values() ].join( ', ' ) }; }` ];
+	eased.has( 'min-width' ) && rules.push( `${ dot } { transition: ${ eased.get( 'min-width' ) }; }`, `${ dot }:not(.sgs-container__dot--active) { min-width: ${ px( read.rect.w ) }; }` );
+	return rules.join( ' ' );
+}
+
+// A grouped rule that applies only where the visitor has not asked for less motion.
+const forMotion = ( css ) => ( css.startsWith( '@media ' ) ? css.replaceAll( '@media ', '@media (prefers-reduced-motion: no-preference) and ' ) : `@media (prefers-reduced-motion: no-preference) { ${ css } }` );
+
 export function rowControls( st, rec, ref ) {
 	const node = st.flat[ rec.index ];
 	const { scrollArrows, scrollDots, dotSize, dotButtonSize } = node.attributes || {};
@@ -141,22 +175,27 @@ export function rowControls( st, rec, ref ) {
 		...arrow.map( ( t, i ) => [ t, `${ nav } > .sgs-container__arrow:nth-of-type(${ i + 1 }):hover:not(:disabled)` ] ),
 		...( dot ? [ [ dot, `${ nav } .sgs-container__dot:hover::before` ] ] : [] ),
 	].map( ( [ t, selector ] ) => grouped( readAt.filter( ( w ) => read( t, w )?.rect?.w ).map( ( w ) => [ w, hoverCss( st.reads.states?.[ w ], t.id, selector ) ] ), readAt ) );
-	const css = [ ...glyphs.flat(), ...bar, ...hovers.flat() ].join( ' ' );
+	const eases = dot ? grouped( readAt.map( ( w ) => [ w, dotEaseCss( read( dot, w ) ) ] ), readAt ).map( forMotion ) : [];
+	const css = [ ...glyphs.flat(), ...bar, ...hovers.flat(), ...eases ].join( ' ' );
 	if ( ! css ) {
 		return written;
 	}
-	for ( const { attr, value, prop } of scopedCssPuts( node, { css, label: "Row controls: the draft's typed arrows, the order and spacing of its bar and its hover", index: rec.index, why: 'row controls' } ) ) {
-		write( attr, value, prop, readAt, "the draft's typed arrows, control bar and hover" );
+	for ( const { attr, value, prop } of scopedCssPuts( node, { css, label: "Row controls: the draft's typed arrows, the order and spacing of its bar, its hover and the pace of its dots", index: rec.index, why: 'row controls' } ) ) {
+		write( attr, value, prop, readAt, "the draft's typed arrows, control bar, hover and dot pace" );
 	}
-	// The typed characters' letters are answered by their rule.
-	for ( const [ i, t ] of arrow.entries() ) {
-		for ( let k = st.out.unmapped.length - 1; glyphs[ i ].length && k >= 0; k-- ) {
+	// The typed characters' letters and the dots' pace are answered by their rules.
+	const answered = ( slot, properties, detail ) => {
+		for ( let k = st.out.unmapped.length - 1; k >= 0; k-- ) {
 			const u = st.out.unmapped[ k ];
-			if ( u.node === ref && t.slot === u.slot && /^(?:font-size|line-height|font-family|font-weight)$/.test( u.property ) && ! u.state ) {
+			if ( u.node === ref && slot( u.slot ) && properties.test( u.property ) && ! u.state ) {
 				st.out.unmapped.splice( k, 1 );
-				settled( st, rec, ref, { slot: u.slot, property: u.property, value: u.value, widths: readAt, reason: 'residual-css', detail: "on the typed arrow character's own rule (lib/fill-row-controls.mjs)" } );
+				settled( st, rec, ref, { slot: u.slot, property: u.property, value: u.value, widths: readAt, reason: 'residual-css', detail: `${ detail } (lib/fill-row-controls.mjs)` } );
 			}
 		}
+	};
+	for ( const [ i, t ] of arrow.entries() ) {
+		glyphs[ i ].length && answered( ( slot ) => slot === t.slot, /^(?:font-size|line-height|font-family|font-weight)$/, "on the typed arrow character's own rule" );
 	}
+	eases.length && answered( ( slot ) => DOT_SLOT.test( slot ?? '' ), /^transition-(?:duration|timing-function|delay)$/, "on the dots' own pace rule" );
 	return written;
 }

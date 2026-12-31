@@ -28,5 +28,17 @@
 		"find": "undefined !== l.declared?.[ property ]",
 		"replace": "false",
 		"why": "a hover shadow the draft declares is replaced by the resting one"
+	},
+	{
+		"file": "lib/fill-row-controls.mjs",
+		"find": "'@media (prefers-reduced-motion: no-preference) and '",
+		"replace": "'@media '",
+		"why": "the dots move for a visitor who asked for less motion"
+	},
+	{
+		"file": "lib/fill-row-controls.mjs",
+		"find": "px( read.rect.w )",
+		"replace": "px( 0 )",
+		"why": "a button shrinks past its dot, so the dots after it shift during the change"
 	}
 ]
