@@ -9,6 +9,7 @@ import { loadMotionSchema } from './motion-schema.mjs';
 import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { MOTION_LOOKS, motionClose, motionOf } from './apply-hover.mjs';
+import { partWidth } from './per-width.mjs';
 import { draftId, recordsFor } from './apply-records.mjs';
 import { indentHover } from './apply-state-indent.mjs';
 import { cardGroup } from './apply-card-group.mjs';
@@ -43,15 +44,16 @@ const STILL = { scale: 1, x: 0, y: 0, rotate: 0 };
 // A draft element that does not move on hover, over a live block whose style lifts or enlarges it: the style's own hover
 // movement (builtInHoverLift) is switched off so the live pose is the draft's.
 export function stillHover( { block, saved, draft, live, db } ) {
-	const want = motionOf( draft[ 1440 ]?.hover );
-	const have = motionOf( live[ 1440 ]?.hover );
+	const at = partWidth( draft );
+	const want = motionOf( draft[ at ]?.hover );
+	const have = motionOf( live[ at ]?.hover );
 	if ( ! want || ! have || ! motionClose( want, STILL ) || motionClose( have, STILL ) || ! declaredAttr( block, 'builtInHoverLift', db ) ) {
 		return [];
 	}
 	if ( false === saved.builtInHoverLift ) {
 		return [ { status: 'equal', prop: 'hover motion', state: 'hover', why: 'the block already drops its style hover movement' } ];
 	}
-	return [ { status: 'op', prop: 'hover motion', state: 'hover', why: `the draft does not move on hover; the live ${ block } moves ${ JSON.stringify( have ) }`, writes: [ { attr: 'builtInHoverLift', value: false } ], checks: [ { width: 1440, state: 'hover', prop: 'transform', motion: true, want: STILL } ] } ];
+	return [ { status: 'op', prop: 'hover motion', state: 'hover', why: `the draft does not move on hover; the live ${ block } moves ${ JSON.stringify( have ) }`, writes: [ { attr: 'builtInHoverLift', value: false } ], checks: [ { width: at, state: 'hover', prop: 'transform', motion: true, want: STILL } ] } ];
 }
 
 // The named part whose saved hover layer already makes the movement `hover` does (a list's link): the movement belongs there, and the
@@ -75,11 +77,12 @@ export function hoverMotion( { target, block, saved, draft, live, recordsIndex, 
 	if ( ! records.some( holdsMotion ) ) {
 		return stillHover( { block, saved, draft, live, db } );
 	}
-	const want = motionOf( draft[ 1440 ]?.hover );
+	const at = partWidth( draft );
+	const want = motionOf( draft[ at ]?.hover );
 	if ( ! want ) {
 		return [ { status: 'no-setting', prop: 'hover motion', state: 'hover', why: 'the draft element could not be hovered, so its pose was not read' } ];
 	}
-	if ( motionClose( want, motionOf( live[ 1440 ]?.hover ) ) ) {
+	if ( motionClose( want, motionOf( live[ at ]?.hover ) ) ) {
 		return [ { status: 'equal', prop: 'hover motion', state: 'hover', why: 'the live hover pose gives the draft pose' } ];
 	}
 	const { mdb, schema, ctx } = motionTools( db, rawSnapshot );
@@ -99,9 +102,9 @@ export function hoverMotion( { target, block, saved, draft, live, recordsIndex, 
 		return [ ...items, { status: 'no-setting', prop: 'hover motion', state: 'hover', why: `${ block } declares no motion support` } ];
 	}
 	const rec = records.find( holdsMotion );
-	const op = writeOf( { saved, merge: { hover: m.element.hover }, schema, why: `hover pose ${ JSON.stringify( want ) } from ${ rec.id }`, record: rec.id, checks: [ { width: 1440, state: 'hover', prop: 'transform', motion: true, want } ] } );
+	const op = writeOf( { saved, merge: { hover: m.element.hover }, schema, why: `hover pose ${ JSON.stringify( want ) } from ${ rec.id }`, record: rec.id, checks: [ { width: at, state: 'hover', prop: 'transform', motion: true, want } ] } );
 	// A built-in hover movement (a button style's scale) paints under the motion layer, so a pose without it turns the block's own off.
-	const scaled = motionOf( live[ 1440 ]?.hover )?.scale > want.scale + SCALE_TOL;
+	const scaled = motionOf( live[ at ]?.hover )?.scale > want.scale + SCALE_TOL;
 	if ( scaled && 'writes' in op && declaredAttr( block, 'builtInHoverLift', db ) && false !== saved.builtInHoverLift ) {
 		op.writes = [ ...op.writes, { attr: 'builtInHoverLift', value: false } ];
 	}

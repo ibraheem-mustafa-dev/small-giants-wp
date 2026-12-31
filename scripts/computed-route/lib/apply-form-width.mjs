@@ -5,6 +5,7 @@
 // a field any other share of its row wide is a no-setting row. A field the draft spreads over a nested grid's row keeps its width. Fields pair by `name` where both sides name
 // every field, else by their label words where each draft label names one live field, else by position (lib/apply-probes.mjs: each field's `layout`, `name`, `shown` and `laterStep`): a conditional field
 // either form hides at rest takes no place in the pairing, and a wizard's later-step live fields, hidden at rest, do.
+import { partWidth } from './per-width.mjs';
 import { attrRow } from './db.mjs';
 
 // A cell narrower than this share of its grid's content width sits in a column.
@@ -56,8 +57,9 @@ export function formShare( layout ) {
 }
 
 export function fieldWidths( { draft, live, block, all, db } ) {
-	const d = draft[ 1440 ]?.probes?.fields;
-	const l = live[ 1440 ]?.probes?.fields;
+	const at = partWidth( draft );
+	const d = draft[ at ]?.probes?.fields;
+	const l = live[ at ]?.probes?.fields;
 	if ( 'sgs/form' !== block || ! d || ! l || ! d.some( ( f ) => inColumn( f.layout ) ) ) {
 		return [];
 	}

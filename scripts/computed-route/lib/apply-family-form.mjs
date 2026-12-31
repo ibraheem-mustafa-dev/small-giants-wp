@@ -2,6 +2,7 @@
 // focus settings), so every field of every step is read (lib/apply-probes.mjs: the draft's steps through its component's
 // setState) and each property goes through the resolver at the field's part. Where the draft's fields differ among themselves
 // the item is a no-setting row naming the values. The first field is also read under keyboard focus.
+import { READ_WIDTHS, partWidth } from './per-width.mjs';
 import { CONSENT_PROPS, FIELD_REST_PROPS, LABEL_PROPS } from './apply-probes.mjs';
 import { colourValue, partItems } from './apply-probe-items.mjs';
 import { fieldWidths } from './apply-form-width.mjs';
@@ -38,7 +39,7 @@ function focusRing( { saved, d, l } ) {
 // `errorColour` and the field's tint `errorFieldBackground`, each written only for the property the draft changed, and only where the
 // live form's wrong field differs from it. A draft whose form shows no error look reads none, and nothing is written.
 const ERROR_SETTINGS = [ [ 'errorColour', 'border-top-color', 'error border' ], [ 'errorFieldBackground', 'background-color', 'error tint' ] ];
-export function errorLook( { db, block, saved, d, l, snapshot } ) {
+export function errorLook( { db, block, saved, d, l, snapshot, at = READ_WIDTHS[ 0 ] } ) {
 	const items = [];
 	for ( const [ attr, prop, name ] of ERROR_SETTINGS ) {
 		const want = d.error?.[ prop ];
@@ -54,15 +55,15 @@ export function errorLook( { db, block, saved, d, l, snapshot } ) {
 		} else if ( String( saved?.[ attr ] ?? '' ) === String( value ) ) {
 			items.push( { status: 'no-setting', prop: attr, state: 'error', why: `${ attr } already holds ${ value }, yet the live wrong field's ${ name } is ${ have ?? 'unchanged' }, not the draft's ${ want }: another rule wins` } );
 		} else {
-			items.push( { status: 'op', prop: attr, state: 'error', why: `the draft's wrong field has ${ name } ${ want }`, writes: [ { attr, value } ], checks: [ { width: 1440, prop, want, probe: [ 'error' ] } ] } );
+			items.push( { status: 'op', prop: attr, state: 'error', why: `the draft's wrong field has ${ name } ${ want }`, writes: [ { attr, value } ], checks: [ { width: at, prop, want, probe: [ 'error' ] } ] } );
 		}
 	}
-	return [ ...items, ...errorRing( { db, block, saved, d, l } ), ...errorType( { db, block, saved, d, l } ) ];
+	return [ ...items, ...errorRing( { db, block, saved, d, l, at } ), ...errorType( { db, block, saved, d, l, at } ) ];
 }
 
 // The ring around a wrong field (`errorRing`, on by default): turned off where the draft marks the field by its border or tint
 // alone and the live wrong field also takes a shadow.
-function errorRing( { db, block, saved, d, l } ) {
+function errorRing( { db, block, saved, d, l, at } ) {
 	const marked = ERROR_SETTINGS.some( ( [ , prop ] ) => d.error?.[ prop ] );
 	const ring = l.error?.[ 'box-shadow' ];
 	if ( ! marked || d.error[ 'box-shadow' ] || ! ring || 'none' === ring ) {
@@ -72,12 +73,12 @@ function errorRing( { db, block, saved, d, l } ) {
 	if ( ! attrRow( db, block, 'errorRing' ) || false === saved?.errorRing ) {
 		return [ { ...item, status: 'no-setting', why: `the live wrong field takes the shadow ${ ring }, which the draft's does not` } ];
 	}
-	return [ { ...item, status: 'op', why: 'the draft\'s wrong field takes no ring', writes: [ { attr: 'errorRing', value: false } ], checks: [ { width: 1440, prop: 'box-shadow', want: 'none', probe: [ 'error' ] } ] } ];
+	return [ { ...item, status: 'op', why: 'the draft\'s wrong field takes no ring', writes: [ { attr: 'errorRing', value: false } ], checks: [ { width: at, prop: 'box-shadow', want: 'none', probe: [ 'error' ] } ] } ];
 }
 
 // The error line's size and weight, each written where the live line's differs from the draft's.
 const ERROR_TYPE = [ [ 'errorTextFontSize', 'font-size', 'size', 'errorTextFontSizeUnit' ], [ 'errorTextFontWeight', 'font-weight', 'weight' ] ];
-function errorType( { db, block, saved, d, l } ) {
+function errorType( { db, block, saved, d, l, at } ) {
 	return ERROR_TYPE.flatMap( ( [ attr, prop, name, unit ] ) => {
 		const want = d.error?.line?.[ prop ];
 		const have = l.error?.line?.[ prop ];
@@ -96,15 +97,15 @@ function errorType( { db, block, saved, d, l } ) {
 			return [ { status: 'no-setting', prop: attr, state: 'error', why: `${ attr } already holds ${ want }, yet the live error line's ${ name } is ${ have }: another rule wins` } ];
 		}
 		const writes = [ { attr, value }, ...( saved?.[ unit ] && 'px' !== saved[ unit ] ? [ { attr: unit, value: 'px' } ] : [] ) ];
-		return [ { status: 'op', prop: attr, state: 'error', why: `the draft's error line has ${ name } ${ want }`, writes, checks: [ { width: 1440, prop, want, probe: [ 'error', 'line' ] } ] } ];
+		return [ { status: 'op', prop: attr, state: 'error', why: `the draft's error line has ${ name } ${ want }`, writes, checks: [ { width: at, prop, want, probe: [ 'error', 'line' ] } ] } ];
 	} );
 }
 
 // The floated label (the first floating label under focus) takes three settings, each written only where the live label differs from the
 // draft's: the size when the label shrinks as it floats up (the floated size holds the floated state alone; the resting size stays the
 // label size setting's), the focused colour, and the top offset.
-export function floatedLabel( { saved, d, l, snapshot, items = [] } ) {
-	return [ ...floatedSize( { saved, d, l, items } ), ...floatedColour( { saved, d, l, snapshot } ), ...floatedOffset( { saved, d, l } ) ];
+export function floatedLabel( { saved, d, l, snapshot, items = [], at = READ_WIDTHS[ 0 ] } ) {
+	return [ ...floatedSize( { saved, d, l, items, at } ), ...floatedColour( { saved, d, l, snapshot, at } ), ...floatedOffset( { saved, d, l, at } ) ];
 }
 
 // The label size this run writes, in px, where it writes one: an empty labelFloatedFontSize falls back to the label size, so the floated
@@ -115,7 +116,7 @@ const plannedLabelPx = ( items ) => {
 	return Number.isFinite( px ) ? px : null;
 };
 
-function floatedSize( { saved, d, l, items } ) {
+function floatedSize( { saved, d, l, items, at } ) {
 	const want = d.focusLabel?.[ 'font-size' ];
 	const rest = d.fields?.find( ( f ) => f.label )?.label?.[ 'font-size' ];
 	const planned = saved.labelFloatedFontSize?.desktop ? null : plannedLabelPx( items );
@@ -127,10 +128,10 @@ function floatedSize( { saved, d, l, items } ) {
 	if ( saved.labelFloatedFontSize?.desktop === value ) {
 		return [ { status: 'no-setting', prop: 'labelFloatedFontSize', state: 'focus', why: `labelFloatedFontSize already holds ${ value }, yet the live floated label is ${ have }, not the draft's ${ want }: another rule wins` } ];
 	}
-	return [ { status: 'op', prop: 'labelFloatedFontSize', state: 'focus', why: `the draft's label shrinks from ${ rest } to ${ want } as it floats`, writes: [ { attr: 'labelFloatedFontSize', value: { ...( saved.labelFloatedFontSize ?? {} ), desktop: value } } ], checks: [ { width: 1440, prop: 'font-size', want, probe: [ 'focusLabel' ] } ] } ];
+	return [ { status: 'op', prop: 'labelFloatedFontSize', state: 'focus', why: `the draft's label shrinks from ${ rest } to ${ want } as it floats`, writes: [ { attr: 'labelFloatedFontSize', value: { ...( saved.labelFloatedFontSize ?? {} ), desktop: value } } ], checks: [ { width: at, prop: 'font-size', want, probe: [ 'focusLabel' ] } ] } ];
 }
 
-function floatedColour( { saved, d, l, snapshot } ) {
+function floatedColour( { saved, d, l, snapshot, at } ) {
 	const want = d.focusLabel?.color;
 	const have = l.focusLabel?.color;
 	const value = want && have ? colourValue( want, snapshot ) : null;
@@ -140,10 +141,10 @@ function floatedColour( { saved, d, l, snapshot } ) {
 	if ( saved.labelFloatedColour === value ) {
 		return [ { status: 'no-setting', prop: 'labelFloatedColour', state: 'focus', why: `labelFloatedColour already holds ${ value }, yet the live floated label is ${ have }, not the draft's ${ want }: another rule wins` } ];
 	}
-	return [ { status: 'op', prop: 'labelFloatedColour', state: 'focus', why: `the draft's floated label turns ${ want } on focus`, writes: [ { attr: 'labelFloatedColour', value } ], checks: [ { width: 1440, prop: 'color', want, probe: [ 'focusLabel' ] } ] } ];
+	return [ { status: 'op', prop: 'labelFloatedColour', state: 'focus', why: `the draft's floated label turns ${ want } on focus`, writes: [ { attr: 'labelFloatedColour', value } ], checks: [ { width: at, prop: 'color', want, probe: [ 'focusLabel' ] } ] } ];
 }
 
-function floatedOffset( { saved, d, l } ) {
+function floatedOffset( { saved, d, l, at } ) {
 	const want = d.focusLabel?.top;
 	const have = l.focusLabel?.top;
 	if ( ! want || ! have || Math.abs( parseFloat( want ) - parseFloat( have ) ) < PX_TOL ) {
@@ -153,13 +154,14 @@ function floatedOffset( { saved, d, l } ) {
 	if ( saved.labelFloatedOffset === value ) {
 		return [ { status: 'no-setting', prop: 'labelFloatedOffset', state: 'focus', why: `labelFloatedOffset already holds ${ value }, yet the live floated label sits ${ have } from the field top, not the draft's ${ want }: another rule wins` } ];
 	}
-	return [ { status: 'op', prop: 'labelFloatedOffset', state: 'focus', why: `the draft's floated label sits ${ want } from the field top`, writes: [ { attr: 'labelFloatedOffset', value } ], checks: [ { width: 1440, prop: 'top', want, probe: [ 'focusLabel' ] } ] } ];
+	return [ { status: 'op', prop: 'labelFloatedOffset', state: 'focus', why: `the draft's floated label sits ${ want } from the field top`, writes: [ { attr: 'labelFloatedOffset', value } ], checks: [ { width: at, prop: 'top', want, probe: [ 'focusLabel' ] } ] } ];
 }
 
 // sgs/form-field-consent: a tick box whose painted size differs from the draft's takes boxSize (width and height together).
 export function consentBox( { block, draft, live, saved } ) {
-	const d = draft[ 1440 ]?.probes?.box;
-	const l = live[ 1440 ]?.probes?.box;
+	const at = partWidth( draft );
+	const d = draft[ at ]?.probes?.box;
+	const l = live[ at ]?.probes?.box;
 	if ( 'sgs/form-field-consent' !== block || ! d || ! l ) {
 		return [];
 	}
@@ -169,7 +171,7 @@ export function consentBox( { block, draft, live, saved } ) {
 	if ( saved?.boxSize === d.width ) {
 		return [ { status: 'no-setting', prop: 'boxSize', why: `boxSize already holds ${ d.width }, yet the live box is ${ l.width }: another rule wins` } ];
 	}
-	return [ { status: 'op', prop: 'boxSize', why: `the draft's tick box is ${ d.width } square; live is ${ l.width }`, writes: [ { attr: 'boxSize', value: d.width } ], checks: [ { width: 1440, prop: 'width', want: d.width, probe: [ 'box' ] } ] } ];
+	return [ { status: 'op', prop: 'boxSize', why: `the draft's tick box is ${ d.width } square; live is ${ l.width }`, writes: [ { attr: 'boxSize', value: d.width } ], checks: [ { width: at, prop: 'width', want: d.width, probe: [ 'box' ] } ] } ];
 }
 
 export const form = {
@@ -178,8 +180,9 @@ export const form = {
 	props: [ 'grid-column' ],
 	decide( ctx ) {
 		const { draft, live, block } = ctx;
-		const d = draft[ 1440 ]?.probes;
-		const l = live[ 1440 ]?.probes;
+		const at = partWidth( draft );
+		const d = draft[ at ]?.probes;
+		const l = live[ at ]?.probes;
 		if ( 'sgs/form-field-consent' === block ) {
 			return consentBox( ctx );
 		}
@@ -209,6 +212,6 @@ export const form = {
 		for ( const prop of FOCUS.filter( ( p ) => 'box-shadow' !== p || ! ringOf( d.focus?.[ p ] ) ).filter( () => d.focus && l.focus ) ) {
 			items.push( ...partItems( { ctx, element: 'field-input', prop, state: 'focus', drafts: [ d.focus[ prop ] ], lives: [ l.focus[ prop ] ], check: { probe: [ 'focus' ] } } ) );
 		}
-		return [ ...items, ...floatedLabel( { saved: ctx.saved, d, l, snapshot: ctx.snapshot, items } ), ...errorLook( { db: ctx.db, block, saved: ctx.saved, d, l, snapshot: ctx.snapshot } ), ...fieldWidths( ctx ) ];
+		return [ ...items, ...floatedLabel( { saved: ctx.saved, d, l, snapshot: ctx.snapshot, items, at } ), ...errorLook( { db: ctx.db, block, saved: ctx.saved, d, l, snapshot: ctx.snapshot, at } ), ...fieldWidths( ctx ) ];
 	},
 };

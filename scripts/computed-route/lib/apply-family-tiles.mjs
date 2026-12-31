@@ -3,6 +3,7 @@
 // ground, size, inset, corner or inline position, and whether it shows at all, and the selected style that draws no tick when the draft has none) and the resting look go through the resolver at the
 // tile's parts. A hover border is the form's tile hover border setting (the form holds it for every tile field), a hover drop shadow is the tile's tileHoverShadow setting, a hover lift
 // is the tile element's hover layer of sgsMotion, and a field whose second click keeps the first tile chosen is multiSelect.
+import { partWidth } from './per-width.mjs';
 import { instanceKey } from './fact-key.mjs';
 import { colourValue, partItems } from './apply-probe-items.mjs';
 import { elementMotion } from './fill-motion-element.mjs';
@@ -78,7 +79,7 @@ function hoverShadow( { ctx, d, l } ) {
 	if ( String( ctx.saved.tileHoverShadow ?? '' ) === shape && String( ctx.saved.tileHoverShadowColour ?? '' ) === colour ) {
 		return [ { status: 'no-setting', prop: 'tileHoverShadow', state: 'hover', why: `tileHoverShadow already holds ${ shape } ${ colour }, yet the live hover shadow is ${ l.hover.tile[ 'box-shadow' ] }, not the draft's ${ d.hover.tile[ 'box-shadow' ] }: another rule wins` } ];
 	}
-	return [ { status: 'op', prop: 'tileHoverShadow', state: 'hover', why: `tile hover shadow ${ d.hover.tile[ 'box-shadow' ] } from the draft's hovered tile`, writes: [ { attr: 'tileHoverShadow', value: shape }, { attr: 'tileHoverShadowColour', value: colour } ], checks: [ { width: 1440, prop: 'box-shadow', want: d.hover.tile[ 'box-shadow' ], probe: [ 'hover', 'tile' ] } ] } ];
+	return [ { status: 'op', prop: 'tileHoverShadow', state: 'hover', why: `tile hover shadow ${ d.hover.tile[ 'box-shadow' ] } from the draft's hovered tile`, writes: [ { attr: 'tileHoverShadow', value: shape }, { attr: 'tileHoverShadowColour', value: colour } ], checks: [ { width: partWidth( ctx.draft ), prop: 'box-shadow', want: d.hover.tile[ 'box-shadow' ], probe: [ 'hover', 'tile' ] } ] } ];
 }
 
 // Two poses within half a pixel: a lift of two pixels is the whole of a tile's hover, so the looser comparison the other families use would read it as still.
@@ -113,7 +114,7 @@ function hoverLayer( { ctx, d, l } ) {
 	if ( ! verdict.valid ) {
 		return [ { status: 'no-setting', prop: 'tile hover motion', state: 'hover', why: `sgsMotion write refused: ${ verdictProblems( verdict ).join( '; ' ).slice( 0, 300 ) }` } ];
 	}
-	return [ { status: 'op', prop: 'tile hover motion', state: 'hover', why: `tile hover pose ${ JSON.stringify( want ) } from ${ records.map( ( r ) => r.id ).join( ', ' ) }`, writes: [ { attr: 'sgsMotion', value: { v: 1, elements: { tile: { hover: m.element.hover } } }, merge: 'deep' } ], record: records[ 0 ].id, checks: [ { width: 1440, prop: 'pose', want: d.hover.tile.pose, probe: [ 'hover', 'tile' ] } ] } ];
+	return [ { status: 'op', prop: 'tile hover motion', state: 'hover', why: `tile hover pose ${ JSON.stringify( want ) } from ${ records.map( ( r ) => r.id ).join( ', ' ) }`, writes: [ { attr: 'sgsMotion', value: { v: 1, elements: { tile: { hover: m.element.hover } } }, merge: 'deep' } ], record: records[ 0 ].id, checks: [ { width: partWidth( ctx.draft ), prop: 'pose', want: d.hover.tile.pose, probe: [ 'hover', 'tile' ] } ] } ];
 }
 
 // A picked tile the draft draws with no tick, over a live tile that draws one: the tick belongs to the block's default selected style
@@ -128,7 +129,7 @@ function selectedStyle( { ctx, d, have } ) {
 	if ( ctx.saved.selectedStyle === value ) {
 		return [ { status: 'no-setting', prop: 'selectedStyle', why: `selectedStyle already holds ${ value }, yet the live picked tile still shows its tick (${ have }): another rule shows it` } ];
 	}
-	return [ { status: 'op', prop: 'selectedStyle', why: `the draft's picked tile has no tick and the live one shows it (${ have }); the ${ value } style draws the pick without one`, writes: [ { attr: 'selectedStyle', value } ], checks: [ { width: 1440, prop: 'placement', want: null, probe: [ 'selected', 'check' ] } ] } ];
+	return [ { status: 'op', prop: 'selectedStyle', why: `the draft's picked tile has no tick and the live one shows it (${ have }); the ${ value } style draws the pick without one`, writes: [ { attr: 'selectedStyle', value } ], checks: [ { width: partWidth( ctx.draft ), prop: 'placement', want: null, probe: [ 'selected', 'check' ] } ] } ];
 }
 
 function multiSelect( { ctx, d, l } ) {
@@ -156,8 +157,9 @@ export const tiles = {
 	props: [],
 	decide( ctx ) {
 		const { draft, live, block } = ctx;
-		const d = draft[ 1440 ]?.probes;
-		const l = live[ 1440 ]?.probes;
+		const at = partWidth( draft );
+		const d = draft[ at ]?.probes;
+		const l = live[ at ]?.probes;
 		if ( 'sgs/form-field-tiles' !== block || ! d?.selected || ! l?.selected ) {
 			return [];
 		}
@@ -182,7 +184,7 @@ export const tiles = {
 		}
 		items.push( ...style );
 		if ( want && want !== have ) {
-			items.push( { status: 'op', prop: 'selectedCheckPosition', why: `the draft's tick is ${ 'corner' === want ? 'a corner badge' : 'in line with the text' }; the live tile ${ have ? `shows it as ${ have }` : 'shows none' }`, writes: [ { attr: 'selectedCheckPosition', value: want } ], checks: [ { width: 1440, prop: 'placement', want, probe: [ 'selected', 'check' ] } ] } );
+			items.push( { status: 'op', prop: 'selectedCheckPosition', why: `the draft's tick is ${ 'corner' === want ? 'a corner badge' : 'in line with the text' }; the live tile ${ have ? `shows it as ${ have }` : 'shows none' }`, writes: [ { attr: 'selectedCheckPosition', value: want } ], checks: [ { width: at, prop: 'placement', want, probe: [ 'selected', 'check' ] } ] } );
 		}
 		if ( d.hover && l.hover ) {
 			of( 'tile', 'hover', 'hover', 'tile', HOVERED );

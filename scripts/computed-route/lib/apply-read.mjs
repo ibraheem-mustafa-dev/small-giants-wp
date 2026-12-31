@@ -6,6 +6,7 @@ import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { attachStateReads, stateReads } from './apply-hover.mjs';
 import { openDraft, openLive } from './pairs-page.mjs';
 import { readLaterSteps, readRevealGroups } from './apply-reveal-read.mjs';
+import { READ_WIDTHS } from './per-width.mjs';
 
 const PIXEL = Buffer.from( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64' );
 
@@ -76,12 +77,22 @@ export function preparedBrowser( browser, { side, clock = null } ) {
 	};
 }
 
-// The state reads of `extras` for the items read on this page, added to their facts (at 1440 alone).
-async function withStates( page, read, items, { extras, width, side } ) {
-	if ( 1440 !== width || ! extras ) {
+// The keys a surface's draft read reports: each pair's, and each draft element a family reads beside it.
+export const pairKeys = ( pairs ) => pairs.flatMap( ( p ) => [ p.key ?? p.ref, ...( p.aux || [] ).map( ( a ) => a.key ) ] );
+
+// The state reads of `extras` for the items read on this page, added to their facts: each part's at the width it is judged at
+// (lib/per-width.mjs::widthGate; 1440 with no gate) and no other, so a part is hovered once.
+async function withStates( page, read, items, { extras, width, side, gate } ) {
+	if ( 'draft' === side ) {
+		gate?.read( width, read.facts, items.map( ( i ) => i.key ) );
+	}
+	if ( ! extras ) {
 		return read;
 	}
-	const here = ( key ) => items.some( ( i ) => i.key === key );
+	const listed = [ extras.hover, extras.probes, extras.groups, Object.keys( extras.parts ?? {} ), Object.keys( extras.reach ?? {} ) ].flatMap( ( k ) => k ?? [] );
+	const onPage = [ ...new Set( listed.filter( ( key ) => items.some( ( i ) => i.key === key ) ) ) ];
+	const judged = gate ? await gate.widths( onPage ) : {};
+	const here = ( key ) => onPage.includes( key ) && ( judged[ key ] ?? READ_WIDTHS[ 0 ] ) === Number( width );
 	const mine = ( all ) => Object.fromEntries( Object.entries( all ?? {} ).filter( ( [ key ] ) => here( key ) ) );
 	const wanted = { ...extras, hover: ( extras.hover || [] ).filter( here ), probes: ( extras.probes || [] ).filter( here ), groups: ( extras.groups || [] ).filter( here ), parts: mine( extras.parts ), reach: mine( extras.reach ) };
 	if ( wanted.hover.length || wanted.probes.length || wanted.groups.length || Object.keys( wanted.parts ).length || Object.keys( wanted.reach ).length ) {
@@ -238,8 +249,18 @@ export async function byWidth( widths, read ) {
 export const bothSides = ( draft, live ) => Promise.all( [ draft(), live() ] );
 
 // One side of a surface at one width. A draft that has not rendered is opened again: its runtime loads from the network.
-// `extras` ({ hover: [ keys ], probes: [ keys ] }, lib/apply-hover.mjs::extrasOf) adds a real-pointer hover read and a form probe at 1440.
-export async function readSurface( { browser, surface, side, width, props, extras = null, clock = null } ) {
+// `extras` ({ hover: [ keys ], probes: [ keys ] }, lib/apply-hover.mjs::extrasOf) adds a real-pointer hover read and a form probe for
+// each part at the width `gate` (lib/per-width.mjs::widthGate, shared by a surface's reads) judges it at; a draft read reports to it.
+export async function readSurface( args ) {
+	try {
+		return await readSide( args );
+	} catch ( error ) {
+		'draft' === args.side && args.gate?.fail( error );
+		throw error;
+	}
+}
+
+async function readSide( { browser, surface, side, width, props, extras = null, clock = null, gate = null } ) {
 	// A skeleton slot target reads the part's own element (`live`, null when no calibrated part matches it); `aux` names more draft
 	// elements a family reads beside the target (the burger's bars), keyed `<key>~<tpl>`.
 	const itemsOf = ( pairs ) => pairs.flatMap( ( p ) => ( 'draft' === side
@@ -255,9 +276,9 @@ export async function readSurface( { browser, surface, side, width, props, extra
 			const ready = 'live' === side || ( await page.evaluate( () => document.querySelectorAll( '[data-dc-tpl]' ).length > 40 ) );
 			if ( ready ) {
 				const read = await page.evaluate( factsOf, { items, props, resolveSrc: resolveFinder.toString() } );
-				await withStates( page, read, items, { extras, width, side } );
+				await withStates( page, read, items, { extras, width, side, gate } );
 				// Elements read in a state of their own: their facts, then their state reads on the page that shows them.
-				const readShown = async ( pg, list ) => withStates( pg, await pg.evaluate( factsOf, { items: list, props, resolveSrc: resolveFinder.toString() } ), list, { extras, width, side } );
+				const readShown = async ( pg, list ) => withStates( pg, await pg.evaluate( factsOf, { items: list, props, resolveSrc: resolveFinder.toString() } ), list, { extras, width, side, gate } );
 				if ( 'draft' === side && surface.pairs.some( ( p ) => p.reveal ) ) {
 					const shown = await readRevealGroups( {
 						open: ( cfg, w, state ) => open( shim, cfg, w, state ),

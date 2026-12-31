@@ -24,3 +24,33 @@ export const readWidth = ( reads, id ) => READ_WIDTHS.find( ( w ) => {
 	const at = reads?.widths?.[ w ]?.[ id ];
 	return at && 'none' !== at.styles?.display;
 } ) ?? READ_WIDTHS[ 0 ];
+
+// The width a paired part ({ width: facts }) is judged at, both sides: the widest read width the draft draws its box at, else 1440.
+// Its state reads are taken there and nowhere else.
+export const partWidth = ( byWidth ) => READ_WIDTHS.find( ( w ) => byWidth?.[ w ] && drawnCopy( byWidth[ w ] ) ) ?? READ_WIDTHS[ 0 ];
+
+// The draft draws the part at no read width (a part with no box in any read included).
+export const drawnNowhere = ( byWidth ) => ! READ_WIDTHS.some( ( w ) => byWidth?.[ w ] && drawnCopy( byWidth[ w ] ) );
+
+// The draft widths are read side by side, so a part's width is known once each has read it: `read( width, facts, keys )` reports one
+// draft read, `widths( keys )` resolves to { key: judged width } when every width in `widths` has reported them. A key outside
+// `keys` is judged at 1440; `fail( error )` releases every wait when a draft read cannot finish.
+export function widthGate( widths, keys ) {
+	const slots = new Map( keys.map( ( key ) => {
+		const slot = { facts: {}, left: new Set( widths.map( Number ) ) };
+		slot.judged = new Promise( ( resolve, reject ) => Object.assign( slot, { resolve, reject } ) );
+		slot.judged.catch( () => {} );
+		return [ key, slot ];
+	} ) );
+	return {
+		read( width, facts, list ) {
+			for ( const [ key, slot ] of list.filter( ( k ) => slots.has( k ) ).map( ( k ) => [ k, slots.get( k ) ] ) ) {
+				slot.facts[ width ] = facts[ key ];
+				slot.left.delete( Number( width ) );
+				slot.left.size || slot.resolve( partWidth( slot.facts ) );
+			}
+		},
+		widths: async ( list ) => Object.fromEntries( await Promise.all( list.map( async ( key ) => [ key, slots.has( key ) ? await slots.get( key ).judged : READ_WIDTHS[ 0 ] ] ) ) ),
+		fail: ( error ) => slots.forEach( ( slot ) => slot.reject( error ) ),
+	};
+}

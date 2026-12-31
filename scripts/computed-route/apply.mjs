@@ -45,9 +45,10 @@ import { loadChipRows, readChipTerms } from './lib/apply-chrome-chips.mjs';
 import { loadDraftSource } from './lib/apply-intent.mjs';
 import { loadPanelGap } from './lib/apply-panel-gap.mjs';
 import { extrasOf, motionClose, motionNear, motionOf } from './lib/apply-hover.mjs';
+import { widthGate } from './lib/per-width.mjs';
 import { reachableIndex } from './lib/apply-reach.mjs';
 import { numeric } from './lib/apply-motion-default.mjs';
-import { CLOSED_CLOCK, SAME_DAY_CLOCK, bothSides, byWidth, readSurface } from './lib/apply-read.mjs';
+import { CLOSED_CLOCK, SAME_DAY_CLOCK, bothSides, byWidth, pairKeys, readSurface } from './lib/apply-read.mjs';
 import { recordIndexFor } from './lib/apply-records.mjs';
 import { loadSkeleton, panelIds } from './lib/apply-skeleton.mjs';
 import { motionTools } from './lib/apply-drawer-core.mjs';
@@ -134,20 +135,22 @@ function patch( site, postId, ops, tmp, dry ) {
 // The shape of one kept read: a read kept before a fact was added to lib/apply-read.mjs::factsOf (the flow of an element in its flex column) is read again.
 const DRAFT_READ_SHAPE = 'flow-2';
 // Draft reads are kept, a page read taking seconds: in a folder of the draft's files and the reading code (lib/apply-read-cache.mjs).
-async function draftReads( { browser, surface, widths, props, extras, cache, fresh } ) {
+async function draftReads( { browser, surface, widths, props, extras, cache, fresh, gate } ) {
 	return byWidth( widths, async ( width ) => {
-		const key = crypto.createHash( 'sha1' ).update( JSON.stringify( [ surface.cfg.draft.url, surface.pairs, props, width, extras, DRAFT_READ_SHAPE ] ) ).digest( 'hex' ).slice( 0, 12 );
+		const key = crypto.createHash( 'sha1' ).update( JSON.stringify( [ surface.cfg.draft.url, surface.pairs, props, width, widths, extras, DRAFT_READ_SHAPE ] ) ).digest( 'hex' ).slice( 0, 12 );
 		const file = path.join( cache, `${ surface.name }-${ width }-${ key }.json` );
 		if ( ! fresh && fs.existsSync( file ) ) {
-			return JSON.parse( fs.readFileSync( file, 'utf8' ) );
+			const kept = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+			gate.read( width, kept.facts, pairKeys( surface.pairs ) );
+			return kept;
 		}
-		const read = await readSurface( { browser, surface, side: 'draft', width, props, extras } );
+		const read = await readSurface( { browser, surface, side: 'draft', width, props, extras, gate } );
 		keepable( read ) && fs.writeFileSync( file, JSON.stringify( read ) );
 		return read;
 	} );
 }
 
-const liveReads = ( { browser, surface, widths, props, extras } ) => byWidth( widths, ( width ) => readSurface( { browser, surface, side: 'live', width, props, extras } ) );
+const liveReads = ( { browser, surface, widths, props, extras, gate } ) => byWidth( widths, ( width ) => readSurface( { browser, surface, side: 'live', width, props, extras, gate } ) );
 
 // The surface read once more under the closed clock (lib/apply-read.mjs::CLOSED_CLOCK) at 1440, draft and live, for the families
 // that ask for it (`closedClock( { saved } )`): { draft: facts, live: facts, sameDay: the draft's facts under the clock before
@@ -466,12 +469,16 @@ async function main() {
 	const allOps = [];
 	let gate = { judged: [], unresolved: 0, unjudged: 0, confirmed: 0 };
 	try {
+		const gates = new Map();
 		const readAndDecide = async ( surface ) => {
 			const recordsIndex = indexOf( surface );
 			const extras = extrasOf( { surface, saved: blocks[ surface.postId ]?.blocks, recordsIndex, db } );
+			// The width each part's state reads are taken at, kept for the re-read after a write.
+			const at = widthGate( widths, pairKeys( surface.pairs ) );
+			gates.set( surface.name, at );
 			const [ drafts, lives ] = await bothSides(
-				() => draftReads( { browser, surface, widths, props, extras, cache: tmp, fresh: has( '--fresh' ) } ),
-				() => liveReads( { browser, surface, widths, props, extras } )
+				() => draftReads( { browser, surface, widths, props, extras, cache: tmp, fresh: has( '--fresh' ), gate: at } ),
+				() => liveReads( { browser, surface, widths, props, extras, gate: at } )
 			);
 			const closed = await closedReads( { browser, surface, props, wanted: families.some( ( f ) => f.closedClock?.( { saved: blocks[ surface.postId ]?.blocks ?? {} } ) ) } );
 			const { rows, ops: decided } = decideSurface( { surface, drafts, lives, blocks, families, ledger, db, records, recordsIndex, calFor, clientData, closed, skeleton, snapshot, links, rawSnapshot, template } );
@@ -483,9 +490,10 @@ async function main() {
 			added.forEach( ( t ) => console.log( `${ surface.name }: position ${ t.tpl } -> ${ t.ref } (overlap ${ t.overlap }, inside ${ t.nearest_tpl })` ) );
 			if ( added.length ) {
 				const second = { ...surface, pairs: added, coverage: false };
+				const addedAt = widthGate( widths, pairKeys( added ) );
 				const [ d2, l2 ] = await bothSides(
-					() => draftReads( { browser, surface: second, widths, props, extras: extrasOf( { surface: second, saved, recordsIndex, db } ), cache: tmp, fresh: has( '--fresh' ) } ),
-					() => liveReads( { browser, surface: second, widths, props, extras: extrasOf( { surface: second, saved, recordsIndex, db } ) } )
+					() => draftReads( { browser, surface: second, widths, props, extras: extrasOf( { surface: second, saved, recordsIndex, db } ), cache: tmp, fresh: has( '--fresh' ), gate: addedAt } ),
+					() => liveReads( { browser, surface: second, widths, props, extras: extrasOf( { surface: second, saved, recordsIndex, db } ), gate: addedAt } )
 				);
 				const again = decideSurface( { surface: second, drafts: d2, lives: l2, blocks, families, ledger, db, records, recordsIndex, calFor, clientData, closed, skeleton, snapshot, links, rawSnapshot, template } );
 				rows.push( ...again.rows );
@@ -553,7 +561,7 @@ async function main() {
 					const reads = {};
 					try {
 						await pool( surfaces.filter( ( s ) => allOps.some( ( o ) => o.surface === s.name ) ), Number( flag( '--jobs', workerCeiling() ) ), async ( surface ) => {
-							reads[ surface.name ] = await liveReads( { browser: reader, surface, widths, props, extras: { ...extrasOf( { surface, saved: blocks[ surface.postId ]?.blocks, recordsIndex: indexOf( surface ), db } ), parts: partsOf( allOps.filter( ( o ) => o.surface === surface.name ) ) } } );
+							reads[ surface.name ] = await liveReads( { browser: reader, surface, widths, props, extras: { ...extrasOf( { surface, saved: blocks[ surface.postId ]?.blocks, recordsIndex: indexOf( surface ), db } ), parts: partsOf( allOps.filter( ( o ) => o.surface === surface.name ) ) }, gate: gates.get( surface.name ) } );
 						} );
 					} finally {
 						await reader.close();

@@ -1,7 +1,8 @@
 // State motion, indent. A hover the draft gives as a start-padding change (`style-hover="padding-left:16px"`) is the motion hover
 // layer's Indent: `indent` is the hover padding minus the resting padding (the channel adds it to the rest), and `restIndent` is
-// the resting padding itself, which the channel then sets (Spec 38A 5.1). The resting padding is the draft's computed read at 1440;
+// the resting padding itself, which the channel then sets (Spec 38A 5.1). The resting padding is the draft's computed read at the width the part is judged at (lib/per-width.mjs::partWidth);
 // the hover padding is the record's. A layer already holding both values is `equal`.
+import { partWidth } from './per-width.mjs';
 import { hoverLayer } from './motion-layers.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { INDENT_PROPS } from './fill-state-motion.mjs';
@@ -36,9 +37,10 @@ export function indentHover( { target, block, saved, draft, recordsIndex, tools,
 	const look = rec.properties.find( ( p ) => INDENT_PROPS.includes( p.property ) );
 	const item = ( o ) => ( { prop: 'hover indent', state: 'hover', ...o } );
 	const to = px( look.to );
-	const rest = px( draft[ 1440 ]?.styles?.[ 'padding-left' ] );
+	const at = partWidth( draft );
+	const rest = px( draft[ at ]?.styles?.[ 'padding-left' ] );
 	if ( null === to || null === rest ) {
-		return [ item( { status: 'no-setting', why: `${ rec.id } indents to ${ look.to } from ${ draft[ 1440 ]?.styles?.[ 'padding-left' ] ?? 'an unread resting padding' }: the Indent fields take px lengths` } ) ];
+		return [ item( { status: 'no-setting', why: `${ rec.id } indents to ${ look.to } from ${ draft[ at ]?.styles?.[ 'padding-left' ] ?? 'an unread resting padding' }: the Indent fields take px lengths` } ) ];
 	}
 	if ( to === rest ) {
 		return [];
@@ -70,7 +72,7 @@ export function indentHover( { target, block, saved, draft, recordsIndex, tools,
 		status: 'op',
 		why: `${ target.tpl } rests at ${ rest }px and indents to ${ to }px on hover (${ rec.id }): indent ${ want.indent }, restIndent ${ restIndent }${ painted ? ` (${ painted }px of the rest is the padding setting's own)` : '' }`,
 		writes: [ { attr: 'sgsMotion', value: { v: 1, elements: { root: { hover: { state: { values: want } } } } }, merge: 'deep' } ],
-		checks: [ { width: 1440, prop: 'padding-left', want: `${ rest }px` } ],
+		checks: [ { width: at, prop: 'padding-left', want: `${ rest }px` } ],
 		record: rec.id,
 	} ) ];
 }

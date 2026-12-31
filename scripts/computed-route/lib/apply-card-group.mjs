@@ -4,6 +4,7 @@
 // that layer is what makes the child's hover rules also answer the card's hover (includes/helpers-hover-state.php::
 // sgs_hover_state_rules). The child's own hover setting is Fill's to write: here it is only verified (lib/apply-state-verify.mjs::stateRow). The decision comes from the card read in lib/apply-group-read.mjs, never from a record: a child that
 // does not change while only the card is hovered (a button with a hover of its own) is left on its own hover.
+import { partWidth } from './per-width.mjs';
 import { siteTiming } from './fill-timing.mjs';
 import { timeToMs } from './resolve.mjs';
 import { MOTION_LOOKS, motionClose, motionOf } from './apply-hover.mjs';
@@ -84,8 +85,9 @@ function groupLayer( { child, pose, existing, card, records, tools, source } ) {
 // One card's items: for each draft child that changes under the card's hover, the child's own hover settings and its group layer.
 export function cardGroup( ctx ) {
 	const { target, draft, live, all, recordsIndex, tools, writeOf } = ctx;
-	const dGroup = draft[ 1440 ]?.group;
-	const lGroup = live[ 1440 ]?.group;
+	const at = partWidth( draft );
+	const dGroup = draft[ at ]?.group;
+	const lGroup = live[ at ]?.group;
 	if ( ! dGroup || ! lGroup ) {
 		return [];
 	}
@@ -136,7 +138,7 @@ export function cardGroup( ctx ) {
 			items.push( { ...base, status: 'equal', prop: 'hover group', why: 'the saved hover layer already answers the card hover' } );
 			continue;
 		}
-		const checks = poseWrong ? [ { width: 1440, state: 'hover', prop: 'transform', motion: true, want: pose, hoverHost: target.ref } ] : [];
+		const checks = poseWrong ? [ { width: at, state: 'hover', prop: 'transform', motion: true, want: pose, hoverHost: target.ref } ] : [];
 		const op = writeOf( { saved: attrs, merge: { hover: { ...( held ?? {} ), state: layer } }, schema: tools.schema, why: `${ ref } answers the hover of ${ target.ref }${ poseWrong ? ` with pose ${ JSON.stringify( pose ) }` : '' }`, checks } );
 		items.push( { ...base, prop: 'hover group', ...op } );
 	}

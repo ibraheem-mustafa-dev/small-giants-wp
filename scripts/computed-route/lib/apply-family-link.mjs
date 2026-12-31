@@ -3,6 +3,7 @@
 // paired button, so the card has one link. A post grid whose draft cards are anchors takes `cardLink`. The address comes from
 // lib/draft-link.mjs::resolveDraftLink; a click row with no href takes the address its paired button already reaches (the
 // form's in-page anchor the clone resolved). A draft hash is never written.
+import { partWidth } from './per-width.mjs';
 import { attrRow } from './db.mjs';
 import { isHoverGroup } from './hover-driver.mjs';
 import { resolveDraftLink } from './draft-link.mjs';
@@ -13,12 +14,13 @@ const inside = ( inner, outer ) => inner && outer && inner.x >= outer.x - 1 && i
 const boxOf = ( f ) => f?.layout ?? f?.box;
 const clean = ( t ) => String( t ?? '' ).replace( /\s+/g, ' ' ).trim();
 
-// The sgs/button targets of the surface lying inside this card in both the draft and the live page at 1440.
+// The sgs/button targets of the surface lying inside this card in both the draft and the live page, at the width the card is judged at.
 export function buttonsIn( { target, draft, live, all } ) {
-	const dBox = boxOf( draft[ 1440 ] );
-	const lBox = boxOf( live[ 1440 ] );
-	return Object.entries( all?.blocks ?? {} ).filter( ( [ ref, b ] ) => ref !== target.ref && 'sgs/button' === b.block && inside( boxOf( all.drafts[ 1440 ]?.facts[ ref ] ), dBox ) && inside( boxOf( all.lives[ 1440 ]?.facts[ ref ] ), lBox ) )
-		.map( ( [ ref, b ] ) => ( { ref, attrs: b.attrs, draft: all.drafts[ 1440 ].facts[ ref ] } ) );
+	const at = partWidth( draft );
+	const dBox = boxOf( draft[ at ] );
+	const lBox = boxOf( live[ at ] );
+	return Object.entries( all?.blocks ?? {} ).filter( ( [ ref, b ] ) => ref !== target.ref && 'sgs/button' === b.block && inside( boxOf( all.drafts[ at ]?.facts[ ref ] ), dBox ) && inside( boxOf( all.lives[ at ]?.facts[ ref ] ), lBox ) )
+		.map( ( [ ref, b ] ) => ( { ref, attrs: b.attrs, draft: all.drafts[ at ].facts[ ref ] } ) );
 }
 
 // A pointer cursor inherits, so a click row is the outermost paired box that shows one: a cell inside it is not a second row.
@@ -35,19 +37,21 @@ export function hoverCard( { target, recordsIndex, saved, block, db } ) {
 }
 
 const clickRow = ( f, { target, draft, all } ) => {
+	const at = partWidth( draft );
 	if ( 'a' === f.tag || f.anchor || 'pointer' !== f.styles?.cursor ) {
 		return false;
 	}
 	const box = boxOf( f );
-	return ! Object.entries( all?.drafts[ 1440 ]?.facts ?? {} ).some( ( [ ref, o ] ) => ref !== target.ref && 'pointer' === o.styles?.cursor && 'a' !== o.tag && inside( box, boxOf( o ) ) && ! ( boxOf( o ).w === box.w && boxOf( o ).h === box.h && ref > target.ref ) );
+	return ! Object.entries( all?.drafts[ at ]?.facts ?? {} ).some( ( [ ref, o ] ) => ref !== target.ref && 'pointer' === o.styles?.cursor && 'a' !== o.tag && inside( box, boxOf( o ) ) && ! ( boxOf( o ).w === box.w && boxOf( o ).h === box.h && ref > target.ref ) );
 };
 
 export const link = {
 	name: 'link',
 	props: [ 'cursor' ],
 	decide( { target, draft, live, saved, block, db, links, all, recordsIndex } ) {
-		const d = draft[ 1440 ];
-		if ( ! d || ! live[ 1440 ] ) {
+		const at = partWidth( draft );
+		const d = draft[ at ];
+		if ( ! d || ! live[ at ] ) {
 			return [];
 		}
 		if ( 'sgs/post-grid' === block ) {

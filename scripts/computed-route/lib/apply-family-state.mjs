@@ -5,6 +5,7 @@
 // look on a button lives in the theme snapshot (lib/snapshot-tokens.mjs::pressTokens): the item is a no-setting row carrying
 // `snapshot: press look` and the token values in `tokens`, for the caller to merge.
 import { MOTION_LOOKS } from './apply-hover.mjs';
+import { partWidth } from './per-width.mjs';
 import { recordsFor, stateLook } from './apply-records.mjs';
 import { cardCarriesColour } from './apply-card-group.mjs';
 import { differs } from './apply-state-resolve.mjs';
@@ -29,8 +30,9 @@ export const state = {
 		const { target, draft, live, recordsIndex, block, saved } = ctx;
 		const items = [];
 		const records = recordsFor( recordsIndex, target.tpl );
-		const dHover = draft[ 1440 ]?.hover;
-		const lHover = live[ 1440 ]?.hover;
+		const at = partWidth( draft );
+		const dHover = draft[ at ]?.hover;
+		const lHover = live[ at ]?.hover;
 		// A hover setting is written only from a record that targets this element; a block with no hover record carries none.
 		items.push( ...strayHovers( ctx ) );
 		if ( dHover && lHover && ! dHover.unreached && ! lHover.unreached ) {
@@ -44,7 +46,7 @@ export const state = {
 					continue;
 				}
 				// A card's hover colour reaches no child that keeps its own colour: the children's group hover (lib/apply-card-group.mjs) holds it.
-				if ( 'color' === prop && cardCarriesColour( draft[ 1440 ] ) ) {
+				if ( 'color' === prop && cardCarriesColour( draft[ at ] ) ) {
 					continue;
 				}
 				// An element with no border still reports a border colour: its text colour, which paints nothing.
@@ -58,13 +60,13 @@ export const state = {
 				// A property the hover changes on neither side is a resting difference, reported as one so the gate judges it against the
 				// block's resting settings and no family's silence hides it. A draft element that is only a part of the live block (a
 				// group's first button) has a resting look that belongs to that part, never to the block.
-				if ( restsAs( draft[ 1440 ], dHover, prop ) && restsAs( live[ 1440 ], lHover, prop ) ) {
-					const part = partOfLive( draft[ 1440 ], live[ 1440 ] );
+				if ( restsAs( draft[ at ], dHover, prop ) && restsAs( live[ at ], lHover, prop ) ) {
+					const part = partOfLive( draft[ at ], live[ at ] );
 					if ( part ) {
 						items.push( { status: 'unpaired', prop, why: `resting ${ prop } not compared: ${ part }` } );
 						continue;
 					}
-					items.push( { status: 'no-setting', prop, why: `resting difference the hover holds on both sides: draft ${ draft[ 1440 ].styles[ prop ] }, live ${ live[ 1440 ].styles[ prop ] }; no applier family writes a resting ${ prop }` } );
+					items.push( { status: 'no-setting', prop, why: `resting difference the hover holds on both sides: draft ${ draft[ at ].styles[ prop ] }, live ${ live[ at ].styles[ prop ] }; no applier family writes a resting ${ prop }` } );
 					continue;
 				}
 				// A gradient ground stays through the hover: the flat colour of a hover setting would paint over it. The ground is the

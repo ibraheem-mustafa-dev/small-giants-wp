@@ -2,6 +2,7 @@
 // in `state`, written with the draft's value. Shared by the state and form families. Returns an applier item.
 import { resolveProperty } from './fill-prop.mjs';
 import { matches } from './apply-ops.mjs';
+import { partWidth } from './per-width.mjs';
 
 // A draft colour written as the nearest palette slot paints another colour. A colour with no exact palette entry stays literal.
 export function exactColours( writes, value, rawSnapshot ) {
@@ -17,7 +18,7 @@ export function exactColours( writes, value, rawSnapshot ) {
 	} );
 }
 
-export function stateItem( { ctx, prop, value, rest, state, paintState = null, slot, width = 1440, record = null, label, probe = null, extra = null, fontPx = null } ) {
+export function stateItem( { ctx, prop, value, rest, state, paintState = null, slot, width = partWidth( ctx.draft ), record = null, label, probe = null, extra = null, fontPx = null } ) {
 	const { block, saved, calFor, db, snapshot } = ctx;
 	const node = { attributes: structuredClone( saved ) };
 	const res = resolveProperty( { node, block, prop, draft: { [ width ]: value }, baseline: () => undefined, slots: [ slot ], calibration: calFor( block ), db, snapshot, log: [], state, paintState, siblings: {}, rest, ...( fontPx ? { fontPx: { [ width ]: fontPx } } : {} ) } );

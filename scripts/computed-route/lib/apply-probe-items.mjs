@@ -1,5 +1,6 @@
 // Items from a probe (lib/apply-probes.mjs): one differing computed value of a part becomes a setting write through the
 // resolver, found by the DB's css_element, never by a name table of this file's own.
+import { partWidth } from './per-width.mjs';
 import { attrRow, partCandidates } from './db.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
 import { exactHome } from './fill-part-pairing.mjs';
@@ -51,7 +52,7 @@ function directItem( { ctx, at, row, element, prop, state, want, label, check } 
 	if ( String( ctx.saved?.[ row.attr_name ] ?? '' ) === String( value ) ) {
 		return { ...base, status: 'no-setting', why: `${ row.attr_name } already holds ${ value } on ${ element }, yet the live read differs from the draft's ${ want }: another rule wins` };
 	}
-	return { ...base, status: 'op', why: `${ row.attr_name } ${ state ?? 'rest' } ${ value }`, writes: [ { attr: row.attr_name, value } ], checks: [ { width: 1440, prop, want, ...check } ] };
+	return { ...base, status: 'op', why: `${ row.attr_name } ${ state ?? 'rest' } ${ value }`, writes: [ { attr: row.attr_name, value } ], checks: [ { width: partWidth( ctx.draft ), prop, want, ...check } ] };
 }
 
 // drafts and lives: the values one property takes across the probed parts of each side. `check` is the extra check shape the

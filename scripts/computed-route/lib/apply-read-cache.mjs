@@ -7,7 +7,7 @@ import { readerCode } from './fill-read-reach.mjs';
 
 export const applyReadDir = ( { base, handoff, route } ) => {
 	const draft = fs.existsSync( handoff ) ? hashTree( handoff ).slice( 0, 12 ) : 'no-handoff';
-	const code = readerCode( [ [ 'lib/apply-read.mjs', [ 'readSurface' ] ] ], route ? { route } : {} ).hash.slice( 0, 12 );
+	const code = readerCode( [ [ 'lib/apply-read.mjs', [ 'readSurface', 'readSide' ] ] ], route ? { route } : {} ).hash.slice( 0, 12 );
 	return path.join( base, `${ draft }-${ code }` );
 };
 

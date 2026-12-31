@@ -5,6 +5,7 @@
 // records and stylesheet rules are not all in the record set), so an effect with no record found at all is kept and reported
 // `unchecked`. An effect counts only when the draft's own scripts build that kind of effect somewhere (the names
 // lib/motion-behaviours.mjs::recogniseBehaviour finds across every record).
+import { partWidth } from './per-width.mjs';
 import { recogniseBehaviour } from './motion-behaviours.mjs';
 import { MOTION_LOOKS } from './apply-hover.mjs';
 import { carriesHook, recordsFor, siblingTpl } from './apply-records.mjs';
@@ -109,7 +110,7 @@ export function strayRemovals( { doc, part, wanted, recs, records, foreign, temp
 const PART_NAMED = /^(?:number|drawer|caption|header|icon)[A-Z]/;
 
 export function strayHovers( { target, block, saved, surface, recordsIndex, db, draft } ) {
-	if ( ! db || ! block || target.slot || ! draft?.[ 1440 ] ) {
+	if ( ! db || ! block || target.slot || ! draft?.[ partWidth( draft ) ] ) {
 		return [];
 	}
 	const held = new Set( ( surface?.pairs || [] ).filter( ( p ) => p.ref !== target.ref ).flatMap( ( p ) => [ idOfTpl( p.tpl ), ...( p.owns || [] ) ] ) );
