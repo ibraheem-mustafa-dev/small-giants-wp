@@ -82,11 +82,6 @@
    "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
   },
   {
-   "path": "settings.custom.easing.default",
-   "value": "ease",
-   "why": "The draft's transitions use the keyword ease, set by hand (c6d460ce5). The tool writes no default curve when the draft's most used curve is a keyword, so without this the framework curve stands."
-  },
-  {
    "path": "settings.custom.colourRoles.info",
    "value": "mm-pink-dark",
    "why": "Information notices use the brand pinks, not the framework blue (117679778)."

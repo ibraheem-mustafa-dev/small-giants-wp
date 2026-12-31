@@ -495,6 +495,10 @@ def apply_defaults(snap: dict, families: dict, movement: dict | None, trace: lis
         ease = next((r for r in families.get("easing") or [] if want is not None and _curve(r["value"]) == want), None)
         if ease:
             put(("easing", "default"), ease, "the draft's most used transition easing")
+        else:
+            # No token carries it (a keyword, or a curve written in place): the curve itself is the default.
+            curve = custom.setdefault("easing", {})["default"] = _stored_easing(str(movement["easing"]))
+            trace_row(trace, "token", "settings.custom.easing.default", "the draft's most used transition easing", curve)
     return used
 
 

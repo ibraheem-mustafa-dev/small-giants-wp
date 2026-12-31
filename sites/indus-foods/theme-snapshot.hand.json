@@ -92,11 +92,6 @@
    "why": "The draft's --ease-out curve, set by hand (60e58fc71)."
   },
   {
-   "path": "settings.custom.easing.default",
-   "value": "ease",
-   "why": "The draft's transitions use the keyword ease, set by hand (c6d460ce5). The tool writes no default curve when the draft's most used curve is a keyword, so without this the framework curve stands."
-  },
-  {
    "path": "settings.custom.sgs.headerPattern",
    "value": "sgs/framework-header-default",
    "why": "The site's header and footer patterns (add2aa791)."

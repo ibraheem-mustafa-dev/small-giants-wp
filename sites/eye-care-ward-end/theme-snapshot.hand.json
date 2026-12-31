@@ -52,11 +52,6 @@
    "why": "Set by hand to the draft's own timing when the motion tokens were added (c6d460ce5)."
   },
   {
-   "path": "settings.custom.easing.default",
-   "value": "cubic-bezier(0.25, 0.1, 0.25, 1)",
-   "why": "The draft's transitions use the keyword ease, set by hand (c6d460ce5). The tool writes no default curve when the draft's most used curve is a keyword, so without this the framework curve stands."
-  },
-  {
    "path": "settings.custom.entrance.distance",
    "value": "18px",
    "why": "The draft's entrance values, set by hand (235d54de0)."

@@ -598,7 +598,7 @@
         "extra-slow": "900ms"
       },
       "easing": {
-        "default": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+        "default": "ease",
         "ease": "ease",
         "ease-in": "ease-in",
         "ease-out": "ease-out",
@@ -993,8 +993,8 @@
       "tokens/typography.css": "10afddb7990718dee4942ef9abbd139dc2b38d26ae4416415cab54901cba3eff"
     },
     "source_draft": "Eye Care Birmingham.dc.html",
-    "tool_sha256": "8c0f5bc78e6060a24f00cea9c2a1c5ae02c9a95e84926a2cc51b2ee382fc22fb",
-    "hand_sha256": "942e9f480f0c212dce9bf1fd9e88b74eda3b11de757a399d444ed51f6ef9e5de",
-    "sheet_sha256": "4734bf85e797c744100babe35b243c75b4c9c77b176aee10a9151f36d51afb48"
+    "tool_sha256": "70e93496d5b236272585b283c0fab4ca7f6d91b05b8ae0a990e68754002033cd",
+    "hand_sha256": "9ce5224f01ea227577a5a331e5df73d9f740e3fbec37aeff7e8d4ef02609b978",
+    "sheet_sha256": "370e1cd59996a52119b5123b22f3efb297fb721ccb9d755987c5d7ec792e13b4"
   }
 }
