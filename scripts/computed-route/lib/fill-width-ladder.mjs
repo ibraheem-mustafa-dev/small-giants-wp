@@ -166,7 +166,7 @@ function thresholdBetween( series, a, b ) {
 }
 
 export const SAFE_VALUE = /^[\w\s#%.,()+/"'-]*$/;
-export const SAFE_SLOT = /^[\w\s.$^#>:()+~[\]="'*-]*$/;
+export const SAFE_SLOT = /^(:root:has\(&\))?[\w\s.$^#>:()+~[\]="'*-]*$/;
 // Whether a property, an element path and its values can be written as safe CSS.
 export const safeCss = ( prop, slot, values ) => /^[a-z-]+$/.test( prop ) && SAFE_SLOT.test( slot ) && values.every( ( v ) => ! /url\(|expression|javascript|@import/i.test( v ) && SAFE_VALUE.test( v ) );
 

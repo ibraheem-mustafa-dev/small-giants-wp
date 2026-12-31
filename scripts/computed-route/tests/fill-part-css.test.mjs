@@ -43,6 +43,12 @@ const run = ( looks, over = {} ) => {
 };
 const look = ( part, property, value, over = {} ) => ( { surface: 'in', block: 'sgs/account', part, selector: `.sgs-account__${ part }`, property, draft: 'object' === typeof value && 1440 in value ? value : at( value ), ...over } );
 
+test( 'MUST FAIL: a part the theme draws outside the block is written through a selector that names the block\'s scope, and no other `&` is safe', () => {
+	const on = ( selector ) => run( [ look( 'pill', 'color', '#111111', { beyond: true, selector } ) ] );
+	assert.equal( on( ':root:has(&) .x .y' ).account.attributes.sgsCustomCss, ':root:has(&) .x .y { color: #111111; }' );
+	assert.equal( on( '.x & .y' ).writes.length, 0 );
+} );
+
 test( 'a colour no setting holds is written on the part\'s own class, and its row is answered', () => {
 	const r = run( [ look( 'pill', 'color', '#6F6152' ) ] );
 	assert.match( r.css, /^& \.sgs-account__pill \{ color: #6F6152; \}$/i );
