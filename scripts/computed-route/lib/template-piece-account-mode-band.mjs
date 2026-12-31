@@ -64,9 +64,8 @@ export function viewModes( root, idx, tokens ) {
 const HEADING = /^h[1-6]$/;
 
 // The screen the draft shows once a new password is saved, as a container of ordinary blocks shown at that moment (Show to), each carrying
-// its draft element's own literal styles as Custom CSS
-// (lib/written-look.mjs, what it cannot write named in the notes): { node, notes }. No node where the draft draws no heading for that moment, or the
-// framework holds no such Show-to value.
+// its draft element's own literal styles as Custom CSS (lib/written-look.mjs; what it cannot write is named in the notes): { node, notes }.
+// No node where the draft draws no heading for that moment, or the framework holds no such Show-to value.
 export function doneScreen( { root, idx, tokens, db } ) {
 	const none = ( note = null ) => ( { node: null, notes: note ? [ note ] : [] } );
 	const mode = idx ? viewModes( root, idx, tokens ).done : null;
