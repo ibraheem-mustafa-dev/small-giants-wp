@@ -1138,7 +1138,15 @@ export function withoutUnprintedControls( calibration, attributes = {} ) {
 		return calibration;
 	}
 	const step = new RegExp( `\\.(?:${ off.map( ( c ) => c.className ).join( '|' ) })(?![\\w-])` );
-	const kept = ( record ) => Object.fromEntries( Object.entries( record || {} ).filter( ( [ path ] ) => ! step.test( path ) ) );
+	const paths = Object.keys( { ...calibration.elements, ...calibration.conditionalParts } );
+	const gone = new Set( paths.filter( ( p ) => step.test( p ) ) );
+	// A holder of nothing but those controls (the arrows' and dots' wrapper) is not printed either.
+	const holds = ( p ) => paths.filter( ( under ) => under.startsWith( `${ p } ` ) );
+	for ( let size = -1; size !== gone.size; ) {
+		size = gone.size;
+		paths.filter( ( p ) => holds( p ).length && holds( p ).every( ( under ) => gone.has( under ) ) ).forEach( ( p ) => gone.add( p ) );
+	}
+	const kept = ( record ) => Object.fromEntries( Object.entries( record || {} ).filter( ( [ path ] ) => ! gone.has( path ) ) );
 	return { ...calibration, elements: kept( calibration.elements ), conditionalParts: kept( calibration.conditionalParts ) };
 }
 

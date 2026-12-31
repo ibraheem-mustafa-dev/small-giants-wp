@@ -1,6 +1,12 @@
 [
 	{
 		"file": "lib/skeleton-part-pairing.mjs",
+		"find": ".forEach( ( p ) => gone.add( p ) );",
+		"replace": ".forEach( ( p ) => p );",
+		"why": "a side panel's wrapper of buttons is taken for the row's dots"
+	},
+	{
+		"file": "lib/skeleton-part-pairing.mjs",
 		"find": "! controlPrints( c, attributes ) );",
 		"replace": "! c );",
 		"why": "a stack of filter chips and a side panel's buttons are taken for the row's arrows"

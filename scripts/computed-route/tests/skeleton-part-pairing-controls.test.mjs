@@ -57,6 +57,14 @@ test( 'a control a mode draws is one in that mode only, and a text it needs is w
 	assert.deepEqual( Object.keys( withoutUnprintedControls( flow, { showHeader: true } ).elements ), Object.keys( flow.elements ) );
 } );
 
+test( 'the arrows and dots wrappers go with the controls they hold, and a wrapper with a printed control stays (MUST FAIL when an empty wrapper is kept)', () => {
+	const DOTS = `${ NAV } > .sgs-container__dots`;
+	const cal = { ...ROW, conditionalParts: { ...ROW.conditionalParts, [ DOTS ]: { tag: 'div' }, [ `${ DOTS } > .sgs-container__dot:nth-of-type(1)` ]: { tag: 'button' } } };
+	assert.deepEqual( Object.keys( withoutUnprintedControls( cal, {} ).conditionalParts ), [] );
+	assert.deepEqual( Object.keys( withoutUnprintedControls( cal, { scrollArrows: true } ).conditionalParts ), Object.keys( ROW.conditionalParts ) );
+	assert.deepEqual( Object.keys( withoutUnprintedControls( cal, {} ).elements ), Object.keys( ROW.elements ) );
+} );
+
 test( 'the parts a proposal pairs with carry the controls their block declares (MUST FAIL when they are not passed)', () => {
 	const dir = fs.mkdtempSync( path.join( process.env.TEMP || os.tmpdir(), 'sgs-ctrl-' ) );
 	try {
