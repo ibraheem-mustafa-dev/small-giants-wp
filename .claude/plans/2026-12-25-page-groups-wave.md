@@ -10,9 +10,21 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus).
-- **Now (2026-12-31, 12:40):** Bean has not agreed the seven changed fixes; nothing held is joined, no clone started. 20 of 21 missed fixes are in `A:/sgs-tmp/b30/join/wt` (not pushed). Bean asked for the foundations behind the seven: the handoff's own animation list, button tokens counted over every page, every width read, words read from boxes, hover holds per part, pairing proved everywhere. Trials run in `A:/sgs-tmp/b30/found/a` and `b`; then one list to Bean. No push or clone before the yes. Details: end of `A:/sgs-tmp/b30/fix/join-notes.md`.
+- **Now (2026-12-31, 13:55):** Bean has not agreed the seven changed fixes; nothing held is joined, no clone started. 20 of 21 missed fixes are in `A:/sgs-tmp/b30/join/wt` (not pushed). Bean asked for the foundations behind the seven: see "The foundations" below. Trials run in `A:/sgs-tmp/b30/found/a` and `b`; then one list to Bean. No push or clone before the yes. Details: end of `A:/sgs-tmp/b30/fix/join-notes.md`.
 - **Fixes:** all 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed. The clone chain `go-g3.sh` has ended; the clones read database `A:\sgs-tmp\reseed-1219h\fw23.db`, which stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
+
+## The foundations (31 December, 13:55)
+
+Bean's rulings: no decision about a part may be made at desktop width only (settings are responsive, and where one is not, the draft's value is the same at that width anyway); animation numbers come from the handoff, and where it has a blind spot from the browser's own animation CSS for that instance, never from timing; a button's look comes from the button tokens; Continue stays on the list; the reading must be as deep for icons, typed symbols, pictures and form boxes as for words. After the clone: save, push, stop helpers, message the "Radeon 7900 XTX local AI" session and wait for it.
+
+- **Animations:** Fill reads our own re-derived list (`intake.json`), which leaves the element blank where the draft's script picks it; the handoff's `animations.json` names it for the same source line. Four Indus intro texts and the hero picture's reveal (22 reports) are lost. Rule: take the handoff's element. The better stopwatch (STAGES-26) should then not be needed.
+- **Button tokens:** Eye Care's token files state height, ground, words colour and lift, never a side padding, and its code never uses them; Indus's state only a shadow. Mama's has a `Button.dc.html` with presets, which we take. For a handoff without that component, the missing value is the one most of its main buttons write in the code (Eye Care `0 26px` 10 times, `0 28px` 2), not the home page's.
+- **Widths:** 111 of 5,935 draft elements are not shown at 1440.
+- **Hover holds:** a hold is written only for a part this block instance draws; the price's hold also comes from the gradient marker's side effect in the block's record.
+- **Kinds:** about 25 functions in `scripts/computed-route/lib/` each read one sort of typed symbol; 11 past faults (F14, F23, F73, GB17, MM-BUY-15, MM-REST-5, MM-REST-16, MM-REST-18, EC-BUY-11, EC-REST-20, IN-FORM-1) are that one gap. Being mapped, not built.
+- **Matching wordless parts:** of 3,645 pairs, 12 were wrong (Eye Care swatches at 375); pairing by accessible name first cures them. Pairing by our own record first is worse and is dropped.
+- **Lens pictures:** no setting is missing; Fit to screen shrinks each card alone, so the step's pictures share one height (EC-REST-21, held).
 
 ## What Eye Care's `g2c` clone showed (29 December, 07:05)
 
