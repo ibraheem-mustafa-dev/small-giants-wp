@@ -1638,3 +1638,26 @@ test( 'a thing with no words at the same place in the same box is one thing what
 	assert.deepEqual( rows.filter( ( r ) => ! /space/.test( r.what ) ).map( ( r ) => [ r.what, r.near, r.draft, r.clone ] ), [ [ 'ground', 'Polarised only', 'grey', 'cream' ] ] );
 	assert.equal( only( kinds( page( 600, 'grey' ), page( 555, 'cream', 400, 540 ) ), /missing|not in the draft|space before/ ).length > 0, true, 'elsewhere in the box it has moved' );
 } );
+
+const topSaid = ( r ) => r.rows.filter( ( v ) => /^space above/.test( v.what ) ).map( ( v ) => [ v.what, v.draft, v.clone ] );
+
+test( 'room at the top of a box is said where its topmost thing is on one side only, and once: two real readings', () => {
+	const door = reading( 'account-door.1023' );
+	assert.deepEqual( topSaid( door ), [ [ 'space above what is in it', 23.6, 32 ] ], 'a heading in the draft, two tabs on the clone' );
+	assert.deepEqual( footSaid( door ).map( ( [ , ...v ] ) => v ), [ [ 24, 34 ] ], 'and the room under it beside that' );
+	assert.deepEqual( topSaid( reading( 'back-bar.768' ) ), [ [ 'space above what is in it', 17, 9 ] ] );
+} );
+
+test( 'room at the top of a box: more or less of it, and nothing said twice or for a thing one side alone draws', () => {
+	const at = ( name, y, h = 20, x = 20 ) => ( { ...text( name, y ), x, w: 200, h, lead: h, lines: 1 } );
+	const card = ( h, ...things ) => page1( text( 'Our plans', 10 ), { ...boxed( 'Plan', 0, 100, 300, h ) }, ...things );
+	const words = ( top, badge ) => [ ...( badge ? [ at( badge, 100 + badge.length ) ] : [] ), at( 'Family plan', top ), at( 'Sent every month', top + 40 ) ];
+	const said = ( d, c ) => topSaid( ownFaults( d, c ) );
+	// The badge is 8 from the top; without it the words stand 40 from the top, or 20.
+	assert.deepEqual( said( card( 120, ...words( 140, 'Popular!' ) ), card( 120, ...words( 140 ) ) ), [], 'the words stand where they did: only the badge went' );
+	assert.deepEqual( said( card( 120, ...words( 140, 'Popular!' ) ), card( 130, ...words( 150 ) ) ).map( ( [ , ...v ] ) => v ), [ [ 8, 50 ] ], 'the words went down with the box: its room is measured' );
+	assert.deepEqual( said( card( 110, ...words( 120 ) ), card( 130, ...words( 140 ) ) ), [ [ 'space above', 20, 40 ] ], 'where the space above the words says it, that row stands alone' );
+	assert.deepEqual( said( card( 80, ...words( 120 ) ), card( 100, ...words( 130 ) ) ), [], 'things in the middle of a taller box: its height says it' );
+	const onFoot = ( h, ...l ) => card( h, ...l );
+	assert.deepEqual( said( onFoot( 200, at( 'Family plan', 220 ), at( 'Sent every month', 260 ) ), onFoot( 200, at( 'Family plan', 200 ), at( 'Sent every month', 220, 60 ) ) ).filter( ( [ w ] ) => 'space above what is in it' === w ), [], 'what stands on the foot of a box of one height leaves the rest over it' );
+} );

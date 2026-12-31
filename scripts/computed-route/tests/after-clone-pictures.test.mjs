@@ -3,7 +3,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { againIfLost, browserSet } from '../lib/after-clone-browsers.mjs';
-import { quiet, readPage, setLock, settle } from '../lib/after-clone-read.mjs';
+import { quiet, readPage, setLock, settle, still } from '../lib/after-clone-read.mjs';
 import { asksFor, focusTour, formSteps, newLayer, pressTour } from '../lib/after-clone-act.mjs';
 import { sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { besideCount, shortBy } from '../lib/after-clone-count.mjs';
@@ -381,4 +381,62 @@ test( 'work that fails in a browser that still answers is not done again', async
 		throw new Error( 'the page is wrong' );
 	} ), /the page is wrong/ );
 	assert.equal( times, 1 );
+} );
+
+test( 'a part is read once it holds still, whatever moves it; what moves without an end is not waited for', async () => {
+	const page = await browser.newPage();
+	const slow = ( most ) => page.evaluate( ( most ) => { window.__from = performance.now(); window.__most = most; }, most );
+	const took = () => page.evaluate( () => performance.now() - window.__from );
+	try {
+		await page.setContent( '<body style="margin:0"><style>aside{position:fixed;top:0;left:0;width:300px}i{display:block;animation:turn 1s infinite}@keyframes turn{to{transform:translateX(40px)}}.on aside{animation:turn 1s infinite}</style><aside><p style="height:69px">Your basket</p></aside><i>Turning</i></body>', { waitUntil: 'load' } );
+		await page.evaluate( () => {
+			window.__visitorRoot = document.querySelector( 'aside' );
+		} );
+		await slow();
+		await still( page );
+		assert.ok( await took() < 700, 'an endless movement beside it' );
+		await page.evaluate( () => document.body.classList.add( 'on' ) );
+		await slow();
+		await still( page );
+		assert.ok( await took() < 700, 'an endless movement of the part itself' );
+		await page.evaluate( () => document.body.classList.remove( 'on' ) );
+		for ( const [ of, set, end ] of [ [ 'place', 'e.style.left = `${ 300 - v }px`', [ 0, 69 ] ], [ 'size', 'e.firstElementChild.style.height = `${ 69 - v / 30 }px`', [ 0, 59 ] ] ] ) {
+			await page.evaluate( ( set ) => {
+				const [ e, from, go ] = [ window.__visitorRoot, performance.now(), new Function( 'e', 'v', set ) ];
+				const step = () => {
+					const v = Math.min( 300, ( performance.now() - from ) / 2 );
+					go( e, v );
+					v < 300 && requestAnimationFrame( step );
+				};
+				step();
+			}, set );
+			await still( page );
+			assert.deepEqual( await page.evaluate( () => { const e = window.__visitorRoot; return [ e.getBoundingClientRect().x, e.firstElementChild.offsetHeight ]; } ), end, `a script changing its ${ of }` );
+		}
+		await page.evaluate( () => setInterval( () => ( window.__visitorRoot.style.left = `${ performance.now() % 90 }px` ), 5 ) );
+		await slow();
+		await still( page, 6000, 400 );
+		assert.ok( await took() < 1500, 'a script that never stops is given up on' );
+	} finally {
+		await page.close();
+	}
+} );
+
+test( 'a panel whose heading is squeezed when more arrives in it, late, is read as it ends up', async () => {
+	const html = '<body style="margin:0"><style>aside{position:fixed;inset:0 0 auto auto;width:300px;transform:translateX(300px);transition:transform .2s;visibility:hidden}.on aside{transform:none;visibility:visible}p{margin:0;height:69px;transition:height .6s linear}.late p{height:59px}</style><main><h1>Our shop</h1><button onclick="document.body.classList.add(\'on\');setTimeout(()=>document.body.classList.add(\'late\'),620)">Show details</button></main><aside><p style="background:#fcc">Details</p></aside></body>';
+	const pages = { draft: { page: await browser.newPage() }, clone: { page: await browser.newPage() } };
+	try {
+		await Promise.all( [ 'draft', 'clone' ].map( async ( s ) => {
+			await pages[ s ].page.setContent( html, { waitUntil: 'load' } );
+			await settle( pages[ s ].page );
+		} ) );
+		pages.renew = async () => false;
+		pages.reroot = async () => {};
+		const { views } = await pressTour( pages, { draft: await readPage( pages.draft.page ), clone: await readPage( pages.clone.page ) }, { reload: async () => {} } );
+		const [ view ] = views;
+		assert.match( view.state, /Show details/ );
+		assert.deepEqual( [ 'draft', 'clone' ].map( ( s ) => view[ s ].items.find( ( i ) => 'words' === i.kind ).y < 60 && view[ s ].items.filter( ( i ) => 'box' === i.kind ).map( ( i ) => i.h ) ), [ [ 59 ], [ 59 ] ] );
+	} finally {
+		await Promise.all( [ pages.draft.page.close(), pages.clone.page.close() ] );
+	}
 } );

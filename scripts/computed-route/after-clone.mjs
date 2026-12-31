@@ -360,6 +360,8 @@ export async function judge( args, log = console.log ) {
 	! result.broken && result.partly.length && log( `PARTLY CHECKED: ${ result.partly.join( '; ' ) }. These have no answer below` );
 	log( `${ c.list } things that look wrong, holding ${ c.faults } values (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.toCheck } things for a person to check (toCheck)` );
 	const of = ( v ) => result.items.filter( ( i ) => v === i.verdict ).length;
+	const spare = new Set( result.stretched.map( ( s ) => JSON.stringify( [ s.surface, s.name, s.end, s.by ] ) ) ).size;
+	log( `${ spare } boxes have other room in them only because something beside or in them is taller or shorter, so they are no faults of their own (stretched)` );
 	log( `register and lists: ${ of( 'cured' ) } cured, ${ of( 'partly' ) } partly, ${ of( 'not cured' ) } not cured, ${ of( 'could not be checked' ) } could not be checked` );
 	log( `${ result.unseen.length } computed values differ where nothing was seen to (${ result.unseen.filter( ( u ) => 'dropped' === u.change ).length } dropped); stages: ${ result.stages.rows.filter( ( r ) => 'no such stage' !== r.kind ).length } crashed, refused or never ran` );
 	for ( const [ said, w ] of [ [ 'the last clone', result.worse ], [ 'the fixed reference', result.worseThanReference ] ] ) {

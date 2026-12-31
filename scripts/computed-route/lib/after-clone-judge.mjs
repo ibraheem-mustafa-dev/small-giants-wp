@@ -8,7 +8,7 @@ import { PX_TOL } from './css-equivalence/tolerance.mjs';
 // The CSS properties a visible difference stands for: what an agreed difference, or a computed value of the walk, is tied to it by.
 export const PROPERTIES = {
 	'space above': [ 'margin-top', 'margin-bottom', 'padding-top', 'padding-bottom', 'row-gap', 'gap', 'top', 'y' ], 'space before': [ 'margin-left', 'margin-right', 'padding-left', 'padding-right', 'column-gap', 'gap', 'left', 'x', 'justify-content', 'text-align' ],
-	'space below': [ 'margin-bottom', 'padding-bottom', 'row-gap', 'gap', 'height', 'min-height', 'h' ], 'space below what is in it': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ], 'space below, to the end of the part': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ],
+	'space below': [ 'margin-bottom', 'padding-bottom', 'row-gap', 'gap', 'height', 'min-height', 'h' ], 'space above what is in it': [ 'padding-top', 'margin-top', 'height', 'min-height', 'h' ], 'space below what is in it': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ], 'space below, to the end of the part': [ 'padding-bottom', 'margin-bottom', 'height', 'min-height', 'h' ],
 	height: [ 'height', 'min-height', 'max-height', 'padding-top', 'padding-bottom', 'line-height', 'aspect-ratio', 'h' ], width: [ 'width', 'min-width', 'max-width', 'flex-basis', 'flex-grow', 'padding-left', 'padding-right', 'grid-template-columns', 'w' ],
 	'where its lines break': [ 'max-width', 'white-space', 'width', 'w' ], 'level with the others in its row': [ 'margin-top', 'margin-bottom', 'padding-top', 'padding-bottom', 'align-items', 'align-self', 'y' ],
 	'how it stands': [ 'display', 'flex-direction', 'flex-wrap', 'grid-template-columns', 'width', 'x', 'y' ], 'the order they stand in': [ 'order', 'text', 'y' ], 'seen only by scrolling to it': [ 'height', 'max-height', 'overflow', 'overflow-y' ],
@@ -173,7 +173,7 @@ function facts( view, leave ) {
 		return { rows: actedFaults( view, leave ), knockOn: 0, pairs: [] };
 	}
 	const f = ownFaults( view.draft, view.clone, leave );
-	return view.held ? { rows: f.rows.filter( ( r ) => r.box?.some( ( b ) => b?.held ) ), knockOn: 0 } : f;
+	return view.held ? { rows: f.rows.filter( ( r ) => r.box?.some( ( b ) => b?.held ) ), knockOn: 0, unmeasured: f.unmeasured.filter( ( u ) => u.i.held ) } : f;
 }
 
 // The same thing met again: by its block and part where it has them, else by its words.

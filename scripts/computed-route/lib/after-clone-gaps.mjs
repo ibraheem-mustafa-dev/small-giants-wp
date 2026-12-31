@@ -1,6 +1,6 @@
 // What the rules of the check leave out of the views they judge, gathered page by page, so that a person is told of every thing by its name, page
-// and width: a long space with other things in it, a place that is only estimated, what a ruling takes out, and the look of a part whose
-// presence alone is agreed. `noteGaps` takes one view; `gapLines` gives the lines, a page and kind each, for the hand list (toCheck).
+// and width: a long space with other things in it, a place that is only estimated, a box whose room could not be measured, what a ruling takes out,
+// and the look of a part whose presence alone is agreed. `noteGaps` takes one view; `gapLines` gives the lines, a page and kind each, for the hand list (toCheck).
 import { parseColour, toHex } from './normalise.mjs';
 import { contrast } from './intake-palette-usage.mjs';
 
@@ -40,11 +40,12 @@ const lookOf = ( i ) => [
 	i.border && ! /^(none|0|)\b/.test( String( i.border ) ) && `edge ${ i.border }`, readable( i ),
 ].filter( Boolean ).join( ', ' );
 
-export const gaps = () => ( { far: new Map(), rough: new Map(), look: new Map() } );
+export const gaps = () => ( { far: new Map(), room: new Map(), rough: new Map(), look: new Map() } );
 // `f`: the answer of viewFaults for the view. What answers the mouse or the keyboard is compared with the page at rest, so it leaves nothing out itself.
 export function noteGaps( g, { surface, width }, view, f ) {
 	( f.far ?? [] ).forEach( ( s ) => into( g.far, surface, `"${ cut( s.name, 40 ) }" (${ s.what }${ s.to ? ` from "${ cut( s.to, 40 ) }"` : '' })`, width, `${ s.draft } > ${ s.clone }` ) );
 	( f.left ?? [] ).filter( ( l ) => l.e.look && l.i && ( l.i.name || l.i.ground || l.i.border ) ).forEach( ( l ) => into( g.look, surface, `${ l.i.kind } "${ cut( l.i.name || partOf( l.i ) ) }"`, width, lookOf( l.i ) ) );
+	( f.unmeasured ?? [] ).forEach( ( u ) => into( g.room, surface, `"${ cut( u.name || partOf( u.i ), 40 ) }" at its ${ u.end } (${ u.why })`, width, `height ${ u.heights.join( ' > ' ) }` ) );
 	if ( view.base || view.held ) {
 		return;
 	}
@@ -56,6 +57,7 @@ export function noteGaps( g, { surface, width }, view, f ) {
 }
 const SAID = {
 	far: [ 'long spaces', 'a long space with other things in it changed and was left out of the list, so a person measures it' ],
+	room: [ 'the room in a box', 'the empty room at the foot or the top of a box could not be measured on both sides, so a person sets the two beside each other' ],
 	rough: [ 'estimated places', 'the place of a mark is only estimated, so where it stands, its corners and its shadow were not compared' ],
 	look: [ 'the look of an agreed part', 'a part the draft does not draw: that it is there is agreed and its look is not, so a person sets it beside the draft\'s own parts' ],
 };

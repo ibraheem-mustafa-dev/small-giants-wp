@@ -10,27 +10,51 @@ const off = ( [ d, c ] ) => c - d;
 const kept = ( v ) => Math.abs( off( v ) ) <= DRAWN_PX;
 const holds = ( a, b, by = 1 ) => a.x <= b.x + by && a.y <= b.y + by && a.x + a.w >= b.x + b.w - by && foot( a ) >= foot( b ) - by;
 const over = ( a, b, at, size ) => Math.min( a[ at ] + a[ size ], b[ at ] + b[ size ] ) - Math.max( a[ at ], b[ at ] );
-const level = ( a, b ) => a.x <= b.x + 1 && a.x + a.w >= b.x + b.w - 1;
 const LEVEL = 1.5;
 // A picture drawn in its own shape has a height of its own; one that is cropped takes the height it is given.
 const ownShape = ( i ) => !! i.ratio && Math.abs( i.w / i.h / i.ratio - 1 ) < 0.02;
+// The thing a part that shows is part of.
+const real = ( i ) => i.of ?? i;
 const lineBox = ( i ) => ( i.lead ? { y: i.y + i.h / 2 - i.lines * i.lead / 2, h: i.lines * i.lead } : i );
 
-// What is drawn in a box on one side; null where part of it is out of sight below or above, as in a list that rolls.
+// The part of a thing that shows, as { …, of: the thing }; null where none does. What a panel or a sliding row holds out of sight is laid out over
+// what stands beside it, so in a box in full view only what shows counts; a box that is not is taken as it is laid out.
+function shown( i, box ) {
+	const inSight = ! box.away && ( ! box.cut || '0 0 0 0' === box.cut );
+	if ( i.rolls && i.away && inSight ) {
+		return null;
+	}
+	if ( ! i.cut || '0 0 0 0' === i.cut || ! inSight ) {
+		return i;
+	}
+	const [ l, t, r, b ] = i.cut.split( ' ' ).map( Number );
+	// Line boxes stand round whole letters only.
+	return { ...i, x: i.x + l, y: i.y + t, w: i.w - l - r, h: i.h - t - b, ...( t || b ? { lead: 0 } : {} ), of: i };
+}
+
+// What is drawn in a box on one side, as much of it as shows; null where a box laid over the edge hides which of the things there are whose.
 function inside( box, items, end = 'foot' ) {
-	const seen = items.filter( ( i ) => i !== box && ! i.roughly && ! i.moving && 'all' !== i.cut && ! i.held === ! box.held && over( i, box, 'x', 'w' ) > 1 && over( i, box, 'y', 'h' ) > 1 );
+	const seen = items.filter( ( i ) => i !== box && ! i.roughly && ! i.moving && 'all' !== i.cut && ! i.held === ! box.held && over( i, box, 'x', 'w' ) > 1 && over( i, box, 'y', 'h' ) > 1 ).map( ( i ) => shown( i, box ) ).filter( Boolean );
 	// A box laid across the edge measured to, as a bar fixed over the page is, hides which of the things there are whose.
-	const across = seen.filter( ( o ) => 'box' === o.kind && o.w * o.h < box.w * box.h && ! holds( box, o ) && ( 'foot' === end ? foot( o ) > foot( box ) + 1 : o.y < box.y - 1 ) );
-	if ( seen.some( ( i ) => holds( box, i ) && across.some( ( o ) => holds( o, i ) ) ) || seen.some( ( i ) => ( i.rolls && ! box.rolls ) || ( i.cut && '0 0 0 0' !== i.cut && ( foot( i ) > foot( box ) + 1 || i.y < box.y - 1 ) && level( box, i ) && i.w * i.h < box.w * box.h ) ) ) {
+	const across = seen.filter( ( o ) => 'box' === o.kind && o.w * o.h <= box.w * box.h && ! holds( box, o ) && ( 'foot' === end ? foot( o ) > foot( box ) + 1 : o.y < box.y - 1 ) );
+	// Out of sight itself, a list that rolls in the box cannot be told from what stands under it: their words lie over one another.
+	const laid = seen.filter( ( i ) => 'words' === i.kind && i.away && holds( box, i ) );
+	if ( seen.some( ( i ) => holds( box, i ) && across.some( ( o ) => holds( o, i ) ) ) || laid.some( ( i ) => laid.some( ( o ) => o !== i && over( o, i, 'x', 'w' ) > 4 && over( o, i, 'y', 'h' ) > 4 ) ) ) {
 		return null;
 	}
 	return seen.filter( ( i ) => holds( box, i ) && i.w * i.h < box.w * box.h * 0.98 );
 }
 
+const slides = ( i ) => 'sliding row' === i.kind;
 // The room at one end of a box on one side: to the line boxes, to the letters, and the thing it is measured to. A box in it that reaches that end and
 // has things in it is looked through. `given`: what reaches the end takes whatever height it is given, so the room says nothing about the height.
-export function roomOf( box, items, end = 'foot' ) {
-	const things = inside( box, items, end );
+// `none`: the box holds nothing. `through`: a sliding row is measured by the things showing in it, not by the edge it slides under.
+export function roomOf( box, items, end = 'foot', through = false ) {
+	const all = inside( box, items, end );
+	const things = through ? all?.filter( ( i ) => ! slides( i ) || ! all.some( ( o ) => o !== i && holds( i, o ) ) ) : all;
+	if ( things && ! things.length ) {
+		return { none: true };
+	}
 	const gap = ( i ) => ( 'foot' === end ? foot( box ) - foot( i ) : i.y - box.y );
 	const solid = things?.filter( ( i ) => 'box' !== i.kind || gap( i ) > 1 || ! things.some( ( o ) => o !== i && holds( i, o ) && o.w * o.h < i.w * i.h ) );
 	if ( ! solid?.length ) {
@@ -38,17 +62,18 @@ export function roomOf( box, items, end = 'foot' ) {
 	}
 	const last = solid.reduce( ( a, i ) => ( gap( i ) < gap( a ) ? i : a ) );
 	const flush = things.filter( ( i ) => 'box' === i.kind && gap( i ) <= 1 );
-	return { flush, lines: Math.min( ...solid.map( ( i ) => gap( lineBox( i ) ) ) ), letters: gap( last ), last, given: gap( last ) <= 1 && ( 'box' === last.kind || ( 'picture' === last.kind && ! ownShape( last ) ) ) };
+	return { flush: flush.map( real ), lines: Math.min( ...solid.map( ( i ) => gap( lineBox( i ) ) ) ), letters: gap( last ), last, given: gap( last ) <= 1 && ( 'box' === last.kind || ( 'picture' === last.kind && ! ownShape( last ) ) ) };
 }
 
-// The thing beside a box, level with its foot, that has the least room and less than it, and so gives both their height; null where the box is as tall as its own
-// content makes it, or where nothing says otherwise.
-function heldUpBy( box, room, items ) {
-	const beside = items.filter( ( i ) => i !== box && ! i.roughly && 'all' !== i.cut && ! i.held === ! box.held && Math.abs( foot( i ) - foot( box ) ) <= LEVEL && over( i, box, 'x', 'w' ) <= 1 && over( i, box, 'y', 'h' ) > 1 );
+// The thing beside a box, level with that end of it, that has the least room there and less than it, and so gives both their height; null where the box is
+// as tall as its own content makes it, or where nothing says otherwise.
+function heldUpBy( box, room, items, end = 'foot' ) {
+	const edge = 'foot' === end ? foot : ( i ) => i.y;
+	const beside = items.filter( ( i ) => i !== box && ! i.roughly && 'all' !== i.cut && ! i.held === ! box.held && Math.abs( edge( i ) - edge( box ) ) <= LEVEL && over( i, box, 'x', 'w' ) <= 1 && over( i, box, 'y', 'h' ) > 1 );
 	const spare = ( i ) => {
 		if ( 'box' === i.kind ) {
-			const r = roomOf( i, items );
-			return ! r || r.given ? Infinity : r.letters;
+			const r = roomOf( i, items, end );
+			return ! r || r.none || r.given ? Infinity : r.letters;
 		}
 		return 'words' === i.kind || ( 'picture' === i.kind && ownShape( i ) ) ? 0 : Infinity;
 	};
@@ -69,64 +94,121 @@ function overLast( box, items ) {
 	return null;
 }
 
-// Every paired box whose room at the foot differs: { n, foot: [ draft, clone ] } where it is the box's own, { n, foot, by } where the neighbour `by`
-// made it. A box of one height on both sides has only what its content leaves; one of another size in the same shape follows its width.
+// Every one of the boxes (`n.pair`) with its answer at one end, `is`:
+//   'same'       its room there does not differ, or only as its size says already;
+//   'own'        it differs, and is the box's own: room: [ draft, clone ], last: what it is measured to;
+//   'stretched'  it differs because `by` (on `side`) made the box taller;
+//   'unknown'    it cannot be measured, and `why`: a person looks.
+// A box of one height on both sides has at its foot only what its content leaves, and at its top too where its foot is kept; one of another
+// size in the same shape follows its width.
 // `pairs`: every paired thing. The two boxes must hold the same lowest thing or have lost it: where it stands outside the other side's box, or one
 // box is only the upper piece of a card drawn in several, they do not end in the same place and there is nothing to compare.
-export function footRooms( boxes, draft, clone, pairs = [] ) {
+export function roomsAt( end, boxes, draft, clone, pairs = [] ) {
+	const atFoot = 'foot' === end;
 	const out = [];
+	const answer = ( n, is, more = {} ) => out.push( { n, is, ...more } );
 	const mates = [ new Map( pairs ), new Map( pairs.map( ( [ d, c ] ) => [ c, d ] ) ) ];
 	const open = ( i ) => {
 		const side = String( i.border ?? '' ).split( ' / ' );
-		return 4 === side.length && '0' === side[ 2 ] && '0' !== side[ 0 ] && '0' !== side[ 1 ] && '0' !== side[ 3 ];
+		const [ here, there ] = atFoot ? [ 2, 0 ] : [ 0, 2 ];
+		return 4 === side.length && '0' === side[ here ] && '0' !== side[ there ] && '0' !== side[ 1 ] && '0' !== side[ 3 ];
 	};
 	for ( const n of boxes ) {
 		const [ d, c ] = n.pair;
-		if ( Math.abs( c.h - d.h ) <= DRAWN_PX || ( Math.abs( c.w - d.w ) > DRAWN_PX && Math.abs( c.w / c.h / ( d.w / d.h ) - 1 ) < 0.01 ) ) {
+		const alike = Math.abs( c.h - d.h ) <= DRAWN_PX;
+		if ( ( atFoot && alike ) || ( Math.abs( c.w - d.w ) > DRAWN_PX && Math.abs( c.w / c.h / ( d.w / d.h ) - 1 ) < 0.01 ) ) {
+			answer( n, 'same' );
 			continue;
 		}
-		const rooms = [ roomOf( d, draft.items ), roomOf( c, clone.items ) ];
+		// A row that slides on one side and wraps on the other has an edge on one side only.
+		const sliding = n.pair.map( ( box, s ) => [ draft, clone ][ s ].items.some( ( i ) => slides( i ) && holds( box, i ) ) );
+		const through = sliding[ 0 ] !== sliding[ 1 ];
+		const rooms = [ roomOf( d, draft.items, end, through ), roomOf( c, clone.items, end, through ) ];
 		if ( rooms.includes( null ) ) {
+			answer( n, 'unknown', { why: 'something else lies over its edge' } );
+			continue;
+		}
+		// With nothing in it on either side a box is its size alone; what one side alone draws in a box of one height is listed itself.
+		if ( rooms.some( ( r ) => r.none ) ) {
+			alike || rooms.every( ( r ) => r.none ) ? answer( n, 'same' ) : answer( n, 'unknown', { why: `it holds nothing on the ${ rooms[ 0 ].none ? 'draft' : 'clone' }` } );
 			continue;
 		}
 		const [ lines, letters ] = [ rooms.map( ( r ) => r.lines ), rooms.map( ( r ) => r.letters ) ];
 		// Under a pixel, or the line boxes one way and the letters the other, is the rounding of a line of words; the outline of a turned box is rounder still.
-		if ( Math.abs( off( lines ) ) < ( d.turn || c.turn ? 2 : 1 ) || kept( letters ) || off( lines ) * off( letters ) < 0 || open( d ) !== open( c ) ) {
+		if ( Math.abs( off( lines ) ) < ( d.turn || c.turn ? 2 : 1 ) || kept( letters ) || off( lines ) * off( letters ) < 0 ) {
+			answer( n, 'same' );
+			continue;
+		}
+		if ( open( d ) !== open( c ) ) {
+			answer( n, 'unknown', { why: 'one side draws it in several pieces' } );
 			continue;
 		}
 		// The same box reaching the end of both: they have no room there, and what is under its things is its own to say.
 		if ( rooms[ 0 ].flush.some( ( i ) => rooms[ 1 ].flush.includes( mates[ 0 ].get( i ) ) ) ) {
+			answer( n, 'same' );
 			continue;
 		}
-		if ( rooms.some( ( r, s ) => { const m = mates[ s ].get( r.last ); return m && ! holds( n.pair[ 1 - s ], m ); } ) ) {
+		if ( rooms.some( ( r, s ) => { const m = mates[ s ].get( real( r.last ) ); return m && ! ( m.rolls && m.away ) && ! holds( n.pair[ 1 - s ], m ); } ) ) {
+			answer( n, 'unknown', { why: `what stands at its ${ end } on one side stands outside it on the other` } );
 			continue;
 		}
 		// A ground drawn round one line of words and no more is no box to have room in.
 		if ( rooms.some( ( r, s ) => 'words' === r.last.kind && r.last.h > n.pair[ s ].h * 0.9 ) ) {
+			answer( n, 'same' );
 			continue;
 		}
 		// Things in the middle of the box, with as much more room above them: the box is another height, which its height says.
-		const tops = [ roomOf( d, draft.items, 'top' ), roomOf( c, clone.items, 'top' ) ];
-		const middle = ( top ) => [ 0, 1 ].every( ( s ) => Math.abs( top( s ) - rooms[ s ].letters ) <= 2 );
-		if ( ( ! tops.includes( null ) && middle( ( s ) => tops[ s ].letters ) ) || middle( ( s ) => rooms[ s ].last.y - n.pair[ s ].y ) ) {
+		const others = [ d, c ].map( ( box, s ) => roomOf( box, [ draft, clone ][ s ].items, atFoot ? 'top' : 'foot', through ) );
+		const readable = others.every( ( r ) => r && ! r.none );
+		const middle = ( other ) => [ 0, 1 ].every( ( s ) => Math.abs( other( s ) - rooms[ s ].letters ) <= 2 );
+		if ( ( readable && middle( ( s ) => others[ s ].letters ) ) || middle( ( s ) => ( atFoot ? rooms[ s ].last.y - n.pair[ s ].y : foot( n.pair[ s ] ) - foot( rooms[ s ].last ) ) ) ) {
+			answer( n, 'same' );
+			continue;
+		}
+		// What stands on the foot of a box of one height leaves at its top whatever it does not fill itself.
+		const footKept = readable && kept( others.map( ( r ) => r.letters ) );
+		if ( ! atFoot && alike && footKept ) {
+			answer( n, 'same' );
+			continue;
+		}
+		// The highest thing both sides draw stands where it did: only what one side alone has over it makes the other room, and that is listed itself. Boxes
+		// with nothing in them that both draw hold other things, and where it keeps its place from the middle of a box of another height with the same room
+		// at its foot, that places it.
+		const highest = atFoot ? null : pairs.filter( ( p ) => 'box' !== p[ 0 ].kind && [ 0, 1 ].every( ( s ) => p[ s ] !== n.pair[ s ] && holds( n.pair[ s ], p[ s ] ) ) ).reduce( ( a, p ) => ( a && a[ 0 ].y <= p[ 0 ].y ? a : p ), null );
+		const fromMiddle = highest?.map( ( i, s ) => i.y + i.h / 2 - n.pair[ s ].y - n.pair[ s ].h / 2 );
+		if ( ! atFoot && ! highest ) {
+			answer( n, 'unknown', { why: 'its two sides hold different things' } );
+			continue;
+		}
+		if ( ! atFoot && ( kept( highest.map( ( i, s ) => i.y - n.pair[ s ].y ) ) || ( footKept && kept( fromMiddle ) ) ) ) {
+			answer( n, 'same' );
+			continue;
+		}
+		// A thing whose place is only estimated is not measured to; where it stands lower, and as near the edge as the other side's last thing, it is what gives
+		// the box its height.
+		const rough = [ draft.items, clone.items ].map( ( items, s ) => items.filter( ( i ) => ( i.roughly || i.moving ) && 'all' !== i.cut && holds( n.pair[ s ], i ) ).map( ( i ) => ( { i, gap: atFoot ? foot( n.pair[ s ] ) - foot( i ) : i.y - n.pair[ s ].y } ) ).filter( ( r ) => r.gap < letters[ s ] ).sort( ( a, b ) => a.gap - b.gap )[ 0 ] );
+		const nearest = letters.map( ( v, s ) => rough[ s ]?.gap ?? v );
+		if ( rough.some( Boolean ) && kept( nearest ) ) {
+			const s = rough[ 1 ] ? 1 : 0;
+			answer( n, 'stretched', { room: lines, last: rooms.map( ( r ) => real( r.last ) ), by: rough[ s ].i, side: [ 'draft', 'clone' ][ s ] } );
 			continue;
 		}
 		// Spare room can only make a box's own room look larger than it is, so it excuses the side with more of it.
 		const more = off( letters ) > 0 ? 1 : 0;
 		const views = [ draft.items, clone.items ];
-		const taller = heldUpBy( n.pair[ more ], letters[ more ], views[ more ] );
+		const taller = heldUpBy( n.pair[ more ], letters[ more ], views[ more ], end );
 		// It is the box's own all the same where the other side has the two side by side and does not make them level, or gives the box its spare room
 		// over its last row, as a price kept at the foot of every card in a row is, and this side under it.
 		const then = taller && mates[ more ].get( taller );
 		const here = n.pair[ 1 - more ];
-		const apart = then && over( then, here, 'x', 'w' ) <= 1 && over( then, here, 'y', 'h' ) > 1 && Math.abs( foot( then ) - foot( here ) ) > LEVEL;
+		const apart = then && over( then, here, 'x', 'w' ) <= 1 && over( then, here, 'y', 'h' ) > 1 && Math.abs( atFoot ? foot( then ) - foot( here ) : then.y - here.y ) > LEVEL;
 		const spareOver = ( s, by1 ) => {
 			const [ own, its ] = [ overLast( n.pair[ s ], views[ s ] ), overLast( by1, views[ s ] ) ];
 			return null === own || null === its ? 0 : own - its;
 		};
-		const heldOver = then && ! apart ? spareOver( 1 - more, then ) : 0;
+		const heldOver = atFoot && then && ! apart ? spareOver( 1 - more, then ) : 0;
 		const by = apart || ( heldOver > 1 && Math.abs( heldOver - spareOver( more, taller ) - Math.abs( off( letters ) ) ) <= 1 ) ? null : taller;
-		out.push( { n, foot: lines, last: rooms.map( ( r ) => r.last ), ...( by ? { by, side: [ 'draft', 'clone' ][ more ] } : {} ) } );
+		answer( n, by ? 'stretched' : 'own', { room: lines, last: rooms.map( ( r ) => real( r.last ) ), ...( by ? { by, side: [ 'draft', 'clone' ][ more ] } : {} ) } );
 	}
 	return out;
 }

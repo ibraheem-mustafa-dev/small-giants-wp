@@ -12,7 +12,7 @@
 import { DRAWN_PX, pairPlaces, pairWords, reads } from '../../parity/lib/visitor-diff.mjs';
 import { apart, isMark } from './after-clone-looks.mjs';
 import { thingOf } from './after-clone-fit.mjs';
-import { footRooms } from './after-clone-room.mjs';
+import { roomsAt } from './after-clone-room.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 const TOL = DRAWN_PX;
@@ -1163,11 +1163,18 @@ export function ownFaults( draft, clone, leave = null ) {
 	const stretched = [];
 	// The boxes whose whole change of height a taller neighbour made.
 	const neighbours = new Set();
-	const inSmallFirst = smallFirst.filter( ( n ) => 'box' === n.kind && ! dealt.has( n ) );
-	for ( const r of footRooms( inSmallFirst, draft, clone, pairs ) ) {
-		const same = ( by1 ) => near( by1, off( r.foot ), 1 );
+	// Every box compared has one answer at each end (`roomsAt`). Cards dealt into other columns are each measured beside other neighbours, so where the
+	// room in one is another a person looks.
+	const rooms = [ 'foot', 'top' ].flatMap( ( end ) => roomsAt( end, smallFirst.filter( ( n ) => 'box' === n.kind ), draft, clone, pairs ).map( ( r ) => ( { ...r, end, ...( 'own' === r.is && dealt.has( r.n ) ? { is: 'unknown', why: 'its row stands in other columns' } : {} ) } ) ) );
+	// One that never stood still was read at two moments.
+	pairs.filter( ( p ) => 'box' === p[ 0 ].kind && 'box' === p[ 1 ].kind && p.some( ( i ) => i.moving ) && ! p.some( ( i ) => i.roughly || 'all' === i.cut ) ).forEach( ( pair ) => [ 'foot', 'top' ].forEach( ( end ) => rooms.push( { n: { pair }, end, is: 'unknown', why: 'it was moving' } ) ) );
+	const called = ( r ) => r.n.pair[ 0 ].name || nameIn( r.n.pair[ 0 ], draft );
+	const measured = ( end ) => rooms.filter( ( r ) => end === r.end && ( 'own' === r.is || ( 'stretched' === r.is && ! dealt.has( r.n ) ) ) );
+	rooms.filter( ( r ) => 'stretched' === r.is ).forEach( ( r ) => stretched.push( { name: called( r ), end: r.end, draft: round( r.room[ 0 ] ), clone: round( r.room[ 1 ] ), by: r.by.name || nameIn( r.by, 'draft' === r.side ? draft : clone ) || r.by.kind } ) );
+	const unmeasured = rooms.filter( ( r ) => 'unknown' === r.is ).map( ( r ) => ( { i: r.n.pair[ 1 ], name: called( r ), end: r.end, why: r.why, heights: r.n.pair.map( ( i ) => round( i.h ) ) } ) );
+	for ( const r of measured( 'foot' ) ) {
+		const same = ( by1 ) => near( by1, off( r.room ), 1 );
 		if ( r.by ) {
-			stretched.push( { name: r.n.pair[ 0 ].name || nameIn( r.n.pair[ 0 ], draft ), draft: round( r.foot[ 0 ] ), clone: round( r.foot[ 1 ] ), by: r.by.name || nameIn( r.by, 'draft' === r.side ? draft : clone ) || r.by.kind } );
 			// The box's own height, or this room, listed above for the same change is that neighbour's too.
 			const at = rows.findIndex( ( o ) => o.of === r.n.pair[ 0 ] && /^(height|space below what is in it)$/.test( o.what ) && same( o.clone - o.draft ) );
 			at < 0 || rows.splice( at, 1 );
@@ -1176,12 +1183,27 @@ export function ownFaults( draft, clone, leave = null ) {
 			continue;
 		}
 		const ends = ( m ) => [ 'd', 'c' ].every( ( s ) => near( m.n[ s ].y + m.n[ s ].h, r.n[ s ].y + r.n[ s ].h, 1 ) && holds( r.n[ s ], m.n[ s ] ) );
-		if ( spare.some( ( m ) => same( off( m.foot ) ) && ends( m ) ) || rows.some( ( o ) => ( ( o.of === r.n.pair[ 0 ] && /^(height|space below)/.test( o.what ) ) || ( /^space below/.test( o.what ) && o.of === r.last[ 0 ] ) ) && same( o.clone - o.draft ) ) ) {
+		if ( spare.some( ( m ) => same( off( m.room ) ) && ends( m ) ) || rows.some( ( o ) => ( ( o.of === r.n.pair[ 0 ] && /^(height|space below)/.test( o.what ) ) || ( /^space below/.test( o.what ) && o.of === r.last[ 0 ] ) ) && same( o.clone - o.draft ) ) ) {
 			knockOn++;
 			continue;
 		}
 		spare.push( r );
-		add( r.n.pair, 'space below what is in it', ...r.foot );
+		add( r.n.pair, 'space below what is in it', ...r.room );
+	}
+	// The room at the top of a box, measured in it the same way. Where the space above a thing in it is listed for the same change up to the box's edge,
+	// that row says it: what is agreed about a space is tied to the thing under it.
+	const headroom = [];
+	for ( const r of measured( 'top' ) ) {
+		const same = ( by1 ) => near( by1, off( r.room ), 1 );
+		const top = r.n.pair[ 0 ];
+		const starts = ( m ) => [ 'd', 'c' ].every( ( s ) => near( m.n[ s ].y, r.n[ s ].y, 1 ) && holds( r.n[ s ], m.n[ s ] ) );
+		const said1 = ( o ) => ( o.of === top && 'height' === o.what ) || ( 'space above' === o.what && ( o.of === r.last[ 0 ] || ( holds( top, o.of ) && near( o.of.y - o.draft, top.y, 2 ) ) ) );
+		if ( r.by || headroom.some( ( m ) => same( off( m.room ) ) && starts( m ) ) || rows.some( ( o ) => said1( o ) && same( o.clone - o.draft ) ) ) {
+			knockOn++;
+			continue;
+		}
+		headroom.push( r );
+		add( r.n.pair, 'space above what is in it', ...r.room );
 	}
 
 	// A box that is another height with nothing listed in it, or in a neighbour as tall, that accounts for all of it: the innermost says it itself.
@@ -1294,7 +1316,7 @@ export function ownFaults( draft, clone, leave = null ) {
 	if ( foot && draft.root.h < 4 * Math.max( 1, lowest.d.y + lowest.d.h - draft.root.y ) && ! kept( foot ) && ! only.draft.some( ( i ) => i.y > lowest.d.y + lowest.d.h - 1 ) && ! only.clone.some( ( i ) => i.y > lowest.c.y + lowest.c.h - 1 ) ) {
 		add( lowest.pair, 'space below, to the end of the part', ...foot );
 	}
-	return { rows, words, knockOn, pairs, out, unread, unsure, stretched, spaced: spacesRound( nodes, pairs ), far: far.map( ( { n, k } ) => ( { name: n.pair[ 0 ].name || nameIn( n.pair[ 0 ], draft ) || n.kind, what: 'y' === k ? 'space above' : 'space before', draft: round( n[ k ].lead[ 0 ] ), clone: round( n[ k ].lead[ 1 ] ), to: n[ k ].before ? n[ k ].before.pair[ 0 ].name || n[ k ].before.kind : '' } ) ), left: left.map( ( { i, side, e } ) => ( { e, i, name: i.name, what: 'draft' === side ? 'missing on the clone' : 'not in the draft', draft: 'draft' === side ? i.kind : '', clone: 'draft' === side ? '' : i.kind } ) ) };
+	return { rows, words, knockOn, pairs, out, unread, unsure, stretched, unmeasured, rooms, spaced: spacesRound( nodes, pairs ), far: far.map( ( { n, k } ) => ( { name: n.pair[ 0 ].name || nameIn( n.pair[ 0 ], draft ) || n.kind, what: 'y' === k ? 'space above' : 'space before', draft: round( n[ k ].lead[ 0 ] ), clone: round( n[ k ].lead[ 1 ] ), to: n[ k ].before ? n[ k ].before.pair[ 0 ].name || n[ k ].before.kind : '' } ) ), left: left.map( ( { i, side, e } ) => ( { e, i, name: i.name, what: 'draft' === side ? 'missing on the clone' : 'not in the draft', draft: 'draft' === side ? i.kind : '', clone: 'draft' === side ? '' : i.kind } ) ) };
 }
 
 // The spaces round every paired thing as they measure on each side, listed or not: Map( the draft's thing, { 'space above', 'space before', 'space

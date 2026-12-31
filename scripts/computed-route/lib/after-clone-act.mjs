@@ -3,7 +3,7 @@
 // A thing is pressed on both sides only where the two are a pair: the pairs of the readings (after-clone-own.mjs) name them, never a place.
 import { fillVisible, nextStep, sendForm } from '../../parity/lib/visitor-steps.mjs';
 import { pairReadings } from './after-clone-own.mjs';
-import { answered, markMoving, quiet, readPage, setLock } from './after-clone-read.mjs';
+import { answered, markMoving, quiet, readPage, setLock, still } from './after-clone-read.mjs';
 import { whyNotPressed } from './after-clone-reach.mjs';
 
 const NEVER = /place (your )?order|\bpay\b|pay now|log ?out|sign ?out|^remove|delete|clear (basket|cart)|^cookie|go to checkout|^checkout/i;
@@ -225,6 +225,8 @@ export async function pressTour( pages, first, { reload, never = NEVER, pick = (
 		await both( ( s ) => quiet( pages[ s ].page ) );
 		await both( ( s ) => steady( pages[ s ].page, shop( s ) ? 700 : 200 ) );
 		const layers = await both( ( s ) => pages[ s ].page.evaluate( newLayer, false ) );
+		// What opened is now the part that is read, and what the page fetched meanwhile can have set a movement going of its own.
+		await both( ( s ) => still( pages[ s ].page ) );
 		const where = { kind: 'control', region: 'page', name, ref: v.ref ?? '', block: v.block ?? '', part: v.part ?? '', at: Math.round( v.y ), state };
 		if ( layers[ 0 ].found !== layers[ 1 ].found ) {
 			out.rows.push( { ...where, what: 'what pressing it opens', draft: layers[ 0 ].found ? `opens: ${ layers[ 0 ].words }` : 'opens nothing over the page', clone: layers[ 1 ].found ? `opens: ${ layers[ 1 ].words }` : 'opens nothing over the page' } );

@@ -117,25 +117,42 @@ export async function answered( page, { quiet = 600, most = 12000 } = {} ) {
 
 // Movement with an end is let run to it. A busy machine draws its first frame late, and a movement only starts with one: two frames are waited for,
 // then whatever is running by then, for as long as it says it still has to run. What starts over and over later is not waited for.
+// Then the part that is read has to hold one place, and everything in it one size, from one drawn frame to the next, whatever moves it: a script that
+// slides a panel in runs no animation. A part that is itself carried by a movement without an end is held to its sizes alone, and `hold` is the limit.
+export const still = ( page, most = 6000, hold = 1500 ) => page.evaluate( async ( { most, hold } ) => {
+	const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
+	const frames = () => Promise.race( [ new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) ), wait( 2000 ) ] );
+	const ends = ( a ) => a.timeline === document.timeline && 'running' === a.playState && Number.isFinite( a.effect?.getComputedTiming?.().endTime ?? Infinity );
+	const till = performance.now() + most;
+	// A second look meets what the end of the first set going.
+	for ( let look = 0; look < 2; look++ ) {
+		await frames();
+		const ran = document.getAnimations().filter( ends );
+		while ( ran.some( ends ) && performance.now() < till ) {
+			await wait( 50 );
+		}
+		if ( ! ran.length ) {
+			break;
+		}
+	}
+	const top = window.__visitorRoot?.isConnected ? window.__visitorRoot : document.body;
+	const loops = ( a ) => 'running' === a.playState && Infinity === a.effect?.getComputedTiming?.().endTime && a.effect.target?.contains( top );
+	const carried = document.getAnimations().some( loops );
+	const print = () => {
+		const r = top.getBoundingClientRect();
+		return [ ...( carried ? [] : [ r.x, r.y, r.width, r.height ].map( ( v ) => v.toFixed( 1 ) ) ), ...[ ...top.querySelectorAll( '*' ) ].map( ( e ) => `${ e.offsetWidth }x${ e.offsetHeight }` ) ].join();
+	};
+	const end = performance.now() + hold;
+	for ( let was = print(), same = 0; same < 2 && performance.now() < end; ) {
+		await Promise.race( [ new Promise( ( r ) => requestAnimationFrame( r ) ), wait( 1000 ) ] );
+		const now = print();
+		same = now === was ? same + 1 : 0;
+		was = now;
+	}
+}, { most, hold } );
 export const quiet = async ( page, least = 200, most = 6000 ) => {
 	await page.waitForTimeout( least );
-	await page.evaluate( async ( most ) => {
-		const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
-		const frames = () => Promise.race( [ new Promise( ( r ) => requestAnimationFrame( () => requestAnimationFrame( r ) ) ), wait( 2000 ) ] );
-		const ends = ( a ) => a.timeline === document.timeline && 'running' === a.playState && Number.isFinite( a.effect?.getComputedTiming?.().endTime ?? Infinity );
-		const till = performance.now() + most;
-		// A second look meets what the end of the first set going.
-		for ( let look = 0; look < 2; look++ ) {
-			await frames();
-			const ran = document.getAnimations().filter( ends );
-			while ( ran.some( ends ) && performance.now() < till ) {
-				await wait( 50 );
-			}
-			if ( ! ran.length ) {
-				break;
-			}
-		}
-	}, most );
+	await still( page, most );
 };
 
 export async function settle( page, { scroll = true } = {} ) {
