@@ -155,6 +155,56 @@
    "where": "Eye Care home and shop cards, 1440, at rest",
    "to": "not a fault",
    "proof": "the products have no reviews, and the finished site shows none either; settled in 2026-12-30-after-results.json"
+  },
+  {
+   "what": "'Clear filters' on the empty shop list is bigger, with wider padding, words and letter spacing",
+   "where": "Eye Care, shop with no results, 375, 768 and 1440",
+   "to": "FOUND-EMPTY"
+  },
+  {
+   "what": "The empty-list button lifts and greys on hover where the draft stays still",
+   "where": "Eye Care, shop with no results, hovered",
+   "to": "FOUND-EMPTY"
+  },
+  {
+   "what": "Stated styles missing from the other composed empty lists (settings compared offline)",
+   "where": "Eye Care 4 lists and Mama's 7 lists",
+   "to": "FOUND-EMPTY"
+  },
+  {
+   "what": "'Sign in' is 48px high with no shadow and no hover movement",
+   "where": "Mama's, after a new password, 375, 768 and 1440",
+   "to": "FOUND-RESET"
+  },
+  {
+   "what": "The tick in the circle is the same colour as the circle",
+   "where": "Mama's, after a new password, every width",
+   "to": "FOUND-RESET"
+  },
+  {
+   "what": "'Password updated' is larger than the draft's",
+   "where": "Mama's, after a new password, 375 and 1440",
+   "to": "FOUND-UNSTATED"
+  },
+  {
+   "what": "The message sits on the cream page, not on the pink card",
+   "where": "Mama's, after a new password, 375 and 1440",
+   "to": "FOUND-CARD"
+  },
+  {
+   "what": "The empty list's title has shorter lines than the draft's",
+   "where": "Eye Care, shop with no results, 375, 768 and 1440",
+   "to": "FOUND-UNSTATED"
+  },
+  {
+   "what": "The gift card product page is not the product page: no columns, eyebrow, title, rating, description, delivery trust row or accordions, only the picture, a price and a bare form",
+   "where": "Mama's, gift card product page, 375, 768 and 1440",
+   "to": "FOUND-GIFT-PAGE"
+  },
+  {
+   "what": "The amount buttons have none of the draft's look: small bold body font, no ground, small corners, narrow. The pink box, the heading, the chosen state and the add button are also plain",
+   "where": "Mama's, gift card product page, 375, 768 and 1440, at rest, chosen and on hover",
+   "to": "FOUND-GIFT-LOOK"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -1088,6 +1138,423 @@
     "onPage": "",
     "newlyShown": "",
     "newlyLost": ""
+   }
+  },
+  {
+   "id": "FOUND-EMPTY",
+   "points": [
+    "P4"
+   ],
+   "seen": "On the Eye Care shop with no results, 'Clear filters' is bigger than the draft's, with wider padding, larger words and wider letter spacing; other empty lists on Eye Care and Mama's lose stated styles the same way",
+   "measured": {
+    "draft": "143.8x44, padding 0 20px, 12.5px words, 1.25px letter spacing, no movement on hover",
+    "clone": "164x48, padding 0 28px, 13px words, 1.3px letter spacing",
+    "finished": "none: the finished sites are not the target and were set by hand"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "969c897a4",
+    "how": "The empty-list composer was written without any look for its button (23 December), so it has been wrong in every run that drew the view; 1 December clones predate the composer",
+    "verdict": "none: no ruling in either site's divergences.json and no item in the reviewed register of 1 December names this view",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the part was missing: no composer built this view yet",
+      "right": null
+     },
+     {
+      "on": "2026-12-29",
+      "value": "164x48, padding 0 28px, 13px words on the 29 December clone",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: git history of lib/draft-shop-empty.mjs shows no earlier fix for the button's look",
+   "layer": "building",
+   "faultPoint": "lib/draft-shop-empty.mjs::fillShopEmpty writes the button block with its words and link and no look",
+   "cause": "The view appears only when a list is empty, so no browser pass reads it; its composer builds it from the draft's markup and decides for itself which written styles to carry. It assumed the site's button preset would match and carried none for the button, and nothing names what was dropped.",
+   "twin": {
+    "where": "The heading and text of the same empty list, and every page the browser pass reads",
+    "difference": "their stated styles reach the block (the composer writes them, or the browser reads them); the button's were never carried"
+   },
+   "reach": {
+    "how": "both composers run offline over all 25 drafts of the three sites, before and after, and the blocks compared (unra-work/composer-compare.mjs)",
+    "places": 11,
+    "right": 0,
+    "wrong": 11,
+    "rollback": "the eleven empty lists go back to preset looks and lose the styles their drafts state"
+   },
+   "fix": {
+    "rule": "A block composed from the draft's markup for a view that no browser pass reads takes every style the element states, at rest and hovered, through one shared writer: the setting the block already has where one holds the value (a hover movement goes to the motion panel), the rest to the block's Custom CSS on the part that paints it; a button the draft gives no hover look holds still; an icon glyph with no stated colour takes the surrounding text colour; whatever cannot be written is named in the run's summary.",
+    "reuses": "lib/resolve.mjs::resolve for settings and lib/motion-db.mjs for the motion panel, both behind the new lib/written-look.mjs, which the three composers call",
+    "home": {
+     "kind": "step",
+     "name": "the composers' shared look writer, lib/written-look.mjs",
+     "tried": "each block's own settings and the motion panel first; Custom CSS only for what no setting holds",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "private copy of the clone at 375, 768 and 1440, rest and hovered: 143.8x44, same padding, words, spacing and colours as the draft, no movement; only the border style name and line height keyword differ",
+    "second": "not tried: the other ten empty lists were composed offline and compared setting by setting, not drawn on a page",
+    "opposite": "a button the draft does give a hover look keeps it and is not held still (tests/written-look.test.mjs; Mama's Sign in moves as its draft does)",
+    "invented": "made-up elements in tests/written-look.test.mjs: a value with a setting, one without, a hover movement, a button with no hover look"
+   },
+   "check": {
+    "run": "compare the button on /shop/?min_price=100000 on the Eye Care clone with the draft at 1440",
+    "today": "164x48 against 143.8x44"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
+   },
+   "after": {}
+  },
+  {
+   "id": "FOUND-RESET",
+   "points": [
+    "P4"
+   ],
+   "seen": "After saving a new password on Mama's, 'Sign in' is 48px high with no shadow where the draft's is 60px with a hard shadow that grows on hover, and the tick in the circle above it cannot be seen",
+   "measured": {
+    "draft": "60px high, shadow 4px 4px 0 #3A2A22, hover moves -3,-3 and the shadow grows to 7px; a dark tick on a yellow circle",
+    "clone": "48px high, no shadow; the tick is the same yellow as its circle",
+    "finished": "none: the finished sites are not the target and were set by hand"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "551551250",
+    "how": "The screen was first written on 28 December with the button's CSS addressed to a part that does not exist, so it has never acted; the tick took the block's default colour from the same day",
+    "verdict": "none: no ruling in either site's divergences.json and no item in the reviewed register of 1 December names this view",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the part was missing: no composer built this view yet",
+      "right": null
+     },
+     {
+      "on": "2026-12-29",
+      "value": "48px high, no shadow, tick not visible on the 29 December clone",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: git history of the done screen shows no fix since it was written",
+   "layer": "building",
+   "faultPoint": "lib/template-piece-account-mode-band.mjs::doneScreen writes the button's look as `& .sgs-button`, which matches nothing",
+   "cause": "The screen appears only after the form is sent, so no browser pass reads it; its composer writes the draft's styles itself. It addressed the button's to a `.sgs-button` inside the block, although that class is the block's own root, and carried no colour for the tick because the draft states none (it inherits), so the icon block's default, the circle's own yellow, painted it. Nothing checks that a written style lands.",
+   "twin": {
+    "where": "The heading and the small line of the same screen",
+    "difference": "their styles are written to the block's root (`&`) and do land; the button's were written to a part that is not there"
+   },
+   "reach": {
+    "how": "the same offline run over all 25 drafts: one draft has a saved-password screen",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "the button goes back to the site preset and the tick back to invisible"
+   },
+   "fix": {
+    "rule": "A block composed from the draft's markup for a view that no browser pass reads takes every style the element states, at rest and hovered, through one shared writer: the setting the block already has where one holds the value (a hover movement goes to the motion panel), the rest to the block's Custom CSS on the part that paints it; a button the draft gives no hover look holds still; an icon glyph with no stated colour takes the surrounding text colour; whatever cannot be written is named in the run's summary.",
+    "reuses": "lib/resolve.mjs::resolve for settings and lib/motion-db.mjs for the motion panel, both behind the new lib/written-look.mjs, which the three composers call",
+    "home": {
+     "kind": "step",
+     "name": "the composers' shared look writer, lib/written-look.mjs",
+     "tried": "each block's own settings and the motion panel first; Custom CSS only for what no setting holds",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "private copy at 375, 768 and 1440, rest and hovered: 140.3x60 as the draft, same colours, border, shadow and movement; the tick is dark and visible (screenshot)",
+    "second": "the Eye Care empty-list button through the same writer matches its draft",
+    "opposite": "an icon whose draft element states a colour keeps that colour: no colour is inherited for it (the rule reads the element's style first)",
+    "invented": "not tried: no invented done screen; the writer itself is tested on made-up elements"
+   },
+   "check": {
+    "run": "compare the button on /my-account/?password-reset=true on the Mama's clone with the draft's done view",
+    "today": "48px and no shadow against 60px and 4px"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
+   },
+   "after": {}
+  },
+  {
+   "id": "FOUND-UNSTATED",
+   "points": [
+    "P4",
+    "P8"
+   ],
+   "seen": "On the same two views some text is still the wrong size: 'Password updated' is 34, 44 and 58px where the draft's is 28, 32 and 36px, and the empty list's title has lines 29.4px high where the draft's are 42px",
+   "measured": {
+    "draft": "heading 28, 32 and 36px at 375, 768 and 1440; title line height 42px",
+    "clone": "heading 34, 44 and 58px; title line height 29.4px",
+    "finished": "none: the finished sites are not the target and were set by hand"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "551551250",
+    "how": "Both composers have only ever carried values written as fixed text on the element, so these have been wrong since each view was first written",
+    "verdict": "none: no ruling in either site's divergences.json and no item in the reviewed register of 1 December names this view",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the part was missing: no composer built this view yet",
+      "right": null
+     },
+     {
+      "on": "2026-12-29",
+      "value": "heading at the theme's heading size; title at the theme's heading line height (measured on the 31 December private copy, same code)",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the run names the script-filled values it leaves to the block, and nothing more was done",
+   "layer": "building",
+   "faultPoint": "lib/template-piece-account-mode-band.mjs::doneScreen and lib/draft-shop-empty.mjs::fillShopEmpty skip a value they cannot read off the element",
+   "cause": "A composer reads the element's own style text. A size filled by the draft's script (`font-size:{{ L.h2 }}`) has no value there, and a line height inherited from the draft's page is not on the element at all, so both are left to the theme's heading preset, which differs from the draft.",
+   "twin": {
+    "where": "The same heading's line height and weight, written on the element as fixed text",
+    "difference": "a fixed value is read off the element and written; a script value or an inherited one has nowhere to be read from"
+   },
+   "reach": {
+    "how": "both composers run offline over every list and saved-password view of the drafts of the three sites, without and with the reader (unra-work/read-all.mjs): 13 views compose, the pipeline places changed values on 2 (Eye Care shop with no results, Mama's new-password screen)",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "the heading goes back to 34, 44 and 58px and the title lines to 29.4px"
+   },
+   "fix": {
+    "rule": "A composed view is opened in the served draft (every condition around the element made true) and, at each device width, each value the element's style fills from the draft's script or variables, and each text value it inherits that differs from the theme's own for that block, is read from the browser through Fill's read cache and written to the block's per-device setting, else its Custom CSS; what cannot be read is named in the run's summary.",
+    "reuses": "lib/draft.mjs::serveDraft, lib/draft-boot.mjs::loadDraft, lib/part-look-run.mjs::runOpeningSteps and lib/fill-read-cache.mjs, behind the new lib/composed-read.mjs; lib/written-look.mjs writes",
+    "home": {
+     "kind": "step",
+     "name": "the composers' shared look writer, lib/written-look.mjs",
+     "tried": "the block's per-device font size, line height, letter spacing and padding settings, which exist",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "private copy at 375, 768 and 1440: 'Password updated' 29.4, 33.6 and 37.8px high boxes (28, 32 and 36px words) exactly as the draft",
+    "second": "Eye Care empty-list title, the other composer: 42px lines at all three widths, as the draft",
+    "opposite": "an inherited value the theme already paints is not written (tests/composed-read.test.mjs)",
+    "invented": "made-up elements in tests/composed-read.test.mjs: a filled size, a failed read, an element not found"
+   },
+   "check": {
+    "run": "compare the heading on the saved-password screen with the draft at 1440",
+    "today": "58px against 36px"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
+   },
+   "after": {}
+  },
+  {
+   "id": "FOUND-CARD",
+   "points": [
+    "P4"
+   ],
+   "seen": "After saving a new password on Mama's, the message sits on the cream page where the draft's sits on a pink card with a dark border and hard shadow",
+   "measured": {
+    "draft": "a #F9D5D3 card, 2px cocoa border, 32px corners, 8px hard shadow",
+    "clone": "no card: the cream page shows behind the screen",
+    "finished": "none: the finished sites are not the target and were set by hand"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "551551250",
+    "how": "The screen was first written on 28 December without the card that wraps every panel of that column",
+    "verdict": "none: no ruling in either site's divergences.json and no item in the reviewed register of 1 December names this view",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the part was missing: no composer built this view yet",
+      "right": null
+     },
+     {
+      "on": "2026-12-29",
+      "value": "no card on the 29 December clone",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: git history of the done screen shows no fix since it was written",
+   "layer": "building",
+   "faultPoint": "lib/template-piece-account-mode-band.mjs::doneScreen composes the panel only",
+   "cause": "The draft paints the card on the element wrapping all its sign-in panels. In the clone the account block draws that card for its own forms, but the new-password screen is placed beside the account block, and its composer read only the panel's own element.",
+   "twin": {
+    "where": "The sign-in and register forms in the same column",
+    "difference": "they are inside the account block, which carries the card's settings; the saved screen is outside it"
+   },
+   "reach": {
+    "how": "the same offline run: one draft has a saved-password screen",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "the screen goes back to the bare page"
+   },
+   "fix": {
+    "rule": "A composed panel takes the look of the card its draft wraps round it: the nearest element whose children are all conditional panels and which paints a ground, border or shadow.",
+    "reuses": "lib/written-look.mjs writes the card's settings on the screen's own container",
+    "home": {
+     "kind": "step",
+     "name": "the composers' shared look writer, lib/written-look.mjs",
+     "tried": "the container's background, border, corner, shadow and padding settings, which exist",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "private copy at 375 and 1440 beside the draft (screenshots): the same pink card, border, corners and shadow, and only one card on the page",
+    "second": "not tried: no other draft composes a panel inside a card",
+    "opposite": "a wrapper that paints nothing is not taken as a card (tests/composed-read.test.mjs)",
+    "invented": "made-up card and plain wrapper in tests/composed-read.test.mjs"
+   },
+   "check": {
+    "run": "open /my-account/?password-reset=true on the Mama's clone beside the draft's done view",
+    "today": "cream against pink"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
+   },
+   "after": {}
+  },
+  {
+   "id": "FOUND-GIFT-PAGE",
+   "points": [
+    "P1"
+   ],
+   "seen": "Mama's gift card product page is a bare page: a picture, a price and a form, without the title, rating, description, trust row, accordions or two columns every other product page has.",
+   "measured": {
+    "draft": "at 1440 two columns: a 598px picture on the left; title at 60px, rating, description, amounts, button, trust row and 4 accordions on the right",
+    "clone": "no h1, no rating, no accordions, no picture sticker on the page's own HTML; four WooCommerce blocks one under another",
+    "finished": "drawn right by a separate template made by hand for this product (no sgs/buybox on it)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "17ee951ae",
+    "how": "The buy box has handed every product type it has no picker for to four bare WooCommerce blocks since 11 June 2026. The clone of 1 December and today's clone both show it",
+    "verdict": "none: looked up in Mama's divergences.json (no gift card product entry) and the reviewed register at ce3aca6d1~1 (MM-049 and MM-188 are about other parts)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "no title, no accordions: four bare WooCommerce blocks",
+      "right": false
+     },
+     {
+      "on": "2026-12-31",
+      "value": "no title, no accordions: four bare WooCommerce blocks",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "Bean, 2026-11-21, gave simple products the buy box's own shell (Product_Manifest::build_simple) so the button kit applies theme-wide. It widened the list of types by one and left every other type on the bare fallback",
+   "layer": "block",
+   "faultPoint": "src/blocks/buybox/render.php: the manifest is built for variable and simple products only, so for sgs_gift_card it is null and the file echoes sgs_buybox_core_fallback_parts() and returns before the shell",
+   "cause": "The buy box tied its whole page shell to having a picker to draw. A type with no picker was treated as a product it cannot draw at all, so its gallery, columns, inner blocks and price row were dropped along with the pickers, although none of them depends on the product's type.",
+   "twin": {
+    "where": "A simple product on the same block (Eye Care's one simple product)",
+    "difference": "it takes the manifest path (build_simple), so it gets the shell; the gift card takes the fallback branch"
+   },
+   "reach": {
+    "how": "product types on each local site, and every post holding wp:sgs/buybox or a buyboxProductId pin",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "the gift card page goes back to four bare blocks"
+   },
+   "fix": {
+    "rule": "A published product that is neither simple nor variable is drawn by the buy box's own shell, and that type's own WooCommerce add-to-cart form stands where the pickers and add button stand. It gets no sticky bar, express buttons, instalments, notify form or context. The bare fallback stays for no WooCommerce, no product, the context cap and a priceless simple product.",
+    "reuses": "the simple path of the shell, Product_Manifest::one_choice (taken out of build_simple), sgs_buybox_core_fallback_parts()['cart']",
+    "home": {
+     "kind": "custom-css",
+     "name": "Custom CSS of sgs/buybox on the shared product template",
+     "tried": "the buy box's own option tile and pill settings (the draft draws amounts unlike its pack tiles: height 72px against 82px, padding, font on the button rather than the number, no hover lift, a pink box and a heading; and they do not reach the gift card form's parts), the motion panel (nothing here is motion beyond two hover movements), then the site stylesheet, which holds one client's look for one place"
+    }
+   },
+   "tried": {
+    "reported": "on a private copy of the Mama's clone at 375, 768 and 1440: two columns at the draft's places, the title at the draft's size and place at 1440, trust row, 4 accordions, no sideways scroll",
+    "second": "PHP tests render a grouped product, an external product and an invented type through the shell; no site has one to try on a page",
+    "opposite": "4 variable Mama's, 17 variable and 1 simple Eye Care and 16 variable finished Eye Care product pages print the same HTML before and after (only the email address scramble differs, also between two runs of the old code)",
+    "invented": "an invented product type with its own form; an empty form leaves no wrapper; an unpublished product keeps the fallback"
+   },
+   "check": {
+    "run": "php vendor/bin/phpunit tests/php/BuyboxOwnFormTest.php tests/php/GiftOrderGiftCardPageTest.php",
+    "today": "on the code before: no sgs-buybox shell for a gift card product"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
+   }
+  },
+  {
+   "id": "FOUND-GIFT-LOOK",
+   "points": [
+    "P1"
+   ],
+   "seen": "Mama's gift card product page: the amounts to choose from, their heading and box, and the add button look like plain form controls instead of the draft's large rounded tiles in a pink box.",
+   "measured": {
+    "draft": "amount £40 at 1440 and 375: Young Serif 26px weight 400, cream ground #FFFAF0, corner 20px, 72px high, 165px wide at 1440 and 93px at 375",
+    "clone": "amount £40: Karla 16px bold, no ground, corner 8px, 80x44",
+    "finished": "matches the draft; done by hand with Custom CSS on the container round the form, in a template of its own for this product"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "a85b5b2cf",
+    "how": "Our cloning tool has read one view of the shared product page since it began to fill pages from their drafts (6 October 2026), so the gift card view was never read. The clone of 1 December and today's clone both show it",
+    "verdict": "none: looked up in Mama's divergences.json (no gift card product entry) and the reviewed register at ce3aca6d1~1 (MM-049 is the gift card picture zoom on Home and MM-188 the checkout Apply button; neither is about the amounts)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "Karla 16px bold, no ground (the 1 December clone, measured today)",
+      "right": false
+     },
+     {
+      "on": "2026-12-31",
+      "value": "Karla 16px bold, no ground, corner 8px, 80x44",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: divergences.json, the reviewed register and the cause records hold no entry for the gift card amounts",
+   "layer": "reading",
+   "faultPoint": "build/skeleton/product.inventory.json holds no part of the gift card form, so no stage wrote anything for it: Fill opens the draft's product page only as ?id=zookies and never as ?id=giftcard (lib/fill-read.mjs, one view per surface)",
+   "cause": "The cloning tool reads one view of each template, on the assumption that every product is built the same way. The draft draws a gift card as another view of the same page, with a different form, so nothing is ever read or written for that form.",
+   "twin": {
+    "where": "A variable product on the same template, such as Mama's zookies",
+    "difference": "its view of the draft is the one read, so its controls have settings and Custom CSS written for them"
+   },
+   "reach": {
+    "how": "WooCommerce store API on the local sites: Mama's 4 variable and 1 gift card, Eye Care 17 variable and 1 simple, the finished Eye Care site 16 variable, Indus no shop. The draft records of every site: one surface has views reached by a query of their own",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "the gift card form goes back to plain controls"
+   },
+   "fix": {
+    "rule": "Where a surface holds a buy box, the cloning tool also reads each other view the draft's handoff record lists for that page. Where a view draws the own form of a product type the buy box has no picker for (listed in data/type-forms.json), the form's choices, heading, box and add button are read at every width, with chosen and hover states and resting and hover colours, and written as the buy box's Custom CSS on the parts that form prints.",
+    "reuses": "scripts/computed-route/lib/scoped-css-puts.mjs (the Custom CSS writer), lib/fill-width-gate.mjs, lib/fill-residual-css.mjs::tokenised, lib/fill-read.mjs::withDraftPage and the read cache",
+    "home": {
+     "kind": "custom-css",
+     "name": "Custom CSS of sgs/buybox on the shared product template",
+     "tried": "the buy box's own option tile and pill settings (the draft draws amounts unlike its pack tiles: height 72px against 82px, padding, font on the button rather than the number, no hover lift, a pink box and a heading; and they do not reach the gift card form's parts), the motion panel (nothing here is motion beyond two hover movements), then the site stylesheet, which holds one client's look for one place"
+    }
+   },
+   "tried": {
+    "reported": "trial Fill of the product surface reads the gift card view and adds one section of Custom CSS to the buy box, keeping every earlier rule; put on a private copy of the clone, the amounts measure the draft's 165x72 at 1440, 87x72 at 768 and 93x72 at 375 at 26px, the chosen one yellow with its shadow",
+    "second": "not tried: no site has a second product type with its own form",
+    "opposite": "the draft's trial view of the same page draws no choice of amounts and nothing is written for it; a surface with no buy box opens no second view; parts that print nothing leave no root",
+    "invented": "a made-up view with euro amounts in two columns, no box and no tick mark is read correctly"
+   },
+   "check": {
+    "run": "node --test scripts/computed-route/tests/fill-type-form.test.mjs; then measure the amount label on the clone's gift card page",
+    "today": "on the code before: the test file does not exist; the label measures Karla 16px, 80x44"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
    }
   }
  ]
