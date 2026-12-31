@@ -566,7 +566,7 @@ export function readPart( property, instances, row, keep = false, policy = null 
 				groups.slice( 1 ).forEach( ( g ) => g.at.forEach( ( n ) => minority.push( { width: w, instance: list[ n ].text || list[ n ].key, value: g.value } ) ) );
 			} else if ( 'near-first' === policy && nearFirst( values ) ) {
 				perWidth[ w ] = first;
-				values.forEach( ( v, n ) => samePrimitive( v, first ) || minority.push( { width: w, instance: list[ n ].text || list[ n ].key, value: v } ) );
+				values.forEach( ( v, n ) => samePrimitive( v, first ) || minority.push( { width: w, instance: list[ n ].text || list[ n ].key, key: list[ n ].key, value: v } ) );
 			} else {
 				const agreed = agreedSides( values );
 				perWidth[ w ] = agreed;
@@ -1073,7 +1073,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 					continue;
 				}
 			}
-			minority.length && out.minority.push( { part, attr: row.attr_name, property: row.css_property, minority } );
+			minority.length && out.minority.push( { part, attr: row.attr_name, property: row.css_property, perWidth, minority } );
 			conflicts.length && out.conflicts.push( { part, attr: row.attr_name, property: row.css_property, conflicts } );
 			if ( conflicts.length && ! ( 'tier_object' === row.tier_shape && conflicts.every( ( c ) => c.sides ) ) ) {
 				mark( row, 'not-written', 'the part\'s instances differ', { code: 'conflict' } );

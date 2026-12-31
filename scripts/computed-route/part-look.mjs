@@ -39,6 +39,7 @@ import { headingLooks, markupOf, withOwnPaint } from './lib/part-own-paint.mjs';
 import { presetPresses } from './lib/fill-preset.mjs';
 import { buildLook, cssLooksOf, lookRowsOf, noSettingFor, tableSelector, sharedReadFlags } from './lib/fill-part-look.mjs';
 import { BOX_LOOK, sheetOf } from './lib/fill-part-css.mjs';
+import { copyRules } from './lib/fill-part-copy-marks.mjs';
 import { heldMargins, partLayouts } from './lib/fill-part-layout.mjs';
 import { partResolver } from './lib/part-look-resolve.mjs';
 import { loadCalibration } from './lib/cache.mjs';
@@ -487,6 +488,8 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		// Where the block's own parts stand (lib/fill-part-layout.mjs), with the switches that arrangement needs.
 		const arranged = readJson( path.join( HERE, 'data', 'part-layouts.json' ) ).blocks[ loc.block ];
 		const partLayout = partLayouts( { layouts: arranged, reads: opened, known: blockRowsOf.map( ( r ) => r.attr_name ), held: heldMargins( { db, block: loc.block, layouts: arranged, writes: [ ...build.writes, ...modes.writes ] } ) } );
+		// A copy of a part the draft spaces apart from the first takes its own lengths on the mark the block prints on it.
+		partLayout.rules.push( ...copyRules( { minority: build.minority, locators: group.parts, reads: opened } ) );
 		for ( const [ attr, value ] of Object.entries( partLayout.settings ) ) {
 			modes.writes.push( { attr, value, part: null, property: '(content)', mode: true, evidence: 'the draft places the parts in these two columns on a wide screen', draft: { 1440: value } } );
 			modes.settings[ attr ] = { code: 'written' };

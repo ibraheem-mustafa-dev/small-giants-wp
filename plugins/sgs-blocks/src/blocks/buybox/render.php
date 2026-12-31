@@ -1602,7 +1602,8 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 
 				if ( $buybox_axis_has_link ) {
 					printf(
-						'<div class="sgs-buybox__picker-label-row"><span class="sgs-buybox__picker-label-text">%s</span><a class="sgs-buybox__picker-label-link" href="%s">%s</a></div>',
+						'<div class="sgs-buybox__picker-label-row" data-sgs-attribute="%s"><span class="sgs-buybox__picker-label-text">%s</span><a class="sgs-buybox__picker-label-link" href="%s">%s</a></div>',
+						esc_attr( sanitize_title( $axis['label'] ) ),
 						esc_html( $axis['label'] ),
 						esc_url( $buybox_picker_link_url ),
 						// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- sgs_rich_text_kses() is wp_kses over an allowlist.
@@ -1611,7 +1612,8 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 				} elseif ( ! $buybox_picker_show_selected_value ) {
 					// Pick a set heading hint: the label and a quiet line beside it.
 					printf(
-						'<div class="sgs-buybox__picker-label-row"><span class="sgs-buybox__picker-label-text">%s</span><span class="sgs-buybox__picker-hint">%s</span></div>',
+						'<div class="sgs-buybox__picker-label-row" data-sgs-attribute="%s"><span class="sgs-buybox__picker-label-text">%s</span><span class="sgs-buybox__picker-hint">%s</span></div>',
+						esc_attr( sanitize_title( $axis['label'] ) ),
 						esc_html( $axis['label'] ),
 						esc_html( (string) $axis['hint'] )
 					);
@@ -1622,7 +1624,8 @@ if ( $buybox_linked_flow_post instanceof \WP_Post ) {
 					// module swaps it when the shopper picks another pill.
 					\SGS\Blocks\Product_Field_Variations::request( (int) $buybox_post_id, 'attribute.' . $buybox_axis_taxonomy );
 					printf(
-						'<div class="sgs-buybox__picker-label-row"><span class="sgs-buybox__picker-label-text">%s</span><span class="sgs-buybox__picker-selected-value sgs-bound"%s>%s</span></div>',
+						'<div class="sgs-buybox__picker-label-row" data-sgs-attribute="%s"><span class="sgs-buybox__picker-label-text">%s</span><span class="sgs-buybox__picker-selected-value sgs-bound"%s>%s</span></div>',
+						esc_attr( sanitize_title( $axis['label'] ) ),
 						esc_html( $axis['label'] ),
 						\SGS\Blocks\Product_Field_Variations::marker_attrs( (int) $buybox_post_id, 'attribute.' . $buybox_axis_taxonomy ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside marker_attrs().
 						esc_html( $buybox_axis_default_label )

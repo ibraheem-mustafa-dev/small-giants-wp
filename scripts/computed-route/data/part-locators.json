@@ -4137,6 +4137,7 @@
 				},
 				"picker-label-row": {
 					"instances": "near-first",
+					"copyMark": { "on": ".sgs-buybox__picker-label-row", "attr": "data-sgs-attribute", "words": "picker-label-text" },
 					"propsFrom": { "margin-top": "picker-group" },
 					"sameAs": "pickerLabelRow"
 				},

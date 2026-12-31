@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/fill-part-copy-marks.mjs",
+		"find": "const sel = `${ mark.on }[${ mark.attr }=\"${ name }\"]`;",
+		"replace": "const sel = mark.on;",
+		"why": "a differing copy's length lands on every copy, the first one too"
+	},
+	{
+		"file": "lib/fill-part-copy-marks.mjs",
+		"find": "own.find( ( c ) => String( c.width ) === width )?.value ?? first",
+		"replace": "own.find( ( c ) => String( c.width ) === width )?.value",
+		"why": "a width where the copy agrees is left unstated, so it takes a wider width's own length"
+	},
+	{
+		"file": "lib/fill-part-copy-marks.mjs",
+		"find": "const box = Object.values( reads ).flatMap(",
+		"replace": "const box = Object.values( { one: reads[ part ] ?? {} } ).flatMap(",
+		"why": "a length read off the box round the copy finds no copy to name"
+	}
+]

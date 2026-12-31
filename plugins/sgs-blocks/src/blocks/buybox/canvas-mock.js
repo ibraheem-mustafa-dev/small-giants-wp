@@ -14,6 +14,7 @@
  */
 
 import { __ } from '@wordpress/i18n';
+import { cleanForSlug } from '@wordpress/url';
 import { resolveColourToken } from '../../components';
 import {
 	backgroundPaintPreview,
@@ -1271,7 +1272,10 @@ function SampleOptionGroup( {
 	const style = PICKER_STYLES.includes( pillStyle ) ? pillStyle : 'outlined';
 	return (
 		<>
-			<div className="sgs-buybox__picker-label-row">
+			<div
+				className="sgs-buybox__picker-label-row"
+				data-sgs-attribute={ cleanForSlug( label ?? '' ) }
+			>
 				<span
 					className="sgs-buybox__picker-label-text"
 					style={ labelStyle }
