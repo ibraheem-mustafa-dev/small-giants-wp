@@ -60,7 +60,7 @@ export async function keepTogether( { views, rules, read, most, log = () => {} }
 
 // The rules of one block that failed readings of the written page speak against: a reading names the rule that closed exactly it, and
 // every rule closed on a part it measures, in the same view. `results`: judgeSpaces's [ { width, view, prop } ]; a rule's `on` holds its
-// parts by their place in each side's reading.
+// parts by their element's number on each side (apply-space.mjs::spaceRead).
 export function rulesNamed( rules, results ) {
 	const parts = ( id ) => {
 		const [ , look ] = /^(\d+):/.exec( id ) ?? [];

@@ -179,6 +179,11 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 		}
 		const items = [];
 		const els = [];
+		// An element's number is its place among all the root's elements, drawn or not, so a part that comes or goes moves no other's (a
+		// style or script element draws nothing and is not counted: the write's own Custom CSS may add one between two readings). Four
+		// numbers each: its box, field or picture, its own words, and what each of its two pseudo elements draws.
+		const order = new Map( [ root, ...root.querySelectorAll( '*:not(style,script,template,noscript,link,meta)' ) ].map( ( e, i ) => [ e, i ] ) );
+		const slot = { '::before': 2, '::after': 3 };
 		// eslint-disable-next-line no-new-func
 		const kit = new Function( `return ${ kitSrc }` )()( root );
 		// A part moved by an animation that never ends, or one that says how something stands now (a count, a saved note): what a reading
@@ -265,7 +270,7 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc } ) => {
 			const said = e.innerText ?? e.textContent;
 			const link = 'box' === kind ? e.querySelector( 'a[href]' ) : null;
 			// A box is named by its first letters without the spaces: those between its parts are the markup's, not the visitor's.
-			items.push( { kind, name: String( name ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, chain: kit.chain( e ), ...( restless( e, extra.pseudo ) ? { restless: true } : {} ), tag: e.tagName.toLowerCase(),
+			items.push( { no: 4 * order.get( e ) + ( slot[ extra.pseudo ] ?? ( 'words' === kind ? 1 : 0 ) ), kind, name: String( name ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, chain: kit.chain( e ), ...( restless( e, extra.pseudo ) ? { restless: true } : {} ), tag: e.tagName.toLowerCase(),
 				variant: e === root ? '' : kit.variant( e ), state: wrong ? `${ field === root ? '&' : '.sgs-form-field' }:has([aria-invalid="true"]) ` : '', top: e === root, part: e === root ? 'root' : kit.pick( e ) ?? '',
 				...( as && e.closest( as ) ? { as: 'the empty view' } : {} ),
 				...drawing,
@@ -349,9 +354,9 @@ const beside = ( a, b ) => {
 // of a box, and one between two parts side by side, also between parts of one size.
 export function spaceDiffs( from, to ) {
 	const [ draft, clone ] = asDrawn( from, to ).map( ( read ) => ( { ...read, items: read.items.map( ( it, at ) => ( { ...it, at } ) ).filter( ( i ) => 'mark' !== i.kind && ! i.top && ! i.parked ) } ) );
-	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i: it.at ?? i, region: 'page', name: `${ it.kind }:${ it.name }` } ) );
+	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i: it.at ?? i, no: it.no ?? it.at ?? i, region: 'page', name: `${ it.kind }:${ it.name }` } ) );
 	const pairs = pairWords( named( draft.items ), named( clone.items ) ).pairs.filter( ( p ) => ! p.some( ( i ) => i.restless ) ).sort( ( p, q ) => p[ 0 ].i - q[ 0 ].i );
-	const top = [ { ...draft.root, i: -1 }, { ...clone.root, i: -1 } ];
+	const top = [ { ...draft.root, i: -1, no: -1 }, { ...clone.root, i: -1, no: -1 } ];
 	const paired = [ new Set( pairs.map( ( p ) => p[ 0 ].i ) ), new Set( pairs.map( ( p ) => p[ 1 ].i ) ) ];
 	const alone = [ draft.items.map( ( it ) => ( { ...it, i: it.at } ) ).filter( ( it ) => ! paired[ 0 ].has( it.i ) ), clone.items.map( ( it ) => ( { ...it, i: it.at } ) ).filter( ( it ) => ! paired[ 1 ].has( it.i ) ) ];
 	// A part one side draws alone inside a space makes it no space to compare.
@@ -368,8 +373,8 @@ export function spaceDiffs( from, to ) {
 	const sizes = {};
 	pairs.forEach( ( B, k ) => {
 		const [ d, c ] = B;
-		sizes[ `w${ d.i }` ] = Math.abs( d.w - c.w );
-		sizes[ `h${ d.i }` ] = Math.abs( d.h - c.h );
+		sizes[ `w${ d.no }` ] = Math.abs( d.w - c.w );
+		sizes[ `h${ d.no }` ] = Math.abs( d.h - c.h );
 		if ( c.nested ) {
 			return;
 		}
@@ -391,14 +396,14 @@ export function spaceDiffs( from, to ) {
 		const axis = near ? beside( near[ 0 ], d ) : null;
 		// Two parts side by side stay as level with each other as the draft has them.
 		if ( 'x' === axis && 'x' === beside( near[ 1 ], c ) ) {
-			sizes[ `level${ near[ 0 ].i }>${ d.i }` ] = Math.abs( d.y - near[ 0 ].y - c.y + near[ 1 ].y );
+			sizes[ `level${ near[ 0 ].no }>${ d.no }` ] = Math.abs( d.y - near[ 0 ].y - c.y + near[ 1 ].y );
 		}
 		if ( axis && beside( near[ 1 ], c ) === axis ) {
 			const gap = ( a, b ) => ( 'y' === axis ? b.y - a.y - a.h : b.x - a.x - a.w );
 			spaces.push( { a: near, b: B, axis, mode: 'gap', draft: gap( near[ 0 ], d ), clone: gap( near[ 1 ], c ), guard: ( 'y' === axis ? lined( near ) && lined( B ) : sized( near, axis ) && sized( B, axis ) ) && ( 'x' === axis || clear( [ near[ 0 ].y + near[ 0 ].h, near[ 1 ].y + near[ 1 ].h ], [ d.y, c.y ] ) ) } );
 		}
 	} );
-	const list = spaces.map( ( s ) => ( { id: `${ s.mode }${ s.axis }${ s.a[ 0 ].i }>${ s.b[ 0 ].i }`, a: s.a[ 1 ].i, b: s.b[ 1 ].i, axis: s.axis, place: s.place, mode: s.mode, delta: s.draft - s.clone, guard: s.guard, art: [ s.a, s.b ].some( ( [ , c ] ) => /^(box|picture):$/.test( c.name ) ), said: `${ s.a[ 0 ].name ?? 'top' } > ${ s.b[ 0 ].name }` } ) );
+	const list = spaces.map( ( s ) => ( { id: `${ s.mode }${ s.axis }${ s.a[ 0 ].no }>${ s.b[ 0 ].no }`, a: s.a[ 1 ].i, b: s.b[ 1 ].i, of: [ s.a[ 1 ].no, s.b[ 1 ].no ], axis: s.axis, place: s.place, mode: s.mode, delta: s.draft - s.clone, guard: s.guard, art: [ s.a, s.b ].some( ( [ , c ] ) => /^(box|picture):$/.test( c.name ) ), said: `${ s.a[ 0 ].name ?? 'top' } > ${ s.b[ 0 ].name }` } ) );
 	return {
 		// Spaces between words come first: an icon or an empty box centred beside text moves when the text is put right.
 		fix: list.filter( ( s ) => s.guard && Math.abs( s.delta ) > DRAWN_PX && Math.abs( s.delta ) <= MOST ).sort( ( p, q ) => p.art - q.art ),
@@ -635,7 +640,7 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 					kept.splice( kept.findIndex( ( k ) => k.rule === best.same ), 1 );
 				}
 				rules.push( best.rule );
-				kept.push( { rule: best.rule, said: space.said, from: space.delta, id: space.id, on: { d: ( space.id.match( /\d+/g ) ?? [] ).map( Number ), c: [ space.a, space.b ].filter( ( n ) => n >= 0 ) } } );
+				kept.push( { rule: best.rule, said: space.said, from: space.delta, id: space.id, on: { d: ( space.id.match( /\d+/g ) ?? [] ).map( Number ), c: space.of.filter( ( n ) => n >= 0 ) } } );
 				now = best.after;
 				lives[ root.key ] = best.read;
 			}

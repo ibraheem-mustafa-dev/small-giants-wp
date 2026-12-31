@@ -69,14 +69,14 @@ const otherBox = ( d, c ) => 'box' === c.kind && ! c.raw && [ 'w', 'h' ].some( (
 // A bare count in type over half as large again is another count: a basket badge is not a step's number.
 const otherCount = ( d, c ) => /^\d{1,3}$/.test( c.raw ) && Math.max( parseFloat( d.look[ 'font-size' ] ), parseFloat( c.look[ 'font-size' ] ) ) > 1.5 * Math.min( parseFloat( d.look[ 'font-size' ] ), parseFloat( c.look[ 'font-size' ] ) );
 
-// The sizes of the clone's parts no rule may change, by place in the reading: a picture the draft draws no partner of (its photo is
+// The sizes of the clone's parts no rule may change, by each part's number: a picture the draft draws no partner of (its photo is
 // the box's own background), and every part of a bar slid out of the window.
-export const stillOf = ( clone, paired ) => Object.fromEntries( clone.items.flatMap( ( c, i ) => ( ! c.restless && ( c.parked || ( 'picture' === c.kind && ! paired.has( i ) ) ) ? [ [ i, [ c.w, c.h ] ] ] : [] ) ) );
+export const stillOf = ( clone, paired ) => Object.fromEntries( clone.items.flatMap( ( c, i ) => ( ! c.restless && ( c.parked || ( 'picture' === c.kind && ! paired.has( i ) ) ) ? [ [ c.no ?? i, [ c.w, c.h ] ] ] : [] ) ) );
 export const keptStill = ( was = {}, now = {} ) => Object.entries( was ).every( ( [ i, size ] ) => now[ i ] && size.every( ( n, k ) => Math.abs( n - now[ i ][ k ] ) <= 0.75 ) );
 
 // The two readings' parts, paired: by what they are and say (a count's digits aside), in order.
 export function pairParts( draft, clone ) {
-	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) ).filter( ( it ) => ! it.parked );
+	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, no: it.no ?? i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) ).filter( ( it ) => ! it.parked );
 	const { pairs, left, right } = pairWords( named( draft.items ), named( clone.items ) );
 	return { pairs: pairs.sort( ( p, q ) => p[ 1 ].i - q[ 1 ].i ), left, right };
 }
@@ -89,8 +89,8 @@ export function lookDiffs( from, to ) {
 	const fix = [];
 	const odd = [];
 	for ( const [ d, c ] of pairs.filter( ( p ) => ! p.some( ( i ) => i.restless ) ) ) {
-		off[ `${ c.i }:w` ] = Math.abs( d.w - c.w );
-		off[ `${ c.i }:h` ] = Math.abs( d.h - c.h );
+		off[ `${ c.no }:w` ] = Math.abs( d.w - c.w );
+		off[ `${ c.no }:h` ] = Math.abs( d.h - c.h );
 		// Another block's part, or one showing a price or a date, takes no rule of its own, and no rule may move its look away either.
 		const watched = c.nested || [ d, c ].some( ( i ) => DATA.test( i.raw ) );
 		if ( otherBox( d, c ) || otherCount( d, c ) ) {
@@ -99,10 +99,10 @@ export function lookDiffs( from, to ) {
 		}
 		for ( const prop of propsOf( d, c ) ) {
 			const [ want, has ] = [ valueOf( d, prop ), valueOf( c, prop ) ];
-			const id = `${ c.i }:${ prop }`;
+			const id = `${ c.no }:${ prop }`;
 			const ink = inkFix( c, prop, want, has );
 			off[ id ] = unseen( prop, d, c ) || ink?.same ? 0 : apart( prop, want, has );
-			off[ id ] && ! watched && fix.push( { id, item: c, on: { d: [ d.i ], c: [ c.i ] }, prop, value: ink?.value ?? want, from: ink?.from ?? has } );
+			off[ id ] && ! watched && fix.push( { id, item: c, on: { d: [ d.no ], c: [ c.no ] }, prop, value: ink?.value ?? want, from: ink?.from ?? has } );
 		}
 	}
 	const order = [ ...new Set( Object.values( LOOKS ).flat() ) ];
@@ -112,7 +112,7 @@ export function lookDiffs( from, to ) {
 
 // A try is kept where the look reaches the draft and nothing else moved away from it (the part's own size aside: it follows).
 export function looksBetter( was, now, fix ) {
-	const own = [ `${ fix.item.i }:w`, `${ fix.item.i }:h` ];
+	const own = [ `${ fix.item.no }:w`, `${ fix.item.no }:h` ];
 	return 0 === now.off[ fix.id ] && keptStill( was.still, now.still ) && Object.keys( was.off ).every( ( k ) => own.includes( k ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + ( /:[wh]$/.test( k ) ? 0.75 : 0 ) );
 }
 
