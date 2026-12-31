@@ -742,9 +742,14 @@ export async function eachView( { browser, surface, width, forms, searched, open
 	const pair = ( work ) => onFreshPage( browser, async ( fresh, turn ) => {
 		const draft = await openDraft( preparedBrowser( fresh, { side: 'draft' } ), surface.cfg, width );
 		try {
-			const live = await openLive( primed( fresh ), surface.cfg, width );
+			let live = await openLive( primed( fresh ), surface.cfg, width );
+			// The copy's tab loaded anew, the draft's kept: loading the draft is the slow half of a pair.
+			const again = async () => {
+				await live.close();
+				return ( live = await openLive( primed( fresh ), surface.cfg, width ) );
+			};
 			try {
-				await work( draft, live, turn );
+				await work( draft, live, turn, again );
 			} finally {
 				await live.close();
 			}
@@ -752,9 +757,11 @@ export async function eachView( { browser, surface, width, forms, searched, open
 			await draft.close();
 		}
 	}, { what, log: console.log } );
-	await pair( async ( draft, live, turn ) => {
+	await pair( async ( draft, live, turn, again ) => {
 		await visit( { draft, live, view: 'rest' } );
+		const used = await opened?.states( { draft, live, turn, again, shown } );
 		if ( forms.length ) {
+			live = used ? await again() : live;
 			await holdPosts( draft );
 			await holdPosts( live );
 			for ( let step = 2; step <= 6 && await nextStep( draft ) && await nextStep( live ); step++ ) {
@@ -788,7 +795,7 @@ export async function eachView( { browser, surface, width, forms, searched, open
 		}
 		await shown( { draft, live, view: 'no results' }, turn );
 	} );
-	await opened?.( { pair, shown } );
+	await opened?.signedIn( { pair, shown } );
 }
 
 // The paired blocks of a surface: block roots only, never a part found inside one.
@@ -813,7 +820,7 @@ export async function measureWidth( { browser, surface, saved, ledger = [], link
 	const said = [];
 	const opened = openedViews( { surface, roots, say: ( l ) => said.push( `${ surface.name } ${ width }: ${ l }` ) } );
 	let wanted;
-	const open = ( visit ) => views( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), opened: ( how ) => opened( { ...how, wanted } ), visit: async ( pages ) => {
+	const open = ( visit ) => views( { browser, surface, width, forms, searched: roots.some( ( r ) => r.empty ), opened: opened && { states: ( how ) => opened.states( { ...how, wanted } ), signedIn: opened.signedIn }, visit: async ( pages ) => {
 		out ??= await leftOutOf( pages.draft, { parts: leftOut, roots } );
 		await visit( pages );
 	} } );

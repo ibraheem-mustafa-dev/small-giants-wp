@@ -222,43 +222,57 @@ export const writeWords = ( live, words, roots ) => live.evaluate( ( list ) => {
 } ) );
 
 // The opened views of one surface at one width. What to open is found on the first call and used again on every later one; `say` takes
-// what could not be opened. `pair( work )` opens both sides afresh and `shown( pages, turn )` hands an opened view to the pass
-// (`only`: the roots the view is read for). `wanted( keys )` says whether a state's view is worth opening again. Blocks no control drew
-// are not tried again for another state of the same blocks.
+// what could not be opened. The recorded states are read in the tabs the call is handed (`draft`, `live`): the draft's state is put back
+// after each, and `again()` resolves a freshly loaded copy tab for the next. `shown( pages, turn )` hands an opened view to the pass
+// (`only`: the roots the view is read for), `pair( work )` opens both sides afresh for the signed-in page, and `wanted( keys )` says
+// whether a state's view is worth opening again. Blocks no control drew are not tried again for another state of the same blocks.
+// `states` resolves true when a tab was left changed.
 export function openedViews( { surface, roots, say = () => {} } ) {
 	const paired = roots.filter( ( r ) => ! r.block.startsWith( 'sgs/form' ) );
 	const states = statesOf( surface );
 	const shut = new Set();
 	const undrawn = new Set();
 	let chosen = null;
-	return async ( { pair, shown, wanted = () => true } ) => {
-		if ( states.length && paired.length && ! chosen ) {
-			await pair( async ( draft ) => ( chosen = await chooseStates( draft, paired, states ) ) );
+	const inTabs = async ( { draft, live, turn, again, shown, wanted = () => true } ) => {
+		if ( ! states.length || ! paired.length ) {
+			return false;
+		}
+		if ( ! chosen ) {
+			chosen = await chooseStates( draft, paired, states );
 			chosen.unopened.forEach( ( r ) => say( `state ${ label( r ) } not opened: the draft does not hold it` ) );
 			chosen.unpaired.forEach( ( r ) => say( `state ${ label( r ) } not compared: the draft draws it with elements no block is paired with` ) );
 			chosen.over.forEach( ( r ) => say( `state ${ label( r ) } not opened: only ${ MOST_STATES } states are opened a page` ) );
 		}
-		for ( const { reveal, keys } of chosen?.states ?? [] ) {
+		let tab = live;
+		let used = false;
+		for ( const { reveal, keys } of chosen.states ) {
 			const id = revealId( reveal );
 			if ( shut.has( id ) || ! wanted( keys ) ) {
 				continue;
 			}
-			if ( keys.every( ( k ) => undrawn.has( k ) ) ) {
+			const unreached = () => {
 				shut.add( id );
 				say( `state ${ label( reveal ) } not compared: no control of the copy draws ${ keys.join( ', ' ) }` );
+			};
+			if ( keys.every( ( k ) => undrawn.has( k ) ) ) {
+				unreached();
 				continue;
 			}
-			await pair( async ( draft, live, turn ) => {
-				await revealState( reveal ).draft( { page: draft } );
-				if ( ! await pressOpen( live, keys.map( ( k ) => paired.find( ( r ) => r.key === k ).live ) ) ) {
-					shut.add( id );
-					keys.forEach( ( k ) => undrawn.add( k ) );
-					say( `state ${ label( reveal ) } not compared: no control of the copy draws ${ keys.join( ', ' ) }` );
-					return;
-				}
-				await shown( { draft, live, view: `opened ${ label( reveal ) }`, only: keys }, turn );
-			} );
+			tab = used ? await again() : tab;
+			used = true;
+			await snapshotDraftState( draft, 'view' );
+			await revealState( reveal ).draft( { page: draft } );
+			if ( await pressOpen( tab, keys.map( ( k ) => paired.find( ( r ) => r.key === k ).live ) ) ) {
+				await shown( { draft, live: tab, view: `opened ${ label( reveal ) }`, only: keys }, turn );
+			} else {
+				keys.forEach( ( k ) => undrawn.add( k ) );
+				unreached();
+			}
+			await restoreDraftState( draft, 'view' );
 		}
+		return used;
+	};
+	const signedIn = async ( { pair, shown } ) => {
 		if ( surface.signIn && ! shut.has( 'signed in' ) ) {
 			await pair( async ( draft, live, turn ) => {
 				const why = await signBothIn( { draft, live, surface } );
@@ -271,4 +285,5 @@ export function openedViews( { surface, roots, say = () => {} } ) {
 			} );
 		}
 	};
+	return { states: inTabs, signedIn };
 }

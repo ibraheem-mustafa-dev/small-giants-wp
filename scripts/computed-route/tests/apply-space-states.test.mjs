@@ -67,15 +67,15 @@ test( 'the pass is handed the opened view with the blocks it is read for, and a 
 		const seen = [];
 		const said = [];
 		const views = openedViews( { surface, roots: ROOTS, say: ( l ) => said.push( l ) } );
-		const pair = async ( work ) => {
-			const [ draft, live ] = [ await tab( DRAFT ), await tab( copy ) ];
-			await work( draft, live, 0 );
-			await draft.close();
-			await live.close();
+		const round = async () => {
+			const [ draft, first ] = [ await tab( DRAFT ), await tab( copy ) ];
+			const tabs = [ first ];
+			await views.states( { draft, live: first, turn: 0, again: async () => tabs[ tabs.push( await tab( copy ) ) - 1 ], shown } );
+			await Promise.all( [ draft, ...tabs ].map( ( t ) => t.close() ) );
 		};
 		const shown = async ( pages ) => seen.push( [ pages.view, pages.only, await pages.draft.locator( 'aside' ).count(), await pages.live.locator( 'aside:visible' ).count() ] );
-		await views( { pair, shown } );
-		await views( { pair, shown } );
+		await round();
+		await round();
 		return { seen, said };
 	};
 	const open = await run( COPY );
@@ -123,12 +123,22 @@ test( 'a part no control draws does not shut what a press opened, and the presse
 
 test( 'a later round opens only the states a rule stands in', async () => {
 	const views = openedViews( { surface: { pairs: [], reveals: [ reveal( { open: true } ) ] }, roots: ROOTS } );
-	const pair = async ( work ) => {
-		const draft = await tab( DRAFT );
-		await work( draft, null, 0 );
-		await draft.close();
-	};
-	let opened = 0;
-	await views( { pair: async ( work ) => ( opened++, await pair( work ) ), shown: () => assert.fail( 'not shown' ), wanted: () => false } );
-	assert.equal( opened, 1, 'only the pair that chooses the states' );
+	const draft = await tab( DRAFT );
+	const used = await views.states( { draft, live: null, turn: 0, shown: () => assert.fail( 'not shown' ), wanted: () => false } );
+	await draft.close();
+	assert.equal( used, false, 'the copy tab is left as it was' );
+} );
+
+test( 'two states read one after the other load the copy tab anew between them, the draft put back', async () => {
+	const DRAFT2 = DRAFT.replace( "(logic.state.note ? '<p data-dc-tpl=\"4\">Saved</p>' : '')", "(logic.state.note ? '<em data-dc-tpl=\"4\">Saved</em>' : '')" );
+	const COPY2 = COPY.replace( '<script>', '<button id="n" class="cr-ref-note-go" aria-controls="note" aria-expanded="false">Note</button><p id="note" class="cr-ref-note" hidden>Saved</p><script>document.addEventListener( "click", ( e ) => { "n" === e.target.id && ( document.getElementById( "note" ).hidden = false ); } );</script><script>' );
+	const roots = [ ...ROOTS, { key: 'cr-ref-note', block: 'sgs/text', draft: { tpl: 'Root/4#0' }, live: '.cr-ref-note' } ];
+	const views = openedViews( { surface: { pairs: [], reveals: [ reveal( { open: true } ), reveal( { note: true } ) ] }, roots } );
+	const [ draft, live ] = [ await tab( DRAFT2 ), await tab( COPY2 ) ];
+	const tabs = [ live ];
+	const seen = [];
+	await views.states( { draft, live, turn: 0, again: async () => tabs[ tabs.push( await tab( COPY2 ) ) - 1 ], shown: async ( pages ) => seen.push( [ pages.only, await pages.draft.locator( 'aside,em' ).count(), tabs.indexOf( pages.live ) ] ) } );
+	await Promise.all( [ draft, ...tabs ].map( ( t ) => t.close() ) );
+	assert.equal( seen.length, 2 );
+	assert.deepEqual( seen.map( ( s ) => [ s[ 1 ], s[ 2 ] ] ), [ [ 1, 0 ], [ 1, 1 ] ] );
 } );
