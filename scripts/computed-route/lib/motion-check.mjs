@@ -3,7 +3,7 @@
 // the tablet or mobile tier's value; the from-pose (travel, scale, rotation, opacity) and the easing are reported only.
 import { delayOf, TRIGGER } from './motion-layers.mjs';
 import { poseOf, keyframeStops } from './motion-channels.mjs';
-import { STEP_MS, FRAME_MS } from './fill-entrance.mjs';
+import { STEP_MS, FRAME_MS, tooCoarse } from './fill-entrance.mjs';
 import { transformMatrix, sameMatrix } from './css-matrix.mjs';
 import { sampledPoseDifferences } from './motion-sample.mjs';
 
@@ -143,8 +143,10 @@ export function entranceCheck( layer, record, sampledByWidth ) {
 		for ( const field of fields ) {
 			const want = layer.values[ field ] ?? 0;
 			if ( 'number' === typeof want && Math.abs( got[ field ] - want ) > tolerance( want ) ) {
-				differences.push( `${ width }: ${ field } measured ${ got[ field ] }ms, the layer has ${ want }ms` );
-				if ( 'desktop' !== tier ) {
+				// A time read between frames too far apart is named, never written as a device's own value.
+				const coarse = tooCoarse( measured );
+				differences.push( `${ width }: ${ field } measured ${ got[ field ] }ms, the layer has ${ want }ms${ coarse ? `, read between frames ${ measured.frameGapMs }ms apart so not set` : '' }` );
+				if ( 'desktop' !== tier && ! coarse ) {
 					devices[ tier ] = { ...( devices[ tier ] || {} ), [ field ]: got[ field ] };
 				}
 			}

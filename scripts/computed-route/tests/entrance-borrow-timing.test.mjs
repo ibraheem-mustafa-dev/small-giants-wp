@@ -3,7 +3,7 @@
 // Run: node --test scripts/computed-route/tests/entrance-borrow-timing.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { timingDisagreements } from '../lib/motion-check.mjs';
+import { timingDisagreements, entranceCheck } from '../lib/motion-check.mjs';
 import { shapeEntrance } from '../lib/fill-entrance.mjs';
 
 const record = { trigger: { type: 'mount' }, duration_ms: 900, delay_ms: 0 };
@@ -43,4 +43,12 @@ test( 'MUST FAIL: a half length, a double length and a late start are refused on
 	assert.equal( timingDisagreements( record, shown( { ...none, frames: 1800, gap: 500 } ) ).length >= 1, true );
 	assert.equal( timingDisagreements( record, shown( { ...none, delay: 200, gap: 220 } ) ).length >= 1, true );
 	assert.match( timingDisagreements( record, shown( { ...none, frames: 6083, gap: 80 } ) ).join( ' ' ), /the render plays it for 6083ms, the record says 900ms/, 'far out is another animation however busy' );
+} );
+
+test( 'MUST FAIL: a time read between frames too far apart is named and never set as a tablet or mobile value', () => {
+	const layer = { trigger: 'load', values: { duration: 900 } };
+	const at = ( gap ) => entranceCheck( layer, record, { 768: shown( { ...none, frames: 1400, gap } ) } );
+	assert.deepEqual( at( 33 ).devices, { tablet: { duration: 1400 } }, 'the control: a fine reading that differs is set' );
+	assert.deepEqual( at( 140 ).devices, {} );
+	assert.match( at( 140 ).differences.join( ' ' ), /duration measured 1400ms, the layer has 900ms, read between frames 140ms apart so not set/ );
 } );

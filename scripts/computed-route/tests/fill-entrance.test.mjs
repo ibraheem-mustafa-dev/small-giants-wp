@@ -212,24 +212,27 @@ const rise = [ { opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, tran
 const p = ( c ) => document.querySelector( '.' + c );
 // A reveal a script steps frame by frame: the browser states no time for it.
 const stepped = ( el, ms, write ) => { const from = performance.now(); const step = () => { const t = Math.min( performance.now() - from, ms ); write( el, t / ms ); t < ms && requestAnimationFrame( step ); }; step(); };
-window.play = ( slow ) => {
+// A stall counted in work, not in time: a held clock does not move while a script runs.
+const stall = () => { let x = 0; for ( let i = 0; i < 4e8; i++ ) x += i % 7; window.sink = x; };
+window.play = ( slow, hand = true ) => {
 	p( 'plain' ).animate( rise, { duration: 300, delay: 1300, fill: 'backwards' } );
 	p( 'late' ).animate( rise, { duration: 300 } );
 	p( 'drift' ).animate( rise, { duration: 300 } );
 	stepped( p( 'drift' ), 1000, ( el, k ) => { el.style.scale = 1 + k / 5; } );
-	stepped( p( 'hand' ), 600, ( el, k ) => { el.style.opacity = 0.2 + 0.8 * k; } );
-	slow && setTimeout( () => { const until = performance.now() + 650; while ( performance.now() < until ); }, 200 );
+	hand && stepped( p( 'hand' ), 600, ( el, k ) => { el.style.opacity = 0.2 + 0.8 * k; } );
+	slow && setTimeout( stall, 200 );
 };
 </script></body></html>`;
 
-async function sampleStalled( stalls ) {
+async function sampleStalled( stalls, plays = () => true ) {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-entrance-times-' ) );
 	fs.writeFileSync( path.join( dir, 'index.html' ), TIMES_HTML );
 	const served = await serveDraft( dir );
 	try {
 		const opened = [];
 		const openWith = async ( page, opener, width ) => {
-			await page.evaluate( ( slow ) => window.play( slow ), stalls( opened.filter( ( w ) => w === width ).length ) );
+			const nth = opened.filter( ( w ) => w === width ).length;
+			await page.evaluate( ( [ slow, hand ] ) => window.play( slow, hand ), [ stalls( nth ), plays( nth ) ] );
 			opened.push( width );
 			return { ok: true };
 		};
@@ -240,23 +243,61 @@ async function sampleStalled( stalls ) {
 	}
 }
 
-test( "MUST FAIL: a time the browser states is the entrance's time however late the frames came, and one only the frames time, read between frames too far apart, is read again on a fresh page", async () => {
-	// The first page opened at each width stalls while the entrances play; the page opened after it does not.
-	const { entrances, unsettled, pages } = await sampleStalled( ( n ) => 0 === n );
+test( "MUST FAIL: a time the browser states is the entrance's time however late the frames came, and one only the frames time, read between frames too far apart, is read again on a fresh page with its clock held", async () => {
+	// Every page stalls while the entrances play; only the held clock does not feel it.
+	const { entrances, unsettled, pages } = await sampleStalled( () => true );
 	assert.deepEqual( pages, [ 375, 375, 768, 768, 1440, 1440 ], 'one more page at each width, for the entrance the frames alone time' );
 	for ( const width of [ 375, 768, 1440 ] ) {
 		for ( const id of [ 'plain', 'late', 'drift' ] ) {
 			assert.deepEqual( [ entrances[ id ][ width ].durationRawMs, entrances[ id ][ width ].durationMs ], [ 300, 300 ], `${ id } ${ width }` );
 		}
-		assert.ok( entrances.hand[ width ].frameGapMs <= STEP_MS * 2 && Math.abs( entrances.hand[ width ].durationRawMs - 600 ) <= 100, `hand ${ width }: the second reading, ${ entrances.hand[ width ].durationRawMs }ms between frames ${ entrances.hand[ width ].frameGapMs }ms apart` );
+		assert.ok( entrances.hand[ width ].frameGapMs <= STEP_MS && Math.abs( entrances.hand[ width ].durationRawMs - 600 ) <= 34, `hand ${ width }: the second reading, ${ entrances.hand[ width ].durationRawMs }ms between frames ${ entrances.hand[ width ].frameGapMs }ms apart` );
 	}
 	assert.deepEqual( unsettled, [] );
 } );
 
-test( 'MUST FAIL: an entrance the frames cannot time on two readings is named', async () => {
-	const { unsettled } = await sampleStalled( () => true );
+test( 'MUST FAIL: an entrance the frames cannot time and the held reading does not find is named', async () => {
+	const { unsettled } = await sampleStalled( () => true, ( n ) => 0 === n );
 	assert.equal( unsettled.length, 3 );
 	assert.ok( unsettled.every( ( l ) => /^hand at \d+px: only the frames time its entrance and they came \d+ms apart on two readings, so the time is not exact$/.test( l ) ), unsettled.join( '\n' ) );
+} );
+
+// A jump to the from-pose, a hold, then a script stepping the rise by its own clock, and a rise a CSS transition runs.
+// The stalls sit where the hold ends and where the transition ends.
+const HELD_HTML = `<!doctype html><html><head><meta charset="utf-8"><style>p { height: 20px } .css { transform: translateY(40px); transition: transform 900ms linear } .css.on { transform: none }</style></head><body><p class="jump">Jump</p><p class="css">Css</p>
+<script>
+const stall = () => { let x = 0; for ( let i = 0; i < 4e8; i++ ) x += i % 7; window.sink = x; };
+window.play = () => {
+	const el = document.querySelector( '.jump' );
+	el.style.transform = 'translateY(40px)';
+	const from = Date.now() + 200;
+	const step = () => { const k = Math.min( ( Date.now() - from ) / 1500, 1 ); k > 0 && ( el.style.transform = 'translateY(' + 40 * ( 1 - k ) + 'px)' ); k < 1 && setTimeout( step, 16 ); };
+	step();
+	document.querySelector( '.css' ).classList.add( 'on' );
+	setTimeout( stall, 150 );
+	setTimeout( () => setTimeout( stall, 0 ), 850 );
+};
+</script></body></html>`;
+
+test( 'MUST FAIL: late frames where a hold ends are counted, and the held reading times a script and a CSS transition as the draft has them', async () => {
+	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'fill-entrance-held-' ) );
+	fs.writeFileSync( path.join( dir, 'index.html' ), HELD_HTML );
+	const served = await serveDraft( dir );
+	try {
+		const openWith = async ( page ) => {
+			await page.evaluate( () => window.play() );
+			return { ok: true };
+		};
+		const { entrances, unsettled } = await sampleMotion( { url: served.url, jobs: [ 'jump', 'css' ].map( ( id ) => ( { id, finder: `.${ id }` } ) ), windowMs: 3000, sweep: null, opener: { state: 'open' }, openWith } );
+		for ( const width of [ 375, 768, 1440 ] ) {
+			const { jump, css } = Object.fromEntries( Object.entries( entrances ).map( ( [ id, by ] ) => [ id, by[ width ] ] ) );
+			assert.ok( Math.abs( jump.durationRawMs - 1500 ) <= 34, `jump ${ width }: ${ jump.durationRawMs }ms, frames ${ jump.frameGapMs }ms apart` );
+			assert.ok( Math.abs( css.durationRawMs - 900 ) <= 34, `css ${ width }: ${ css.durationRawMs }ms, frames ${ css.frameGapMs }ms apart` );
+		}
+		assert.deepEqual( unsettled, [] );
+	} finally {
+		await served.close();
+	}
 } );
 
 test( "the browser's stated time is the entrance's: a delay where the frames would time the same start, and the frames' time only where none is stated", () => {

@@ -6,5 +6,9 @@
 	{"file": "lib/fill-entrance.mjs", "find": "const again = jobs.filter( ( j ) => tooCoarse( entrances[ j.id ][ width ] ) );", "replace": "const again = [];", "why": "a time read between stalled frames would be kept"},
 	{"file": "lib/fill-entrance.mjs", "find": "if ( next && next.frameGapMs < entrances[ id ][ width ].frameGapMs ) {", "replace": "if ( false ) {", "why": "the finer second reading would be thrown away"},
 	{"file": "lib/fill-entrance.mjs", "find": "const duration = raw.playDuration ?? raw.end - moveStart;", "replace": "const duration = raw.end - moveStart;", "why": "a time read off a stalled page would be written"},
-	{"file": "../parity/lib/entrances.mjs", "find": "let t0 = Infinity;\n\tlet lastScroll = Infinity;", "replace": "let t0 = performance.now();\n\tlet lastScroll = t0;", "why": "the window runs out while a slow page is still opening its surface"}
+	{"file": "../parity/lib/entrances.mjs", "find": "let t0 = Infinity;\n\tlet lastScroll = Infinity;", "replace": "let t0 = performance.now();\n\tlet lastScroll = t0;", "why": "the window runs out while a slow page is still opening its surface"},
+	{"file": "../parity/lib/entrances.mjs", "find": "s.startGap = Math.max( s.startGap, gap, gapBefore );", "replace": "", "why": "late frames where a hold ends would not be counted"},
+	{"file": "../parity/lib/entrances.mjs", "find": "stepped && stepAnimations( now, gap );", "replace": "", "why": "a CSS transition would run on real time under the held clock"},
+	{"file": "lib/fill-entrance.mjs", "find": "const second = again.length ? await sampleEntrances( { ...opts, jobs: again, width, held: true } ) : {};", "replace": "const second = again.length ? await sampleEntrances( { ...opts, jobs: again, width } ) : {};", "why": "the second reading would be as late as the first on a busy machine"},
+	{"file": "lib/motion-check.mjs", "find": "if ( 'desktop' !== tier && ! coarse ) {", "replace": "if ( 'desktop' !== tier ) {", "why": "a time read between stalled frames would be set as a device value"}
 ]

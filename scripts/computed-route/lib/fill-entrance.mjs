@@ -24,8 +24,9 @@ export { SWEEP };
 // exists only while a draft state holds (a drawer, a mega-menu panel) passes its `opener` (lib/fill-open.mjs::stateOpener),
 // and the page's state is set through `openWith` once the page has loaded, as the read does, so the entrances sampled are
 // those of the open surface. A state that did not open (the opener's verdict says `ok: false`) samples nothing, never the
-// closed page's motion; the verdict goes to `onOpen` so the caller can raise a row. Returns { id: raw probe result }.
-export async function sampleEntrances( { url, jobs, open = null, opener = null, openWith = openPlaying, onOpen = null, width = 1440, windowMs = 4500, sweep = SWEEP, headless = true, external = false, mirror = {} } ) {
+// closed page's motion; the verdict goes to `onOpen` so the caller can raise a row. With `held` the page's clock is held and
+// stepped one frame at a time (stepClock), so a busy machine cannot make the frames late. Returns { id: raw probe result }.
+export async function sampleEntrances( { url, jobs, open = null, opener = null, openWith = openPlaying, onOpen = null, width = 1440, windowMs = 4500, sweep = SWEEP, headless = true, external = false, mirror = {}, held = false } ) {
 	const { chromium } = await loadChromium();
 	const origin = new URL( url ).origin;
 	const browser = await chromium.launch( { headless, args: [ '--hide-scrollbars' ] } );
@@ -34,6 +35,10 @@ export async function sampleEntrances( { url, jobs, open = null, opener = null, 
 		await routeDraft( ctx, { origin, external, mirror } );
 		const page = await ctx.newPage();
 		const h = makeHelpers( page, 'draft', { cb: ( u ) => u, RESOLVE: resolveFinder.toString(), onAction: null } );
+		// Before the probe is installed, so its frames and its clock are the held ones.
+		if ( held ) {
+			await page.clock.pauseAt( Date.now() + 1000 );
+		}
 		let verdict = null;
 		// The one sampler installs its probe before the page's own scripts run, so an entrance that plays at load is seen from its
 		// first frame; the page, the draft's open step and the surface's state come up inside it.
@@ -45,10 +50,30 @@ export async function sampleEntrances( { url, jobs, open = null, opener = null, 
 			verdict = opener?.state ? await openWith( page, opener, width ) : null;
 			verdict && onOpen?.( verdict );
 		};
-		const raw = await sampleOnePage( page, 'draft', {}, { probe: { jobs, windowMs, sweep, load } } );
+		const sample = () => sampleOnePage( page, 'draft', {}, { probe: { jobs, windowMs, sweep, load, stepped: held } } );
+		const raw = held ? await stepClock( page, sample ) : await sample();
 		return false === verdict?.ok ? {} : raw;
 	} finally {
 		await browser.close();
+	}
+}
+
+// Runs `work` while the page's held clock is advanced one frame at a time, each followed by a real frame's wait so the
+// browser renders and its observers see the step. Every frame the probe reads is then FRAME_MS after the one before,
+// however busy the machine is.
+async function stepClock( page, work ) {
+	let going = true;
+	const pump = ( async () => {
+		while ( going ) {
+			await page.clock.runFor( FRAME_MS ).catch( () => {} );
+			await new Promise( ( r ) => setTimeout( r, FRAME_MS ) );
+		}
+	} )();
+	try {
+		return await work();
+	} finally {
+		going = false;
+		await pump;
 	}
 }
 
@@ -64,8 +89,8 @@ export async function sampleWidths( { jobs, ...opts } ) {
 // { loops, box, marquee, smil, words } } } }, a job and width present in `loops` only when the element runs an endless
 // animation, is a <marquee> or holds SVG animation elements there. `opened` is the opener's verdict at each width where
 // the state was set ({ [width]: { ok, reason, ... } }); a width whose verdict is not ok sampled nothing. An entrance only
-// the frames can time, read between frames too far apart (tooCoarse), is sampled again on a page opened afresh and the
-// finer reading kept; `unsettled` names each one that stayed too coarse.
+// the frames can time, read between frames too far apart (tooCoarse), is sampled again on a page opened afresh with its
+// clock held, and the finer reading kept; `unsettled` names each one that reading did not find.
 export async function sampleMotion( { jobs, ...opts } ) {
 	const unsettled = [];
 	const entrances = Object.fromEntries( jobs.map( ( j ) => [ j.id, {} ] ) );
@@ -83,7 +108,7 @@ export async function sampleMotion( { jobs, ...opts } ) {
 			found[ j.id ] = { ...( found[ j.id ] || {} ), [ width ]: r };
 		}
 		const again = jobs.filter( ( j ) => tooCoarse( entrances[ j.id ][ width ] ) );
-		const second = again.length ? await sampleEntrances( { ...opts, jobs: again, width } ) : {};
+		const second = again.length ? await sampleEntrances( { ...opts, jobs: again, width, held: true } ) : {};
 		for ( const { id } of again ) {
 			const next = shapeEntrance( second[ id ] );
 			if ( next && next.frameGapMs < entrances[ id ][ width ].frameGapMs ) {
@@ -107,7 +132,7 @@ export async function sampleMotion( { jobs, ...opts } ) {
 
 // An entrance whose running time only the frames give (the browser states none), read between frames further apart than
 // one written step, so it cannot tell two timings a step apart.
-const tooCoarse = ( e ) => !! e && null === e.playDuration && e.frameGapMs > STEP_MS;
+export const tooCoarse = ( e ) => !! e && null === e.playDuration && e.frameGapMs > STEP_MS;
 
 // Sampling every frame resolves a time to about +-17ms at 60Hz, so a duration or delay is rounded to the 50ms an
 // author would set, and a delay of two frames or less is the 0 it measures as.
