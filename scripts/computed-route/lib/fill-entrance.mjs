@@ -158,7 +158,7 @@ const atRest = ( p ) => p.opacity >= 0.95 && 0 === translationOf( p ).x && 0 ===
 // the first frame that moved is used. An element that jumps from rest to its from-pose and holds there (a backwards fill
 // through a delay) starts moving a frame before its second change, and the jump is its trigger, so the hold is its
 // delay. `exactDelay` is false for a scroll entrance with no hold. `playDelay` is the delay the draft's code gave the animation
-// itself and `playDuration` how long it runs it for (null when the probe read none). Returns { trigger, delayMs, durationMs, delayRawMs, playDelay, playDuration, durationRawMs, distancePx, x,
+// itself and `playDuration` how long it runs it for (null when the probe read none). Returns { trigger, delayMs, durationMs, delayRawMs, playDelay, playDuration, frameGapMs, durationRawMs, distancePx, x,
 // y, scale, opacityFrom, from: { opacity, transform, translate, filter, clipPath }, fromFirstChange, samples }; `samples`
 // is the probe's [{ f, pose }] at 0, half and all of each finite animation's run (null from an older probe).
 export function shapeEntrance( raw ) {
@@ -184,6 +184,7 @@ export function shapeEntrance( raw ) {
 		delayRawMs: Math.round( delayRaw ),
 		playDelay: raw.playDelay ?? null,
 		playDuration: raw.playDuration ?? null,
+		frameGapMs: raw.frameGapMs ?? null,
 		durationRawMs: Math.round( raw.end - moveStart ),
 		distancePx: Math.round( Math.hypot( x, y ) * 100 ) / 100,
 		x,

@@ -199,7 +199,7 @@ test( 'in a real browser: the probe reads the delay the code gave the animation;
 		assert.deepEqual( [ raw.one.playDelay, raw.two.playDelay, raw.tr.playDelay ], [ 115, null, null ] );
 		assert.equal( shapeEntrance( raw.one ).playDelay, 115 );
 		assert.deepEqual( [ raw.one.playDuration, raw.two.playDuration, raw.tr.playDuration ], [ 200, null, null ], 'and how long the code runs it for; animations that start apart state none' );
-		assert.deepEqual( Object.keys( raw.one ).filter( ( k ) => 'playDuration' !== k ), [ 'playDelay', 'seenAt', 'visibleAt', 'first', 'firstChange', 'easing', 'start', 'secondAt', 'end', 'loop', 'loops', 'words', 'box', 'marquee', 'smil', 'samples' ], 'every other value the probe returns is as it was' );
+		assert.deepEqual( Object.keys( raw.one ).filter( ( k ) => 'playDuration' !== k ), [ 'playDelay', 'seenAt', 'visibleAt', 'first', 'firstChange', 'easing', 'start', 'secondAt', 'end', 'frameGapMs', 'loop', 'loops', 'words', 'box', 'marquee', 'smil', 'samples' ], 'every other value the probe returns is as it was' );
 		assert.ok( null !== raw.tr.end, 'the control: the transition was seen moving' );
 	} finally {
 		await served.close();

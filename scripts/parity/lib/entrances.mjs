@@ -113,7 +113,7 @@ async function sampleIn( [ rootSel, exclude, windowMs, trace, waitMs ] ) {
 }
 
 // In-page. Starts polling every frame for every job (jobs: [{ id, finder }]) and stores a promise on window.__fillProbe
-// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples, playDelay, playDuration } } for each element found. With a
+// that resolves with { id: { seenAt, visibleAt, first, firstChange, start, secondAt, end, loop, samples, playDelay, playDuration, frameGapMs } } for each element found. With a
 // sweep, from sweep.afterMs after the surface is up the page scrolls down by sweep.step of the viewport height every sweep.everyMs until it
 // reaches the bottom; the probe ends windowMs after the surface is up and sweep.settleMs after the last scroll, whichever is
 // later. `visibleAt` is the first frame the element's box meets the viewport. A pose is the element's own opacity,
@@ -153,8 +153,12 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 		lastScroll = t0;
 	};
 	window.__fillProbe = new Promise( ( done ) => {
+		// `gap`: how long since the last frame, which is how exact a time read off this frame is.
+		let last = performance.now();
 		const tick = () => {
 			const now = performance.now();
+			const gap = now - last;
+			last = now;
 			for ( const j of jobs ) {
 				let s = seen.get( j.id );
 				if ( s && ! s.el.isConnected ) {
@@ -182,12 +186,14 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 					if ( null !== s.start && null === s.secondAt ) {
 						s.secondAt = now;
 					}
+					s.startGap ??= gap;
 					s.start ??= now;
 					if ( ! s.firstChange ) {
 						s.firstChange = p;
 						s.easing = easingOf( s.el );
 					}
 					s.end = now;
+					s.endGap = gap;
 					s.lastKey = p.key;
 				}
 			}
@@ -264,7 +270,7 @@ function startProbe( [ jobs, resolveSrc, windowMs, sweep ] ) {
 			};
 			const out = {};
 			for ( const [ id, s ] of seen ) {
-				out[ id ] = { ...playOf( s ), seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
+				out[ id ] = { ...playOf( s ), seenAt: s.seenAt, visibleAt: s.visibleAt, first: strip( s.first ), firstChange: strip( s.firstChange ), easing: s.easing, start: s.start, secondAt: s.secondAt, end: s.end, frameGapMs: Math.round( ( s.startGap ?? 0 ) + ( s.endGap ?? 0 ) ), loop: null !== s.end && now - s.end < 120, loops: loopsOf( s.el ), ...mediaOf( s.el ) };
 			}
 			for ( const [ id, s ] of seen ) {
 				out[ id ].samples = samplesOf( s );
