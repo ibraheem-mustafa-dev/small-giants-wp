@@ -1,8 +1,8 @@
 [
  {
   "file": "lib/fill-read-collect.mjs",
-  "find": "if ( j.own || direct ) {",
-  "replace": "if ( j.own ) {",
+  "find": "if ( j.own || direct || control ) {",
+  "replace": "if ( j.own || control ) {",
   "why": "a paragraph beside a bold lead-in takes the lead-in's weight"
  },
  {
@@ -13,7 +13,7 @@
  },
  {
   "file": "lib/fill-read-collect.mjs",
-  "find": "if ( j.own || direct ) {",
+  "find": "if ( j.own || direct || control ) {",
   "replace": "if ( true ) {",
   "why": "every element reads its own look, a link wrapping a styled label too"
  },
