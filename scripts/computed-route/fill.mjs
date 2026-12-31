@@ -365,7 +365,7 @@ export async function fillSurface( o ) {
 		withSteps( origin, nodes, flat.map( ( n ) => refOf( n ) ) );
 		const formSent = await laps.lap( 'form sent view', () => discoverFormSent( { cache: readCache, nodes, facts, rootComponent: intakeParts.rootComponent, opener, folder: draftFolder, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
 		// Another view of this page may draw a product type's own form, which the buy box hands to WooCommerce (lib/fill-type-form.mjs).
-		const typeForms = await laps.lap( 'type forms', () => discoverTypeForms( { cache: readCache, nodes, record: handoffRecord, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {} }, log } ) );
+		const typeForms = await laps.lap( 'type forms', () => discoverTypeForms( { cache: readCache, nodes, record: handoffRecord, records: handoffRecords, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {} }, log } ) );
 		const reads = await laps.lap( 'draft read', () => readDraftCached( readCache, { url: readUrl, nodes, open: o.open || null, opener, branches: branchesShown( inventory ), headless: o.headless ?? true, sweep: o.sweep ?? true, external: !! o.external, mirror: o.mirror || {}, states: vocab.rows, logicRows, currentGroups, currentAttr, marksOf: ( rec, slot, state ) => markedProps( rec && calFor( rec.name, rec ), slot, state ), log } ) );
 		// A finder that resolves to another kind of element than the one the skeleton was written on reads the wrong element (lib/fill-finder-tag.mjs).
 		const misread = finderTagProblems( { nodes, reads } );

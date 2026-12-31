@@ -4,7 +4,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { TYPE_FORMS, otherViews, readChoices, discoverTypeForms, typeFormCss, typeFormWrites } from '../lib/fill-type-form.mjs';
+import { TYPE_FORMS, otherViews, readChoices, readDraftFields, drawnFields, draftPages, discoverTypeForms, typeFormCss, typeFormWrites } from '../lib/fill-type-form.mjs';
 
 const VIEWS = JSON.parse( fs.readFileSync( new URL( './fixtures/fill-type-form/money-view.json', import.meta.url ), 'utf8' ) );
 const FORM = TYPE_FORMS[ 0 ];
@@ -85,4 +85,68 @@ test( 'an invented view: euro choices in two columns with no box and no tick are
 test( 'a view of sizes or priced packs is not a choice of amounts', async () => {
 	assert.equal( await readPage( '<div><button>200g</button><button>400g</button></div><div><button>3 pack £12</button><button>6 pack £20</button></div><button>Add to basket</button>' ), null );
 	assert.equal( await readPage( '<div><button>£40</button></div>' ), null, 'one price is not a choice' );
+} );
+
+async function fieldPage( html ) {
+	const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
+	await page.setContent( html );
+	const read = await readDraftFields( page );
+	await page.close();
+	return read;
+}
+
+const fieldStyle = ( input, label, extra = '' ) => `<style>label{display:flex;flex-direction:column;font:${ label }}input,textarea{box-sizing:border-box;font:400 16px sans-serif;${ input }}${ extra }</style>`;
+const ROUND = 'height:54px;background:#fffaf0;border:2px solid #3a2a22;border-radius:14px;padding:0 16px';
+const WHITE = 'height:54px;background:#fff;border:2px solid #3a2a22;border-radius:14px;padding:0 16px';
+
+test( 'the draft field look: each page has one vote, so a long form does not outweigh the other forms', async () => {
+	const contact = await fieldPage( `${ fieldStyle( ROUND, '700 15px sans-serif', 'input:hover{border-top-color:#f00}@media(max-width:600px){input{height:48px}}' ) }<label>Name<input></label><label>Note<textarea></textarea></label><input type="search">` );
+	const checkout = await fieldPage( fieldStyle( WHITE, '700 15px sans-serif' ) + '<label>A<input></label>'.repeat( 9 ) );
+	const signIn = await fieldPage( `${ fieldStyle( ROUND, '700 15px sans-serif' ) }<label>Email<input type="email"></label>` );
+	const fields = drawnFields( [ checkout, contact, signIn ] );
+	assert.equal( fields.desktop.input[ 'background-color' ], 'rgb(255, 250, 240)' );
+	assert.deepEqual( [ fields.desktop.input[ 'min-height' ], fields.desktop.input[ 'border-top-width' ], fields.desktop.input[ 'border-top-left-radius' ] ], [ '54px', '2px', '14px' ] );
+	assert.deepEqual( [ fields.desktop.label[ 'font-size' ], fields.desktop.label[ 'font-weight' ] ], [ '15px', '700' ] );
+	assert.equal( fields.desktop.textarea[ 'background-color' ], 'rgb(255, 250, 240)' );
+	assert.equal( contact.mobile.input[ 0 ][ 'min-height' ], '48px' );
+	assert.deepEqual( contact.states.hover, { 'border-top-color': 'rgb(255, 0, 0)' } );
+} );
+
+test( 'another draft: its own square fields are written on the type form, per width and on hover', async () => {
+	const square = await fieldPage( `${ fieldStyle( 'height:40px;background:#fff;border:1px solid #000;border-radius:0;padding:0 8px', '400 13px serif', 'input:hover{background:#eee}@media(max-width:600px){input{height:46px}}' ) }<label>Name<input></label>` );
+	const css = typeFormCss( FORM, VIEWS, null, drawnFields( [ square ] ) );
+	const at = ( text, selector ) => text.slice( text.indexOf( `& ${ selector } {` ) ).split( '}' )[ 0 ];
+	assert.match( at( css, FORM.input ), /border-width: 1px;.*border-radius: 0px;.*min-height: 40px;/ );
+	assert.match( at( css, FORM.label ), /font-size: 13px;/ );
+	assert.match( at( css.slice( css.indexOf( '@media' ) ), FORM.input ), /min-height: 46px;/ );
+	assert.match( css, new RegExp( `${ FORM.input.replace( /\./g, '\\.' ) }:hover, & ${ FORM.textarea.replace( /\./g, '\\.' ) }:hover \\{ background-color:` ) );
+	assert.doesNotMatch( css, /:focus-visible/, 'the draft changes nothing on focus, so the theme ring stands' );
+} );
+
+test( 'a draft that draws no form field writes no field rule and says so', async () => {
+	const none = await fieldPage( '<input type="search"><input type="checkbox"><p>No forms here</p>' );
+	assert.equal( drawnFields( [ none ] ), null );
+	assert.equal( drawnFields( [] ), null );
+	const flat = [ { name: 'sgs/buybox', attributes: {} } ];
+	const { notes } = typeFormWrites( { read: [ { form: FORM, query: '?id=bbb', views: VIEWS, fields: null } ], nodes: [ { index: 0, name: 'sgs/buybox' } ], flat, refOf: ( n ) => n.name } );
+	assert.ok( ! flat[ 0 ].attributes.sgsCustomCss.includes( FORM.input ) );
+	assert.match( notes[ 1 ], /draws no form field/ );
+} );
+
+test( 'the field look is read from the draft pages only', () => {
+	assert.deepEqual( draftPages( [ { kind: 'page', route: 'A.dc.html' }, { kind: 'overlay', route: 'B.dc.html' }, { kind: 'page', route: 'A.dc.html' }, { kind: 'page' } ] ), [ 'A.dc.html' ] );
+} );
+
+test( 'the field look of the draft pages goes with the type form, and a failed page is not read as none', async () => {
+	const record = { route: 'P.dc.html?id=aaa', states: [ { how_to_reach: '?id=bbb' } ] };
+	const records = [ { kind: 'page', route: 'Contact.dc.html' }, { kind: 'page', route: 'Home.dc.html' } ];
+	const read = { url: 'http://draft.invalid/P.dc.html?id=aaa' };
+	const at = ( field ) => ( { input: field, textarea: [], label: [] } );
+	const drawn = [ { 'background-color': 'rgb(255, 250, 240)' } ];
+	const opened = [];
+	const withPage = async ( o ) => ( opened.push( o.url ), o.url.includes( '?id=bbb' ) ? VIEWS : { desktop: at( o.url.includes( 'Contact' ) ? drawn : [] ), tablet: at( [] ), mobile: at( [] ), states: {} } );
+	const [ found ] = await discoverTypeForms( { nodes: [ { name: 'sgs/buybox' } ], record, records, read, withPage } );
+	assert.deepEqual( opened.slice( 1 ), [ 'http://draft.invalid/Contact.dc.html', 'http://draft.invalid/Home.dc.html' ] );
+	assert.equal( found.fields.desktop.input[ 'background-color' ], 'rgb(255, 250, 240)' );
+	await assert.rejects( discoverTypeForms( { nodes: [ { name: 'sgs/buybox' } ], record, records, read, withPage: async ( o ) => ( o.url.includes( '?id=bbb' ) ? VIEWS : Promise.reject( new Error( 'page did not load' ) ) ) } ), /did not load/ );
 } );

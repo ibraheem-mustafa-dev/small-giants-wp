@@ -1,6 +1,8 @@
 // The look of a product type's own form (Spec 48 FR-48-109). The shared product template is read in one view of the draft; another
 // view of the same page may draw a product type the buy box hands to WooCommerce (data/type-forms.json). That view's choices, their
 // heading and box, and its add button are read at every width, and written as the buy box's Custom CSS on the parts the type prints.
+// The fields that form prints and the view does not draw take the look of the fields the draft's pages draw, found by the shop
+// look's own field locator (data/part-locators.json, FR-48-87).
 import fs from 'node:fs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
@@ -8,6 +10,8 @@ import { scopedCssPuts } from './scoped-css-puts.mjs';
 import { tokenised } from './fill-residual-css.mjs';
 import { pageInputs } from './fill-read-cache.mjs';
 import { setAttr } from './tree.mjs';
+import { findPartsInPage } from './fill-part-look-page.mjs';
+import { PX_TOL } from './css-equivalence/tolerance.mjs';
 
 export const TYPE_FORMS = JSON.parse( fs.readFileSync( new URL( '../data/type-forms.json', import.meta.url ), 'utf8' ) ).forms;
 
@@ -116,6 +120,106 @@ export async function readTypeView( page, form ) {
 	return out;
 }
 
+const FIELD_PROPS = { input: [ ...TEXT, ...BOX, 'min-height' ], textarea: [ ...TEXT, ...BOX ], label: TEXT };
+const FIELD_STATE_PROPS = [ 'background-color', 'color', 'border-top-color', 'border-top-width', 'box-shadow' ];
+
+// The shop look's locator for a text field, less the search box (its own control), with the long text box and each field's label.
+function fieldSpec() {
+	const locators = JSON.parse( fs.readFileSync( new URL( '../data/part-locators.json', import.meta.url ), 'utf8' ) );
+	const { match } = locators.groups.wc.anchors.fields;
+	const input = { from: 'page', match: { tag: match.tag, inputType: match.inputType.filter( ( t ) => 'search' !== t ), control: true } };
+	const textarea = { from: 'page', match: { tag: [ 'textarea' ] } };
+	return {
+		anchors: { input, textarea },
+		parts: {
+			input: { from: 'input', self: true, match: {} },
+			textarea: { from: 'textarea', self: true, match: {} },
+			label: { from: 'input', self: true, match: {}, rel: 'label' },
+		},
+	};
+}
+
+// What a state changes on the page's first drawn field: hovering it, or putting the cursor in it (the focus ring is the theme's).
+async function fieldStates( page ) {
+	const marked = await page.evaluate( () => {
+		const field = [ ...document.querySelectorAll( 'input:not([type]), input[type="text"], input[type="email"], input[type="tel"]' ) ].find( ( e ) => e.getBoundingClientRect().width > 0 && 'hidden' !== getComputedStyle( e ).visibility );
+		field?.setAttribute( 'data-sgs-type-form', 'field' );
+		return !! field;
+	} );
+	if ( ! marked ) {
+		return {};
+	}
+	const target = page.locator( '[data-sgs-type-form="field"]' );
+	const read = () => target.evaluate( ( e, names ) => Object.fromEntries( names.map( ( p ) => [ p, getComputedStyle( e ).getPropertyValue( p ) ] ) ), FIELD_STATE_PROPS );
+	const settle = () => settleAnimations( page, { floor: 300, cap: 2000 } );
+	await page.mouse.move( 0, 0 );
+	await settle();
+	const before = await read();
+	await target.hover();
+	await settle();
+	const hover = changed( before, await read() );
+	await page.mouse.move( 0, 0 );
+	await target.focus();
+	await settle();
+	return { hover, focus: changed( before, await read() ) };
+}
+
+// One page of the draft: the style of every field it draws, and each field's label, at every width.
+export async function readDraftFields( page ) {
+	const out = {};
+	const spec = fieldSpec();
+	const props = [ ...new Set( Object.values( FIELD_PROPS ).flat() ) ];
+	for ( const [ tier, width ] of WIDTHS ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await settleAnimations( page, { floor: 300, cap: 3000 } );
+		const found = await page.evaluate( findPartsInPage, { spec, names: Object.keys( spec.parts ), props, pages: {}, pxTol: PX_TOL } );
+		out[ tier ] = Object.fromEntries( Object.entries( FIELD_PROPS ).map( ( [ kind, names ] ) => [ kind, ( found[ kind ] || [] ).map( ( el ) => Object.fromEntries( names.map( ( p ) => [ p, 'min-height' === p ? `${ Math.round( el.box.h ) }px` : el.styles[ p ] ] ) ) ) ] ) );
+		if ( 'desktop' === tier ) {
+			out.states = await fieldStates( page );
+		}
+	}
+	return out;
+}
+
+// The value most entries hold; the first seen where two tie.
+function commonest( values, weight = () => 0 ) {
+	const tally = new Map();
+	values.forEach( ( v ) => {
+		const key = JSON.stringify( v.value );
+		const t = tally.get( key ) || { value: v.value, pages: 0, fields: 0 };
+		tally.set( key, { ...t, pages: t.pages + 1, fields: t.fields + weight( v ) } );
+	} );
+	return [ ...tally.values() ].sort( ( a, b ) => b.pages - a.pages || b.fields - a.fields )[ 0 ]?.value;
+}
+
+// The draft's drawn field look from its pages' reads. Each page has one vote per property (its own commonest value), so a long
+// form does not outweigh the site's other forms. Null when no page draws a field.
+export function drawnFields( pages ) {
+	const out = {};
+	for ( const [ tier ] of WIDTHS ) {
+		out[ tier ] = {};
+		for ( const [ kind, names ] of Object.entries( FIELD_PROPS ) ) {
+			const lists = pages.map( ( p ) => p[ tier ][ kind ] ).filter( ( l ) => l.length );
+			if ( lists.length ) {
+				out[ tier ][ kind ] = Object.fromEntries( names.map( ( p ) => [ p, commonest( lists.map( ( l ) => ( { value: commonest( l.map( ( s ) => ( { value: s[ p ] } ) ) ), count: l.length } ) ), ( v ) => v.count ) ] ) );
+			}
+		}
+	}
+	if ( ! out.desktop.input ) {
+		return null;
+	}
+	for ( const [ tier ] of WIDTHS ) {
+		const { 'min-height': _, ...box } = out[ tier ].input || {};
+		out[ tier ].textarea ??= box;
+	}
+	const stated = pages.filter( ( p ) => p.desktop.input.length );
+	out.states = Object.fromEntries( [ 'hover', 'focus' ].map( ( k ) => [ k, commonest( stated.map( ( p ) => ( { value: p.states?.[ k ] || {} } ) ) ) || {} ] ) );
+	return out;
+}
+
+// The draft's own pages, as its handoff records route them.
+export const draftPages = ( records ) => [ ...new Set( ( records || [] ).filter( ( r ) => 'page' === r.kind && /^[\x20-\x7e]+$/.test( r.route || '' ) ).map( ( r ) => r.route ) ) ];
+
 // The declarations a read style writes: the box sides folded, the palette and font tokens named.
 function declarations( style, snapshot ) {
 	const out = {};
@@ -137,7 +241,7 @@ const rule = ( selector, decls ) => Object.keys( decls ).length ? `${ selector }
 const under = ( selector ) => `& ${ selector }`;
 
 // One width's rules as selector -> declarations.
-function rulesAt( form, view, snapshot ) {
+function rulesAt( form, view, snapshot, fields = {} ) {
 	const { transition, ...rest } = declarations( view.rest, snapshot );
 	const group = { display: 'grid', 'grid-template-columns': view.equal ? `repeat(${ view.columns }, minmax(0, 1fr))` : 'none', gap: `${ view.rowGap }px ${ view.columnGap }px`, margin: '0', 'min-width': '0', ...( view.box ? declarations( view.box, snapshot ) : {} ) };
 	const out = {
@@ -159,17 +263,24 @@ function rulesAt( form, view, snapshot ) {
 		const { transition: _, ...submit } = declarations( view.submit, snapshot );
 		out[ under( form.submit ) ] = { width: '100%', 'box-sizing': 'border-box', ...submit };
 	}
+	for ( const [ kind, style ] of Object.entries( fields ) ) {
+		form[ kind ] && ( out[ under( form[ kind ] ) ] = declarations( style, snapshot ) );
+	}
 	return out;
 }
 
 // The Custom CSS of a read view: the desktop rules, what tablet and mobile change, the hover looks and the transitions.
-export function typeFormCss( form, views, snapshot = null ) {
-	const base = rulesAt( form, views.desktop, snapshot );
+export function typeFormCss( form, views, snapshot = null, fields = null ) {
+	const base = rulesAt( form, views.desktop, snapshot, fields?.desktop );
 	const css = Object.entries( base ).map( ( [ sel, d ] ) => rule( sel, d ) );
 	for ( const tier of [ 'tablet', 'mobile' ] ) {
-		const body = Object.entries( rulesAt( form, views[ tier ], snapshot ) )
+		const body = Object.entries( rulesAt( form, views[ tier ], snapshot, fields?.[ tier ] ) )
 			.map( ( [ sel, d ] ) => rule( sel, changed( base[ sel ], d ) ) ).filter( Boolean ).join( ' ' );
 		body && css.push( mediaRule( TIER_RANGES[ tier ], body ) );
+	}
+	for ( const [ state, pseudo ] of [ [ 'hover', ':hover' ], [ 'focus', ':focus-visible' ] ] ) {
+		const look = declarations( fields?.states?.[ state ] || {}, snapshot );
+		css.push( rule( [ form.input, form.textarea ].filter( Boolean ).map( ( sel ) => under( `${ sel }${ pseudo }` ) ).join( ', ' ), look ) );
 	}
 	const moves = [];
 	for ( const [ kind, sel, restStyle ] of [ [ 'choice', form.hover, views.desktop.rest ], [ 'submit', `${ form.submit }:hover`, views.desktop.submit ] ] ) {
@@ -184,9 +295,18 @@ export function typeFormCss( form, views, snapshot = null ) {
 	return css.filter( Boolean ).join( ' ' );
 }
 
-// The type forms the draft draws in other views of this surface: [ { form, query, views } ]. Read only where the surface holds a
-// buy box, which prints the type's own form.
-export async function discoverTypeForms( { nodes, record, read, opener = null, cache = null, log = () => {}, withPage = null } ) {
+// Each page's fields, a few pages at a time, in the order the addresses were given.
+async function readPages( urls, read, opener, atOnce = 4 ) {
+	const out = [];
+	for ( let from = 0; from < urls.length; from += atOnce ) {
+		out.push( ...await Promise.all( urls.slice( from, from + atOnce ).map( ( url ) => opener( { ...read, url }, readDraftFields ) ) ) );
+	}
+	return out;
+}
+
+// The type forms the draft draws in other views of this surface: [ { form, query, views, fields } ]. Read only where the surface
+// holds a buy box, which prints the type's own form. `records` are the draft's handoff records, whose pages give the field look.
+export async function discoverTypeForms( { nodes, record, records = [], read, opener = null, cache = null, log = () => {}, withPage = null } ) {
 	const out = [];
 	if ( opener || ! read?.url || ! nodes.some( ( r ) => 'sgs/buybox' === r.name ) ) {
 		return out;
@@ -203,7 +323,15 @@ export async function discoverTypeForms( { nodes, record, read, opener = null, c
 			}
 		}
 	}
-	return out;
+	if ( ! out.some( ( o ) => o.form.input ) ) {
+		return out;
+	}
+	const routes = draftPages( records );
+	const readIt = () => readPages( routes.map( ( route ) => new URL( route, read.url ).href ), read, withDraftPage );
+	const pages = cache ? await cache.run( 'type form fields', { inputs: { ...pageInputs( read ), routes, read: 1 }, read: readIt } ) : await readIt();
+	const fields = drawnFields( pages );
+	log( fields ? `type form: the draft's field look read from ${ pages.filter( ( p ) => p.desktop.input.length ).length } of its pages` : 'type form: no page of the draft draws a form field' );
+	return out.map( ( o ) => ( { ...o, fields } ) );
 }
 
 // The writes on the surface's buy box, which wraps the type's form: { writes, notes }.
@@ -212,14 +340,15 @@ export function typeFormWrites( { read, nodes, flat, refOf, snapshot = null } ) 
 	const notes = [];
 	for ( const rec of nodes.filter( ( r ) => 'sgs/buybox' === r.name ) ) {
 		const node = flat[ rec.index ];
-		for ( const { form, query, views } of read ) {
-			const css = typeFormCss( form, views, snapshot );
+		for ( const { form, query, views, fields } of read ) {
+			const css = typeFormCss( form, views, snapshot, fields );
 			const label = `The ${ form.type }'s own form, as the draft's view ${ query } draws it`;
 			for ( const { attr, value } of css ? scopedCssPuts( node, { css, index: rec.index, why: 'type form', label } ) : [] ) {
 				const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );
 				writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: '(content)', attr, before, after, widths: [], how: 'content' } );
 			}
 			css && notes.push( `${ refOf( node ) } ${ rec.name }: ${ label }` );
+			form.input && null === fields && notes.push( `${ refOf( node ) } ${ rec.name }: the draft draws no form field, so the form's fields keep the theme's look` );
 		}
 	}
 	return { writes, notes };
