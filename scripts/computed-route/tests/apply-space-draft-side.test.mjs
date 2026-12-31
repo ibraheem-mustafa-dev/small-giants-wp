@@ -3,6 +3,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { otherCopy, sideKit } from '../lib/apply-draft-side.mjs';
 import { measureSurfaces, ruleText } from '../lib/apply-space.mjs';
 
 let browser;
@@ -50,4 +51,21 @@ test( 'MUST FAIL: a field\'s error line that the draft draws after the field is 
 		blocks: { f: { block: 'sgs/form-field-text' } },
 	} );
 	assert.ok( rules.some( ( r ) => /sgs-form-field__error\{[^}]*(margin-top:10px|:6px)/.test( r.text ) ), JSON.stringify( rules ) );
+} );
+
+test( 'MUST FAIL: a block the page repeats takes nothing from its other repeats', async () => {
+	// Fill reads the block once per repeat, so it holds one tag per card under the one selector; the first card draws none.
+	const card = ( n, tag = '' ) => `<div data-dc-tpl="1" class="card"><p data-dc-tpl="2">Frame ${ n }</p>${ tag }</div>`;
+	const css = '.card{width:200px;padding:4px 0}.card+.card{margin-top:40px}';
+	const found = await page( css, `<div class="sc-host" data-sc-name="P">${ card( 1 ) }${ card( 2, '<p data-dc-tpl="3">Gift</p>' ) }</div>` );
+	const taken = await found.evaluate( ( [ kit, copied ] ) => {
+		const side = new Function( `return ( ${ kit } )( ${ copied } )` )();
+		const also = [ document.querySelector( '[data-dc-tpl="3"]' ) ].map( ( e ) => ( { e, tpl: 'P>Card@9#1/3#0' } ) );
+		return side.beside( { root: document.querySelector( '.card' ), own: 'P>Card@9#0/1#0', also, theirs: new Set(), rivals: () => [] } ).map( ( e ) => e.textContent );
+	}, [ sideKit.toString(), otherCopy.toString() ] );
+	await found.close();
+	assert.deepEqual( taken, [], 'the second card\'s tag is not the first one\'s' );
+	assert.ok( otherCopy( 'P>Card@9#0/1#0', 'P>Card@12#0/3#0' ), 'a card of another list is not this one\'s either' );
+	assert.ok( ! otherCopy( 'P/1#0', 'P/2#0' ), 'another element beside it is still the block\'s' );
+	assert.ok( ! otherCopy( 'P>Card@9#0/1#0', 'P>Card@9#0/3#0' ), 'another part of the same repeat is still the block\'s' );
 } );

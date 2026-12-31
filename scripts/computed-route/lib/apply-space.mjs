@@ -20,7 +20,7 @@ import { preparedBrowser } from './apply-read.mjs';
 import { errorRead } from './apply-probes.mjs';
 import { ledgerMatch, ledgerNow } from './apply-ledger.mjs';
 import { keepTogether, leftOutIn, leftOutOf, rulesNamed } from './apply-space-close.mjs';
-import { partReadings, sideKit, withParts } from './apply-draft-side.mjs';
+import { otherCopy, partReadings, sideKit, withParts } from './apply-draft-side.mjs';
 import { placeBack } from './apply-hold.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
 import { siteCeiling, workerPool } from './worker-pool.mjs';
@@ -107,7 +107,7 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 	// eslint-disable-next-line no-new-func
 	const resolve = new Function( `return ${ resolveSrc }` )();
 	// eslint-disable-next-line no-new-func
-	const side = sideSrc ? new Function( `return ${ sideSrc }` )()() : null;
+	const side = sideSrc ? new Function( `return ${ sideSrc }` )() : null;
 	const LOOKS = [ 'color', 'background-color', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'line-height', 'text-transform', 'text-decoration-line', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'transform', 'padding', 'min-height', 'width', 'height', 'top', 'left' ];
 	const px = ( v ) => parseFloat( v ) || 0;
 	const hidden = ( e ) => {
@@ -159,7 +159,7 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 		}
 		const theirs = new Set( others.filter( ( o ) => o.key !== key ).map( ( o ) => resolve( o.finder ) ).filter( ( e ) => e && e !== paired ) );
 		const rivals = ( tpl ) => roots.filter( ( r ) => r.also?.includes( tpl ) ).map( ( r ) => resolve( r.finder ) ).filter( Boolean );
-		claims.set( key, side.beside( { root: paired, also: also.map( ( tpl ) => ( { tpl, e: resolve( { tpl } ) } ) ), theirs, rivals } ) );
+		claims.set( key, side.beside( { root: paired, own: finder.tpl, also: also.map( ( tpl ) => ( { tpl, e: resolve( { tpl } ) } ) ), theirs, rivals } ) );
 	}
 	const MOVES = /^(transform|translate|rotate|scale|top|left|right|bottom|inset.*|offset.*|margin.*|padding.*|width|height|opacity)$/i;
 	const endless = document.getAnimations().filter( ( a ) => 'running' === a.playState && Infinity === a.effect?.getTiming().iterations && a.effect.target ).map( ( a ) => ( { target: a.effect.target, layer: a.effect.pseudoElement, moves: a.effect.getKeyframes().some( ( k ) => Object.keys( k ).some( ( p ) => MOVES.test( p ) ) ) } ) );
@@ -617,7 +617,7 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 	const resolveSrc = resolveFinder.toString();
 	const kitSrc = selectorKit.toString();
 	const read = async ( page, arg ) => withDrawings( page, await page.evaluate( spaceRead, arg ) );
-	const sideSrc = sideKit.toString();
+	const sideSrc = `( ${ sideKit.toString() } )( ${ otherCopy.toString() } )`;
 	const readLive = ( list ) => read( live, { roots: list.map( ( r ) => ( { key: r.key, finder: r.live, as: r.empty?.part, parts: r.parts } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc, sideSrc } );
 	await draft.evaluate( injectInPage, { rules: [] } );
 	await live.evaluate( injectInPage, { rules } );
