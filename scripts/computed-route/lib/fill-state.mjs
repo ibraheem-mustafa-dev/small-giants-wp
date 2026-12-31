@@ -436,7 +436,7 @@ export function holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSn
 		const boxed = ( mine ) => boxRecolours( { targets: rec.targets || [], target, state, mine, cal, taken, stateOf: ( t ) => [ ...stateDrafts( reads, t.id ).values() ].find( ( d ) => d.state === state && ! d.pseudo && 'color' === d.prop )?.perWidth } );
 		const answers = ( attr ) => answersAbove( db, rec.name, attr, state );
 		// Words a block round this one recolours in the state take no colour hold here (lib/fill-state-reach.mjs::recolouredRound).
-		const outer = round( state );
+		const outer = round( state, Boolean( look[ LOOSE( target.slot ) ]?.has( 'color' ) ) );
 		for ( const changed of [ ...new Set( Object.values( look ).flatMap( ( s ) => [ ...s ] ) ) ] ) {
 			// A change of the ground colour is a change of the ground the draft paints, a gradient's included.
 			const prop = 'background-color' === changed ? ground : changed;
@@ -845,7 +845,7 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: unlined.slot, prop: 'text-decoration-line', state: null, attr: w.attr, before, after, widths: Object.keys( unlined.included ).map( Number ), how: unlined.how } );
 			}
 			if ( ! hidden ) {
-				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open, round: ( state ) => recolouredRound( { reads, nodes, writes: out.writes, rec, target, state } ) } );
+				const hold = holdDefaults( { node, ref, rec, target, cal, db, snapshot, rawSnapshot, reads, drafts, held, interaction, taken, open, round: ( state, byItself ) => recolouredRound( { reads, nodes, writes: out.writes, rec, target, state, byItself } ) } );
 				out.writes.push( ...hold.writes );
 				out.unmapped.push( ...hold.unmapped );
 				out.held.push( ...hold.held );

@@ -54,3 +54,49 @@ test( 'negative control: a card whose hover leaves the words alone leaves the ho
 test( 'negative control: a heading beside the card, not inside it, is held', () => {
 	assert.equal( run( { titleAt: '2' } ).title.textColourHover, 'ink' );
 } );
+
+// The same words inside a card whose block has no state setting: its link takes the theme's hover colour, so Fill writes nothing on
+// the card. The text block changes a colour on hover only on its link part, which these words do not hold.
+const PART_CALS = {
+	'sgs/container': { elements: { '': {} }, settings: {} },
+	'sgs/text': { elements: { '': {}, a: {} }, settings: {
+		textColour: setting(),
+		textColourHover: setting( { state: 'hover' } ),
+		linkColour: setting( { slot: 'a', slots: [ 'a' ] } ),
+		linkColourHover: setting( { slot: 'a', slots: [ 'a' ], state: 'hover', look: { a: { color: every( 'rgb(0, 0, 0)' ) } } } ),
+	} },
+};
+const runPart = ( { cardHover = GOLD, ink = INK, cals = PART_CALS } = {} ) => {
+	const reads = {
+		widths: Object.fromEntries( W.map( ( w ) => [ w, {
+			card: { el: '1', tag: 'a', styles: { color: INK } },
+			price: { el: '1.0', tag: 'span', text: 'from 59', styles: { color: ink } },
+		} ] ) ),
+		declared: every( { card: {}, price: {} } ),
+		states: every( { looks: { card: [ { states: [ 'hover' ], declared: { color: cardHover }, rendered: { color: cardHover } } ] } } ),
+	};
+	const price = { name: 'sgs/text', attributes: { className: 'cr-ref-x-1' }, innerBlocks: [] };
+	const tree = [ { name: 'sgs/container', attributes: { className: 'cr-ref-x-0' }, innerBlocks: [ price ] } ];
+	const nodes = [ { index: 0, name: 'sgs/container', targets: [ { id: 'card', slot: '' } ] }, { index: 1, name: 'sgs/text', targets: [ { id: 'price', slot: '' } ] } ];
+	const out = fillStates( { tree, nodes, reads, calFor: ( name ) => cals[ name ], db, snapshot } );
+	return { price: price.attributes, held: out.held };
+};
+
+test( 'MUST FAIL: words that inherit a box\'s draft hover colour take no hold where only a part of their block changes', () => {
+	const r = runPart();
+	assert.equal( r.price.textColourHover, undefined );
+	assert.ok( r.held.some( ( h ) => 'color' === h.prop && /follows sgs\/container round this block/.test( h.reason ) ) );
+} );
+
+test( 'negative control: words resting in another colour than the box are held', () => {
+	assert.equal( runPart( { ink: GOLD } ).price.textColourHover, 'gold' );
+} );
+
+test( 'negative control: a box whose hover leaves the words alone leaves the hold', () => {
+	assert.equal( runPart( { cardHover: INK } ).price.textColourHover, 'ink' );
+} );
+
+test( 'negative control: a block that changes the words themselves on hover is still held where no box write carries the colour', () => {
+	const own = { ...PART_CALS, 'sgs/text': { ...PART_CALS[ 'sgs/text' ], settings: { ...PART_CALS[ 'sgs/text' ].settings, textColourHover: setting( { state: 'hover', effects: [ '|color' ] } ) } } };
+	assert.equal( runPart( { cals: own } ).price.textColourHover, 'ink' );
+} );
