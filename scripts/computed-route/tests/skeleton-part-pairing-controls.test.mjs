@@ -50,8 +50,8 @@ test( 'a row a rule switched the arrows on for takes the draft previous and next
 
 test( 'a control a mode draws is one in that mode only, and a text it needs is what the element gives (MUST FAIL when the mode is ignored)', () => {
 	const cal = { elements: { '': at( 'div' ), '.sgs-gallery__arrow': at( 'button' ), '.sgs-gallery__dot': at( 'button' ) }, controls: declaredControls( 'sgs/gallery' ) };
-	assert.deepEqual( Object.keys( withoutUnprintedControls( cal, { layout: 'grid' } ).elements ), [ '' ] );
-	assert.deepEqual( Object.keys( withoutUnprintedControls( cal, { layout: 'carousel' } ).elements ), Object.keys( cal.elements ) );
+	assert.deepEqual( Object.keys( withoutUnprintedControls( cal, { layout: { desktop: 'grid' } } ).elements ), [ '' ] );
+	assert.deepEqual( Object.keys( withoutUnprintedControls( cal, { layout: { desktop: 'carousel' } } ).elements ), Object.keys( cal.elements ) );
 	const flow = { elements: { '.sgs-choice-flow__skip': at( 'button' ), '.sgs-choice-flow__close': at( 'button' ) }, controls: declaredControls( 'sgs/choice-flow' ) };
 	assert.deepEqual( Object.keys( withoutUnprintedControls( flow, {} ).elements ), [ '.sgs-choice-flow__skip' ] );
 	assert.deepEqual( Object.keys( withoutUnprintedControls( flow, { showHeader: true } ).elements ), Object.keys( flow.elements ) );
