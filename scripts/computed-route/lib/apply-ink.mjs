@@ -2,7 +2,7 @@
 // has sized the block's own glyph by that drawing (lib/fill-glyph-ink.mjs), so the two boxes differ where the two icons look alike.
 // Where both sides' drawings can be read, a paired icon takes its drawing's size and place; anywhere else its box stands.
 import { drawsOwnGround, svgInkExtent } from './fill-icon.mjs';
-import { pairWords } from '../../parity/lib/visitor-diff.mjs';
+import { partners } from './apply-partners.mjs';
 
 // A size is saved to the half pixel, so a drawing this near is the draft's.
 const INK_TOL = 0.5;
@@ -30,7 +30,7 @@ export function inkOfMarkup( markup, size = null ) {
 const drawn = ( item, ink ) => {
 	const scale = Math.min( item.w / ink.w, item.h / ink.h );
 	const [ w, h ] = [ item.w * ink.share, item.h * ink.share ];
-	return { ...item, drawn: ink.share, w, h, x: item.x + ( item.w - w ) / 2 + ink.dx * scale, y: item.y + ( item.h - h ) / 2 + ink.dy * scale,
+	return { ...item, box: { x: item.x, y: item.y, w: item.w, h: item.h }, drawn: ink.share, w, h, x: item.x + ( item.w - w ) / 2 + ink.dx * scale, y: item.y + ( item.h - h ) / 2 + ink.dy * scale,
 		look: { ...item.look, width: `${ w }px`, height: `${ h }px` } };
 };
 
@@ -57,12 +57,12 @@ const padded = ( box, icons ) => {
 
 // The two readings of one block, with every paired icon both sides draw as a readable drawing given that drawing's size and place.
 export function asDrawn( draft, clone ) {
-	const icons = ( read ) => read.items.map( ( it, i ) => ( { i, name: `${ it.kind }:${ it.as ?? it.name }`, region: 'page', ink: 'picture' === it.kind && ! it.boxed ? inkOfMarkup( it.markup, it ) : null } ) );
+	const icons = ( read ) => read.items.map( ( it, i ) => ( { ...it, i, name: `${ it.kind }:${ it.as ?? it.name }`, region: 'page', ink: 'picture' === it.kind && ! it.boxed ? inkOfMarkup( it.markup, it ) : null } ) );
 	const [ d, c ] = [ icons( draft ), icons( clone ) ];
 	if ( ! d.some( ( i ) => i.ink ) || ! c.some( ( i ) => i.ink ) ) {
 		return [ draft, clone ];
 	}
-	const pairs = pairWords( d, c ).pairs.filter( ( [ p, q ] ) => p.ink && q.ink );
+	const pairs = partners( d, c, draft.root && clone.root ? [ draft.root, clone.root ] : undefined ).pairs.filter( ( [ p, q ] ) => p.ink && q.ink );
 	const swap = ( read, side ) => {
 		const inks = new Map( pairs.map( ( p ) => [ p[ side ].i, p[ side ].ink ] ) );
 		const items = read.items.map( ( it, i ) => ( inks.has( i ) ? drawn( it, inks.get( i ) ) : it ) );

@@ -2,8 +2,9 @@
 // and drawn marks) is paired with the draft by its words and place, in each state the space step opens, its look is compared, and
 // what differs is written where the space step writes. It never writes layout, never pairs a price, a date or an order number, and
 // names every part that finds no partner.
-import { pairWords, reads } from '../../parity/lib/visitor-diff.mjs';
+import { reads } from '../../parity/lib/visitor-diff.mjs';
 import { asDrawn, inkFix } from './apply-ink.mjs';
+import { partners } from './apply-partners.mjs';
 import { linkContext, linkWrite, resolveDraftLink } from './draft-link.mjs';
 
 const TEXT = [ 'letter-spacing', 'text-transform', 'font-weight', 'font-style', 'font-size', 'line-height', 'color', 'text-decoration-line' ];
@@ -74,10 +75,10 @@ const otherCount = ( d, c ) => /^\d{1,3}$/.test( c.raw ) && Math.max( parseFloat
 export const stillOf = ( clone, paired ) => Object.fromEntries( clone.items.flatMap( ( c, i ) => ( ! c.restless && ( c.parked || ( 'picture' === c.kind && ! paired.has( i ) ) ) ? [ [ c.no ?? i, [ c.w, c.h ] ] ] : [] ) ) );
 export const keptStill = ( was = {}, now = {} ) => Object.entries( was ).every( ( [ i, size ] ) => now[ i ] && size.every( ( n, k ) => Math.abs( n - now[ i ][ k ] ) <= 0.75 ) );
 
-// The two readings' parts, paired: by what they are and say (a count's digits aside), in order.
+// The two readings' parts, paired (apply-partners.mjs); a count's digits are aside.
 export function pairParts( draft, clone ) {
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i, no: it.no ?? i, region: 'page', raw: it.name, name: `${ it.kind }:${ it.as ?? it.name.replace( /\d+/g, '#' ) }` } ) ).filter( ( it ) => ! it.parked );
-	const { pairs, left, right } = pairWords( named( draft.items ), named( clone.items ) );
+	const { pairs, left, right } = partners( named( draft.items ), named( clone.items ), draft.root && clone.root ? [ draft.root, clone.root ] : undefined );
 	return { pairs: pairs.sort( ( p, q ) => p[ 1 ].i - q[ 1 ].i ), left, right };
 }
 

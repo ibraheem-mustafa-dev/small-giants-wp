@@ -9,7 +9,8 @@ import path from 'node:path';
 import { asDrawn, withDrawings } from './apply-ink.mjs';
 import { closeLooks, emptyView, keptStill, lookDiffs, stillOf } from './apply-looks.mjs';
 import { absentReveals, openedViews, writeWords } from './apply-space-states.mjs';
-import { DRAWN_PX, pairWords } from '../../parity/lib/visitor-diff.mjs';
+import { partners } from './apply-partners.mjs';
+import { DRAWN_PX } from '../../parity/lib/visitor-diff.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
@@ -164,8 +165,10 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 	}
 	const MOVES = /^(transform|translate|rotate|scale|top|left|right|bottom|inset.*|offset.*|margin.*|padding.*|width|height|opacity)$/i;
 	const endless = document.getAnimations().filter( ( a ) => 'running' === a.playState && Infinity === a.effect?.getTiming().iterations && a.effect.target ).map( ( a ) => ( { target: a.effect.target, layer: a.effect.pseudoElement, moves: a.effect.getKeyframes().some( ( k ) => Object.keys( k ).some( ( p ) => MOVES.test( p ) ) ) } ) );
+	// What tells a field apart: its placeholder or label, else its type, marked so it never counts as a word the visitor reads.
+	const cued = ( f ) => f.getAttribute( 'placeholder' ) || f.getAttribute( 'aria-label' ) || `type=${ f.type }`;
 	// The words an element draws, as they are read below: each element's own text, and a field's placeholder.
-	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].filter( ( x ) => ! foreign.size || ! shut( x ) ).map( ( x ) => ( x.matches( 'input,select,textarea' ) ? x.getAttribute( 'placeholder' ) || x.getAttribute( 'aria-label' ) || x.type : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
+	const said = ( e ) => [ e, ...e.querySelectorAll( '*' ) ].filter( ( x ) => ! foreign.size || ! shut( x ) ).map( ( x ) => ( x.matches( 'input,select,textarea' ) ? cued( x ) : [ ...x.childNodes ].filter( ( n ) => 3 === n.nodeType && n.textContent.trim() ).map( ( n ) => n.textContent ).join( ' ' ) ).replace( /\s+/g, ' ' ).trim().slice( 0, 60 ).toLowerCase() );
 	for ( const { key, finder, want = [], as, most = Infinity, swapped, fields = [], holds, parts, also } of roots ) {
 		// A word wanted twice (a filter and a card's label) is held only where it is drawn twice.
 		const aside = claims.get( key ) ?? [];
@@ -301,7 +304,8 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 			const said = e.innerText ?? e.textContent;
 			const link = 'box' === kind ? e.querySelector( 'a[href]' ) : null;
 			// A box is named by its first letters without the spaces: those between its parts are the markup's, not the visitor's.
-			items.push( { no: 4 * order.get( e ) + ( slot[ extra.pseudo ] ?? ( 'words' === kind ? 1 : 0 ) ), kind, name: String( name ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, chain: kit.chain( e ), ...( restless( e, extra.pseudo ) ? { restless: true } : {} ), tag: e.tagName.toLowerCase(),
+			const tidy = ( v ) => String( v ).replace( /\s+/g, 'box' === kind ? '' : ' ' ).trim().slice( 0, 60 );
+			items.push( { no: 4 * order.get( e ) + ( slot[ extra.pseudo ] ?? ( 'words' === kind ? 1 : 0 ) ), kind, name: tidy( name ), ...( 'field' === kind ? { cue: tidy( extra.cue ) } : {} ), x: r.x, y: r.y + window.scrollY, w: r.width, h: r.height, lh: extra.lh ?? 0, nested, parked: parked( e ), look, sel, chain: kit.chain( e ), ...( restless( e, extra.pseudo ) ? { restless: true } : {} ), tag: e.tagName.toLowerCase(),
 				variant: e === root ? '' : kit.variant( e ), state: wrong ? `${ field === root ? '&' : '.sgs-form-field' }:has([aria-invalid="true"]) ` : '', top: e === root, part: e === root ? 'root' : kit.pick( e ) ?? '',
 				...( as && e.closest( as ) ? { as: 'the empty view' } : {} ),
 				...drawing,
@@ -318,7 +322,10 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 			const layer = layerOf( e, r, c );
 			const painted = ! clear( c.backgroundColor ) || edged( c ) || 'none' !== c.boxShadow || layer;
 			if ( e.matches( 'input:not([type=hidden]),select,textarea' ) ) {
-				add( e, 'field', e.getAttribute( 'placeholder' ) || e.getAttribute( 'aria-label' ) || e.type, r );
+				// A control is named by the words it shows: a button's own, a typed field's placeholder; a drop-down shows its choice, so none.
+				// `cue` is what tells the block's own element apart (below), shown or not.
+				const shown = e.matches( 'input[type=submit],input[type=button],input[type=reset]' ) ? e.value : ( ! e.matches( 'select' ) && e.getAttribute( 'placeholder' ) ) || '';
+				add( e, 'field', shown, r, { cue: cued( e ) } );
 			} else if ( e.matches( 'svg,img,video,iframe' ) ) {
 				add( e, 'picture', e.getAttribute( 'alt' ) || '', r );
 			} else if ( painted ) {
@@ -391,7 +398,7 @@ const beside = ( a, b ) => {
 export function spaceDiffs( from, to ) {
 	const [ draft, clone ] = asDrawn( from, to ).map( ( read ) => ( { ...read, items: read.items.map( ( it, at ) => ( { ...it, at } ) ).filter( ( i ) => 'mark' !== i.kind && ! i.top && ! i.parked ) } ) );
 	const named = ( items ) => items.map( ( it, i ) => ( { ...it, i: it.at ?? i, no: it.no ?? it.at ?? i, region: 'page', name: `${ it.kind }:${ it.name }` } ) );
-	const pairs = pairWords( named( draft.items ), named( clone.items ) ).pairs.filter( ( p ) => ! p.some( ( i ) => i.restless ) ).sort( ( p, q ) => p[ 0 ].i - q[ 0 ].i );
+	const pairs = partners( named( draft.items ), named( clone.items ), [ draft.root, clone.root ] ).pairs.filter( ( p ) => ! p.some( ( i ) => i.restless ) ).sort( ( p, q ) => p[ 0 ].i - q[ 0 ].i );
 	const top = [ { ...draft.root, i: -1, no: -1 }, { ...clone.root, i: -1, no: -1 } ];
 	const paired = [ new Set( pairs.map( ( p ) => p[ 0 ].i ) ), new Set( pairs.map( ( p ) => p[ 1 ].i ) ) ];
 	const alone = [ draft.items.map( ( it ) => ( { ...it, i: it.at } ) ).filter( ( it ) => ! paired[ 0 ].has( it.i ) ), clone.items.map( ( it ) => ( { ...it, i: it.at } ) ).filter( ( it ) => ! paired[ 1 ].has( it.i ) ) ];
@@ -627,7 +634,7 @@ export async function closeSpaces( { draft, live, roots, measured = roots, rules
 	// A page's blocks are marked by its first reading, and a rule acts on a marked block alone: a new page is read once before it counts.
 	rules.length && ! await live.evaluate( () => !! window.__space ) && await live.evaluate( spaceRead, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.live } ) ), resolveSrc, kitSrc } );
 	const lives = await readLive( roots );
-	const drafts = held ?? await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => i.name.toLowerCase() ), holds: lives[ r.key ]?.holds, also: lives[ r.key ]?.drew, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => i.name.toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc, sideSrc } );
+	const drafts = held ?? await read( draft, { roots: roots.map( ( r ) => ( { key: r.key, finder: r.draft, most: lives[ r.key ]?.root.h, swapped: 'sgs/form' === r.block, fields: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => 'field' === i.kind ).map( ( i ) => ( i.cue ?? i.name ).toLowerCase() ), holds: lives[ r.key ]?.holds, also: lives[ r.key ]?.drew, want: ( lives[ r.key ]?.items ?? [] ).filter( ( i ) => ! i.parked && ( 'words' === i.kind || 'field' === i.kind ) ).map( ( i ) => ( i.cue ?? i.name ).toLowerCase() ).filter( ( w ) => w.length > 2 ) } ) ), others: measured.map( ( r ) => ( { key: r.key, finder: r.draft } ) ), resolveSrc, kitSrc, sideSrc } );
 	const kept = [];
 	const words = {};
 	const drawn = ( read ) => read.items.some( ( i ) => ! i.top && ! i.parked );
