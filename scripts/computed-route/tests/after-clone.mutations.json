@@ -185,8 +185,8 @@
 	{"file": "lib/after-clone-own.mjs", "find": "const [ paintD, paintC ] = partOf( draft, clone ) || partOf( clone, draft ) ? [] :", "replace": "const [ paintD, paintC ] =", "why": "a part read alone is given the ground of the other side's whole page"},
 	{"file": "lib/after-clone-own.mjs", "find": "partOf = ( one, other ) => other.root.h > 2 * one.root.h &&", "replace": "partOf = ( one, other ) => ", "why": "a part read by itself on both sides never says its ground differs"},
 	{"file": "lib/after-clone-room.mjs", "find": "solid.reduce( ( a, i ) => ( gap( i ) < gap( a ) ? i : a ) )", "replace": "solid[ 0 ]", "why": "the room is measured to the first thing in a box, not the lowest"},
-	{"file": "lib/after-clone-room.mjs", "find": "'all' !== i.cut && ! i.held === ! box.held && Math.abs( edge( i ) - edge( box ) ) <= LEVEL", "replace": "! i.held === ! box.held && Math.abs( edge( i ) - edge( box ) ) <= LEVEL", "why": "a card out of sight is said to have made its neighbour taller"},
-	{"file": "lib/after-clone-room.mjs", "find": ".sort( ( a, b ) => a.left - b.left )", "replace": ".sort( ( a, b ) => b.left - a.left )", "why": "a card that was itself made taller is named as the one that made its neighbour taller"},
+	{"file": "lib/after-clone-room.mjs", "find": "'all' !== i.cut && ! i.held === ! box.held && beside( i )", "replace": "! i.held === ! box.held && beside( i )", "why": "a card out of sight is said to have made its neighbour taller"},
+	{"file": "lib/after-clone-room.mjs", "find": ".sort( ( p, q ) => p.left - q.left )", "replace": ".sort( ( p, q ) => q.left - p.left )", "why": "a card that was itself made taller is named as the one that made its neighbour taller"},
 	{"file": "lib/after-clone-room.mjs", "find": "least && least.left < room - DRAWN_PX ? least.i : null", "replace": "null", "why": "room a taller neighbour made is said as the box's own"},
 	{"file": "lib/after-clone-room.mjs", "find": "const by = apart || (", "replace": "const by = (", "why": "a neighbour the draft does not make level excuses the clone's room"},
 	{"file": "lib/after-clone-room.mjs", "find": "heldOver > 1 && Math.abs(", "replace": "false && Math.abs(", "why": "a price that no longer stands at the foot of its card says nothing"},
@@ -206,5 +206,10 @@
 	{"file": "lib/after-clone-own.mjs", "find": "rooms.filter( ( r ) => 'unknown' === r.is ).map(", "replace": "[].map(", "why": "a box that cannot be measured is never named"},
 	{"file": "lib/after-clone-gaps.mjs", "find": "( f.unmeasured ?? [] ).forEach(", "replace": "[].forEach(", "why": "a box that cannot be measured is not on the hand list"},
 	{"file": "lib/after-clone-judge.mjs", "find": "unmeasured: f.unmeasured.filter( ( u ) => u.i.held )", "replace": "unmeasured: []", "why": "a panel open over the page has boxes nobody names"},
-	{"file": "lib/after-clone-gaps.mjs", "find": "new Set( stretched.map( ( s ) => JSON.stringify( [ s.surface, s.name, s.end, s.by ] ) ) ).size", "replace": "stretched.length", "why": "a box is counted once for every width it was read at"}
+	{"file": "lib/after-clone-gaps.mjs", "find": "new Set( stretched.map( ( s ) => JSON.stringify( [ s.surface, s.name, s.end, s.by ] ) ) ).size", "replace": "stretched.length", "why": "a box is counted once for every width it was read at"},
+	{"file": "lib/after-clone-room.mjs", "find": " && Math.abs( i.y - box.y ) <= LEVEL && Math.abs( foot( i ) - foot( box ) ) <= LEVEL;", "replace": " && Math.abs( foot( i ) - foot( box ) ) <= LEVEL;", "why": "what is level with a box at one end alone, in another column, is said to have made it taller"},
+	{"file": "lib/after-clone-room.mjs", "find": "atFoot || footKept ? heldUpBy(", "replace": "true ? heldUpBy(", "why": "a taller neighbour is said to have pushed down what stands at the top of a box"},
+	{"file": "lib/after-clone-room.mjs", "find": "if ( ! mate ) {", "replace": "if ( false ) {", "why": "a neighbour the other side does not draw excuses a box's own room"},
+	{"file": "lib/after-clone-room.mjs", "find": " && Math.abs( r.letters - m.letters ) < 1 )", "replace": " )", "why": "a neighbour with more room of its own excuses the same room in the box beside it"},
+	{"file": "lib/after-clone-own.mjs", "find": "[ 'own', 'stretched' ].includes( r.is ) && dealt.has( r.n )", "replace": "'own' === r.is && dealt.has( r.n )", "why": "a card dealt into another column is excused by a neighbour it has on one side only"}
 ]

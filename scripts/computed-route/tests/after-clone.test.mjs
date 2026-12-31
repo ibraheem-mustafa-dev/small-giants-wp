@@ -1175,9 +1175,10 @@ test( 'a box taller by more than what is in it says the room under it too; one t
 	const foot = ( r ) => r.rows.filter( ( v ) => 'space below what is in it' === v.what ).map( ( v ) => [ v.draft, v.clone ] );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 41 ) ) ), [] );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), total( 40, 55 ) ) ), [ [ 41, 55 ] ] );
-	const beside = ( page, cut ) => ( { ...page, items: [ ...page.items, { ...boxed( 'Next', 420, 100, 400, 105 ), cut }, { ...text( 'Its own words', 164 ), x: 440, cut } ].map( ( i ) => ( { lead: 20, lines: 1, ...i } ) ) } );
+	const beside = ( page, cut, y = 100 ) => ( { ...page, items: [ ...page.items, { ...boxed( 'Next', 420, y, 400, 105 ), cut }, { ...text( 'Its own words', y + 64 ), x: 440, cut } ].map( ( i ) => ( { lead: 20, lines: 1, ...i } ) ) } );
 	assert.deepEqual( foot( ownFaults( total( 20, 41 ), beside( total( 40, 55 ), 'all' ) ) ), [ [ 41, 55 ] ], 'a card out of sight explains nothing to a visitor' );
-	assert.deepEqual( foot( ownFaults( total( 20, 41 ), beside( total( 40, 55 ), undefined ) ) ), [], 'a card in sight and as tall does' );
+	assert.deepEqual( foot( ownFaults( beside( total( 20, 41 ), undefined, 300 ), beside( total( 40, 55 ), undefined ) ) ), [], 'a card in sight and as tall, that the draft draws as tall under it, does' );
+	assert.deepEqual( foot( ownFaults( total( 20, 41 ), beside( total( 40, 55 ), undefined ) ) ), [ [ 41, 55 ] ], 'one the draft does not draw cannot be told: it is listed' );
 } );
 
 const footSaid = ( r ) => r.rows.filter( ( v ) => 'space below what is in it' === v.what ).map( ( v ) => [ v.name.slice( 0, 34 ).trim(), v.draft, v.clone ] );
@@ -1207,12 +1208,32 @@ test( 'room at the foot of a box is measured from the edge to the lowest thing, 
 	assert.deepEqual( tail( ownFaults( page( [ ...card( 'Plan', 0, 125 ), note ] ), page( card( 'Plan', 0, 50 ) ) ) ), [ [ 50, 10 ] ], 'room that went' );
 	const grown = ownFaults( page( card( 'Plan', 0, 60 ), card( 'Next', 320, 60 ) ), page( card( 'Plan', 0, 90 ), card( 'Next', 320, 90, 50 ) ) );
 	assert.deepEqual( [ tail( grown ), heldBy( grown ) ], [ [], [ [ 'Plan', 20, 50, 'Next' ] ] ] );
-	const side = ( cut ) => ( { ...at( 'Beside it', 320, 170, 20 ), cut } );
-	const lone = ( cut ) => tail( ownFaults( page( card( 'Plan', 0, 60 ), [ { ...side( cut ), y: 140 } ] ), page( card( 'Plan', 0, 90 ), [ side( cut ) ] ) ) );
-	assert.deepEqual( [ lone( 'all' ), lone( '0 0 0 0' ) ], [ [ [ 20, 50 ] ], [] ], 'words out of sight beside a box make nothing taller; words in sight do' );
-	assert.deepEqual( ownFaults( page( card( 'Plan', 0, 60 ), [ { ...side(), y: 140 } ] ), page( card( 'Plan', 0, 90 ), [ side() ] ) ).rows.filter( ( r ) => 'Plan' === r.name ), [], 'nor is its height said instead' );
+	const lone = ( cut, was, now ) => ownFaults( page( card( 'Plan', 0, 60 ), [ { ...at( 'Beside it', 320, ...was ), cut } ] ), page( card( 'Plan', 0, 90 ), [ { ...at( 'Beside it', 320, ...now ), cut } ] ) );
+	assert.deepEqual( [ 'all', '0 0 0 0' ].map( ( cut ) => tail( lone( cut, [ 100, 60 ], [ 100, 90 ] ) ) ), [ [ [ 20, 50 ] ], [] ], 'words out of sight beside a box make nothing taller; words in sight, as tall as it on both sides, do' );
+	const photo = ( cut, h ) => page( card( 'Plan', 0, h ), [ { ...boxed( 'Photo', 320, 100, h, h, { cut } ), kind: 'picture', ratio: 1 } ] );
+	assert.deepEqual( [ 'all', '0 0 0 0' ].map( ( cut ) => heldBy( ownFaults( photo( cut, 60 ), photo( cut, 90 ) ) ).length ), [ 0, 1 ], 'nor does a photo out of sight' );
+	assert.deepEqual( lone( undefined, [ 100, 60 ], [ 100, 90 ] ).rows.filter( ( r ) => 'Plan' === r.name ), [], 'nor is its height said instead' );
+	assert.deepEqual( tail( lone( undefined, [ 140, 20 ], [ 170, 20 ] ) ), [ [ 20, 50 ] ], 'words that end where it ends but begin lower stand in another column, level by chance' );
+	const both = ownFaults( page( card( 'Plan', 0, 60 ), card( 'Next', 320, 60, 30 ) ), page( card( 'Plan', 0, 90 ), card( 'Next', 320, 90, 30 ) ) );
+	assert.deepEqual( [ tail( both ), heldBy( both ) ], [ [ [ 20, 50 ], [ 10, 40 ] ], [] ], 'a card that has as much more room itself made nothing taller' );
 	const uneven = ownFaults( page( card( 'Plan', 0, 60 ), card( 'Next', 320, 80, 40 ) ), page( card( 'Plan', 0, 90 ), card( 'Next', 320, 90, 50 ) ) );
 	assert.deepEqual( [ tail( uneven ), heldBy( uneven ) ], [ [ [ 20, 50 ] ], [] ], 'cards the draft does not make level are the clone\'s own doing' );
+	const dealt = ( cols, h, tall ) => ownFaults( page( ...[ 0, 1, 2, 3 ].map( ( i ) => card( `Plan ${ i }`, 320 * i, 60 ) ) ), page( ...[ 0, 1, 2, 3 ].map( ( i ) => card( `Plan ${ i }`, 320 * ( i % cols ), h, 1 === i ? tall : 20 ).map( ( v ) => ( { ...v, y: v.y + ( i < cols ? 0 : h + 20 ) } ) ) ) ) );
+	const named = ( r1 ) => r1.unmeasured.filter( ( v ) => 'foot' === v.end && 'Plan 0' === v.name ).map( ( v ) => v.why );
+	assert.deepEqual( [ heldBy( dealt( 4, 90, 50 ) ).length, named( dealt( 4, 90, 50 ) ) ], [ 3, [] ] );
+	assert.deepEqual( [ heldBy( dealt( 3, 90, 50 ) ), named( dealt( 3, 90, 50 ) ) ], [ [], [ 'its row stands in other columns' ] ], 'beside other cards than on the draft, a person looks' );
+} );
+
+test( 'a taller neighbour explains more room at the top of a box only where what is in the box is held to its foot', () => {
+	const at = ( name, x, y, h ) => ( { ...text( name, y ), x, w: 200, h, lead: h, lines: 1 } );
+	const page = ( h, y, next = h - 40 ) => page1( text( 'Our plans', 10 ), boxed( 'Plan', 0, 100, 300, h ), at( 'Plan words', 20, y, 20 ), boxed( 'Next', 320, 100, 300, h ), at( 'Next words', 340, 120, next ) );
+	const top = ( r ) => [ r.rows.filter( ( v ) => /^space above/.test( v.what ) && /^Plan/.test( v.name ) ).map( ( v ) => [ v.draft, v.clone ] ), r.stretched.filter( ( v ) => 'top' === v.end ).map( ( v ) => [ v.name, v.by ] ) ];
+	assert.deepEqual( top( ownFaults( page( 100, 160 ), page( 130, 190 ) ) ), [ [], [ [ 'Plan', 'Next' ] ] ], 'held to the foot of a box its neighbour made taller' );
+	assert.deepEqual( top( ownFaults( page( 100, 110 ), page( 130, 125 ) ) ), [ [ [ 10, 25 ] ], [] ], 'nearer the top of it, the room is its own' );
+	assert.deepEqual( top( ownFaults( page( 100, 160 ), page( 130, 190, 60 ) ) ), [ [ [ 60, 90 ] ], [] ], 'nor did a neighbour with room of its own to spare make it' );
+	const menu = ( y ) => page1( text( 'Our plans', 10 ), ...[ 0, 320, 640 ].flatMap( ( x, i ) => [ boxed( `Brand ${ i }`, x, 100, 300, 100 ), at( `Brand ${ i } words`, x + 20, i ? 120 : y, 20 ) ] ) );
+	assert.deepEqual( ownFaults( menu( 120 ), menu( 137 ) ).stretched, [], 'a card of one height whose words went down' );
+	assert.ok( ownFaults( menu( 120 ), menu( 137 ) ).rows.length );
 } );
 
 test( 'a colour, a gradient and a clear layer are compared as what they paint, however they are written', () => {

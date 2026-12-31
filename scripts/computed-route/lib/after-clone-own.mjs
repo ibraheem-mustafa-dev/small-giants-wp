@@ -1165,11 +1165,11 @@ export function ownFaults( draft, clone, leave = null ) {
 	const neighbours = new Set();
 	// Every box compared has one answer at each end (`roomsAt`). Cards dealt into other columns are each measured beside other neighbours, so where the
 	// room in one is another a person looks.
-	const rooms = [ 'foot', 'top' ].flatMap( ( end ) => roomsAt( end, smallFirst.filter( ( n ) => 'box' === n.kind ), draft, clone, pairs ).map( ( r ) => ( { ...r, end, ...( 'own' === r.is && dealt.has( r.n ) ? { is: 'unknown', why: 'its row stands in other columns' } : {} ) } ) ) );
+	const rooms = [ 'foot', 'top' ].flatMap( ( end ) => roomsAt( end, smallFirst.filter( ( n ) => 'box' === n.kind ), draft, clone, pairs ).map( ( r ) => ( { ...r, end, ...( [ 'own', 'stretched' ].includes( r.is ) && dealt.has( r.n ) ? { is: 'unknown', why: 'its row stands in other columns' } : {} ) } ) ) );
 	// One that never stood still was read at two moments.
 	pairs.filter( ( p ) => 'box' === p[ 0 ].kind && 'box' === p[ 1 ].kind && p.some( ( i ) => i.moving ) && ! p.some( ( i ) => i.roughly || 'all' === i.cut ) ).forEach( ( pair ) => [ 'foot', 'top' ].forEach( ( end ) => rooms.push( { n: { pair }, end, is: 'unknown', why: 'it was moving' } ) ) );
 	const called = ( r ) => r.n.pair[ 0 ].name || nameIn( r.n.pair[ 0 ], draft );
-	const measured = ( end ) => rooms.filter( ( r ) => end === r.end && ( 'own' === r.is || ( 'stretched' === r.is && ! dealt.has( r.n ) ) ) );
+	const measured = ( end ) => rooms.filter( ( r ) => end === r.end && [ 'own', 'stretched' ].includes( r.is ) );
 	rooms.filter( ( r ) => 'stretched' === r.is ).forEach( ( r ) => stretched.push( { name: called( r ), end: r.end, draft: round( r.room[ 0 ] ), clone: round( r.room[ 1 ] ), by: r.by.name || nameIn( r.by, 'draft' === r.side ? draft : clone ) || r.by.kind } ) );
 	const unmeasured = rooms.filter( ( r ) => 'unknown' === r.is ).map( ( r ) => ( { i: r.n.pair[ 1 ], name: called( r ), end: r.end, why: r.why, heights: r.n.pair.map( ( i ) => round( i.h ) ) } ) );
 	for ( const r of measured( 'foot' ) ) {

@@ -65,19 +65,24 @@ export function roomOf( box, items, end = 'foot', through = false ) {
 	return { flush: flush.map( real ), lines: Math.min( ...solid.map( ( i ) => gap( lineBox( i ) ) ) ), letters: gap( last ), last, given: gap( last ) <= 1 && ( 'box' === last.kind || ( 'picture' === last.kind && ! ownShape( last ) ) ) };
 }
 
-// The thing beside a box, level with that end of it, that has the least room there and less than it, and so gives both their height; null where the box is
-// as tall as its own content makes it, or where nothing says otherwise.
-function heldUpBy( box, room, items, end = 'foot' ) {
-	const edge = 'foot' === end ? foot : ( i ) => i.y;
-	const beside = items.filter( ( i ) => i !== box && ! i.roughly && 'all' !== i.cut && ! i.held === ! box.held && Math.abs( edge( i ) - edge( box ) ) <= LEVEL && over( i, box, 'x', 'w' ) <= 1 && over( i, box, 'y', 'h' ) > 1 );
+// The thing that gives a box its height by standing in its row; null where nothing is shown to. A row makes the things in it as tall as the tallest
+// of them, so the box and the tallest begin and end level; what is level at one end alone stands in another column, by chance. The tallest takes its
+// own height from what is in it: it has less room than the box, and as much at both ends as on the other side (`mateOf`, `otherItems`). Room it gained
+// as well may be the box's doing, and one that the other side does not draw cannot be told.
+function heldUpBy( box, room, items, end, mateOf, otherItems ) {
+	const beside = ( i ) => i !== box && over( i, box, 'x', 'w' ) <= 1 && Math.abs( i.y - box.y ) <= LEVEL && Math.abs( foot( i ) - foot( box ) ) <= LEVEL;
 	const spare = ( i ) => {
-		if ( 'box' === i.kind ) {
-			const r = roomOf( i, items, end );
-			return ! r || r.none || r.given ? Infinity : r.letters;
+		const mate = mateOf( i );
+		if ( ! mate ) {
+			return Infinity;
 		}
-		return 'words' === i.kind || ( 'picture' === i.kind && ownShape( i ) ) ? 0 : Infinity;
+		if ( 'box' !== i.kind ) {
+			return 'words' === i.kind || ( 'picture' === i.kind && ownShape( i ) ) ? 0 : Infinity;
+		}
+		const ends = [ end, 'foot' === end ? 'top' : 'foot' ].map( ( e ) => [ roomOf( i, items, e ), roomOf( mate, otherItems, e ) ] );
+		return ends.every( ( [ r, m ] ) => r && m && ! r.none && ! m.none && Math.abs( r.letters - m.letters ) < 1 ) && ! ends[ 0 ][ 0 ].given ? ends[ 0 ][ 0 ].letters : Infinity;
 	};
-	const [ least ] = beside.filter( ( i ) => ! beside.some( ( o ) => o !== i && holds( o, i ) && o.w * o.h > i.w * i.h ) ).map( ( i ) => ( { i, left: spare( i ) } ) ).sort( ( a, b ) => a.left - b.left );
+	const [ least ] = items.filter( ( i ) => ! i.roughly && ! i.moving && 'all' !== i.cut && ! i.held === ! box.held && beside( i ) ).map( ( i ) => ( { i, left: spare( i ) } ) ).sort( ( p, q ) => p.left - q.left );
 	return least && least.left < room - DRAWN_PX ? least.i : null;
 }
 
@@ -216,7 +221,8 @@ export function roomsAt( end, boxes, draft, clone, pairs = [] ) {
 		// Spare room can only make a box's own room look larger than it is, so it excuses the side with more of it.
 		const more = off( letters ) > 0 ? 1 : 0;
 		const views = [ draft.items, clone.items ];
-		const taller = heldUpBy( n.pair[ more ], letters[ more ], views[ more ], end );
+		// At its top it has more only where its things are held to its foot: a taller neighbour pushes nothing down.
+		const taller = atFoot || footKept ? heldUpBy( n.pair[ more ], letters[ more ], views[ more ], end, ( i ) => mates[ more ].get( i ), views[ 1 - more ] ) : null;
 		// It is the box's own all the same where the other side has the two side by side and does not make them level, or gives the box its spare room
 		// over its last row, as a price kept at the foot of every card in a row is, and this side under it.
 		const then = taller && mates[ more ].get( taller );
