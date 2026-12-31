@@ -67,6 +67,14 @@ test( 'MUST FAIL: in a block with no words, an icon is paired with the one stand
 	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [ '.p10 40px', '.p310 44px' ] );
 } );
 
+test( 'MUST FAIL: an icon is found by the word above it when the space between it and the word below is of another height', () => {
+	const down = ( read, ys ) => ( { ...read, items: read.items.map( ( i, n ) => ( { ...i, y: ys[ n ] } ) ) } );
+	const list = [ [ 'words', 'Above', 40, 100 ], [ 'picture', '', 10, 40 ], [ 'words', 'Below', 40, 100 ] ];
+	const draft = down( reading( list ), [ 0, 150, 260 ] );
+	const clone = down( reading( [ list[ 0 ], [ 'picture', '', 10, 38 ], list[ 2 ] ] ), [ 30, 180, 230 ] );
+	assert.deepEqual( widths( lookDiffs( draft, clone ) ), [ '.p10 40px' ] );
+} );
+
 test( 'MUST FAIL: an icon with nothing near it has no partner, however many are left over on each side', () => {
 	const draft = reading( [ [ 'words', 'Said', 40, 100 ], [ 'picture', '', 800, 8 ] ] );
 	const clone = reading( [ [ 'picture', '', 10, 58 ], [ 'words', 'Said', 40, 100 ] ] );
