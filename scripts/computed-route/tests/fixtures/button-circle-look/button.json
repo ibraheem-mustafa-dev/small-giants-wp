@@ -1,0 +1,230 @@
+{
+	"block": "sgs/button",
+	"format": 1,
+	"codeHash": "a31e87901ccf519e",
+	"pathClasses": {
+		"": [
+			"sgs-button",
+			"sgs-button--primary",
+			"sgs-button--still",
+			"wp-block-sgs-button"
+		],
+		".sgs-button__label": [
+			"sgs-button__label"
+		],
+		".sgs-button__icon": [
+			"sgs-button__icon"
+		],
+		".sgs-button__icon > svg": [
+			"lucide",
+			"lucide-arrow-right"
+		]
+	},
+	"pathAttrs": {
+		".sgs-button__icon": {
+			"aria-hidden": "true"
+		}
+	},
+	"elements": {
+		"": {
+			"375": {
+				"display": "inline-flex",
+				"background-color": "rgb(10, 126, 168)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "solid",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "fit-content",
+				"height": "auto",
+				"border-bottom-style": "solid",
+				"border-left-style": "solid",
+				"border-right-style": "solid",
+				"_tag": "a"
+			},
+			"768": {
+				"display": "inline-flex",
+				"background-color": "rgb(10, 126, 168)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "solid",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "fit-content",
+				"height": "auto",
+				"border-bottom-style": "solid",
+				"border-left-style": "solid",
+				"border-right-style": "solid",
+				"_tag": "a"
+			},
+			"1440": {
+				"display": "inline-flex",
+				"background-color": "rgb(10, 126, 168)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "solid",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "fit-content",
+				"height": "auto",
+				"border-bottom-style": "solid",
+				"border-left-style": "solid",
+				"border-right-style": "solid",
+				"_tag": "a"
+			}
+		},
+		".sgs-button__label": {
+			"375": {
+				"display": "block",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "auto",
+				"height": "auto",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "span"
+			},
+			"768": {
+				"display": "block",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "auto",
+				"height": "auto",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "span"
+			},
+			"1440": {
+				"display": "block",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "auto",
+				"height": "auto",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "span"
+			}
+		},
+		".sgs-button__icon": {
+			"375": {
+				"display": "flex",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "auto",
+				"height": "auto",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "span"
+			},
+			"768": {
+				"display": "flex",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "auto",
+				"height": "auto",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "span"
+			},
+			"1440": {
+				"display": "flex",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "auto",
+				"height": "auto",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "span"
+			}
+		},
+		".sgs-button__icon > svg": {
+			"375": {
+				"display": "block",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "15px",
+				"height": "15px",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "svg"
+			},
+			"768": {
+				"display": "block",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "15px",
+				"height": "15px",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "svg"
+			},
+			"1440": {
+				"display": "block",
+				"background-color": "rgba(0, 0, 0, 0)",
+				"background-image": "none",
+				"border-top-width": "0px",
+				"border-top-style": "none",
+				"border-bottom-width": "0px",
+				"border-left-width": "0px",
+				"border-right-width": "0px",
+				"width": "15px",
+				"height": "15px",
+				"border-bottom-style": "none",
+				"border-left-style": "none",
+				"border-right-style": "none",
+				"_tag": "svg"
+			}
+		}
+	}
+}

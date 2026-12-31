@@ -7,12 +7,14 @@
 // through the normal resolver (fillTree) for a draft circle of any size.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { skeletonNodes, cleanTree } from '../lib/fill-skeleton.mjs';
 import { addRefs } from '../lib/tree.mjs';
 import { fillTree } from '../lib/fill-resolve.mjs';
 import { openDb } from '../lib/db.mjs';
-import { loadCalibration } from '../lib/cache.mjs';
-import { recordFixtures } from '../lib/setting-record.mjs';
+import { loadRecord, recordFixtures } from '../lib/setting-record.mjs';
 
 const CLIENTS = [ 'mamas-munches-redesign', 'indus-foods', 'eye-care-ward-end' ];
 const ICON = '.sgs-button__icon';
@@ -20,6 +22,16 @@ const SVG = '.sgs-button__icon > svg';
 const FIXTURES = recordFixtures();
 const db = openDb();
 const WIDTHS = [ 375, 768, 1440 ];
+
+// The record names the parts a setting paints; the elements those parts are come from the block's site look. A built look is
+// generated (site-look/ is not committed), so each client reads the button's parts from the fixture look.
+const LOOKS = fs.mkdtempSync( path.join( os.tmpdir(), 'button-circle-look-' ) );
+test.after( () => fs.rmSync( LOOKS, { recursive: true, force: true } ) );
+for ( const client of CLIENTS ) {
+	fs.mkdirSync( path.join( LOOKS, client ) );
+	fs.copyFileSync( new URL( './fixtures/button-circle-look/button.json', import.meta.url ), path.join( LOOKS, client, 'button.json' ) );
+}
+const recordOf = ( client ) => loadRecord( 'sgs/button', client, { dir: LOOKS, build: false } );
 const snap = ( styles, w, h ) => ( { styles, pseudo: {}, rect: { x: 0, y: 0, w, h }, inFlow: true, words: '', href: null } );
 const SIDES = [ 'top', 'right', 'bottom', 'left' ];
 const noBorder = Object.fromEntries( SIDES.flatMap( ( s ) => [ [ `border-${ s }-width`, '0px' ], [ `border-${ s }-style`, 'none' ] ] ) );
@@ -43,14 +55,14 @@ function run( client, { circle = 40, glyph = 20, ground = TEAL } = {} ) {
 		sweep: {},
 		origin: 'http://127.0.0.1:1',
 	};
-	const cal = loadCalibration( null, 'sgs/button', client );
+	const cal = recordOf( client );
 	const out = fillTree( { tree, nodes, reads, db, snapshot: { palette: [], spacing: [], fontSizes: [] }, rawSnapshot: {}, calFor: () => cal, fixtures: FIXTURES, ledger: [], ledgerStates: [], origin: 'http://127.0.0.1:1' } );
 	return { attrs: tree[ 0 ].attributes, out };
 }
 
 for ( const client of CLIENTS ) {
 	test( `MUST FAIL: ${ client }'s setting record places iconShapeSize on the icon element, painting width and height, apart from iconSize`, () => {
-		const cal = loadCalibration( null, 'sgs/button', client );
+		const cal = recordOf( client );
 		const s = cal.settings.iconShapeSize;
 		assert.ok( s, `iconShapeSize is placed (dead: ${ cal.dead.includes( 'iconShapeSize' ) })` );
 		assert.equal( s.slot, ICON, 'the circle is the icon element' );
