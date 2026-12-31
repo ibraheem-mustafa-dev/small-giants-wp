@@ -5,6 +5,6 @@
 	{"file": "lib/sweep-verdict.mjs", "find": "( 'rule' in ( e.expected ?? {} ) || String( e.expected?.value ) === String( row.live ) ) ) ?? null;", "replace": "true ) ?? null;", "why": "an entry holds whatever the clone shows"},
 	{"file": "lib/sweep-files.mjs", "find": "const keep = ( file ) => complete( file ) && setAside( file );", "replace": "const keep = () => false;", "why": "the finished result before a run is written over"},
 	{"file": "lib/sweep-files.mjs", "find": "fs.existsSync( as ) && fs.renameSync(", "replace": "false && fs.renameSync(", "why": "a second finished result writes over the first"},
-	{"file": "lib/apply-ledger.mjs", "find": "rows.filter( ( r ) => undefined === r.seen )", "replace": "rows", "why": "a seen entry reaches Apply's index"},
+	{"file": "lib/apply-ledger.mjs", "find": "( r ) => undefined === r.seen && undefined === r.textColour", "replace": "( r ) => undefined === r.textColour", "why": "a seen entry reaches Apply's index"},
 	{"file": "tools/sweep-matrix.mjs", "find": "process.exit( argv.includes( '--check' ) && ! result.passed ? 1 : 0 );", "replace": "process.exit( 0 );", "why": "the check passes whatever it found"}
 ]
