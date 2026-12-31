@@ -4940,6 +4940,13 @@
 			"opens": {
 				"address-edit": "addressEditLink"
 			},
+			"made": {
+				"saved": {
+					"group": "productcard",
+					"press": "wishlist",
+					"count": 2
+				}
+			},
 			"emptyCard": { "part": "ordersEmpty", "anchor": "emptyCard" },
 			"anchors": {
 				"addressForm": {
@@ -6116,6 +6123,24 @@
 					},
 					"rel": "label",
 					"pick": "first"
+				},
+				"savedHint": {
+					"_comment": "The line under the saved list, drawn only while the list holds items.",
+					"view": "saved",
+					"from": "content",
+					"match": {
+						"tag": [
+							"p"
+						],
+						"ownText": true,
+						"text": "words",
+						"control": false,
+						"hasAmount": false,
+						"notInside": {
+							"control": true
+						}
+					},
+					"pick": "last"
 				},
 				"mobileHint": {
 					"_comment": "The words under the mobile field, inside its label.",

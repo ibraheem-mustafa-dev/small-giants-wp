@@ -30,6 +30,7 @@ import { readLiveInPage } from './part-look-verify.mjs';
 import { runOpeningSteps } from './part-look-run.mjs';
 import { readHover, selectorOfKey } from './part-look-hover.mjs';
 import { readFormErrors } from './part-look-form-errors.mjs';
+import { makeAndRead } from './part-look-made-data.mjs';
 import { itemPageInPage, markAlways } from './part-look-item-page.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
@@ -357,9 +358,9 @@ export async function readView( { page, width, view, names, spec, parts, pages, 
 // `tabs` maps a width to each menu
 // tab's description (menuInPage 'describe') with its tabRecord, or `opened: false` where it did not open. `mainFile` is the account page,
 // `signinFile` the draft's sign-in page, or `signinRoute` the sign-in route of a one-file draft (no sign-in file); `spec` the locator
-// group's spec as readParts takes it (`emptyCard`, { part, anchor }: readEmptyCard); `parts` the group's parts (for their `view`). Each width opens a fresh browser context, signs in,
+// group's spec as readParts takes it (`emptyCard`, { part, anchor }: readEmptyCard); `made` maps a view read by making its data to how it is made (lib/part-look-made-data.mjs::makeAndRead); `parts` the group's parts (for their `view`). Each width opens a fresh browser context, signs in,
 // opens the account page and reads every view.
-export async function readSignedInParts( { draftDir, mainFile, signinFile = null, signinRoute = null, spec, parts, opens = {}, emptyCard = null, pages, hover = [], states = [], headed = false, log = () => {} } ) {
+export async function readSignedInParts( { draftDir, mainFile, signinFile = null, signinRoute = null, spec, parts, opens = {}, emptyCard = null, made = {}, pages, hover = [], states = [], headed = false, log = () => {} } ) {
 	if ( ! signinFile && ! signinRoute ) {
 		throw new Error( 'the signed-in views need the draft\'s sign-in page file or, in a one-file draft, its sign-in route' );
 	}
@@ -457,6 +458,15 @@ export async function readSignedInParts( { draftDir, mainFile, signinFile = null
 				const said = await readTabErrors( { tabs: count, open: openTab, openers: ( i ) => openers[ i ] || [], click, read: () => readFormErrors( { page, drawn } ) } );
 				// The words are the same at every width.
 				1440 === width && ( errors = said );
+				// Last, as it changes what the views hold.
+				for ( const [ view, how ] of Object.entries( made ) ) {
+					await makeAndRead( {
+						page, made: how, run: runOpeningSteps, tabs: tabs[ width ], open: openTab, click, mainFile, notes, width,
+						goto: ( file ) => page.goto( `${ served.url }${ encodeURIComponent( file ) }`, { waitUntil: 'load', timeout: 60000 } ).then( () => settle( page ) ),
+						args: { props: READ_PROPS, idle: idleCentring.toString(), pages, pxTol: PX_TOL, keyOf: tplKeyOf.toString() },
+						read: () => read( page, width, view, partsOfView( parts, view ) ),
+					} );
+				}
 				log( `read ${ mainFile } signed in at ${ width }px: ${ count } tabs and ${ views.detail?.[ width ] !== undefined ? 'the item page' : 'no item page' }` );
 			} finally {
 				await ctx.close();

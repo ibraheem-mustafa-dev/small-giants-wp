@@ -128,6 +128,7 @@
 				"selector": ".sgs-account__od-step > span:nth-child(2)",
 				"reached": { "of": "orderStepLabel", "selector": ".sgs-account__od-step--done > span:nth-child(2)" }
 			},
+			"savedHint": ".sgs-account__saved-hint",
 			"orderStepNote": ".sgs-account__od-step-note",
 			"orderItemsHeading": ".sgs-account__od-items-title",
 			"orderItem": ".sgs-account__od-item",

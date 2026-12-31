@@ -117,6 +117,10 @@ export function pagesOf( { rows, surfaces } ) {
 // null: a page file (`Shop.dc.html`), a route every page shares (`*`) or none.
 export const logicRouteOf = ( route ) => ( route && '*' !== route && ! /\.html\b/i.test( String( route ) ) ? String( route ) : null );
 
+// The views a group reads by making their data (`made`: { view: { group, press, count } }), each with the locator group whose `press` part
+// keeps an item (lib/part-look-made-data.mjs::makeAndRead).
+export const madeViews = ( group, locators ) => Object.fromEntries( Object.entries( group.made || {} ).map( ( [ view, how ] ) => [ view, { ...how, spec: { anchors: locators.groups[ how.group ].anchors, parts: locators.groups[ how.group ].parts } } ] ) );
+
 // A surface's draft read, guarded: with derive (Fill's read of several surfaces at once) a read that throws refuses its own surface
 // (a refusal line, and null) and the run goes on to the others; without it the error stops the run as before.
 export function guardRead( { derive, surface, refusals, unread } ) {
@@ -361,7 +365,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		} else if ( loc.signedIn ) {
 			// A one-file draft signs in on its own sign-in route (the entry's route) and lands where its sign-in takes the visitor.
 			const signinRoute = pages.signin ? null : logicRouteOf( cfg.route );
-			const signed = await guarded( () => readSignedInParts( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: spec.parts, opens: group.opens, emptyCard: group.emptyCard, pages, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } ) );
+			const signed = await guarded( () => readSignedInParts( { draftDir: path.resolve( repo, entry.draftDir ), mainFile, signinFile: pages.signin ?? null, signinRoute, spec, parts: spec.parts, opens: group.opens, emptyCard: group.emptyCard, made: madeViews( group, locators ), pages, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, headed, log } ) );
 			if ( ! signed ) {
 				continue;
 			}
