@@ -168,7 +168,7 @@ export function scrollbarPatch( { nodes, flat, refOf, reads, snapshot, site, db 
 	const seen = new Set();
 	for ( const rec of nodes ) {
 		for ( const t of rec.targets ) {
-			const sb = reads.widths?.[ 1440 ]?.[ t.id ]?.scrollbar;
+			const sb = reads.widths?.[ readWidth( reads, t.id ) ]?.[ t.id ]?.scrollbar;
 			const key = JSON.stringify( sb );
 			if ( sb && ! seen.has( key ) ) {
 				seen.add( key );

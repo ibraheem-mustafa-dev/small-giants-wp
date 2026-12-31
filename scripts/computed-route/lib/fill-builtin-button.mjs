@@ -127,9 +127,9 @@ export function hoverMoveOwner( resting, hovered ) {
 
 // The `<prefix>HoverLiftDistance` write of a part: whole px the hovered button moves up from its resting place at 1440. { write }, or { skip }
 // with `motion` { x, y } where the part's motion hover holds the move (hoverMoveOwner).
-export function hoverLiftWrite( { attr, part, instance } ) {
+export function hoverLiftWrite( { attr, part, instance, width = 1440 } ) {
 	if ( ! instance?.hover ) {
-		return { skip: `the draft's hovered look was not read at 1440` };
+		return { skip: `the draft's hovered look was not read at ${ width }` };
 	}
 	const got = hoverMoveOwner( instance.styles?.transform, instance.hover.transform );
 	if ( 'unread' === got.owner ) {
@@ -225,7 +225,7 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 		// wrote the setting from its own row (the hover row is a state setting it does not read).
 		// A button the modes set to show its price is spread to both ends of its own (PRICE_ALIGN), so a centred draft is written as centre.
 		const ownAlign = build.writes.some( ( w ) => `${ prefix }ShowPrice` === w.attr && true === w.value ) ? PRICE_ALIGN : 'center';
-		for ( const [ base, made ] of [ [ 'ContentAlign', contentAlignWrite( { attr: `${ prefix }ContentAlign`, part, instances, own: ownAlign } ) ], [ 'HoverLiftDistance', hoverLiftWrite( { attr: `${ prefix }HoverLiftDistance`, part, instance: ( instances[ 1440 ] || [] )[ 0 ] } ) ] ] ) {
+		for ( const [ base, made ] of [ [ 'ContentAlign', contentAlignWrite( { attr: `${ prefix }ContentAlign`, part, instances, own: ownAlign } ) ], [ 'HoverLiftDistance', hoverLiftWrite( { attr: `${ prefix }HoverLiftDistance`, part, instance: judgedCopies( instances )[ 0 ], width: copiesWidth( instances ) } ) ] ] ) {
 			const attr = `${ prefix }${ base }`;
 			if ( ! names.has( attr ) ) {
 				continue;
@@ -325,7 +325,7 @@ export function applyBuiltinButtons( { block, build, rows, names, db, reads, pre
 	// A lift setting outside the declared buttons is written from the draft's own hovered look, 0px when the button stays still.
 	for ( const row of liftRowsOf( rows, buttons ) ) {
 		const part = row.css_element;
-		const made = hoverLiftWrite( { attr: row.attr_name, part, instance: judgedCopies( reads[ part ] )[ 0 ] } );
+		const made = hoverLiftWrite( { attr: row.attr_name, part, instance: judgedCopies( reads[ part ] )[ 0 ], width: copiesWidth( reads[ part ] ) } );
 		if ( made.write ) {
 			build.writes = [ ...build.writes.filter( ( w ) => w.attr !== row.attr_name ), made.write ];
 			build.settings[ row.attr_name ] = { status: 'written', reason: null, part, code: 'hoverLift' };

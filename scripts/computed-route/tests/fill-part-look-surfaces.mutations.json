@@ -37,7 +37,7 @@
 	},
 	{
 		"file": "lib/fill-part-look-modes.mjs",
-		"find": "draft[ 1440 ] ?? Object.values",
+		"find": "widestRead( draft ) ?? Object.values",
 		"replace": "draft[ 768 ] ?? Object.values",
 		"why": "the row's value is not the widest width's"
 	},

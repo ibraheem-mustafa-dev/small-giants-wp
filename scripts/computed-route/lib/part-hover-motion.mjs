@@ -21,6 +21,7 @@ import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
 import { splitList } from './fill-state-motion.mjs';
 import { elementOf, holdsTranslate, rootHolds } from './hover-move-owner.mjs';
 import fs from 'node:fs';
+import { READ_WIDTHS, widestRead } from './per-width.mjs';
 
 const ROOT_MOVES = /^(?:translate|scale|rotate)/;
 const MOVE_TIMING = /^(?:duration|delay|easing)$/;
@@ -87,21 +88,22 @@ export function hoverMoves( row ) {
 		if ( undefined === row.draft?.[ w ] ) {
 			continue;
 		}
-		const [ from, to ] = [ moveOf( rest[ w ] ?? rest[ WIDEST ] ), moveOf( row.draft[ w ] ) ];
+		const [ from, to ] = [ moveOf( rest[ w ] ?? widestRead( rest ) ), moveOf( row.draft[ w ] ) ];
 		if ( ! from || ! to ) {
 			return { gap: `the hover transform at ${ w }px (${ row.draft[ w ] }, resting ${ rest[ w ] ?? 'none' }) is not a pure move` };
 		}
 		const [ x, y ] = [ n2( to.x - from.x ), n2( to.y - from.y ) ];
 		at[ w ] = 0 === x && 0 === y ? null : `translate(${ x }px, ${ y }px)`;
 	}
-	if ( ! at[ WIDEST ] ) {
-		return { gap: Object.values( at ).some( Boolean ) ? `the draft moves the part at a narrower width and not at ${ WIDEST }px, and the motion hover layer's base is the widest width` : 'the draft\'s hover moves nothing' };
+	const base = READ_WIDTHS.find( ( w ) => w in at );
+	if ( ! at[ base ] ) {
+		return { gap: Object.values( at ).some( Boolean ) ? `the draft moves the part at a narrower width and not at ${ base }px, and the motion hover layer's base is the widest width` : 'the draft\'s hover moves nothing' };
 	}
 	const tiers = {};
 	for ( const [ tier, w ] of Object.entries( TIERS ) ) {
-		w in at && at[ w ] !== at[ WIDEST ] && ( tiers[ tier ] = at[ w ] );
+		w in at && at[ w ] !== at[ base ] && ( tiers[ tier ] = at[ w ] );
 	}
-	return { base: at[ WIDEST ], tiers };
+	return { base: at[ base ], tiers };
 }
 
 const recordOf = ( id, block, target, to, timing ) => ( {
@@ -221,7 +223,7 @@ export function partHoverMotionWrites( { looks, records, template, rawSnapshot, 
 					out.notes.push( `${ where }: ${ differ ? 'the part has more than one hover move row' : move.gap }, so its hover move is written as CSS` );
 					continue;
 				}
-				const stated = transitionOf( looks.find( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state && readHere( l ) )?.draft?.[ WIDEST ] );
+				const stated = transitionOf( widestRead( looks.find( ( l ) => l.block === block && l.part === target && 'transition' === l.property && 'rest' === l.state && readHere( l ) )?.draft ) );
 				// A move the draft does not time takes the site's normal ease.
 				const site = siteTiming( ctx.tokens );
 				const timing = undefined === stated.duration_ms ? { duration_ms: timeToMs( site.duration ), delay_ms: 0, easing: site.easing } : stated;

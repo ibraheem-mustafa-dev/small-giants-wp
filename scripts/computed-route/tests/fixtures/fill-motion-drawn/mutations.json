@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/fill-motion.mjs",
-		"find": "while ( up && ! targetKeys.has( up ) ) {\n\t\t\tup = parentOf( up );",
-		"replace": "while ( false ) {\n\t\t\tup = parentOf( up );",
+		"find": "while ( up && ! targetKeys.has( up ) ) {\n\t\t\tup = inForm( up ) ? null : parentOf( up );",
+		"replace": "while ( false ) {\n\t\t\tup = inForm( up ) ? null : parentOf( up );",
 		"why": "only the direct parent would be tried"
 	},
 	{

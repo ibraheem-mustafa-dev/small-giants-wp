@@ -10,6 +10,7 @@ import { cssValue } from './fill-part-css.mjs';
 import { gotoRetrying } from './goto-retry.mjs';
 import { otherStructure, visibility } from './leftovers-visible.mjs';
 import { parseColour, toHex } from './normalise.mjs';
+import { widestRead } from './per-width.mjs';
 
 const BOX = /^(padding|margin|border-width|border-style|border-color|border-radius)$/;
 const SIDE_PROPS = { padding: 'padding-X', margin: 'margin-X', 'border-width': 'border-X-width', 'border-style': 'border-X-style', 'border-color': 'border-X-color' };
@@ -57,8 +58,8 @@ export function draftText( { property, value }, width = null ) {
 			return null;
 		}
 		v = v[ width ];
-	} else if ( 'object' === typeof v && undefined !== ( v[ 1440 ] ?? v[ 375 ] ) ) {
-		v = v[ 1440 ] ?? v[ 375 ];
+	} else if ( 'object' === typeof v && undefined !== widestRead( v ) ) {
+		v = widestRead( v );
 	}
 	const text = 'object' === typeof v ? cssValue( property, v ) : String( v );
 	return null === text || /url\(/.test( text ) ? null : text;

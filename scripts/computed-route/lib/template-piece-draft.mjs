@@ -10,6 +10,7 @@ import { SERVED_ROOT } from './key-space.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 import { resolveName } from './intake-ast.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
+import { judgedWidth } from './per-width.mjs';
 
 // The component a record surface's own elements are stamped by: its draft file without `.dc.html`.
 export const dcOf = ( file ) => String( file || '' ).replace( /\.dc\.html$/i, '' );
@@ -35,11 +36,12 @@ export function inventoryIndex( inventory ) {
 }
 
 // Whether `d`, an element of another component mounted inside a loop copy, is the copy's card and not a small component beside it
-// (a star rating, an icon): it fills the copy's box at 1440 (each edge within 2px), or it is the only shown element of its parent.
+// (a star rating, an icon): it fills the copy's box at the widest width the copy is shown at (each edge within 2px), or it is the only shown element of its parent.
 // siblings: the elements sharing d's parent.
 export function isMountedCard( d, copy, siblings ) {
-	const a = d?.box?.[ 1440 ];
-	const b = copy?.box?.[ 1440 ];
+	const at = judgedWidth( copy );
+	const a = d?.box?.[ at ];
+	const b = copy?.box?.[ at ];
 	const fills = !! a && !! b && Math.abs( a.x - b.x ) <= 2 && Math.abs( a.y - b.y ) <= 2 && Math.abs( a.x + a.w - b.x - b.w ) <= 2 && Math.abs( a.y + a.h - b.y - b.h ) <= 2;
 	const shownEl = ( e ) => Object.values( e?.visible || {} ).some( Boolean );
 	return fills || ( shownEl( d ) && siblings.filter( shownEl ).length === 1 );

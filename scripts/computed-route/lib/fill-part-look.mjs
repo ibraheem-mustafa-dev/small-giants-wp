@@ -1167,7 +1167,7 @@ export function buildLook( { block, rows, names, locators, reads, snapshot = nul
 			let failed = null;
 			const entries = 'only' in t.tiers ? [ [ 'only', t.tiers.only ] ] : Object.entries( t.tiers );
 			for ( const [ tier, v ] of entries ) {
-				const s = toSetting( row, v, { names: nameSet, snapshot, log: out.log, layout: ( inst[ 1440 ] || inst[ 768 ] || inst[ 375 ] || [] )[ 0 ]?.styles } );
+				const s = toSetting( row, v, { names: nameSet, snapshot, log: out.log, layout: judgedCopies( inst )[ 0 ]?.styles } );
 				if ( s.why ) {
 					failed = s.why;
 					break;

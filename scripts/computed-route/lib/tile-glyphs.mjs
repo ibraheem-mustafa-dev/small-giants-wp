@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { judgedWidth } from './per-width.mjs';
 
 // The folder a client's tile glyphs are written to, under the folder media-upload.mjs uploads.
 export const glyphDir = ( client ) => `sites/${ client }/assets/tile-glyphs`;
@@ -31,7 +32,7 @@ export function glyphHeightOf( glyphs ) {
 }
 
 // The glyph of one tile from the tile's shown elements: { svg, file, width, height } when the tile draws exactly one inline svg with readable
-// markup (`width`: its drawn width at 1440, px), null when it draws none, several, or one whose markup the inventory did not read.
+// markup (`width`: its drawn width at the widest width it is shown at, px), null when it draws none, several, or one whose markup the inventory did not read.
 export function tileGlyph( els ) {
 	const drawn = els.filter( ( d ) => 'svg' === d.tag );
 	const [ one ] = drawn;
@@ -40,7 +41,7 @@ export function tileGlyph( els ) {
 	}
 	const svg = standalone( one.svg );
 	const [ width, height ] = [ 'w', 'h' ].map( ( side ) => {
-		const n = Number( one.box?.[ 1440 ]?.[ side ] );
+		const n = Number( one.box?.[ judgedWidth( one ) ]?.[ side ] );
 		return Number.isFinite( n ) && n > 0 ? Math.round( n * 100 ) / 100 : null;
 	} );
 	return { svg, file: glyphFile( svg ), width, height };

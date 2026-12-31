@@ -35,6 +35,7 @@ import { expandGroups } from './part-locator-groups.mjs';
 import { LOOSE } from './resolve.mjs';
 import { unownedGaps } from './part-look-layout-gaps.mjs';
 import { PROPS, READ_WIDTHS } from './fill-read.mjs';
+import { widestRead } from './per-width.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const json = ( v ) => JSON.stringify( v ?? null );
@@ -134,7 +135,7 @@ export const nodePartsOf = ( { wanted, locators, nodes } ) => Object.fromEntries
 // sit on the first node of the block: the gap is the surface's, not one node's.
 const GAP_REASONS = { 'no-setting': 'a look the draft element carries and no setting of its part holds', unpaired: 'a locator, no draft element', 'no-locator': 'no locator for the part, so the draft was not read for it' };
 export function gapRows( { surface, block, build, ref } ) {
-	const widest = ( draft ) => ( draft ? draft[ 1440 ] ?? Object.values( draft ).find( ( v ) => undefined !== v && null !== v ) ?? null : null );
+	const widest = ( draft ) => ( draft ? widestRead( draft ) ?? Object.values( draft ).find( ( v ) => undefined !== v && null !== v ) ?? null : null );
 	const part = ( kind, p, property, value, extra = '' ) => ( { node: ref, block, slot: p ?? '', property, value: json( value ), state: null, reason: `part-look ${ surface }: ${ GAP_REASONS[ kind ] }${ extra }` } );
 	return [
 		...( build?.noSetting || [] ).map( ( n ) => part( 'no-setting', n.part, n.property, widest( n.draft ) ) ),

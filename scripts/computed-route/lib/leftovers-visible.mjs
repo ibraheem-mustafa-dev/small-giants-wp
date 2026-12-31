@@ -6,6 +6,7 @@
 // what curve each takes, whatever property carries it (a `translate` for the draft's `transform`).
 // The answer is 'invisible' only where every width that draws the element was compared; an element drawn at none is 'unjudged'. A page
 // built from another structure than the row's Fill run (otherStructure) is judged not at all: its node classes name other elements.
+import { widestRead } from './per-width.mjs';
 export const VISIBLE_WIDTHS = [ 1440, 768, 375 ];
 
 // Properties a screenshot cannot show and no rule of the page decides: they stay visible.
@@ -367,7 +368,7 @@ export function timedAs( property, draft, timings ) {
 		value = JSON.parse( draft );
 	} catch {}
 	if ( value && ! Array.isArray( value ) && 'object' === typeof value ) {
-		value = value[ 1440 ] ?? Object.values( value )[ 0 ];
+		value = widestRead( value ) ?? Object.values( value )[ 0 ];
 	}
 	const field = { 'transition-duration': 'duration', 'transition-delay': 'delay', 'transition-timing-function': 'easing' }[ property ];
 	if ( 'transition-property' === property && 'string' === typeof value ) {
