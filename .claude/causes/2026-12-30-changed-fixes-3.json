@@ -1,0 +1,639 @@
+{
+ "title": "Third short list, 30 to 31 December: seven small faults, five of them approved fixes that could not work as written, two found since (the check that reads a moving draft twice, the stretched lens cards).",
+ "bean": [
+  "29 December: Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "29 December: I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.",
+  "29 December: I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.",
+  "28 December: You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.",
+  "28 December: Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting",
+  "28 December: make sure to follow the process and design universal but surgical … fixes for them",
+  "29 December: \"Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
+  "29 December: \"I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.\"",
+  "29 December: \"I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.\"",
+  "28 December: \"You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.\"",
+  "28 December: \"Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting\"",
+  "28 December: \"make sure to follow the process and design universal but surgical … fixes for them\"",
+  "Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.",
+  "I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.",
+  "You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.",
+  "Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting",
+  "make sure to follow the process and design universal but surgical … fixes for them",
+  "28 December: \"You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. ... why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.\"",
+  "28 December: \"make sure to follow the process and design universal but surgical ... fixes for them\"",
+  "29 December: I thought that before the cloning runs would be sent off, the main agent would test the fixes, check if they cause any regressions, check if they make any tests fail etc.",
+  "27 December: \"I don't want more dropped on me randomly again\"; \"make sure to follow the process and design universal but surgical … fixes for them\"",
+  "29 December: \"don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
+  "The launching session, 30 December: the differences of the Indus list no fault covers, the undecided entries, the unseen group, and numbers 40 to 42",
+  "30 December: ok, does this match how we already deal with browser defaults in the cloning pipeline? There's a lot of other browser defaults that get cloned correctly so it would be good to have a unified mechanism where possible.",
+  "30 December: Present the short list",
+  "30 December: 5-8 - ok"
+ ],
+ "points": {
+  "P1": "Investigate deeply and use each symptom as a clue to what else is wrong: the faults between the stages of the route (items ST-1 to ST-12)",
+  "P2": "Fixes handed over as built must act: why some came back not fixed, with new differences beside them",
+  "P14": "fix what was listed: some fixed, some not, and new ones",
+  "P15": "investigate deeply, read Spec 48 and 48A, check the database before calling a setting missing",
+  "P16": "universal but surgical fixes",
+  "P17": "Some registered issues were fixed, some not, and new ones appeared: find why each",
+  "P18": "Investigate deeply; check the specs and the database; matching the finished site is not a pass",
+  "P19": "Every registered item is to be fixed, not some fixed, some not and new ones",
+  "P20": "Investigate deeply, read Specs 48 and 48A and check the database before calling a setting missing",
+  "P21": "fix what was listed: some fixed, some not, and new ones",
+  "P22": "investigate deeply, read Spec 48 and 48A, check the database before calling a setting missing",
+  "P23": "universal but surgical fixes",
+  "P24": "Every registered item is to be fixed, not some fixed, some not and new ones",
+  "P25": "Investigate deeply, read Specs 48 and 48A and check the database before calling a setting missing",
+  "P26": "Every difference a visitor can see is listed with its cause; the after-clone tool's fifth examiner found this one on no list (30 December)"
+ },
+ "found": [
+  {
+   "what": "Two runs of the same code on the same saved records do not drop the same rules in the closing check",
+   "where": "Mama's home, 1440, at rest",
+   "to": "STAGES-23"
+  },
+  {
+   "what": "The closing check says some of its measures cannot be explained by one rule: a section stands 183.5px off its draft height for 80px",
+   "where": "Mama's home, 1440, at rest, in replays that did not leave out the product picker",
+   "to": "not a fault",
+   "proof": "all of it comes from cr-ref-home-56, 'Build your Zookie', which the owner builds himself (page-map.json, kind builder) and the real pass leaves out. The replays that showed it were not given that list"
+  },
+  {
+   "what": "The \"Size guide\" row is 3.5px taller than the draft's",
+   "where": "phone menu (drawer), 375 and 768",
+   "to": "EC-BUY-15",
+   "proof": "22.5px against 19px",
+   "rows": []
+  },
+  {
+   "what": "F41: list tick circles stand 2px right of the draft's",
+   "where": "Mama's home, sign-in and my-account signed out, 375, 768 and 1440",
+   "to": "MM-BUY-1",
+   "proof": "Running clone 8141 (A:/sgs-tmp/b30/fix2/E/scratch/centre-cases.out): taking the centring off moves home-132, 137, 142, 147 and sign-in-24, 29, 34 by exactly -2px at all three widths, onto the draft positions above."
+  },
+  {
+   "what": "GF2 and F19 Prescription row grey",
+   "where": "lens summary",
+   "to": "EC-REST-10",
+   "proof": "#5E584F against #6B655E"
+  },
+  {
+   "what": "Eye Care product page, Sizing: the frame's numbers '58▫14 135' are drawn in normal weight; the draft makes them bolder.",
+   "where": "Eye Care clone 8189 against its draft; widths and states in the fault",
+   "to": "EC-NEW-8",
+   "proof": "measured: draft weight 500; clone weight 400",
+   "rows": []
+  },
+  {
+   "what": "EC-N1 numbered steps 1px short",
+   "where": "home",
+   "to": "EC-REST-17",
+   "proof": "23.3 against 24.3px"
+  },
+  {
+   "what": "EC-N1: The three numbered steps on the dark prescription card are each 1px short, so the card and its photo are 3px shorter",
+   "where": "Eye Care: home; 1440/768/375; at rest (24 saved rows)",
+   "to": "EC-REST-17",
+   "proof": "draft against clone: home 1440, words 'Pick a frame, then “Add my p' inY 314.1 against 313.1; home 1440, words '2' inY 353.3 against 352.3; home 1440, words 'Tell me what they're for, ho' inY 354.3 against 352.3"
+  },
+  {
+   "what": "The Polarised lens card is 23px taller than the draft's, with empty space under its words",
+   "where": "Eye Care lens steps, What finish?, 768",
+   "to": "EC-NEW-9"
+  },
+  {
+   "what": "The Reading lens card is 18px taller than the draft's",
+   "where": "Eye Care lens steps, first question, 768",
+   "to": "EC-NEW-9"
+  }
+ ],
+ "compared": "none: no page was compared afresh for this list. Five of the six faults are already on the approved list of 30 December (.claude/causes/2026-12-30-after-results.json), whose comparison folders and every saved row are answered there; this list changes only their cause and fix. The sixth (STAGES-23) was found by replaying the last pass twice on saved records. Each fault's own pages were measured again by hand (its 'tried' and 'check').",
+ "notFaults": [],
+ "faults": [
+  {
+   "id": "STAGES-23",
+   "points": [
+    "P1",
+    "P2"
+   ],
+   "seen": "Nothing on a finished page yet: the check is new today and no clone has been made with it. In a clone of a page whose draft has a slider that moves by itself, the same correction could be kept in one run and lost in the next, and the difference between two runs could not be traced to any change in the code.",
+   "measured": {
+    "draft": "the review cards move about 421px every 6 seconds; one card stood at x -321, -742, 518, 100 and -321 in readings a few seconds apart",
+    "clone": "the same card at x 518 in every reading. Measures counted as worse went 16, 42, 170, 342 and round again, whichever rule was being tried. Two runs set up as the real pass is, with the picker the owner builds himself left out: the same 4 corrections found, and none kept in one run, 3 kept in the other (two round button icons, an underline, a cream ground). Three runs that did not leave the picker out: the same 27 found, and 27, 22 and 22 or fewer kept",
+    "finished": "none: a tool's decision, not a look on a finished site"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7d2253696",
+    "how": "the closing check was written this afternoon (30 December, 14:13, fixes STAGES-3 and STAGES-15) and reads both pages again for each try. The pass had no such check before, so no earlier run can show it",
+    "verdict": "none: looked up in Mama's divergences.json and the reviewed register in git; Bean has said nothing on it, because no page was cloned with this check",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "not measured: the closing check did not exist in the code that made the clones of 29 December",
+      "right": null
+     },
+     {
+      "on": "2026-12-30",
+      "value": "0 and 3 of the same 4 corrections kept by two runs of the same code on the same records",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: it is the first time this is seen. Checked in the approved list of 30 December (STAGES-1 to STAGES-22) and in the commit notes of apply-space.mjs and apply-space-close.mjs",
+   "layer": "building",
+   "faultPoint": "The first differing line is in the second reading of the closing check: A:/sgs-tmp/b30/fix2/I/scratch/o/runP1.trace.jsonl and runP2.trace.jsonl, the draft's reading of cr-ref-home-184, whose x changes from one reading to the next (-321, -742, 518), while the rules found before the check are the same in both. It is made by apply-space-close.mjs::keepTogether, whose `read` is set up in apply-space.mjs::measureWidth and calls closeSpaces with measure: true, which reads the draft each time",
+   "cause": "The check asks for each rule: with this one left out, are fewer measures further from the draft than with no rules at all? That is only a fair question if the draft is the same in all the readings. It was built by reusing closeSpaces, the function that measures both sides, because that was the reader the pass had; nobody asked whether the draft can change while it is read, although no rule is ever put on the draft. One reading takes about 4 seconds, and Mama's review slider steps every 6 (Home.dc.html, componentDidMount: setInterval, 6000), so successive readings meet it at different cards and hundreds of spaces inside it change at once. A rule is then dropped because its try fell on a lucky card. The guard that should have stopped this, `restless` in spaceRead, was written for the endless CSS animations of the same page (twinkle, float) and asks the browser for running animations; a slider that a timer moves by scrolling has none between two steps, so it passes as a part standing still. The clone's own slider did not add to it: it only runs while it is on screen.",
+   "twin": {
+    "where": "the first half of the same pass on the same page, closeSpaces when it corrects: it found the same 27 rules in every run",
+    "difference": "it reads the draft once when a view opens (`drafts`) and holds every try against that one reading; the closing check reads the draft again for every try. A page whose draft has no timer, the trade form at 768, gives the same 23 rules in both of today's runs with the closing check as it is"
+   },
+   "reach": {
+    "how": "a search for setInterval in the three drafts' files, each read for what it moves, and the surfaces of the three sites counted. Mama's home was measured. Indus home was only read in the code: its customer quote changes every 6.5 seconds (Indus Foods Website v2.dc.html, componentDidMount, tIdx). Eye Care's timer only measures",
+    "places": 84,
+    "right": 82,
+    "wrong": 2,
+    "rollback": "the closing check itself must stay: without it a rule that is right alone and wrong with the others is written (STAGES-15). Reading the draft once per view loses nothing, since no rule is ever put on the draft. On this page the check drops the right corrections as easily as wrong ones: one of the two real-setup runs lost all four (visibly: the underline of a link button and the cream ground of cr-ref-home-126; the two round button icons draw the same either way).",
+    "detail": "The three surfaces.json files list 107 surfaces, 84 of them with a page config."
+   },
+   "fix": {
+    "rule": "The last pass reads the draft once for each view it opens, and holds every later judgement of that view against that one reading: no rules, all rules, each rule left out, and the check made after the rules are written. Only the clone, the side the rules are put on, is read again. So whatever the draft does by itself counts the same every time.",
+    "reuses": "apply-space.mjs::closeSpaces already takes its draft reading once for all tries while it corrects; it is given that reading to use again (one argument), measureWidth keeps it for as long as the view is open, and spaceStep hands it on to judgeRules for the check after the write. Solve already works this way (--draft-cache: the draft does not change mid-run).",
+    "home": {
+     "kind": "none",
+     "name": "",
+     "tried": "no look is written by this; it only decides how the pass compares"
+    }
+   },
+   "tried": {
+    "reported": "In a throwaway copy (A:/sgs-tmp/b30/fix2/I/scratch/still, made by hold.py), Mama's home 1440, run twice on the same records: 108 readings in each, the same two rules dropped in the same order at the same readings (the letter spacing of the picker's group titles, then the 14px hint). The four corrections outside the picker, which today's code dropped or kept by chance, were kept in both runs. The two runs of today's code beside it: 27 kept, and 22 or fewer. This trial did not leave the owner's own picker out as the real pass does, which made it harder, not easier: 27 rules judged for 4.",
+    "second": "Not tried on a second page: Indus home's quote was read in the code only; no replay was run there. Mama's home with the changed fix of STAGES-6 on top and the draft read once: 120 readings, the same two picker rules dropped as in the two runs without it, at the same point (stopped before it had finished).",
+    "opposite": "a measure that really is worse must still cost its rule: in the held copy the group titles' letter spacing makes a hint wrap to two lines and is dropped in both runs, for 10 measures. The trade form 768, whose draft stands still, gives the same 23 rules in both runs as it is",
+    "invented": "not tried: a made-up draft with a timer would only repeat what the slider shows; the test to write with the fix is a draft reading that differs each time it is asked for, which must be asked for once per view"
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/fix2/I/scratch/passb.mjs A:/sgs-tmp/b30/fix2/I/scratch/probe mm home 1440 <out>.json, twice, then the two lists of kept rules compared (needs the local clone on port 8141, read only)",
+    "today": "0 rules kept in one run and 3 in the other, from the same 4 found"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "With the draft held still, 27 pairs of readings gave no changed distance; with it moving all 27 changed, only because of the slider's place, so the cause is the whole cause. Holding one reading made no right answer wrong in 75 closing tries. Added: the check after the write (spaceStep, judgeRules) read the draft afresh too and is now covered. 84 surfaces with a page config, not 91; the 2 wrong ones stand (Mama's home, Indus home)."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "EC-BUY-15",
+   "points": [
+    "P14",
+    "P15",
+    "P16"
+   ],
+   "seen": "Eye Care phone menu: the \"Size guide\" row is 3.5px too tall.",
+   "measured": {
+    "draft": "\"Size guide\" row 19px high (a button with the browser's normal line); the three link rows 22.5px",
+    "clone": "\"Size guide\" row 22.5px high at 375 and 768, the same as the links",
+    "finished": "at 375 all four links are 19px high and 30.5px apart (port 8130); the finished menu is set differently, so the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "46a5a50a1",
+    "how": "Before 13 December the phone menu had no \"Size guide\" row. 46a5a50a1 added the draft's button as a menu link addressed #modal-size-guide with only the menu's shared settings, so the row has been 22.5px since it first appeared and was never right.",
+    "verdict": "none: the reviewed register (ce3aca6d1~1) and sites/eye-care-ward-end/build/qa/divergences.json have EC-014 (the drawer's layout), nothing on this row",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "no Size guide row in the phone menu",
+      "right": null
+     },
+     {
+      "on": "2026-12-29",
+      "value": "row 22.5px for 19px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "The approved fix of this record, \"an item whose draft line differs from the list's keeps its own, written as Custom CSS keyed by the item's address\", chosen from a trial on the clone and never built. It named the wrong place: lib/skeleton-write-units.mjs::buildList builds icon lists, and this menu is an sgs/nav-drawer-menu drawn from a WordPress menu. It also described the cause as the route reading one row for all rows, which the kept Fill of 29 December does not do: it read rows 1, 2 and 4 one by one (each 22.5px).",
+   "layer": "filling",
+   "faultPoint": "The second sgs/nav-drawer-menu block in the drawer's filled tree holds no line height and no rule for one row, so every row takes the page's 1.5 line (22.5px at 15px). Fill's report has no reading of the Size guide row as a link at all; the draft's inventory has it (Root/1175#0, button, line-height normal, 19px high).",
+   "cause": "The menu block keeps one text look for all its rows (itemLineHeight), and no step of the route writes one row's own look when a draft row differs, because the route was designed on menus whose rows are all links. This row differs because it is a button in the draft: the browser gives a button its font's normal line, while the links take the page's 1.5 line. The row is also never read, for the same reason: the step that pairs a draft menu with the block gives the draft's links, in order, to the block's plain rows, and its own record lists the button as unpaired. So its line is neither read nor would have anywhere to go: reading it alone would offer the one shared setting a second value, 19px, for the whole menu.",
+   "twin": {
+    "where": "the other rows of the same menu, and a button that has a block or part of its own (\"Back to sign in\")",
+    "difference": "The other rows are links in the draft, so the shared line is theirs. \"Back to sign in\" is a button with its own block, so the route already carries the browser's line to it (saved 1.333). The line is lost only where several rows share one setting."
+   },
+   "reach": {
+    "how": "Python HTML parser over every sites/*/handoff/*.dc.html: <nav> elements holding both <a> and <button> with words (21 navs: Eye Care 5, Mama's 14, Indus 2; 4 mixed). Three of the mixed ones are toggles, not menu rows (Eye Care header \"Menu\" burger, Mama's \"In this post+\", Indus drawer disclosure row); one is a button row in a menu (Eye Care drawer). Wrong today: 1 (that row); rows the rule leaves alone: every link row.",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Without it the row keeps the shared line."
+   },
+   "fix": {
+    "rule": "A row of a draft menu drawn as a button, whatever it opens, keeps each text look that differs from the menu's link rows' (read from the draft's inventory, because Fill has no reading of this row), written into the menu block's Custom CSS keyed by the row's address, which comes from the menu item the site build made for it. A line the draft leaves to the font's own is written as the keyword, line-height:normal, the way the part-look pass already writes that word into Custom CSS (lib/fill-part-look.mjs, commit e7842215f), so no second handling of browser defaults is added. Here only the line height differs visibly: .sgs-nav-drawer-menu__link[href=\"#modal-size-guide\"]{line-height:normal}.",
+    "reuses": "lib/fill-part-look.mjs's writing of the word normal into Custom CSS (commit e7842215f); the way lib/apply-chrome-drawer-row.mjs reads the draft's inventory rows and writes Custom CSS; the row's address from the built menu item (menu-map.json holds the item's id).",
+    "home": {
+     "kind": "custom-css",
+     "name": "the drawer menu block's Custom CSS",
+     "tried": "The block's itemLineHeight is one value for every row; no per-row setting exists; it is no motion; a new setting is not earned by one row in one menu.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "scratch/ecbuy15-trial.mjs (A:/sgs-tmp/b30/fix2/G/scratch), draft and clone phone menu at 375 and 768 with the route's own reading functions: normalLineBox on the draft's \"Size guide\" button gives its own 19px line (font 15px); a line height injected on the clone's row (the declared ratio 1.267, 19.005px) takes it from 22.5 to 19px, Contact starts 33px below it as in the draft, and the other link rows stay 22.5px. p25.mjs's trial with the keyword normal gave 19px exactly. The writer that would write the rule into Fill is not built, so no tool run wrote it.",
+    "second": "not tried: no draft holds a second button row in a menu",
+    "opposite": "the three link rows are unchanged by the trial; normalKeywords('line-height', {375: '22.5px'}) returns the value unchanged and declares nothing, so a set line is not taken for the browser's own",
+    "invented": "normalKeywords with {768: 'normal'}, a 24px normal line and an 18px font gives 24px, declared 1.333"
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/causes/ec-buy-scratch/p25.mjs",
+    "today": "Size guide row 22.5px for 19px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Measured at 375 and 768: draft row 19, links 22.5, clone 22.5; with the rule injected the row is 19, Contact starts 33 below it as in the draft, no other row moves. Corrected: the row is unread because it is a button, not because it is third in the menu (the third row of the first menu is read), so no separate entry for third rows; the precedent for the word normal is lib/fill-part-look.mjs (e7842215f), not normalLineBox; the address comes from the built menu item. The writer is not built yet; no tool run has written the rule."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MM-BUY-1",
+   "seen": "The tick circles in Mama's lists on the home page, the sign-in page and the signed-out account page stand 2px right of the draft's, at every width.",
+   "measured": {
+    "draft": "circle left edge: home list at 375 / 768 / 1440 = 63.5 / 88.4 / 166.1 (first item); sign-in 44 / 56 / 822.2",
+    "clone": "home 65.5 / 90.4 / 168.1; sign-in and signed-out account 46 / 58 / 824.2",
+    "finished": "none: no 32px bordered circles found on the finished site (8084) home or signed-out account page, so there is nothing to compare"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "43d1497c2",
+    "how": "22-27 Dec: the block's own CSS centred the circle, 2px right. 43d1497c2 made the block start-aligned by default (the approved F41 fix). From the 29 Dec runs Fill saves iconAlign center on these icons, which puts the 2px back.",
+    "verdict": "none: looked in the reviewed register (git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json) and sites/mamas-munches-redesign/build/qa/divergences.json",
+    "kept": [
+     {
+      "on": "2026-12-27",
+      "value": "no iconAlign saved; block CSS centred the circle: 2px right",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "iconAlign center saved: 2px right",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "First approved: never write justify-content or align-items to the block's setting when the draft element is also written to a part of the block. It missed because it asked only what the element is, never where the draft shows it, so it also dropped the setting from icons the draft centres. First correction (today, blocked by the checker): drop it where the draft shows the element at the left of its holder. Too wide: it also took 14 button and 12 container settings that place their own content, never counted, moving content by up to 160px. Too narrow: it measured against a whole grid, not the icon's own column. It also read tilted boxes.",
+   "layer": "filling",
+   "faultPoint": "home and sign-in fill-report (29 Dec): one write per tick, iconAlign 'center' on the icon block's root (the setting that places the circle), read from the draft circle's justify-content",
+   "cause": "The draft's tick is one 32px circle whose justify-content centres the tick inside the circle. Fill writes the circle's width to the circle part, and writes that centring once, to iconAlign on the block's root, which places the circle inside the block. The circle already centres its tick by its own stylesheet. It was written only from 43d1497c2 on: before, the block's default was centred, so the draft's value matched and nothing was saved; the default became start-aligned and the draft's 'centre' became a difference to save. It could do harm because lib/fill-part-pairing.mjs::unpairedPart lets a setting on the block's root take any value read from the block, even when the element's own width has gone to a part.",
+   "twin": {
+    "where": "Icons the draft really centres (Indus home icons in a centred column, Eye Care's order confirmation tick on a centred line) and icons whose space is exactly as wide as the circle (Mama's drawer menu: 40px circles in a 40px column)",
+    "difference": "In the failing case the draft shows the circle at the left of a space wider than itself, and the clone's block fills that space. In the twins the draft shows it centred, or the space is the circle's own width, so the saved centring is right or does nothing."
+   },
+   "reach": {
+    "how": "node A:/sgs-tmp/b30/fix2/E/scratch/centre-reach.mjs: runs the trial function on the newest kept Fill of all 80 surfaces of the three sites with the saved draft reads, and counts every root justify-content and align-items write it could touch, of every block. Then node A:/sgs-tmp/b30/fix2/E/scratch/centre-cases.mjs on the running Mama's clone.",
+    "places": 53,
+    "right": 39,
+    "wrong": 7,
+    "split": "Counted as: places = the 53 saved icon settings the rule judges, wrong = the 7 wrong on a page today, right = the 39 it keeps; the other 7 it takes back move nothing (contact) or were not seen (order confirmation). In full: 706 root alignment writes on the three sites. 653 are never looked at, because the element's width is not on a part: button contentAlign 167, container alignItems 331, hero 27, multi-button 89, trust-bar 7, icon 22, mega-aside 2, nav-bar-menu 3, header and footer rows 5. The other 53 are all icon iconAlign: 14 withheld, all Mama's (home 132, 137, 142, 147; sign-in 24, 29, 34; contact 9, 13, 17; order confirmation 16, 20, 24, 28), and 39 kept (Eye Care 3, Indus 19, Mama's 17). On the running Mama's clone, 7 of the 14 move 2px onto the draft (home and sign-in), the 3 contact icons move 0px, and the 4 order confirmation icons were not seen on a page (reaching it needs an order), so their rows rest on the draft reads. Eye Care and Indus: nothing withheld.",
+    "rollback": "Nothing is lost: the 7 ticks would go back to standing 2px right."
+   },
+   "fix": {
+    "rule": "Where the draft element's own width has been written to a part of the block (an icon's circle), the alignment that element gives its own content along the line (justify-content, or align-items on a column) is not kept on the block's root setting that places the part, when the draft shows the element at the start of its own place with space beside it, at every width where that can be seen. Its own place is its holder's content box, or the one grid column it stands in; boxes are measured with tilts and slides off. Centred, at the end, further along, in a flex row, or unreadable: kept, as today.",
+    "reuses": "lib/fill-cross-start.mjs: widthCarried (the width condition), boxOf (untilted box) and inlineSides. keepsAtStart's measure of the distance from the line's start is moved into one function (standsIn) that both use, extended to grid columns; on all saved records keepsAtStart answers the same before and after (12,003 asked, 0 differ). The take-back follows crossStretch in the same file. Trial patch: A:/sgs-tmp/b30/fix2/E/scratch/MM-BUY-1.patch (not committed).",
+    "home": {
+     "kind": "step",
+     "name": "Fill pass after all writes (lib/fill-cross-start.mjs::crossCentre), beside crossStart and crossStretch",
+     "tried": "iconAlign exists and is the wrong home for a value that only centres the glyph; the circle part already takes the draft circle. Not the motion panel or Custom CSS and no new setting: a write needs taking back. It runs after all writes because the width condition needs them.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Mama's home ticks home-132, 137, 142, 147: withheld; circle moves -2px onto the draft at 375, 768 and 1440 (1440: 168.1 to 166.1, draft 166.1). No test exists for the new pass yet and no full Fill value check has been run; both are part of the build.",
+    "second": "Mama's sign-in ticks sign-in-24, 29, 34 (also on signed-out my-account): withheld; 46 to 44, 58 to 56, 824.2 to 822.2, draft 44 / 56 / 822.2.",
+    "opposite": "Icon really centred in a wider holder, on the clone's stylesheet in a 300px holder, draft at 134: by auto margins kept (134; dropping would put it at 0), by a centred column kept (134), centred in the middle of three columns kept (134). On the sites 39 icon settings are kept, among them Indus home-48 to 63, Eye Care's order confirmation tick and the drawer menu's four.",
+    "invented": "Second column of a '1fr 36px' grid: draft 264, today 266, withheld, 264. Middle of three even columns: draft 100, today 134, withheld, 100. Also first column of '36px 1fr' (0, 2, withheld, 0), a plain block holder and a stretching column (0, 134, withheld, 0), a one-line flex row (0, 0, kept)."
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/fix2/E/scratch/icons.mjs (each centred icon on the running clones: how far the circle moves when the centring is taken off)",
+    "today": "7 icons move 2px when the centring is taken off: home-132, 137, 142, 147 and sign-in-24, 29, 34 (7 movers in all)."
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "Measured today: Mama's home circles 65.5 / 90.4 / 168.1 at 375 / 768 / 1440 for the draft's 63.5 / 88.4 / 166.1; taking the centring off in a tab moves the sign-in circles 2px left and every icon on Indus and Eye Care 0px. Reach reproduced: 706 alignment writes on 80 surfaces, 14 icon settings taken back (all Mama's), 39 kept. All five points of the earlier refusal are answered in the code. Not re-run: the draft's sign-in circles, the two invented grids."
+   },
+   "points": [
+    "P17",
+    "P18"
+   ]
+  },
+  {
+   "id": "EC-REST-10",
+   "points": [
+    "P19",
+    "P20"
+   ],
+   "seen": "Eye Care product page, lens steps at 768 and 1440: on the fourth screen, \"Your prescription\", the summary line \"Prescription: Sending it later\" (answered, with no price) is a darker grey on the clone than in the draft. At 375 the summary lines are not shown. Nothing else on the page looks wrong because of this cause today: the picture sizes of questions 2 and 3, which come from the same reading, are right because another step estimates them. Bean ruled the same evening (\"2A\") that Eye Care does not copy this grey: the line's right colour is the near-black #141414.",
+   "measured": {
+    "draft": "#6B655E",
+    "clone": "#5E584F",
+    "finished": "not measured on the finished site; it is not the target",
+    "wanted": "#141414 (Bean, 2A)"
+   },
+   "lastFix": "The approved fix (30 December) said to read this third kind of line from the draft and write its colour into the flow's Custom CSS. It could not be built: the line exists only on question 3, and the tool's record of question 3 at 768 and 1440 held question 1's screen, so there was nothing to read. The commit before it, 913dfd1ab (28 December), rightly narrowed the setting for lines not chosen yet and so stopped painting this line by accident.",
+   "faultPoint": "lib/skeleton-reveal.mjs::readReveals, through lib/intake-skeletons.mjs::markAt. In A:/sgs-tmp/r30f-ec/sites/eye-care-ward-end/build/skeleton/flow-choice-flow-add-prescription-lenses.inventory.json the revealed rows of question 2, question 3 and Your prescription hold 'Question 1 of 3' at 768 and 1440 (375 is right: 'Question 2 of 3', 'Question 3 of 3'), and the 'Prescription' row is in no record at any width.",
+   "since": {
+    "who": "mine",
+    "commit": "2ce59cd2e",
+    "how": "2ce59cd2e (13 December) added the reading of each step and sent it through the same settling call as every other reading. That call had put the opening instruction on again at each settle since 7eae9ddc5 (27 October), which did no harm while no step was read. The colour itself became visible with 913dfd1ab (28 December).",
+    "verdict": "none: looked up in sites/eye-care-ward-end/build/qa/divergences.json (B-1 to B-9, none names this part) and the reviewed register (git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json)",
+    "kept": [
+     {
+      "on": "2026-11-02",
+      "value": "steps 2 and 3 not read at all, the part was missing from the record",
+      "right": null
+     },
+     {
+      "on": "2026-12-22",
+      "value": "steps 2 and 3 read as 'Question 1 of 3' at 768 and 1440",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "steps 2 and 3 read as 'Question 1 of 3' at 768 and 1440; the line on the clone #5E584F",
+      "right": false
+     }
+    ]
+   },
+   "layer": "reading",
+   "cause": "The tool opens a pop-up by the instruction the draft's own list of screens gives for that width, and it repeats that instruction every time the page settles, so that a pop-up closed by a change of width opens again. The instruction for wide screens says 'open at question 1'. The step reader first moves to question 2 or 3, then lets the page settle, and the repeat puts the flow back to question 1 before anything is read. Nobody expected an opening instruction to be repeated while a later step was on. With the \"Your prescription\" screen never read at 768 and 1440, the only widths that show the summary lines, the line it alone shows never reached the step that writes colours, and the block's style sheet drew its own darker grey.",
+   "twin": {
+    "where": "The same steps of the same flow at 375, read correctly in the same run.",
+    "difference": "The phone's opening instruction only says 'open'; the one for 768 and up also says 'question 1' (step: 0). Proved both ways on the served draft (A:/sgs-tmp/b30/fix2/P/scratch/b3prove.mjs): at 1440 and 768, repeating the wide instruction on question 3 gives 'Question 1 of 3' and repeating the phone's leaves question 3; at 375 the wide instruction sends the flow back to question 1 as well."
+   },
+   "reach": {
+    "how": "By script over the three drafts' lists of screens (A:/sgs-tmp/b30/fix2/P/scratch/reach10b.mjs) and the 81 kept readings (A:/sgs-tmp/b30/fix2/P/scratch/reach10.mjs, reach10.out).",
+    "places": 7,
+    "right": 1,
+    "wrong": 6,
+    "detail": "Instructions tied to a width: Eye Care 14 of 52 screens, Mama's 0 of 71, Indus 0 of 61. Of the surfaces they open, only the lens flow has later screens that are read after it: 7 states. 6 were misread at 768 and 1440 (question 2, question 3 and four states of \"Your prescription\"); 1 is question 1's own state, rightly on question 1. The other 26 places in the kept readings where words differ by width are real differences of the draft (the phone filter drawer, the contents list), not this fault. The change also stops repeating the opener on accordion rows: 4 Indus drawer rows (S-10 to S-13) are read this way, and read identically with and without it.",
+    "rollback": "Taking the rule out puts questions 2 and 3 back to question 1 at 768 and 1440 on this one flow. No other surface's reading changes either way."
+   },
+   "fix": {
+    "rule": "An opening instruction belongs to arriving at a width. It is applied once when the reader arrives there; while a later step or state is being read at that width, the surface is only marked again, and it is opened again only if it is no longer on the page. This holds for any stepped or multi-state screen, whatever its instruction says. With the \"Your prescription\" screen then read, lib/skeleton-choice-flow-refs.mjs::flowPieces takes as a third piece the first row with no price that only a later screen adds (\"included\" and \"free\" already count as prices). rules.choiceFlow.ink gains its slot .sgs-choice-flow__summary-lines li.is-muted:not(.is-pending), written by the same colour writer as the skip words (lib/fill-part-ink.mjs). That writer uses the draft's colour as the route reads it, so where a site's register says a draft text colour is not copied, the colour agreed for it is what is written; this line must be shown to save #141414 once both are joined.",
+    "reuses": "lib/intake-skeletons.mjs::markAt and readOpened, with one added argument, and the reader's own step driving (lib/skeleton-reveal.mjs::readReveals), unchanged. For the colour: the list rules.choiceFlow.ink in data/skeleton-decisions.json, which lib/fill-part-ink.mjs already writes to Custom CSS when an entry has no setting.",
+    "home": {
+     "kind": "custom-css",
+     "name": "the choice flow's Custom CSS (sgsCustomCss) on li.is-muted:not(.is-pending)",
+     "tried": "In order. 1. A setting that exists: summaryLineColour paints the lines with a price and summaryMutedLineColour the lines not chosen yet; neither reaches an answered line without a price. 2. The motion panel: it holds movement and states, not a resting colour. 3. Custom CSS: cures it, see tried. 4. A new setting: not needed, one place in all drafts.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Fresh reading of the lens flow with the trial (A:/sgs-tmp/b30/fix2/P/scratch/EC-REST-10.patch): the third question is read as 'Question 3 of 3' at 1440, 768 and 375, and the row 'Prescription, Sending it later' is now in the record with the draft's own #6B655E on it. The colour rule in a browser tab on the clone: #5E584F becomes #6B655E, as the draft, and the four priced lines do not move. The two halves have not been run together through the tool: the colour half still has to be built. The tab trial used the draft's #6B655E; the ruled #141414 has not been tried.",
+    "second": "Question 2 of the same flow, another step with its own words: 'Question 2 of 3' at all three widths, where it was 'Question 1 of 3' at 768 and 1440. At 375 the opening screen's 88 elements are identical, as are 327 of 332 step records; the other 5 are the step's own title line. Of the opening screen's 97 elements at 768 and at 1440, all 97 are identical.",
+    "opposite": "A state that closes the surface must still be followed by opening it again: covered by a test, passes with the trial. Lines not chosen yet keep their own colour.",
+    "invented": "A made-up two-step flow with one instruction for wide screens that names step 1 and one for phones that does not (tests/skeleton-reveal-reach-inventory.test.mjs): without the change step 2 is found at 375 only, with it at 375, 768 and 1440."
+   },
+   "check": {
+    "run": "the line \"Prescription: Sending it later\" on the rebuilt clone's Your prescription screen at 768 and 1440 (A:/sgs-tmp/b30/join/list/verify-ecrest10/measure.mjs)",
+    "today": "fails: rgb(94, 88, 79), wanted #141414"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The line is on the fourth screen, not question 3; 7 states, 6 misread; the check now looks at the colour. Draft #6B655E and clone #5E584F measured at 768 and 1440, hidden at 375. No pop-up on any of the three drafts ends up closed or on the wrong screen with the patch; four Indus drawer rows read the same before and after. The colour half is not built yet and must be shown to save #141414 after the muted-text ruling is joined."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "EC-NEW-8",
+   "points": [
+    "P21",
+    "P22",
+    "P23"
+   ],
+   "seen": "Eye Care product page, Sizing tab: the frame's own numbers in the sentence \"written as 58▫14 135\" are drawn in normal weight on the clone; the draft draws them slightly bolder. The same at 1440, 768 and 375.",
+   "measured": {
+    "draft": "weight 500; sentence 60.75px high at 1440 and 768, 121.5px at 375",
+    "clone": "weight 400; the same heights",
+    "finished": "the finished site's sentence has no numbers in it"
+   },
+   "lastFix": "The approved fix (30 December) said to write the live value inside the draft's own bold tag, using the copy of tags that fixed words already get. It was not built, because that copy drops this tag: the words writer keeps bold only from weight 700 up. Putting the tag back alone would draw 700 in this sentence, which is bolder than the draft.",
+   "faultPoint": "lib/skeleton-write-content.mjs::formatsOf (constant BOLD = 700) leaves the draft's <strong style=\"font-weight:500\"> out of the words, before lib/template-piece-product-text.mjs::compose puts the live value there. The saved words of cr-ref-product-112 are 'written as {product:meta._sgs_pt_489_0} — lens width'.",
+   "since": {
+    "who": "mine",
+    "commit": "cded62719",
+    "how": "cded62719 (9 December) made one writer for words and their formats and ruled that a bold tag set lighter than 700 is not bold. The saved sentence of 19 December has plain words, and since 9e0977ead the live value stands there without a tag.",
+    "verdict": "none: looked in git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json and sites/eye-care-ward-end/build/qa/divergences.json; no verdict of Bean's on this part",
+    "kept": [
+     {
+      "on": "2026-12-19",
+      "value": "saved as plain words, no bold round the numbers",
+      "right": false
+     },
+     {
+      "on": "2026-12-30",
+      "value": "400",
+      "right": false
+     }
+    ]
+   },
+   "layer": "building",
+   "cause": "A bold tag has no weight of its own: the browser draws it relative to the words round it (a sentence of 300 gives 400; 400 and 500 give 700; 600 and 700 give 900, measured in the clone's text block). The words writer has only that tag to say a part is heavier, so its rule (cded62719, 9 December) keeps the tag from 700 up and drops anything lighter, rightly refusing to draw 500 as 700. The block can hold the true weight, in its Custom CSS on that tag, but the weight is never sent there: scripts/computed-route/lib/skeleton-write-content.mjs::pieceRows writes it on a person's to-do list instead (\"font-weight 500 ... cannot carry\", on cr-ref-product-112 in the last Eye Care run), because that list was designed for looks no text can hold. So the weight is read and reported, and no step ever writes it.",
+   "twin": {
+    "where": "The word \"Klarna\" in the buy box on the same page: also <strong style=\"font-weight:500\"> inside a sentence, and it draws at 500 on the clone.",
+    "difference": "The buy box keeps the <strong> in its note and has a setting for the weight of that tag (instalmentsStrongFontWeight). The text block has neither the tag nor any place that says what the tag weighs. Klarna is written by the buy box's own writer (lib/template-piece-buybox-instalments.mjs), which keeps the draft's <strong>."
+   },
+   "reach": {
+    "how": "Two ways. (1) The rule itself, run through the cloning tool's skeleton stage with and without the change on 91 kept readings of the three drafts (scratch/prop8.mjs, census8.py, census8r.py): 87 compared, 4 could not be (3 are no longer surfaces, 1 is out of date; the same with and without the change). (2) By script over the drafts' markup (A:/sgs-tmp/b30/fix2/P/scratch/w2.py): 16 parts of a sentence-like element with a weight of their own other than 400 and 700, or a token to check.",
+    "places": 16,
+    "right": 14,
+    "wrong": 2,
+    "rollback": "Taking the rule out returns this one sentence to 400 and puts its to-do row back. The 3 bold sentences in Mama's text blocks are 700 in 400 and are the same either way.",
+    "detail": "Today's rule (keep bold from 700 up, drop anything lighter) meets 16 places in the three drafts' markup and is wrong at 2: this sentence, and the email address below. The new rule, run on the 87 readings, alters exactly 1 block, this sentence: it gains the tag and the Custom CSS and loses its to-do row. Eye Care 1, Indus 0, Mama's 0. Nothing else gains a tag, a rule or a changed word. Of the 16 places in the markup, 14 are rightly left: Eye Care's 3 numbered steps and 4 checkout step numbers are numbers with settings of their own, Klarna goes through the buy box and its setting, Mama's 3 tokens are 700, and Mama's 3 at 600 are lines of a button or price tile. The last, the email address in Eye Care's \"a link to reset your password\" sentence (500 in the draft), has the same loss but another home: the account block fills it in as plain words, so this rule cannot reach it. It is its own finding."
+   },
+   "fix": {
+    "rule": "When part of a text block's sentence is heavier than the words round it, at one weight at every width, it takes the <strong> tag (round the live value, when the part is one). Where that tag would draw a different weight from the draft's, the block's Custom CSS says what the tag weighs: `& strong { font-weight: 500; }`. Where the tag already draws the draft's weight (700 in a sentence of 400 or 500) there is no CSS. Parts of different weights in one sentence are told apart by place, `& strong:nth-of-type(2)`; where one of them sits inside another child, no place names it and the words stay as today. Once the block holds the weight, the to-do row no longer names it; a colour or size of the part is still named. THE STEP: lib/skeleton-write-content.mjs::contentAttrs (a block whose words are the sentence) and lib/skeleton-inline-flow.mjs::wordChildren (the text blocks made for a wrapper's own words) write the Custom CSS settings; inlineWriter works the weights out. A decision that sets the block's Custom CSS itself is joined to these lines, never put in their place. Fill keeps what a block already holds there and adds to it. The 700 limit in formatsOf is NOT lowered: labels, list items and account words use it too and cannot state a weight, so they keep today's words and their to-do row. A link is never weighed, because the block's linkFontWeight already covers it.",
+    "reuses": "scripts/computed-route/lib/scoped-css-puts.mjs::scopedCssPuts, which writes every one-off look into Custom CSS (FR-48-109) and which scripts/computed-route/lib/skeleton-form-prefill.mjs::anchorFormBoxes already calls at this same stage; inlineWriter for the words and tags; scripts/computed-route/lib/template-piece-product-text.mjs::compose, which replaces only the words inside the tag. New: one small file, scripts/computed-route/lib/skeleton-inline-weight.mjs, which works out what a bold tag would draw.",
+    "home": {
+     "kind": "custom-css",
+     "name": "the text block's Custom CSS (sgsCustomCss), on its strong tag",
+     "tried": "In order. 1. A setting that exists: sgs/text has fontWeight (the whole sentence), linkFontWeight (links only) and firstLetterFontWeight (first letter only), from what-paints.py; none reaches part of a sentence. 2. The motion panel: it holds movement and states, not a resting weight on part of a text. 3. Custom CSS: works, see tried. 4. A new setting: not needed.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Through the cloning tool, as an uncommitted trial (A:/sgs-tmp/b30/fix2/P/scratch/EC-NEW-8.patch), on the Eye Care product page. The skeleton and Fill stages were run with and without it (value-check.mjs, results in A:/sgs-tmp/b30/fix2/P/vc-new8/changes.txt): of 1,852 saved values in 139 blocks, 4 changed and 1 to-do row went, all on this sentence. It now saves 'written as <strong>{product:meta._sgs_pt_489_0}</strong>' and Custom CSS '& strong { font-weight: 500; }', with its scope id and note. No clone was rebuilt, so the same tag and rule were put on the page in a browser tab (A:/sgs-tmp/b30/fix2/P/scratch/ec8-saved.mjs, output ec8-saved.out): the numbers draw 500, as the draft, at 1440, 768 and 375; bare <strong> draws 700; the sentence stays 60.75px, 60.75px and 121.5px high, equal to the draft.",
+    "second": "The other live number in the same sentence (lens height, 400 in the draft) keeps its plain token and stays 400. The other 86 kept readings that could be compared, on all three sites, come out identical with and without the trial.",
+    "opposite": "Mama's 3 text blocks with 700 bold in a 400 sentence: the trial leaves each with a plain <strong> and no CSS, which draws 700. A button's label with a 500 part keeps today's words and its to-do row (test).",
+    "invented": "8 tests on made-up sentences (in the patch: tests/skeleton-inline-weight.test.mjs): 500 in 400, 700 in 600, 700 in 300 and 600 in 400 each get the rule; 700 in 400, 400 in 300 and 900 in 600 get a plain tag; two weights in one sentence are named by place; a link, a lighter part and a weight that changes with the width are left alone. All pass, and each of 8 deliberate breaks of the code turns a test red."
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/fix2/P/scratch/ec8.mjs",
+    "today": "fails: the clone's line 'before' reads 'run SPAN 400' where the draft reads 500"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "All four points of the earlier refusal are answered; the entry left out the second writer (lib/skeleton-inline-flow.mjs::wordChildren), now named, and a decided Custom CSS value could have replaced the new line, now joined to it. Draft numbers 500, clone 400 at 1440, 768 and 375, sentence heights equal. 21 kept readings re-run with the patch: only the Eye Care product page changes; Mama's three bold sentences are identical."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "EC-REST-17",
+   "seen": "Home, the three numbered steps on the dark card: each row is 1px short (EC-N1).",
+   "measured": {
+    "draft": "rows 24.25px at 768 and 1440, 47.5px at 375; list 104.8 and 174.5px",
+    "clone": "rows 23.25px at 768 and 1440, 46.5px at 375; list 101.75 and 171.5px (8189, measured again 30 December 23:14)",
+    "finished": "rows 23.25px at 1440 and 46.5px at 375, list 104.8px and 174.5px (8130): the finished site has the same 1px-short rows with the draft's list height; it is not the target"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "91af0ce1e",
+    "how": "91af0ce1e (22 November) wrote the list layout no paint state describes. Never right in any kept run: the 1px was hidden while rows were 26px; the commit that brought the row to its present height was not identified.",
+    "verdict": "none: looked up in sites/eye-care-ward-end/build/qa/divergences.json (B-1 to B-9, none names this part) and the reviewed register (git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "row 26px",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "23.3px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "Two rules were approved and built. Round one ('written into Custom CSS on the row and its direct children') wrote nothing: the residual writer's layout check refused align-items first. The corrected rule (commit a42baae60: judge align-items by the axis it acts on) passed its unit tests and also wrote nothing on the saved records (value check 3294dfe89 to a42baae60: 0 of 2416 saved values changed). The check reads the block's layout from the calibrated look, and that look was the block's default (a flex column at 768 and 1440), not the list layout the page saves (a grid at every width); the refusal read 'flex-direction column against the draft's row at 768 and 1440'. Neither trial could show this: CSS injected on the page goes past the check, and the reach count compared names on the default look without running Fill.",
+   "layer": "filling",
+   "faultPoint": "The node's calibration view: lib/paint-state.mjs::calibrationForNode gives sgs/process-steps its default look for a node saved with layout=list, because fixtures.json holds no paintStates entry for that value. lib/fill-residual-css.mjs (CONTAINER branch) then judges align-items against a flex column and refuses it.",
+   "cause": "A look is drawn with a block's default settings, and a saved setting changes the look a node is judged against only where a paint state is declared for it by hand (setting-record/fixtures.json). None was declared for layout=list on sgs/process-steps, which turns each step from a flex column into a grid. So the check refused an alignment by comparing the draft with a layout this block does not have on this page. The look already records what each setting value changes (`discovered`), but nothing reads that into the node's view. Second half, from the first build: align-items was compared by the display name rather than by the axis it acts on (a42baae60).",
+   "twin": {
+    "where": "The 13 other blocks with a paintStates entry in fixtures.json: a saved value there is judged against the look drawn with that value. lib/fill-sole-axis.mjs and lib/fill-centred-line.mjs compare by axis, not display name.",
+    "difference": "Those values have a declared paint state (or the comparison is by axis); layout=list on this block had neither."
+   },
+   "reach": {
+    "how": "Value check 3294dfe89 to a42baae60 plus the trial patch on every page holding a steps block (Eye Care home and prescription-lenses, Indus home; Mama's has none), 4932 saved values, seeded looks, a planted difference found on each. Then a script over 357 client looks for setting values that move a drawn part between row, column and grid (scratch/ec17-gapkind.py). The same gap is wider than this block: 112 setting values on 43 blocks move a drawn part between row, column and grid, 103 on 40 blocks have no paint state, 23 on 14 blocks are saved on a clone. This fix closes one; the others were not measured and need their own fault.",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "changes": "Towards the draft: 2 (align-items baseline on the steps, align-self baseline on their children, Eye Care home). Neutral: the residual note's list of names, and 6 values no longer written that the list layout already paints (numberGap.mobile twice, inherits the desktop 16px; stepAlignItems.mobile once, inherits desktop stretch; numberTextAlign.desktop twice and titleTextAlign.desktop once, 'left', which the list layout sets itself). Away: none. 26 notes that said a rule was written on every copy, with no rule behind them, are gone.",
+    "rollback": "the three steps go back to 1px short; the 7 redundant tier values are written again"
+   },
+   "fix": {
+    "rule": "sgs/process-steps gets a paint state for layout=list, so a node saved with it is judged against the look of the list layout. A draft alignment the setting's list lacks is written into Custom CSS, on the row and its direct children; for align-items the block's part lays its children out as the draft's does when both are a flex or grid box and align-items acts on the same axis on both (grid: down; flex row: down; flex column: across), at every width. The note saying a rule was written on every copy is raised by the write, not by the pairing of copies. Build: re-apply a42baae60 (taken out of the joined code by 76c7e1fdc), add the patch, re-record the process-steps setting record and redraw its look.",
+    "reuses": "The existing paintStates entry in setting-record/fixtures.json and site-look's redraw; the residual writer's Custom CSS path and layout check (a42baae60 adds lib/fill-align-row.mjs).",
+    "home": {
+     "kind": "custom-css",
+     "name": "sgs/process-steps Custom CSS",
+     "tried": "the handoff file (li display:flex; align-items:baseline); the block's stepAlignItems setting holds flex-start, center, flex-end, stretch and no baseline; the motion panel holds no alignment; Custom CSS on the step plus its children draws the draft's 24.3px row"
+    }
+   },
+   "tried": {
+    "reported": "Fill on the saved records writes '& .sgs-process-steps__step {align-items: baseline}' and '& .sgs-process-steps__step > * {align-self: baseline}' on the class, so all three rows get it. Those exact declarations, put into the block's own Custom CSS sheet on the clone 8189 in a browser (same selector and order, no !important): rows 46.5 to 47.5px at 375, 23.25 to 24.25px at 768 and 1440; list 171.5 to 174.5px and 101.75 to 104.75px.",
+    "second": "Eye Care prescription-lenses (same layout, draft has no baseline): no alignment rule written; 4 redundant tier values dropped, nothing visible.",
+    "opposite": "Indus home (default layout): no saved value changes. Unit tests: a flex column block against a draft row is still refused.",
+    "invented": "Unit test: copies paired, then the row refused: no every-copy note (fails on the old writer, passes now)."
+   },
+   "check": {
+    "run": "value-check.mjs --before 3294dfe89 --only eye-care-ward-end/home,eye-care-ward-end/prescription-lenses,indus-foods/home (A:/sgs-tmp/b30/fix2/D/vc-state); NODE_PATH=<sgs-blocks node_modules> node A:/sgs-tmp/b30/fix2/D/scratch/ec17-emitted.cjs",
+    "today": "rows 23.25px for 24.25px at 768 and 1440, 46.5px for 47.5px at 375; nothing written"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Measured at 375 / 768 / 1440: draft rows 47.5 / 24.25 / 24.25, clone 46.5 / 23.25 / 23.25, with the two declarations the draft's. The values no longer written (6, not 7) change nothing on screen on either list page. No other steps block on the three sites would be filled differently. A state per block is how 13 blocks are described already, but it closes one case of a wider gap, now counted in the entry."
+   },
+   "points": [
+    "P24",
+    "P25"
+   ]
+  },
+  {
+   "id": "EC-NEW-9",
+   "points": [
+    "P26"
+   ],
+   "seen": "Eye Care lens steps on tablets: in a row of picture cards, a card with less text is stretched to its neighbour's height, leaving empty space under its words. On \"What finish?\" at 768 the \"Polarised\" card is 240px tall for the draft's 217px; on the first question the \"Reading\" card is 217px for 199px.",
+   "measured": {
+    "draft": "768: What finish? 240.3, 217.3, 217.3, 217.3; first question's second card 199.3",
+    "clone": "768: 240.3, 240.3, 217.3, 217.3; first question's second card 217.3",
+    "finished": "768: the same as the clone (http://localhost:8130): 240.3, 240.3, 217.3, 217.3, and 217.3"
+   },
+   "lastFix": "None was built for it: it is on no earlier list. The lens steps were compared by picture sizes and the pop-up's frame, never card by card on a tablet.",
+   "faultPoint": "plugins/sgs-blocks/src/blocks/choice-flow-question/style.css, the \"Height fit\" part: …__options--grid > .sgs-choice-flow-question__option > .sgs-choice-flow-question__option-button { flex: 1 1 auto }, from 768px, while the flow's Fit to screen setting is on. Nothing in the clone's records writes a card height.",
+   "since": {
+    "who": "mine",
+    "commit": "f791e433b",
+    "how": "f791e433b (9 November) added Fit to screen for this flow, so that a step fits on the screen without scrolling. The same rule has stood on every clone and on the finished site since.",
+    "verdict": "none: looked in sites/eye-care-ward-end/build/qa/divergences.json and the reviewed register (git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json); no verdict of Bean's on these cards. Bean ruled on 27 December that Fit to screen stays on, which this keeps.",
+    "kept": [
+     {
+      "on": "2026-11-09",
+      "value": "stretched: the rule was added with this setting",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "240.3 for 217.3 at 768",
+      "right": false
+     }
+    ]
+   },
+   "layer": "block",
+   "cause": "To fit a step on the screen, the cards must be allowed to get shorter, so each card was made a flexible item in its row. The shorthand chosen, `flex: 1 1 auto`, says two things: it may shrink, and it may also grow to fill the row. Only the shrinking was wanted (the note above the rule speaks of shrinking alone, and says cards keep their own shape otherwise). Growing was not noticed because on a desktop the cards are shrunk to one height, so there is nothing to grow into; it shows only where the cards already fit and one has less text than the card beside it, which is a tablet, and also a tall desktop window. The text-card rule in the same stylesheet already says that picture cards keep their own heights.",
+   "twin": {
+    "where": "The same cards at 1440 by 900, and the second row of \"What finish?\" at 768.",
+    "difference": "At 1440 by 900 every card is being shrunk to fit, and in that second row both cards have the same amount of text, so there is no spare height to grow into. Proved both ways: with growing taken away in a browser tab the 768 cards take the draft's heights; with Fit to screen off, where the rule does not apply, they do as well."
+   },
+   "reach": {
+    "how": "polar/fit.mjs (A:/sgs-tmp/b30/join/list/polar): the five screens of the lens flow, 4 widths on the clone and 2 on the finished site, each measured today, without growing, and with Fit to screen off. No flow of this kind on the pages of the other clones, the finished sites or the live shop. Mama's two builder flows are of this kind with text-only cards: the rule matches them and their cards stay level.",
+    "places": 30,
+    "right": 23,
+    "wrong": 7,
+    "rollback": "Growing serves nothing else: on the 23 screens where it is right today no height changes without it. Allowing the shrinking must stay, or steps no longer fit on the screen."
+   },
+   "fix": {
+    "rule": "An option card that shares the screen's height may get shorter but is never stretched: the card's rule becomes `flex: 0 1 auto` in the \"Height fit\" part of the block's stylesheet. A card with less text than its neighbour then keeps its own height, as it does with the setting off.",
+    "reuses": "The rule that is there; one number changes. The options grid just above it in the same part already uses 0 1 auto.",
+    "home": {
+     "kind": "stylesheet",
+     "name": "sgs/choice-flow-question style.css, Height fit",
+     "tried": "Fit to screen (fitToScreen) switches the whole part off, and Bean wants it on; no setting holds a card's stretching, and none is wanted: the stretch was never a choice."
+    }
+   },
+   "tried": {
+    "reported": "In a browser tab on the clone, 768: \"What finish?\" 240.3, 217.3, 217.3, 217.3 and the first question's second card 199.3, exactly the draft's.",
+    "second": "900 and 1023: the last card of \"What finish?\" goes from 238.6 to 220.7 and from 245.3 to 243.5, the same as with Fit to screen off. The finished Eye Care site at 768: the same two cards cured.",
+    "opposite": "1440 by 900, where the cards are shrunk to fit: every height on all five screens is unchanged, so the step still fits. \"How thin would you like them?\", shrunk at 768 too, is unchanged (202.1). In a taller window (1440 by 1100) the cards of the second question already fit, and there the short ones keep their own height too, as in the draft.",
+    "invented": "Text-only cards with one card's words made much longer stay level with and without the change, because their own rule sets their height."
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/join/list/polar/fit.mjs http://localhost:8189/product/ray-ban-aviator-classic/ \"^add my prescription\" 768",
+    "today": "fails: screen 3 reads 240.3 240.3 217.3 217.3, wanted 240.3 217.3 217.3 217.3"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The draft really draws uneven bottom edges (768: 217.3, 199.3, 217.3, 217.3 on the first question; 240.3, 217.3, 217.3, 217.3 on What finish?). With the change the clone and the finished site match it. 30 places and 7 wrong reproduce. It reaches tall desktop windows too, now said; one test proved nothing and was replaced. The finished Eye Care site changes at 768 at its next code update."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  }
+ ],
+ "proposed": "2026-12-31T00:07:08.000Z"
+}

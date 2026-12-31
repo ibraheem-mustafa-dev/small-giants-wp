@@ -1,0 +1,224 @@
+{
+ "title": "Fixes from the approved list of 150 (30 December) whose approved approach could not work as written, each with its corrected cause and fix. Reads the clones of 28 to 29 December (8141, 8189, 8179) and the drafts. The approved record is not changed.",
+ "bean": [
+  "29 December: Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "29 December: I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.",
+  "29 December: I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.",
+  "28 December: You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.",
+  "28 December: Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting",
+  "28 December: make sure to follow the process and design universal but surgical … fixes for them",
+  "29 December: \"Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
+  "29 December: \"I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.\"",
+  "29 December: \"I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.\"",
+  "28 December: \"You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.\"",
+  "28 December: \"Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting\"",
+  "28 December: \"make sure to follow the process and design universal but surgical … fixes for them\"",
+  "Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.",
+  "I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.",
+  "You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.",
+  "Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting",
+  "make sure to follow the process and design universal but surgical … fixes for them",
+  "28 December: \"You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. ... why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.\"",
+  "28 December: \"make sure to follow the process and design universal but surgical ... fixes for them\"",
+  "29 December: I thought that before the cloning runs would be sent off, the main agent would test the fixes, check if they cause any regressions, check if they make any tests fail etc.",
+  "27 December: \"I don't want more dropped on me randomly again\"; \"make sure to follow the process and design universal but surgical … fixes for them\"",
+  "29 December: \"don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
+  "The launching session, 30 December: the differences of the Indus list no fault covers, the undecided entries, the unseen group, and numbers 40 to 42",
+  "30 December: Why don't you go through those 20 fixes and see if you can reconcile them while you wait for the rest of the helpers.",
+  "30 December: Present the short list",
+  "30 December, after the list was proposed: 1A / 2 - The colour is correct, we banned that weird light grey from being cloned because it's awful to read. / 3 - What is the solution here? / 4 - ok, does this match how we already deal with browser defaults in the cloning pipeline? There's a lot of other browser defaults that get cloned correctly so it would be good to have a unified mechanism where possible. / 5-8 - ok"
+ ],
+ "points": {
+  "P1": "fix what was listed: some fixed, some not, and new ones",
+  "P2": "investigate deeply, read Spec 48 and 48A, check the database before calling a setting missing",
+  "P3": "universal but surgical fixes",
+  "P14": "Some registered issues were fixed, some not, and new ones appeared: find why each",
+  "P15": "Investigate deeply; check the specs and the database; matching the finished site is not a pass"
+ },
+ "found": [
+  {
+   "what": "Eye Care: back link 4px low",
+   "where": "Eye Care forgot password, 1440",
+   "to": "EC-BUY-14"
+  },
+  {
+   "what": "EC-N20: Back to sign in lower",
+   "where": "forgotten password",
+   "to": "EC-BUY-14",
+   "proof": "26px against 22px"
+  },
+  {
+   "what": "Skip the lenses is 21.25px high for the draft's 19: line height 20.25px (inherited) for 'normal'",
+   "where": "Eye Care lens finder, foot bar, 1440 (measured on the clone at 8189, read only)",
+   "to": "MM-BUY-10B",
+   "proof": "draft read: 13.5px, line-height normal, height 19; clone: 13.5px, 20.25px, 21.25"
+  }
+ ],
+ "compared": "none: no page was compared afresh for this list. All seven faults are already on the approved list of 30 December (.claude/causes/2026-12-30-after-results.json), whose comparison folders and every saved row are answered there; this list changes only their cause and fix. Each fault's own pages were measured again by hand (its 'tried' and 'check').",
+ "notFaults": [
+  {
+   "points": [
+    "P1"
+   ],
+   "what": "Mama's product page: with the scroll bar hidden the thumbnail strip is still taller than the draft's (84.8px for 74 at 375, 99.2 for 86 at 768, 113.6 for 98 at 1440)",
+   "why": "Measured by the checker (A:/sgs-tmp/b30/join/list/verify-list-2.json, MM-REST-14, 'Remaining 13px'): the extra is the strip's own padding (.sgs-buybox .product-card__thumbs, room for the focus ring), which the same rule takes back with negative margins. The thumbnails sit at the same height as the draft's (first thumbnail y 486, 502.5 and 806.3 on both sides) and the photo column is the draft's height at every width once the bar is hidden. A visitor sees no difference."
+  }
+ ],
+ "faults": [
+  {
+   "id": "EC-BUY-14",
+   "points": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "seen": "On Eye Care's \"forgotten password\" page, \"Back to sign in\" sits 4px lower than in the design, on computer (1440), tablet (768) and phone (375).",
+   "measured": {
+    "draft": "22px under the Send button",
+    "clone": "26px under the Send button (1440, 768, 375)",
+    "finished": "22px on the forgotten page and 32px on the link-sent page (8130): the finished site saves an 18px gap above the line instead of the design's 22px, which offsets the block's extra 4px on the first page only"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e4a71727c",
+    "how": "The paragraph round the link was first printed by e4a71727c (5 November), so the 4px has been there since the view was built; b9b770b16 (19 December) is when the page began to be cloned from the draft and the gap could be compared. The back line has been a paragraph round an inline link since the view was built.",
+    "verdict": "none: git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json and sites/eye-care-ward-end/build/qa/divergences.json has EC-286 (new), nothing on the gap",
+    "kept": [
+     {
+      "on": "2026-12-19",
+      "value": "p.sgs-account__header-backline with an inline link",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "26px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "Approved, not built. It made the line round the link a flex box, and was chosen because a trial gave exactly 22px on the clone. It missed for two reasons. A flex box ignores text alignment, so on a site that centres this header the link jumps to the left edge (tried: 197.6px from the left becomes 0). The answer written for that was to copy the alignment from a block setting called headerAlign, and the block has no such setting, nor any header alignment setting (block.json holds none): the name came in with the verifier's correction and nobody checked it existed.",
+   "layer": "block",
+   "faultPoint": "includes/account/helpers-account-header.php::sgs_account_lost_back_html prints <p class=\"sgs-account__header-backline\"><a class=\"sgs-account__header-back\">",
+   "cause": "The link is small text (13.5px) inside a line of its own. The cloning tool writes the design's text size on the link only; the line round it keeps the page's normal 16px text and 24px height. A small link inside a taller line sits on the same baseline as the bigger text would, so it starts 4px below the top of the line.",
+   "twin": {
+    "where": "The same link on the same page once the line round it adds no height of its own; also Mama's back link above the heading, whose line is only as tall as its text there.",
+    "difference": "Only the height of the line round the link: 24px (26px under the button) against 19px, the height of the link itself (22px, as designed)."
+   },
+   "reach": {
+    "how": "A:/sgs-tmp/b30/fix2/K/scratch/reach-eb14.sh fetched both password pages on 11 local copies and listed every back line (output reach-eb14.txt); eb14c.mjs measured each found line with and without the rule.",
+    "places": 4,
+    "right": 2,
+    "wrong": 2,
+    "rollback": "The Eye Care clone's link goes back to 26px under the button.",
+    "detail": "Acts on Eye Care clone (8189) forgotten page: cured, 26 to 22. Eye Care clone \"link sent\" page: unchanged (the link is a 52px button there). Finished Eye Care (8130): both pages move 4px up (22 to 18, 4 to 0) until its own saved gap goes from 18px to the design's 22px. Mama's (8141) prints only the two excluded variants. Indus (8179, 8083, 8132) has no such page. 8081, 8082, 8084, 8131, 8133 print no back line. Checker's measurement of the finished Eye Care site (8130): forgotten page 22px becomes 18px until its saved gap goes from 18px to 22px (then 22px again); link-sent page 32px becomes 28px, the draft's number. Mama's clone (8141) does not move; the finished Mama's mirror (8084) prints no back line."
+   },
+   "fix": {
+    "rule": "A back link standing on its own line under a form adds no height of its own to that line: the line is as tall as the link, and the link can still be left, centred or right. In account/style.css: .sgs-account__header-backline:not(.sgs-account__header-backline--above):not(.sgs-account__header-backline--again){line-height:0} and :where(.sgs-account__header-backline:not(.sgs-account__header-backline--above):not(.sgs-account__header-backline--again)) > .sgs-account__header-back{display:inline-block;line-height:normal}. The link stays text-like, so alignment keeps working, and any line height a site saves on the link still wins. The two other variants (link above the heading; link after \"Didn't get it?\") are left out because their spacing was built for the line as it is.",
+    "reuses": "The back line rules already in src/blocks/account/style.css and the helper that prints the line, unchanged. No new setting, no PHP change.",
+    "home": {
+     "kind": "none",
+     "name": "none: the fix needs no setting. The design's 22px is already saved in headerBackLineMargin; the account block's own stylesheet (account/style.css, the plain back line) adds 4px to it, and that rule is what changes.",
+     "tried": "1) The design: it draws the link as a button 22px under Send, with no line round it. 2) Existing settings: headerBackLineHeight prints on the link, not the line, so the line stays 24px; headerBackLineMargin could hide the 4px by saving 18px instead of the design's 22px, a number that depends on the font (what the finished site did); the link's type settings put on the line give 23px unless the line height is also reset. 3) Motion panel: not a movement. 4) Custom CSS on the clone: works, but every later design would need it written again. 5) No new setting.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Eye Care clone forgotten page, injected CSS: 26px to 22px at 1440, 768 and 375, equal to the design; link size and left edge unchanged. The footer ends 1px nearer the link than in the design (131 to 130 at 1440, 101 to 100 at 375), as with the approved fix.",
+    "second": "Eye Care clone \"link sent\" page (same line, link drawn as a 52px button): unchanged at all three widths.",
+    "opposite": "Mama's, where the link sits above the heading (forgotten page) and after \"Didn't get it?\" (link sent page): both left out by the rule, identical before and after at 1440 and 375.",
+    "invented": "A centred header: the link stays centred (197.6px both ways; the approved fix threw it to 0). 28px link text: 23px becomes 22px. A label long enough to wrap onto two lines: 26px becomes 22px."
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/causes/ec-buy-scratch/p30.mjs (its draft and clone readings only; its trial injects the rejected display:flex rule and is not the check)",
+    "today": "26px for 22px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The fault, the cause and the cure hold. Measured: draft 22px under Send; clone 26px at 1440, 768 and 375; with the rule injected 22px at all three. The link-sent page stays at 28px, equal to the draft, and Mama's two pages do not move at any width. The class names exist, and the block has no headerAlign setting. Four things must change in the entry. (1) HOME: the block's stylesheet is the right place, but home.kind 'stylesheet' is the wrong word: in scripts/causes.py::HOMES it means the site stylesheet built from the draft's files. Use 'none', as the approved record did. Why it is right: the design's 22px is already saved in the setting that exists (headerBackLineMargin); the block's own line then adds 4px to it, so no saved value is missing. Saving 18px instead only offsets the block's error, and Custom CSS is for a look the draft has, which this is not. (2) FINISHED EYE CARE (8130): the entry measured from the wrong element on the second page. Forgotten page: 22px (right today) becomes 18px (wrong) until its saved 18px gap becomes 22px; with both changes it is 22px again. Link-sent page: 32px today becomes 28px, which is the draft's number, so the rule cures it and the saved gap does not matter there. The 18px to 22px change must go out with the deploy that carries this rule, made by that site's own finishing stream, or the site Bean presents gets worse on one page. (3) SINCE: commit b9b770b16 (19 December) did not make the line; e4a71727c (5 November) first printed the paragraph round the link. (4) CHECK: p30.mjs still injects the rejected display:flex rule as its trial; keep only its draft and clone readings. Leaving out the two other variants is justified: without the exclusions Mama's title moves 11px down (494 to 505), because that link's 6px padding starts to take room."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MM-BUY-10B",
+   "seen": "In Eye Care's lens finder 'Skip the lenses' stands 21.3px high for 19.",
+   "measured": {
+    "draft": "height 19, line-height normal, font 13.5px",
+    "clone": "height 21.25, line-height 20.25px, font 13.5px",
+    "finished": "none: not measured"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7f572bf87",
+    "how": "The default-look table (2026-11-23) is built by the setting record's cascade (306e3b103, 2026-11-21), which never read the 'font' shorthand; the button's 'font: inherit' is from 38206aa0f (2026-09-26). Earlier kept runs were not compared.",
+    "verdict": "none: only the approved record's own line was read",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: earlier runs were not compared for this part",
+      "right": null
+     },
+     {
+      "on": "2026-12-30",
+      "value": "clone 21.25px high",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the approved rule names the test (already equal only when it equals what the live page paints) but its cause text is the footer's, and no fix for this setting was built before",
+   "layer": "database",
+   "faultPoint": "The default look of sgs/choice-flow records .sgs-choice-flow__skip-button with _own:line-height 'normal' and _own:font-size 13.333px (written by plugins/sgs-blocks/scripts/site-look/site_look.py::read_element from computed.py::Page.raw).",
+   "cause": "plugins/sgs-blocks/scripts/setting-record/computed.py::expand turns margin, border, background, flex and others into their longhands but not 'font', so 'font: inherit' leaves the browser's button defaults standing as the element's own paint. Fill's 'already equal' test trusts that mark: draft 'normal' equals recorded 'normal', while the live page paints the inherited 20.25px.",
+   "twin": {
+    "where": "the same button's text-transform, colour and every property set by its own longhand; any element styled with font-size and line-height longhands",
+    "difference": "a longhand reaches the table; the 'font' shorthand is kept as one unread value"
+   },
+   "reach": {
+    "how": "scratch/fontx/reach.py: classes in plugin and theme CSS whose rule says 'font: inherit' (35), matched against each site's default looks and surface skeletons Detail: 11 parts in 8 blocks in every site's default looks (basket-offer, cart, choice-flow, filter-search, gift-order, message-preview, product-search, store-selector); blocks of those kinds on surfaces: Eye Care 2, Mama's 6, Indus 0; right: 0 (all 11 record 13.333px and normal, which no browser paints under font: inherit) Checker's recount: at least 13 parts in 9 blocks, because includes/nav-menu-submenu-css.php and nav-menu-submenu-link-css.php print 'font:inherit' from PHP, which a count of .css files misses: the menu bar's submenu arrow button and its mega menu button are misread too, and that block is in all three sites' headers (on screen on Eye Care and Indus). Ten blocks were rebuilt in memory; the rest are not yet counted, so 13 is a floor.",
+    "places": 13,
+    "right": 0,
+    "wrong": 13,
+    "rollback": "the browser's button font is recorded again as each such part's own paint"
+   },
+   "fix": {
+    "rule": "The default-look cascade reads the 'font' shorthand into its longhands as a browser does: a global keyword (inherit, initial, unset) goes to every longhand, and a full value sets style, weight, size, line height (normal when none is written) and family. A part that says 'font: inherit' then has no font paint of its own, so Fill compares the draft with what the part inherits. 'revert' is not treated as inherit: it stays the browser's own value (no stylesheet uses 'font: revert' today). After the change every block's default look is rebuilt and compared old with new (not only the blocks a search of .css files names), and each setting saved against a misread look is judged again by the before-clone check on every page of the three sites.",
+    "reuses": "computed.py::expand, which already does this for every other shorthand it meets; only 'font' is missing",
+    "home": {
+     "kind": "step",
+     "name": "plugins/sgs-blocks/scripts/setting-record/computed.py::expand (used by the site look and the setting records)",
+     "tried": "Fill alone cannot tell: the table it reads already says the part's own line height is 'normal'. No block setting or CSS change is involved.",
+     "whyNew": ""
+    },
+    "after_building": "rebuild the default looks of the 8 blocks (and check the setting records' reaches/overriddenBy marks), run the value check on all surfaces, and show each changed value against the draft"
+   },
+   "tried": {
+    "reported": "Eye Care lens finder Fill with the button's default look corrected by hand to what the expansion gives (side look restored afterwards): writes skipLineHeightUnit 'normal'; no longer writes skipFontSize 13.5 or skipFontWeight '400', both equal to what the button inherits.",
+    "second": "Checker: Mama's basket offer 'Add' button has the same fault (draft 13.333px, line-height normal; the last Fill settled both as equal against the misread look; the block paints font: inherit, 16px in the rebuilt look). Its live size is unmeasured: the page needs a filled basket. The other misread parts were rebuilt in memory only.",
+    "opposite": "trial_font.py: a button that states line-height 1.2 after 'font: inherit' keeps 1.2; a button with no font declaration keeps the browser default, as today",
+    "invented": "trial_font.py on a made-up page: parent 13.5px/1.5 with 'font: inherit' gives line-height, size and weight 'inherit' (today normal / 13.333px / 400); 'italic 600 14px/20px Outfit' gives 14px, 20px, 600"
+   },
+   "check": {
+    "run": "python -c \"import computed; print(computed.expand('font','inherit'))\" in plugins/sgs-blocks/scripts/setting-record; then a case in tests/test_computed.py: a button with 'font: inherit' has raw line-height 'inherit'",
+    "today": "{'font': 'inherit'}: the shorthand comes back unread (margin '1px 2px' comes back as four sides); the button's recorded line-height is 'normal'"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Cause and fix hold; the reach is short and the entry misses a second place on the sites. Measured, lens finder at 1440: 'Skip the lenses' 21.3px on the clone, 19 in the draft (both 13.5px type; clone line height 20.25px from 'font: inherit', draft normal). line-height normal on the button gives 19px, also with its size and weight set to inherit. computed.py::expand has no 'font' branch and returns the shorthand unread; ownPaint and the 'equal' test read the mark. THE COUNT IS SHORT: 11 parts in 8 blocks is at least 13 parts in 9. The reach script read only .css files, but includes/nav-menu-submenu-css.php and nav-menu-submenu-link-css.php print 'font:inherit' from PHP. I rebuilt the looks of ten blocks in memory (Mama's tokens) with only 'font' expanded. nav-bar-menu changes as well: its submenu arrow button (13.333px / normal / 400) and its mega menu button (normal / 400). So 'Indus 0' is wrong: that block is in all three headers, and the two parts are on screen in Eye Care's (mega buttons paint 13.5px / 20.25px) and Indus's (arrow buttons paint 19px / 29.45px). Values sized from the type move too, not only font marks: the arrow button's side padding 5.333 to 6.4px and its arrow 13.333 to 16px. Choice-flow, basket-offer, cart and gift-order change only in font marks and font size, as the entry says; the cart button is also misread in its 'pill' state. theme-toggle, nav-drawer-menu, product-card, buybox and language-switch do not change. The other blocks were not rebuilt. CHANGE IN after_building: rebuild every block's look, not the 8 named, and compare old with new; a list made from the .css files leaves the menu bar stale. WHAT ELSE MOVES, to add: (1) Mama's basket page, the basket offer's Add button is the same fault: the draft is 13.3333px / line-height normal, the last Fill settled both as 'equal' against the misread look, but the block paints 'font: inherit' (16px in the rebuilt look). It is not on a page I could open without filling a basket, so its live size is unmeasured. The entry's reach never mentions this block on Mama's and counts only choice-flow, cart and gift-order there. List it as cured by this fix and check it. (2) Settings saved today against the misread look that will be judged again: Eye Care header pillFontSize 12.5, pillFontWeight 400, pillLineHeight 1.28; Mama's header pillFontSize 15, pillFontWeight 700, pillLineHeight 1.2; Mama's gift note giftNoteFontSize 24 and giftNoteLineHeight 1.2 (product) and 1.188 (basket); Eye Care lens finder skipFontSize and skipFontWeight; Eye Care shop inputFontSize 14. Each must still be saved or be shown equal to what the part inherits. Indus saves submenuCaretSize 11px and Indus and Mama's save the menu bar's itemLineHeight and itemFontWeight; check those too. (3) The mark also sets where a block's own font setting stops (lib/setting-record.mjs, reaches and overriddenBy), so settings above these parts will be recorded as reaching them. Two small text points: 'revert' may not go in as 'inherit': computed() treats revert as inherit for inherited properties, while a browser returns a button to 13.333px. No stylesheet uses 'font: revert' today, so leave it out or handle it. Full font values occur only in the sitemap stylesheet, on no block. The finished site was not measured. No clash with the other six."
+   },
+   "points": [
+    "P14",
+    "P15"
+   ]
+  }
+ ],
+ "proposed": "2026-12-30T17:39:48.000Z",
+ "approval": {
+  "quote": "1A\n2 - The colour is correct, we banned that weird light grey from being cloned because it's awful to read.\n3 - What is the solution here?\n4 - ok, does this match how we already deal with browser defaults in the cloning pipeline? There's a lot of other browser defaults that get cloned correctly so it would be good to have a unified mechanism where possible.\n5-8 - ok",
+  "at": "2026-12-30T17:45:59.804Z",
+  "covers": "b450f2cdfb1cbfd9"
+ }
+}

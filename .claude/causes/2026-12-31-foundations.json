@@ -1,0 +1,1010 @@
+{
+ "title": "The foundations behind the changed fixes: what the cloning tool reads and what it assumed (31 December)",
+ "bean": [
+  "Not a huge fan of your solutions still\n4- check if the handoff schema covers everything it needs to or if we do still need a per instance check on any blindspots- if so, then you can make sure it reads the animation css rather than timing it.\n5. I wasn't asking about any of this measurement stuff you're going on about. The handoff files in the website folders should have a token file with button presets, the primary button should have its own preset visual settings already laid out in that file or does it not explicitly mention a specific side padding?\n2. This desktop only mechanism should never be the case because our settings are mostly responsive and even in the odd case that they're not it won't change anything since the draft value won't be different at that width either, right?\n1. I feel like this might also be missing the mark and might be even deeper than just text, doesn't this shallow reading affect other types of blocks too, like maybe images, icons etc or other types of content. Like how I've seen the issues with the arrows and accordion symbols in mamas struggle to get cloned accurately because for some reason because it wasn't an icon in the draft and was technically text it just ignored all of the css and stuff even though it was there and the settings were there.\nAlso, why is it still taking so long? Are you testing it so that the fixes are guaranteed to  work on the clone and that they don't cause regression?",
+  "Just looking at your response to my points - You shouldn't have dropped point 5 is the difference exists especially since the look should really all be set via our button tokens so its important that we figure out the reason that its not matching and also some of these root causes are bizarre and very concerning- My main issue is that why are we skipping per width checks on stuff here when it is supposed to be a universal mechanism that we check for any per width rules and make sure that they're applied either through per device settings, per device visibility settings, a setting that can set a breakpoint at a custom width or custom CSS? why are we timing stuff instead of just reading the css and our animation schema files from the handoff files? Why are we not taking line height or for that matter any css variable from a 'box'? When our text blocks have box properties and our container blocks allow for setting text styles also like line height so the match should have been made either way, i don't understand why we just drop it. What setting is missing from the issue in point 6's images in the clone which caused the odd size in the clone when it didn't exist in the draft? Point 7 is an awesome solution that i love but we need to make sure that it's 100% accurate everywhere this gets applied rather than just here because this definitely has potential to cause issues everywhere else. Point 9's root cause and fix are totally undetermined still. Some of these issues are literally caused by issues that are foundational to the cloning pipeline.\n/sgs-wp-engine /brainstorming",
+  "Wth, this is absolutely awful. This has turned into a never ending staircase, how incompetent!!!\nI don't believe that it should be like this, fixing the same issues in different places over and over again but it takes so much damn time and tokens. I've already used up a quarter of my weekly limit in one night and not all of that was you but a huge amount was for sure.\nWasn't \nAlso, wasn't point 3 already the case? You brought it up because it was different to the draft and I said to leave it like that because it looked better in our cloned version than the draft version. When was point 5 ever an issue, I've never noticed that, also how many of those are actual real issues or are they guesses and you're supposed to present the root cause and universal solutions to me"
+ ],
+ "points": {
+  "P1": "4: check if the handoff schema covers everything it needs to or if we still need a per instance check on any blind spots; if so, it reads the animation css rather than timing it",
+  "P2": "5: the handoff's token file should have button presets; does it not explicitly mention a specific side padding?",
+  "P3": "2: a desktop only mechanism should never be the case, because our settings are mostly responsive",
+  "P4": "1: doesn't this shallow reading affect other types too, like images and icons; the arrows and accordion symbols in Mama's",
+  "P5": "Why is it still taking so long? Are the fixes tested so that they work on the clone and cause no regression?",
+  "P6": "Why are we skipping per width checks when it is supposed to be a universal mechanism; why drop any css variable from a box",
+  "P7": "Point 3 was already the case: it looked better in our clone than the draft, so leave it",
+  "P8": "Why are we not taking line height from a box when our blocks have the settings?",
+  "P9": "What setting is missing in point 6's images, which caused the odd size when it did not exist in the draft?",
+  "P10": "Point 7 needs to be 100% accurate everywhere it is applied",
+  "P11": "Point 9's root cause and fix are totally undetermined still",
+  "P12": "Present the root causes and universal solutions; some are foundational to the cloning pipeline"
+ },
+ "found": [
+  {
+   "what": "Animations placed by first pose and watched time",
+   "where": "three sites, every width, on load and scroll",
+   "to": "FOUND-MOTION"
+  },
+  {
+   "what": "Lens menu prices and labels keep their resting colour",
+   "where": "Eye Care, lens menu, 1440, row hovered",
+   "to": "FOUND-HOLDS"
+  },
+  {
+   "what": "Send button has no shine, pull or ripple",
+   "where": "Indus /about/careers/ and /catalogue/, every width, hover and press",
+   "to": "FOUND-SUBMIT"
+  },
+  {
+   "what": "Parts shown only on phones or tablets judged at 1440",
+   "where": "three sites, 375 and 768, at rest",
+   "to": "FOUND-WIDTHS"
+  },
+  {
+   "what": "\"Have these ready\" row 24px for 18px, open arrow grey 24px for gold 18px",
+   "where": "Indus trade form, 375 and 768, closed and open",
+   "to": "IN-FORM-1"
+  },
+  {
+   "what": "Continue 128.88px wide for 124.88px",
+   "where": "Eye Care lens flow, 1440, at rest",
+   "to": "FOUND-TOKENS"
+  },
+  {
+   "what": "Main button token 15px words for 16px",
+   "where": "Indus, every page, every width, at rest",
+   "to": "FOUND-TOKENS"
+  },
+  {
+   "what": "24 swatches compared with another colour's or with nothing",
+   "where": "Eye Care product cards, 375, at rest",
+   "to": "FOUND-PAIRS"
+  },
+  {
+   "what": "Drop-down label 6px for 8px and error line 4px for 8px; badge icons 18px for 20px; finished step circle blue for yellow; product photo 1px low",
+   "where": "Indus forms, Mama's home, Indus trade form at 375, Eye Care product page; at rest and with errors",
+   "to": "STAGES-6"
+  },
+  {
+   "what": "Form boxes 51px for 49px, file box 53px for 52px",
+   "where": "Indus careers and catalogue, every width, at rest",
+   "to": "IN-FORM-4"
+  },
+  {
+   "what": "First card's picture 31px shorter than the other three",
+   "where": "Eye Care lens thickness step, 1440x900 and 768x900, at rest",
+   "to": "EC-REST-21"
+  },
+  {
+   "what": "Step introductions wrap at two thirds of the column",
+   "where": "Eye Care lens flow, 1440, at rest",
+   "to": "EC-REST-8"
+  },
+  {
+   "what": "Whole careers and catalogue form sections follow the cursor",
+   "where": "Indus, in the trial only, never on a clone",
+   "to": "FOUND-MOTION"
+  },
+  {
+   "what": "I told Bean the top picture's reveal and four intro paragraphs were lost on up to 22 pages",
+   "where": "Indus, 29 pages, 1440, on load",
+   "to": "not a fault",
+   "proof": "wrong claim: on the 29 December clone every top picture and every intro word plays (A:/sgs-tmp/b30/found/sym/heroes.mjs); Fill refuses them and the later Apply step saves them"
+  },
+  {
+   "what": "Accordion plus signs, typed symbols in the draft",
+   "where": "Mama's and Eye Care help pages, 1440, closed and open",
+   "to": "not a fault",
+   "proof": "both turn 45 degrees when opened and match their drafts in size and colour (A:/sgs-tmp/b30/found/sym/acc.mjs)"
+  },
+  {
+   "what": "Cursor effect on 7 inner pages of 1 December and not today",
+   "where": "Indus inner pages, 1440, hover",
+   "to": "not a fault",
+   "proof": "on 1 December it sat on whole sections; the draft has it only on the brand product cards, which have it today. The finished site still has it on the same 7 pages' sections, so this clone is closer to the draft there than the finished site"
+  },
+  {
+   "what": "Scroll-driven sections on 19 pages of 1 December and not today",
+   "where": "Indus inner pages, 1440, scrolling",
+   "to": "not a fault",
+   "proof": "on 1 December whole sections shrank with the scroll; the draft does not do that on those pages. Its reading bar, top-picture movement and pinned timeline are there today"
+  },
+  {
+   "what": "Mama's order tick, noted as losing its size and turn",
+   "where": "Mama's order confirmation, 1440, on load",
+   "to": "not a fault",
+   "proof": "the last clone saved 52px in a 110px circle and a turn of -8 degrees, the draft's values; the page itself needs a fresh order, so it was read from the saved settings"
+  },
+  {
+   "what": "Mama's phone and tablet menu, basket and sign-in buttons on hover",
+   "where": "Mama's header, 375 and 768, hover",
+   "to": "not a fault",
+   "proof": "pink (249, 213, 211) behind all three on draft and clone (A:/sgs-tmp/b30/found/sym/pink.png)"
+  },
+  {
+   "what": "Indus contact card on hover",
+   "where": "Indus footer, 375, hover",
+   "to": "not a fault",
+   "proof": "same ground, gold line, shadow and 4px lift on draft and clone"
+  },
+  {
+   "what": "Text settings Fill could not place on boxes",
+   "where": "Indus footer and trade form, 375 and 1440, at rest",
+   "to": "not a fault",
+   "proof": "33 of 33 footer texts match in colour, size, line height and weight; on the trade form only line heights differ, by half a pixel at most (A:/sgs-tmp/b30/found/sym/words.mjs)"
+  },
+  {
+   "what": "Staggered reveal delays",
+   "where": "Eye Care home and shop, 1440, on scroll",
+   "to": "not a fault",
+   "proof": "the delays are on the running clone's home and shop cards; Apply writes what Fill leaves out"
+  },
+  {
+   "what": "Plus signs on the product page's fold-out rows",
+   "where": "Eye Care product page, 1440, closed and open",
+   "to": "not a fault",
+   "proof": "same colour, and both turn 45 degrees when opened (A:/sgs-tmp/b30/found/sym/last.mjs)"
+  },
+  {
+   "what": "Product cards show star ratings in the draft and none on the clone",
+   "where": "Eye Care home and shop cards, 1440, at rest",
+   "to": "not a fault",
+   "proof": "the products have no reviews, and the finished site shows none either; settled in 2026-12-30-after-results.json"
+  }
+ ],
+ "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
+ "notFaults": [
+  {
+   "points": [
+    "P4"
+   ],
+   "what": "Symbols the draft types as text or draws in other ways (arrows, plus signs, ticks)",
+   "why": "Nothing listed is wrong on today's clones: the accordion symbols on both sites match their drafts. The gap behind the 11 past faults is real: about 25 functions each know one way of drawing a symbol. One shared reader for all of them is put to Bean as a choice of when to build it, beside this list, because it cures nothing visible in this clone"
+  },
+  {
+   "points": [
+    "P5"
+   ],
+   "what": "A question about time and testing",
+   "why": "answered in the message that carries this list, with the before-clone check's own numbers"
+  },
+  {
+   "points": [
+    "P1"
+   ],
+   "what": "Whether the handoff's animation file covers everything",
+   "why": "It states the element and the numbers for every animation on the three sites except two random values (both Indus) and some delays worked out by a formula. So one look per element stays: its times come from the browser's own animation record, and drawn frames only say whether it plays"
+  }
+ ],
+ "faults": [
+  {
+   "id": "FOUND-MOTION",
+   "points": [
+    "P1",
+    "P12"
+   ],
+   "seen": "Where the draft's script picks an element itself, the clone's animation was given to an element chosen by its first pose and its watched time. Every animation a visitor sees on today's three clones still plays, so nothing visible is missing; what is wrong is that the result rested on a guess that a busy computer could change.",
+   "measured": {
+    "draft": "the handoff states the element and the numbers for the same source line",
+    "clone": "93 entrances on the three sites were placed by a match on first pose and time; with the trial 0. Every top picture and intro word on all 29 Indus pages plays on today's clone",
+    "finished": "none: the finished site is not the target and its animations were set by hand"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "884d616b2",
+    "how": "Our own reading has left these elements blank and matched them by pose since the motion step was written, in every run",
+    "verdict": "Mama's divergences record Bean saying the staggered drawer entrances are missing; that is a different record and was not tied to this cause",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: this trial read no dated clone, only offline fills of one throwaway copy",
+      "right": null
+     },
+     {
+      "on": "2026-12-31",
+      "value": "93 writes matched by pose guess",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "STAGES-26 (commits af81facd2, 5b3fbf547, 7ce6de1cb, 96c7ac3d8, 100519b43) improved the timing of drawn frames. Reverting it on the four surfaces that had frame-only reads changed 5 written values, all random drift values, so it changes no value that matters here.",
+   "layer": "reading",
+   "faultPoint": "build/intake/intake.json: a record built from the draft's script has element.template_tpl_id null; lib/fill-motion-element.mjs::pickEntrance then picks by pose",
+   "cause": "Intake makes its own animation list from the draft's script, because the script is where an animation is started. Where the script picks its element while running (the nearest marked element under the pointer, a list it loops over), that list leaves the element blank, although the handoff's animations.json names the element for the same file and line. Nobody joined the two lists, so Fill was given a way to guess: the record whose first pose matches what the browser shows, with a watched time to vouch for it. Watching frames was chosen because it covers every kind of animation; it also makes the answer depend on how busy the computer is.",
+   "twin": {
+    "where": "Animations whose element the draft's markup names itself, such as Mama's marquees",
+    "difference": "their record carries the element's own number in the draft, so Fill writes them with no guess"
+   },
+   "reach": {
+    "how": "75 surfaces filled offline before and after: 93 entrances placed by a pose match, all on the right element; 16 pointer tilts whose return time and 1 background movement that never found their element (the later Apply step already puts the background movement on the page)",
+    "places": 110,
+    "right": 93,
+    "wrong": 17,
+    "rollback": "93 entrances rest on a guess again, and the 17 go back to unplaced"
+   },
+   "fix": {
+    "rule": "An animation whose element our own reading leaves blank takes the element the handoff's animations.json names for the same file, line and mechanism, only where every such record agrees. Its numbers are the ones the draft and the handoff state; for one element's own times the browser's own animation record is read (its Animation object: delay and running time), and frames give a time only where the browser states none, which the run lists by name. An element of a form that is built on its own surface never hands its movement to the section around it. A look at each element stays for what the handoff cannot state: whether the element really plays it, two random values, and delays worked out by a formula.",
+    "reuses": "lib/intake-inventory-diff.mjs record pairing; lib/fill-motion.mjs::adoptDrawnBehaviours; scripts/parity/lib/entrances.mjs, which already read the Animation objects as a cross-check only",
+    "home": {
+     "kind": "step",
+     "name": "intake inventory stage, then the Fill motion step",
+     "tried": "the handoff's animations.json states the element and numbers",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "75 surfaces filled offline: 93 guesses before, 0 after, no entrance lost; 60 buttons list the same two effects in another order",
+    "second": "a page made to stall for 700ms while its animations play: the stated 300ms and 1300ms are read exactly, in one reading (tests/fill-entrance.test.mjs)",
+    "opposite": "handoff records that disagree leave the element blank; naming the element first gave the whole careers and catalogue form sections the pull-to-cursor movement of the button inside, which the form rule stops (both filled again: gone)",
+    "invented": "a script that steps a style frame by frame has no browser record: it is timed from frames and listed by name (test)"
+   },
+   "check": {
+    "run": "in scripts/computed-route: node --test tests/fill-entrance.test.mjs tests/fill-motion-drawn.test.mjs tests/intake-inventory-diff.test.mjs",
+    "today": "on the code before the trial the stalled page needs a second reading, the form section takes the movement, and 93 fill notes read \"render's from-pose matched it\""
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The counts add up (93 + 16 + 1) and the background movement is on the running clone; two movements first listed as gains were wrong ones that the form rule stops, and were taken out"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "16 tilt return times, 1 background movement; no other movement",
+    "newlyLost": "none"
+   }
+  },
+  {
+   "id": "FOUND-HOLDS",
+   "points": [
+    "P11",
+    "P12"
+   ],
+   "seen": "Eye Care's lens menu: prices and labels keep their resting colour when their row is hovered, where the draft's take the row's hover colour. Elsewhere the same rule saved thousands of settings that change nothing.",
+   "measured": {
+    "draft": "the price takes the row's hover colour",
+    "clone": "price and label keep the resting colour: 12 of them hold a hover colour of their own; 4,413 such holds across the three sites",
+    "finished": "none: not measured"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "a2f4c2680",
+    "how": "the hold rule dates from 23 October; 4d7f98389 added the gradient ground, d699ef505 the part-present check",
+    "verdict": "none: the three divergences files hold no ruling on these hover colours",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: this trial read no dated clone, only offline fills of one throwaway copy",
+      "right": null
+     },
+     {
+      "on": "2026-12-31",
+      "value": "textColourHover held on 12 nodes of the lenses menu",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "d699ef505 holds a look only for a part the block has, but judges parts by child blocks only. EC-REST-22 (f57450337) then skipped colours a box's hover recolours, which treats the symptom in one setting and depends on the box.",
+   "layer": "filling",
+   "faultPoint": "qa/fill/<surface>/filled.tree.json: textColourHover written by lib/fill-state.mjs::holdDefaults",
+   "cause": "The clone holds a hover colour so that a block's own default hover cannot show where the draft has none. Two shortcuts made it hold far more than that. To learn what a block does by itself, the reader marks a gradient on it and looks at what changes, and the marker itself changes the colour, so nearly every block looked as if it recolours on hover. To learn whether a part is there, it checked only for child blocks (d699ef505), so a link inside plain words always counted as present, whether or not those words held one. A hold too many does harm inside a row that recolours its words when hovered.",
+   "twin": {
+    "where": "words that do hold a link, on the same blocks",
+    "difference": "the link is really drawn there, so holding its colour is right and stays"
+   },
+   "reach": {
+    "how": "holds listed for 75 surfaces before (4,413) and after (1,665); every part of 51 pages on the three clones hovered with and without every resting-colour hold (15,964 parts, A:/sgs-tmp/b30/found/hover): 59 look different, all in blocks whose holds stay, none from the dropped ones; right = kept by the new rule, 59 of them seen to matter; hover is read with a mouse at 1440",
+    "places": 4413,
+    "right": 1662,
+    "wrong": 2751,
+    "rollback": "the menu prices would keep their resting colour again and 2,751 settings that change nothing return"
+   },
+   "fix": {
+    "rule": "A hold is planned only for a part this block instance draws (a link inside words only where the words hold a link), and a change that a setting's own marker causes is not the block's own look.",
+    "reuses": "lib/fill-part-present.mjs::partPresent and lib/fill-state.mjs::defaultStateLook, extended; EC-REST-22 removed",
+    "home": {
+     "kind": "step",
+     "name": "the Fill hover hold step",
+     "tried": "no setting is needed; the fix stops a write",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Eye Care lens menu on the clone in a browser tab without the 12 holds: prices follow the row's hover colour",
+    "second": "15,964 parts on 51 pages (menus, drawers, pop-ups and product pages included): none of the 2,751 dropped holds changes a look",
+    "opposite": "59 parts do need their hold (icon list, business info, brand strip, form tile border, blog filter, toast): all 59 keep it",
+    "invented": "words with and without a link in a test (tests/fill-part-present.test.mjs)"
+   },
+   "check": {
+    "run": "count of textColourHover holds on the lenses menu fill",
+    "today": "12 on the current code, 0 with the patch"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "4,413 holds before and 1,665 after recounted in Fill's reports; why the part check misses a link reworded from the code; the hover proof is at 1440"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "3 holds the old pairing rule dropped (2 timeline image grounds, 1 slider dot ground); 3 border holds widened to the bottom side",
+    "newlyLost": "2751 hover holds no longer written"
+   }
+  },
+  {
+   "id": "FOUND-SUBMIT",
+   "points": [
+    "P1",
+    "P2",
+    "P12"
+   ],
+   "seen": "Indus careers and catalogue forms: the Send button has no shine on hover, does not lean towards the cursor and has no ripple when pressed. The draft and every other Indus button have all three.",
+   "measured": {
+    "draft": "shine (750ms), pull (10px across, 8px down), ripple (650ms) on both buttons",
+    "clone": "none of the three on either button",
+    "finished": "all three on both buttons"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "710b83dfe",
+    "how": "The 1 December clone has all three on both buttons. On 13 December the cloned form's Send button became the form block's own button in place of a button block, and the three effects were refused from then on.",
+    "verdict": "none: looked up in the three divergences files, the reviewed register and every cause record; nobody listed it",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "shine, pull and ripple on both (localhost:8132)",
+      "right": true
+     },
+     {
+      "on": "2026-12-29",
+      "value": "none on either (localhost:8179)",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: it was on no list. Fill named the refusal in its own report (\"sgs/form does not offer magnet\"), and nobody read it",
+   "layer": "block",
+   "faultPoint": "build/qa/fill/form-careers and form-catalogue, fill-report.json unmapped rows J-50, A-30 and A-31: \"sgs/form does not offer magnet, ripple, sheen\", written by lib/motion-effects.mjs::placeEffect",
+   "cause": "The list of blocks that may take an effect is worked out from what a block is as a whole (a section, words, a picture), and a form is none of these, so the form was never on it. Until 13 December that did no harm, because a cloned form's Send button was a button block, which is on the list. That change moved the button into the form, whose button slot already draws all three effects, but did not put the form on the list.",
+   "twin": {
+    "where": "every other Indus button, and the same two buttons on 1 December",
+    "difference": "they are button blocks (sgs/button), which the list names; the form block is not in it"
+   },
+   "reach": {
+    "how": "every \"does not offer\" refusal in 75 filled surfaces, and every effect on 70 pages of the three sites compared with the 1 December clones (A:/sgs-tmp/b30/found/fx-sweep.py)",
+    "places": 6,
+    "right": 0,
+    "wrong": 6,
+    "rollback": "the two buttons lose the three effects again; no other site has a form button with an effect"
+   },
+   "fix": {
+    "rule": "A form is offered, for its own buttons, the effects a button block is offered, through the switch blocks already use to say so (supports.sgs.fx.motionSurface), so the editor's Effects panel lists them and the clone saves them. The other blocks that draw a button of their own (basket, store picker, menu drawer, theme switch, choice steps) stay as they are: no draft puts such an effect there, and a refusal is named in the run's report if one ever does.",
+    "reuses": "supports.sgs.fx.motionSurface (the media and decorative image blocks use it), generate-fx-qualifying-blocks.py, the form's submit-button motion target",
+    "home": {
+     "kind": "motion",
+     "name": "sgs/form, submit-button target, hover and press effects",
+     "tried": "the motion panel's own target already exists and draws all three; only the offer list left the form out",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "both forms filled again with the switch on: shine, pull and ripple saved on the Send button with the draft's numbers",
+    "second": "the careers form drawn in memory by the real block code on the local clone, nothing saved: the button carries the shine and pull markup the finished site's has",
+    "opposite": "an effect made for written words (scramble) is still refused on that button (tests/motion-effects-form-button.test.mjs)",
+    "invented": "not tried: the panel in the editor was not opened, because the trial is not on any site"
+   },
+   "check": {
+    "run": "in scripts/computed-route: node --test tests/motion-effects-form-button.test.mjs",
+    "today": "fails on the code before the trial: the form does not offer the three"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "6 refusals recounted, the commit and all three effects on 8083 and 8132 and none on 8179 seen; the rule narrowed to the form"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "FOUND-WIDTHS",
+   "points": [
+    "P3",
+    "P6",
+    "P12"
+   ],
+   "seen": "A part the draft shows only on phones or tablets was judged by how it looks at desktop width, where it is not there. In the reading steps its icon or look came out empty and the block's default showed: the Indus trade form's row (IN-FORM-1). In the last correction step it was left untested for hover and form parts, and nothing said so.",
+   "measured": {
+    "draft": "155 of 8,275 saved parts on the three sites are not shown at 1440; 8 of them have a hover of their own",
+    "clone": "one visible fault, the trade form's row (24px for 18px). Of those hovers all but one match the draft on the clone at 375 and 768 (measured by pointing at them); the one inside Eye Care's lens steps was not reached",
+    "finished": "iconSize 18 saved on the Indus trade form's row"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "57569c8b2",
+    "how": "The phone-and-tablet accordion added on 28 December made it show; recognition code had long read the 1440 width alone. IN-FORM-1 itself is cured by b193fad7c; the other desktop-only decisions remained.",
+    "verdict": "Bean listed HA6: the list could not be opened. Bean ruled on 31 December that no decision about a part may be made at desktop width only",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "plain 16px words, no accordion",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "header 24px, draft 18px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "b193fad7c fixed the accordion icon read alone, one place at a time; other passes kept their own 1440 read",
+   "layer": "reading",
+   "faultPoint": "skeleton proposal and Fill reads in the skeleton-*, fill-* and part-* modules, each indexing box, resolved or instances at [1440]",
+   "cause": "The early steps were written against desktop drafts, reading a part where a designer usually looks at it. The last step has its own reason: it moves a real mouse over the page, phones have none, so on 6 November (b7d15dc2f) its hover and form reading was limited to 1440. Both forgot parts that exist only below desktop. There was no shared way to ask where a part is shown, and a part found empty was returned as nothing to do, not as not looked at, so no run ever reported one.",
+   "twin": {
+    "where": "parts shown at 1440, and the accordions on the FAQ and delivery pages",
+    "difference": "they have a box and styles at 1440, so the direct read finds them"
+   },
+   "reach": {
+    "how": "every saved draft part of the three sites (sites/<client>/build/skeleton/*.inventory.json): places = parts shown at some width, wrong = those never shown at 1440",
+    "places": 8275,
+    "right": 8120,
+    "wrong": 155,
+    "rollback": "narrower-only parts return to unread; parts shown at 1440 are unaffected either way"
+   },
+   "fix": {
+    "rule": "Every step judges a part at the widest width the draft shows it, reads its hover and form parts at that width, and keeps its values per width. A part it cannot look at is named in the run's report, never skipped in silence. A check refuses any new decision taken at one width, including a comparison with one width such as Apply's own, which today's check does not catch.",
+    "reuses": "per-width.mjs shownWidth and widestRead, extended with judgedWidth, judgedCopies, copiesWidth, readWidth",
+    "home": {
+     "kind": "step",
+     "name": "computed route recognition and Fill passes",
+     "tried": "existing per-width helpers, extended",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "IN-FORM-1's icon read at 375: gold 18px as drawn. The last correction step is being changed in the trial and has not been run on a page",
+    "second": "Mama's phone and tablet menu, basket and sign-in buttons and Indus's phone contact card, hovered on draft and clone at 375 and 768: they match today, so the change must leave them as they are",
+    "opposite": "before and after skeleton proposals on 87 saved inventories of the three sites: none differs (4 more could not run: 3 are not surfaces, 1 inventory is stale). Fill and part-look passes were not replayed; their new helpers return the 1440 read wherever one is drawn",
+    "invented": "tests/per-width.test.mjs and single-width.test.mjs"
+   },
+   "check": {
+    "run": "node --test tests/single-width.test.mjs",
+    "today": "203 single-width reads before; the converted tree holds 155 and any rise is refused"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "155 of 8,275 recounted; found that Apply still judged at 1440 and that today's check misses it; both are now in the rule"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "IN-FORM-1",
+   "points": [
+    "P3"
+   ],
+   "seen": "Indus trade form on phones and tablets: the \"Have these ready\" row is 24px tall for the draft's 18px, so its box is 64px for 58px. Its arrow is the accordion's default 24px icon box: closed, the drawing is already gold and 18.5px (Custom CSS), so the row height is what shows; opened, the arrow is 24px grey where the draft's is 18px gold, only turned.",
+   "measured": {
+    "draft": "18px row; arrow 18x18 gold at the row's top right, closed and open, at 375 and 768",
+    "clone": "24px row; closed drawing 18.5px gold; open arrow 24x24 grey rgb(104,114,124)",
+    "finished": "iconSize 18 saved on the apply page accordion (what-paints --site local-indus)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "57569c8b2",
+    "how": "The accordion for this button was added on 28 December (HA6); its icon was never read, because the reader of toggle icons looks only at the widest width and this button exists only below 1024px.",
+    "verdict": "Bean listed HA6: the list could not be opened. The row height was not on Bean's list (IN-N9 is new).",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "plain 16px words, no accordion (8132)",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "header 24px, draft 18px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "rule wrong (incomplete), twice: HA6 (28 December) made the button an accordion and never covered the parts it draws by default. The approved rule of 30 December (widest shown width in all three drawing tests) gives the closed ring its slot but writes neither iconSize nor iconColour, because no glyph slot is made. A trial then added a glyph rule that told a drawing from words by a missing border; the checker showed it would take a number or initials printed from a hole, and a 44px tap box round an 18px icon.",
+   "layer": "reading",
+   "faultPoint": "lib/skeleton-child-slots.mjs::PARTS.glyph: the trade form's accordion gets no glyph slot, so no iconSize slot (skeleton note 'the unit holds no glyph element'), and on the current code no ring slot either (apply.proposal.json 'no closed unit draws an icon ring or a typed toggle glyph'; apply.skeleton.json gives the accordion no __icons slot).",
+   "cause": "Two decisions, one behind the other. (1) As approved: isRing, isGlyph and isGlyphMark judge an element by its box at 1440 only, assuming every part is on screen at desktop width. (2) Added: the accordion's glyph part is found only by isGlyphMark (an svg or img element, or one or two typed characters). That test was written on 13 December (b2da960f9, 'a bare typed plus or cross is the accordion's toggle glyph') on the assumption that a drawn icon appears in the inventory as its own element. A draft that draws its icon from a template hole ({{ chev }}, set by the script to an svg) is listed as one wordless span: its tag is span and its words are empty at every width, so it is no mark, the unit 'holds no glyph element', and the icon's size and colour are never read, even with (1) cured. The same file's isGlyph already recognises exactly that shape and the glyph part does not use it.",
+   "twin": {
+    "where": "The accordions on Indus's FAQs and delivery pages: their icon size is saved right.",
+    "difference": "Their icon sits in a 32px bordered ring shown at 1440, and the route opens one unit through the draft's own state (draftSlotReveals; no unit is open at rest). Their first write was 32, the ring's size, which lib/fill-glyph-mark.mjs replaces with 14 read from the drawing. The trade arrow is a bare 18px square drawn from a hole, shown only below 1024px."
+   },
+   "reach": {
+    "how": "Script over every saved skeleton inventory of the three sites (widest shown width) and over the 12 accordions (Indus 5, Mama's 5, Eye Care 2) for the glyph rule; value check on Indus apply and FAQs. The widest-shown-width test newly reads 30 elements (Indus 5, Eye Care 9, Mama's 16); the glyph rule takes one element, the trade arrow. Only the accordion asks for a glyph part. The saved skeleton inventories record no drawing for the arrow, so the glyph rule acts when the skeleton stage runs again. Counted: places are the 808 elements the three drawing tests judge (scratch/reach.py), wrong are the 31 today's code leaves unread (30 shown only below desktop width, and the trade arrow).",
+    "places": 808,
+    "right": 777,
+    "wrong": 31,
+    "rollback": "Widest shown width changes nothing for an element shown at 1440; undoing it returns 30 elements to unread (Indus 5, Eye Care 9, Mama's 16). Undoing the glyph rule returns the trade arrow to 24px and grey when open."
+   },
+   "fix": {
+    "rule": "The ring, glyph and glyph mark tests read an element at the widest read width where it is shown. Where a widget asks for a glyph part and the unit holds no mark element of its own, a small square that printed no words and whose recorded drawing is at least as wide as its box is the glyph, only where it is the one such drawing after the control's words (an icon ahead of the title, or two after it, take no slot), so the icon's size and colour get a slot and are saved.",
+    "reuses": "lib/skeleton-child-slots.mjs::isGlyph, the inventory's recorded drawing (drawnLead.svg), the accordion's glyph part (data/skeleton-decisions.json childSlots) and its iconSize and iconColour settings. No new setting, part or data.",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/accordion iconSize, iconColour (and iconCircleSize for the box)",
+     "tried": "the accordion's own icon settings paint the closed and open arrow. Fill also writes align-items and justify-content Custom CSS on the icon box, copied from the draft arrow's own alignment; with an 18px drawing filling an 18px box they move nothing. The -6px top margin now on the closed arrow was written by the space step (lib/apply-space.mjs) for the 24px box: Fill writes the item's Custom CSS afresh and the space step measures the 18px box, so nothing is left to write."
+    }
+   },
+   "tried": {
+    "reported": "Value check, Indus apply: iconCircleSize.tablet 18, iconSize.tablet 18, iconColour and iconColourHover brand gold, the two alignment rules; nothing else. In a tab on the clone's trade page at 375 and 768 with those values: row 18px, arrow 18x18 at x 0, y 0, gold, closed and open, the same numbers as the draft. Keeping the old -6px margin puts the closed arrow 6px high, so it must not be carried over.",
+    "second": "Value check, Indus FAQs: no saved value changes.",
+    "opposite": "Unit tests: a bare \"02\" from a hole, initials, a 44px tap box round an 18px icon and a square that drew nothing are not a glyph; nor is an icon drawn ahead of the title, or either of two drawings after it.",
+    "invented": "Unit tests: a hole-drawn square shown only on a narrow width is read as ring and as glyph; a mark element, where there is one, is kept. 10 planted faults all caught."
+   },
+   "check": {
+    "run": "node --test scripts/computed-route/tests/skeleton-child-slots.test.mjs",
+    "today": "without the fix they fail: an arrow drawn from a hole gets no glyph slot, a part shown only on narrow screens gets none, and a leading icon would be taken for the toggle"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "Code read and its tests pass; the reach was not recounted"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "FOUND-TOKENS",
+   "points": [
+    "P2",
+    "P12"
+   ],
+   "seen": "The clone's button tokens do not state what the drafts' main buttons state: Eye Care's main button is 2px too wide on each side (Continue in the lens flow 128.88px for 124.88px) and Indus's main button token says 15px words where the draft's say 16px.",
+   "measured": {
+    "draft": "Eye Care side padding 26px (9 of the 12 main buttons that write one), Continue 124.88x52px; Indus words 16px (7 of 8)",
+    "clone": "Eye Care 28px, Continue 128.88x52px; Indus 15px",
+    "finished": "none: the token is compared with the draft"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "1171872c2",
+    "how": "The preset took the first button met for each slot, and the component reader matched data-props only in double quotes; both date from this commit. The wrong value was there in every extraction since.",
+    "verdict": "none: no divergences or reviewed item on the token values was found",
+    "kept": [
+     {
+      "on": "2026-11-19",
+      "value": "not measured: the extraction of that date was not re-run",
+      "right": null
+     },
+     {
+      "on": "2026-12-31",
+      "value": "the first button met decides; a single-quoted component is not seen",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no earlier fix aimed at the token value; per-button settings and Custom CSS were written over it",
+   "layer": "reading",
+   "faultPoint": "theme-snapshot settings.custom.buttonPresets and trace.json, written by presets.py::build_button_presets (\"a further look named primary; the first one met is the preset\"); button_components.py::_PROPS_RE finds no component in a single-quoted handoff",
+   "cause": "No token file in the two handoffs states a side padding (Eye Care's gives heights, ground, words' colour and lift; Indus's only a shadow), so the token has to be read from the buttons in the draft's pages. The step that does it took the first button met of each kind, on the assumption that every main button is drawn the same. The drafts draw a few differently, and the first one met happened to be one of those. The reader that looks for the draft's own button component had a second assumption, that its settings stand in double quotes; Mama's handoff uses single quotes, so its component was never seen and nothing said so. The reason no button settings were there to read: both drafts were exported (11 and 28 October) before 19 November, when our instructions to Claude Design began asking for one button component with its presets written out (3aed77f89). Drafts made since carry it.",
+   "twin": {
+    "where": "Mama's main button (30px sides, the commonest, 8 of 17) and Eye Care's button heights",
+    "difference": "the first button met there states the commonest value, so the token is right; for Eye Care's sides (9 of 12 write 26px) and Indus's words (7 of 8 write 16px) the first one met was one of the few that differ"
+   },
+   "reach": {
+    "how": "the token values of the three sites before and after (237 compared); wrong = Eye Care's side padding and Indus's words size. Two values rest on the first button met because the draft's buttons do not agree (Indus's sides, written by 1 of 8; Eye Care's outline sides, 1 of 9): kept as they are; the run does not name them today, and each button that differs keeps its own setting",
+    "places": 237,
+    "right": 235,
+    "wrong": 2,
+    "rollback": "the two values go back to the first button met"
+   },
+   "fix": {
+    "rule": "A button token takes the first of these that states it: the draft's button component, where it draws at least as many main buttons as are drawn by hand; a value the handoff's token files state; the value most of the main-size buttons write in the draft (at least three, and more than half of those that write one); otherwise the first button met, as now. A component is found whichever quotes it uses, and a site where none of these exists is named in the run's report.",
+    "reuses": "presets.py::_component_presets and _write_preset, button_components.py::_PROPS_RE, the trace gap list",
+    "home": {
+     "kind": "step",
+     "name": "theme extractor, button presets",
+     "tried": "handoff component, token files and draft markup, then the existing preset builder",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Eye Care's token becomes 26px; Continue is then 124.88x52px as in the draft and Add to bag 184.02x52px, with no setting of its own",
+    "second": "Indus: words 16px, from 7 of 8 buttons",
+    "opposite": "Mama's: its component draws 5 blog buttons against 100 drawn by hand, so it does not decide, and no Mama's value changes; where no value has a majority the token stays as it was",
+    "invented": "two buttons that agree, or no majority, keep the old value; a component in either kind of quotes is found (tests)"
+   },
+   "check": {
+    "run": "pytest plugins/sgs-blocks/scripts/theme-extractor/tests/test_button_presets_over_surfaces.py",
+    "today": "fails without the change (function and single-quote match absent); passes with 1-button-tokens.patch"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "9 of 12 and 7 of 8 recounted and no token file states a side padding; the working twin replaced, and the 19 November instruction added as the reason"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "FOUND-PAIRS",
+   "points": [
+    "P10"
+   ],
+   "seen": "Eye Care on phones: the colour swatches of the product cards are compared with the wrong swatch when the clone's spacing and looks are checked against the draft, so a wrong value can be written.",
+   "measured": {
+    "draft": "each swatch carries its colour's name",
+    "clone": "24 swatches at 375: 12 were compared with another colour's, 12 (Havana, Crystal) with nothing",
+    "finished": "none: this is how the tool compares the draft with its own clone"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "8f4a2e38f",
+    "how": "Wrong in every run since the pass was built to cure them.",
+    "verdict": "items F2, F45 and F49 of the list of 27 December, approved by Bean; not or partly cured on 29 December",
+    "kept": [
+     {
+      "on": "2026-12-27",
+      "value": "6px, 18px and 16.7px",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "the same for drop-downs, icons and circles; photo 215.5px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "STAGES-6 (28 December's pass, changed on 30 December) matched wordless parts by where they stand; that leaves a row of equal swatches open, which this entry closes",
+   "layer": "building",
+   "faultPoint": "lib/apply-partners.mjs, the pairs handed to apply-space.mjs::spaceDiffs and apply-looks.mjs::pairParts",
+   "cause": "The last pass matched a part by the words it shows, on the assumption that a part a visitor can read is a part with words. A swatch shows none, so it was matched by its turn in the row, and the two rows do not start at the same swatch. Both sides state the colour's name for screen readers, and the pass did not read it.",
+   "twin": {
+    "where": "swatches at 768 and 1440, and Mama's 416 and Indus's 1,189 pairs",
+    "difference": "there the two rows start at the same part, or the part shows words, so the turn is right"
+   },
+   "reach": {
+    "how": "every pair over the saved readings of the three sites, before and after: 3,669 pairs, 24 change, each looked at",
+    "places": 3669,
+    "right": 3645,
+    "wrong": 24,
+    "rollback": "the 24 swatch pairs return to the wrong partner and drop-downs to none"
+   },
+   "fix": {
+    "rule": "A part that shows no words is paired by the name it states for itself (its label or title for screen readers), after the parts with words are paired; one with no name pairs by where it stands, as in STAGES-6.",
+    "reuses": "apply-partners.mjs pairing and the space pass reader in apply-space.mjs",
+    "home": {
+     "kind": "step",
+     "name": "computed route Apply pairing",
+     "tried": "the existing pairing; a place-based rule was trialled and not recommended",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "the 24 swatches each meet their own colour",
+    "second": "a drop-down whose first choice differs from its type meets its partner by its label (test)",
+    "opposite": "Mama's 416 and Indus's 1,189 pairs are unchanged",
+    "invented": "an icon with no name of its own still pairs by where it stands (test), which stays the one limit: it is named in the run's log when two could match"
+   },
+   "check": {
+    "run": "node --test tests/apply-partners-label.test.mjs",
+    "today": "fails without the change; passes with 3b-pairing-name-only.patch"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "24 of 3,669 recounted: 12 met another colour, 12 met nothing; the rule matches the code"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "STAGES-6",
+   "points": [
+    "P10"
+   ],
+   "seen": "Drop-downs, text boxes with no placeholder and icons that the draft and the clone name differently are compared with the wrong part or with none. So labels and error lines stay too close to their boxes on the Indus forms (6px and 4px for 8px), Mama's badge icons stay 18px for 20px, the finished step circle on a phone is painted blue and its tick resized where the draft has a yellow circle with a navy tick, and Eye Care's product photo stays 1px low. The step circles standing 4px high are already cured by today's code.",
+   "measured": {
+    "draft": "drop-down label 8px and its error line 8px; careers Full name, Email and Phone label to box 8px, the same at rest and in its errors view; badge icons 20px; finished step circle yellow (#D8CA50) with a navy tick",
+    "clone": "today: label 6px (careers at rest too), error line 4px; badge icons 18px; finished step circle written blue with a white 14px by 14px tick (375). With the changed fix: label 8px, error line 8px, badge icons 20px; no blue and no tick size written",
+    "finished": "none: these looks were agreed on the draft"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "8f4a2e38f",
+    "how": "wrong in every run since the pass was built to cure them; the three habits behind the earlier additions are in the pass since it was written, commit 8f4a2e38f of 28 December, our own work",
+    "verdict": "items F2, F45 and F49 of the list of 27 December, approved by Bean; not or partly cured on 29 December. EC-265 is in the register of Eye Care",
+    "kept": [
+     {
+      "on": "2026-12-27",
+      "value": "6px, 18px and 16.7px, listed as F2, F45 and F49",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "the same for drop-downs, icons and the circles at 768; photo 215.5px",
+      "right": false
+     },
+     {
+      "on": "2026-12-30",
+      "value": "with the approved fix alone, replayed on the clones of 29 December: drop-downs 8px, icons 20px, step row 16px, all right; Edit button 38.5px for 37px, Send button 8px low, review rows 2px too far apart on a phone, all three wrong",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "The approved fix (pair the unnamed parts by where they stand, and by turn when equal numbers are left over) made three right places wrong, so three additions were built on it. The checker blocked that rework and asked for five further conditions. They would have been a pile of exceptions, so none of the additions is kept: the rule below replaces them. It needs the owner's yes.",
+   "layer": "building",
+   "faultPoint": "home.apply.log: \"cr-ref-home-30: picture: width stays 18px, the draft has 23px\"; form-trade-application.apply.log: \"no partner in the draft for field:Please select\"; careers replay: the Full name, Email and Phone labels are never compared. All from how lib/apply-space.mjs::spaceRead names a part and lib/apply-looks.mjs::pairParts and apply-space.mjs::spaceDiffs pair by that name (visitor-diff.mjs::pairWords)",
+   "cause": "The pass pairs every part by its name. (1) A field was named by its placeholder, else its label, else its type. The block prints a placeholder on every control, 'Please select' as a drop-down's first choice and a single space on a text box that has none; the draft prints neither. So the draft's drop-down is named after its type and the clone's 'Please select', and the draft's text box is 'text', 'email' or 'tel' and the clone's is empty: they never meet. The type was the last fallback so that every control had a name to pair by (commit 8f4a2e38f; read from the code, no comment says why). It was also counted as a word of the block while the draft's block was being found, so an email box's 'email' stood in for a word the visitor reads and the Email label was never compared. (2) Icons, dots and empty boxes share one empty name and were paired by their turn: the draft writes a badge's label before its icon and the block the icon first, so every icon met the next badge's, and the draft's current step circle met the clone's finished one. The page comparison already pairs such parts by where they stand (visitor-diff.mjs::pairPlaces); this pass was given only the half that pairs words.",
+   "twin": {
+    "where": "the message box of the same forms (its placeholder is the same words on both sides): its label 'About you' was the only one on careers the pass closed before",
+    "difference": "the message box is named alike on both sides, so it pairs and its label is compared; a drop-down or a text box with no placeholder is named 'Please select' or nothing on the clone and after its type on the draft, so it has no partner. Icons differ the same way: typed words keep their order between draft and clone, unnamed icons do not"
+   },
+   "reach": {
+    "how": "Offline on the dumped readings of 25 pages on three sites (the drawer menu at 375, where it is open; at 1440 it is shut and has no rule), every finished-page part with no words of its own, counted once per place, old pairing by turn against the final rule (A:/sgs-tmp/b30/fix4/pass/scratch/reach9.mjs): picture 178 (148 unchanged, 6 another partner, 6 gained, 18 lost), box 227 (197, 11, 1, 18), mark 9 (1, 0, 0, 8). Drop-downs and text boxes are counted by reach4.mjs, where each code reads for itself because the old reading names fields differently: drop-down 36 (all gain a partner), field 148 (19 unchanged, 129 changed). 'right' is the 365 whose partner is unchanged (not checked one by one); 'wrong' is the 233 that change. All 24 that gain or change a partner in the dumps meet one in the same column of the block at the same size. Of those that lose a partner (44 places, 93 across every reading), none has a right one the rule missed: in one case a like-sized part is free, and it is another field (Address line 2 against First name). Against the earlier changed step (df9c8fd09) one pairing differs, that wrong one. Counts move by a few between runs on pages with sliders and animated circles.",
+    "places": 598,
+    "right": 365,
+    "wrong": 233,
+    "rollback": "pairing by words stays for everything whose words agree; without the place step drop-downs, text boxes and icons go back to no partner or the next one's"
+   },
+   "fix": {
+    "rule": "A wordless part is never paired by its turn. One rule for which parts are partners, in one file (lib/apply-partners.mjs), used by the spaces, the looks and the icon drawings. Parts that say the same and stand in the same place are partners; then the other worded parts are paired by their words. A part with no words of its own (an icon, an empty box, a dot, a drop-down, or a text box with no placeholder: a blank placeholder is none and a field's type is never a word) is paired with the part of its kind standing in the same place: among the words round it, else under the top left corner of its own block (the innermost paired part around it, else the block read) or moved as a word of its own row has moved, boxes placed first, one partner each; with none there it has no partner. A line has no width limit: a word far to the side can place a part, and where the words on a line moved by different amounts, the one that finds a part wins. Only up and down movement is allowed for. This replaces the approved rule and its three additions, and needs the owner's yes.",
+    "reuses": "scripts/parity/lib/visitor-diff.mjs::pairWords, pairPlaces and driftAt, which the page comparison already uses. Commits 1a52bad52, df9c8fd09 and 349194440 (the last step, which takes out the any-word match of df9c8fd09) in A:/sgs-tmp/b30/seven/c, on top of STAGES-23, 24 and 25.",
+    "home": {
+     "kind": "custom-css",
+     "name": "the part's own setting where one paints it, else the block's Custom CSS",
+     "tried": "the badge bar's size setting works only for icons without a circle (approved cause of F45); label and error spaces have the homes the typed fields use"
+    }
+   },
+   "tried": {
+    "reported": "Replayed with the final code, nothing written. Mama's home 1440: badge icons get width and height 20px as the draft (4 rules to 6; 81 measures better, none worse; total distance 81456 to 80081). Trade form 375: 28 rules to 27: five step-circle rules go (white tick, blue background and border, 14px tick width and height), two label gaps and two error line gaps of 8px are added; no measure better or worse (total 7076.5 both). Trade form 768: 23 to 24, the same four added, the tick colour and size gone; one measure better, none worse (3914.9 to 3910.9).",
+    "second": "Careers 1440 (consent row judged at 21px, STAGES-2), rules 1 to 6, label gaps 8px on five fields. The draft's own gap is 8px for Full name, Email and Phone both at rest and in its errors view; the clone draws 6px there without the rule and 8px with it. At rest the block's bottom gap goes from 3.5px off to 2.5px off. In the errors view it goes from 69.8 to 75.8px off: the clone draws error lines and the draft draws none (GB19, they stay). With the clone's error lines hidden, block height is draft 783.7, clone with no rules 778.2, without this change 780.2, with it 786.2 (Send button 745.7, 740.2, 742.2, 748.2): 1.5px of the 2.5px over is the first row of text boxes standing 50.5px for the draft's 49px, not part of this group. Catalogue 1440 (same 21px row): 0 rules to 7, label gaps 8px; Send button's sideways inset 5px off to 3px; errors view 92.4 to 100.4px off for the same error-line reason, and at rest one gap above the Send button 2px off to 3px (lines hidden: draft 682.8, without 677.8, with 685.8). Eye Care home 1440: the -24px top margin that collapsed the reviews' star row is no longer written (12 rules to 11; 34 measures better, none worse; total 71267 to 66503 with the final code). Eye Care shop 375 with the filter drawer open (the view STAGES-4 opens): the toggle switch keeps its #C9C2B8 background, 18px knob and 3px offsets, 9 measures better and none worse than without them; the lens flow at 375 gives the same 7 rules.",
+    "opposite": "Mama's Help 1440, where nothing is unnamed: the same 3 rules, no measure better or worse. Enquiry form 1440: the same 1 rule; its total reads differently between runs only in sub-pixel widths (230 readings, each under 0.1px). Contact 1440: distances 8.7 both; one rule fewer, a 13.5px top margin made up for the character counter, which had moved the 'Reply by' line. Indus home, slider's timer frozen: the same one rule, 20 measures better, none worse.",
+    "invented": "tests/apply-space-partners.test.mjs, 12 tests: a drop-down with another first choice, a typed field with no placeholder, a field whose type is the word on its label, icons written in the other order, a picture centred in a frame the clone draws elsewhere, a frame written after what stands in it, a block with no words that stands lower, a row label next to a repeated count, another word moved 60px with an icon 60px lower (no pair), a dense icon row with one icon missing, an icon with nothing near it, two frames with the same words"
+   },
+   "check": {
+    "run": "cd scripts/computed-route && node --test tests/apply-space-partners.test.mjs (database from the checkout: SGS_FRAMEWORK_DB)",
+    "today": "8 of the 12 tests fail on the code before the change; on df9c8fd09 two fail (the picture under its frame's corner, and another row's moved word); 12 of 12 pass, and 724 of 724 apply tests"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The counts now match the record's own table (24 and 44); tests pass"
+   },
+   "after": {
+    "onPage": "nothing written to any site; replays only, and the ten replays of the final code give the same rules and measures as before the any-word step was taken out. Replayed: Mama's home and Help, Eye Care home, Indus home, careers, trade form at 375 and 768, catalogue, contact, enquiry, and Eye Care shop and lens flow at 375 with the drawer open. Other pages not replayed; the recount under reach covers their pairings, not the rules they would write.",
+    "newlyShown": "Now written: Mama's home badge icon width and height (2); label and error line gaps on the trade form, careers and catalogue. A drop-down's red error border against the draft's grey is now noted, not written. Catalogue judged with the old 24px consent row also writes a 2px top margin on the Send button and raises one gap from 2px to 8px (a form measures its Send button across fields that are not yet closed; not part of this group).",
+    "newlyLost": "No longer written: five rules on the trade form at 375 that painted the finished step circle blue with a white tick and resized it; the -24px margin on Eye Care's star row; the 13.5px margin on Contact. All were wrong. Still not cured: Eye Care's product photo 1px low (EC-265; that page was not replayed), and two text boxes on steps 2 and 3 of the trade form that have no partner, as before. Against df9c8fd09 one pairing goes: Mama's checkout town field with the draft's 'Address line 2' box, which was wrong and wrote nothing."
+   }
+  },
+  {
+   "id": "IN-FORM-4",
+   "seen": "Careers and catalogue forms: text, email and phone boxes are 51px for 49px and the careers file box 53px for 52px, at every width.",
+   "measured": {
+    "draft": "49px; file box 52px (line-height normal), at 375 and 1440 with web fonts loaded",
+    "clone": "51px; file box 53px (line-height 1.5 of 15px and 14px); the two drop-downs 51px, as the draft",
+    "finished": "49px (8083 careers, offsetHeight)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "effd682ca",
+    "how": "The field stylesheet has given inputs line-height 1.5 since the form system arrived (effd682ca; 8114cbc7e only moved it to form/field-sheet/style.css). Two gaps of ours hid the draft's \"normal\": the draft read has never read a form control's own text settings, and the climb to a host's setting (dc7015894) has only ever been given rows that no setting answered, so a normal line refused on the label's setting could not reach the form. Wrong in every kept run.",
+    "verdict": "none: not on the reviewed register (IN-155 to IN-161 are other form parts).",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "input 51px (8132)",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "input 50.5px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "Three tries. The approved rule (save \"normal\" on the form and mark held rows) broke two residual tests; a later held patch added a second writer; the read-only patch of 30 December cured the boxes but wrote line-height:21px as Custom CSS on 11 separate fields, left the careers file box at 53 and called Eye Care contact an opposite case. The checker corrected it: the form already holds the word (fieldLineHeight with fieldLineHeightUnit normal), and the reason it was not used was a gap to close.",
+   "layer": "reading",
+   "faultPoint": "First: lib/fill-read-collect.mjs::collectMany gives a one-line control no line-height key. Second, once it is read: lib/fill-resolve-element.mjs offers the normal line only to the label's line-height setting, refuses it as another part's, and leaves the row unmapped; lib/fill-ancestor.mjs::partWideWrites never sees it.",
+   "cause": "Two decisions, one behind the other. (1) The read takes an element's text settings from whatever holds its words, found as a painted text node (scripts/parity/lib/paint.mjs::textCarrier). A field, drop-down or file box draws its words itself, with no text node, so only declared values were backfilled and the undeclared line height went missing. (2) The only line-height setting a field block has belongs to its label, so the input's row is refused. The climb to the form's part-wide setting took only rows that no setting answered, not refused ones, and compared line heights as lengths, so the word normal was never asked of the form.",
+   "twin": {
+    "where": "A paragraph or button with a normal line: it has a text node, so its line is read and saved. A field's font size, which no field setting holds, climbs to the form through the same pass.",
+    "difference": "The control has no text node, and its line row is refused (another part's setting) where the font size row is answered by no setting at all. Injecting line-height normal on the clone's inputs gives the draft's 49px and 52px."
+   },
+   "reach": {
+    "how": "Value check (scripts/computed-route/tools/value-check.mjs) over the nine form surfaces, run at 160dc0a78 against the first patch, and boxes measured on the clones with normal injected. 38 form controls are read as nodes on surfaces Fill has run, all with a normal line in the draft; 8 draw wrong today (careers 4 including the file box, catalogue 4). Saved values written: the form's word on 6 forms (Indus enquiry, careers, catalogue, trade application; Mama's contact; Eye Care contact), 19px on Mama's two gifts fields (outside any form, boxes already a fixed 52px) and the word on the Eye Care shop search box. Help is unchanged. No drop-down gets a write of its own. Counted: places are those 38 controls, wrong are the 8 today's code draws wrong; the new rule writes on 9 places.",
+    "places": 38,
+    "right": 30,
+    "wrong": 8,
+    "rollback": "Indus careers and catalogue text boxes return to 51px and the file box to 53px on the next clone. Finished sites are not touched."
+   },
+   "fix": {
+    "rule": "Read: a one-line form control that draws words (a drop-down, or an input that is not a tick box, radio, slider, colour, image or hidden input) is its own text carrier; a message box keeps its earlier read. Resolve: on a form field block, a normal line refused because the only setting belongs to another part goes to the host pass as a row with no setting does. Climb: the word normal is written once on the host's part-wide setting (<setting>Unit 'normal') when every instance's draft line is normal at every width it was read, or the instance holds a line height of its own on that part; an instance whose line was not read and that holds none (a message box stating no line) stops the write. The word is compared as a word, never against the default paint. A field outside any host keeps the measured length in its Custom CSS.",
+    "reuses": "lib/fill-read-collect.mjs::collectMany's own-text block; lib/fill-resolve-element.mjs's host rows; lib/fill-ancestor.mjs::partWideWrites; lib/resolve.mjs input.natural, which writes the Unit setting; lib/db.mjs::isFormFieldBlock. No second writer for normal.",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/form fieldLineHeight with fieldLineHeightUnit 'normal'",
+     "tried": "the field blocks' own settings (only the label's line height); the form's setting paints every input from one value and the message box keeps its own inputLineHeight, which is more specific. The two drop-downs on each Indus page take the same word and draw 51px with or without it: harmless, and no rule in Fill can tell, because nothing is built yet when it writes."
+    }
+   },
+   "tried": {
+    "reported": "Indus careers and catalogue clones, 375 and 1440, normal injected: text, email and phone 51 to 49px, careers file box 53 to 52px, drop-downs 51 to 51, message boxes 133 to 133; the draft gives 49, 52, 51 and 133. The value check writes fieldLineHeightUnit 'normal' once on both forms.",
+    "second": "Value check: the same word on the Indus enquiry and trade application forms and on Mama's and Eye Care contact. Contact boxes injected on the three clones do not move (62, 54, 52: a set height decides them).",
+    "opposite": "Unit tests: a field stating its own line (30px) stops the form write; a field whose line was never read stops the write; a refused colour row does not climb; with the host rows removed the rows stay where they were. A message box is not read this way. (Eye Care contact is not an opposite case: its fields ask for normal too, hidden by a 52px height.)",
+    "invented": "tests/fill-read-control-text.test.mjs (a made-up page with an input, drop-down, file box, message box, one stating 20px, a tick box and a slider) and tests/fill-ancestor-natural-line.test.mjs (made-up forms), with 7 planted faults in the climb's test file all caught."
+   },
+   "check": {
+    "run": "node --test scripts/computed-route/tests/fill-read-control-text.test.mjs scripts/computed-route/tests/fill-ancestor-natural-line.test.mjs",
+    "today": "without the fix they fail: a field reads no normal line, a normal line never reaches the form, and a field whose line was never read would be painted over"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "The form stylesheet's line height of 1.5 seen and tests pass; the boxes were not measured again"
+   },
+   "points": [
+    "P8"
+   ],
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "EC-REST-21",
+   "points": [
+    "P9"
+   ],
+   "seen": "Lens finder, thickness question, on a window too short for the full-size pictures (for example 1440x900): the 'Standard' card's picture is 31px shorter than the other three and its title starts higher than the one beside it.",
+   "measured": {
+    "draft": "all four pictures equal: 236.9 at 1440, 115.3 at 768, 186.2 at 375; card 1 is 31px taller than card 2",
+    "clone": "1440x900 pictures 118.7 / 149.7 / 149.7 / 149.7, cards all 233.7; 768x900 69.1 / 100.1; equal at 375 (186.2) and 768x1024 (115.3)",
+    "finished": "8130: pictures equal within every step (question 2 144.7, cards 228.7 at 1440x900). Card 1 has the same badge, which a rule saved on that site pins over the picture's corner, so it takes no height."
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e8ab492b4",
+    "how": "f791e433b (9 November) added Fit to screen with each card shrinking on its own; afbce566e (9 December) gave the lens options pictures, the cloning tool then writing Fit to screen off; e8ab492b4 (27 December, on Bean's ruling) turned it on for clones, which made the uneven pictures show.",
+    "verdict": "none on this part: the only ruling is that Fit to screen is on (27 December); looked in sites/eye-care-ward-end/build/qa/divergences.json and the 27 December records",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the part was missing: the 1 December clone (8133) has the fit class on and 0 option pictures (15 options)",
+      "right": null
+     },
+     {
+      "on": "2026-12-27",
+      "value": "not measured: Fit to screen was off on clones then (cause record 2026-12-27-lens-intro-width), so pictures kept 16:9",
+      "right": null
+     },
+     {
+      "on": "2026-12-31",
+      "value": "8189: 118.7 against 149.7 at 1440x900",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no record or commit has a fix for unequal option pictures (git log on choice-flow-question/style.css and fit-guard.js; grep of .claude/causes)",
+   "layer": "block",
+   "faultPoint": "No saved value is wrong (fitToScreen true is the ruling). It is the drawn layout: choice-flow-question/style.css 'Height fit' rules make each card's picture row take the row height minus that card's own text.",
+   "cause": "The fit was written to share a card row's height between the picture and the text, card by card, on the assumption that the cards' text is equal. Each button is its own grid, so nothing ties one card's picture to the next one's: a card with one more line or a badge pays for it out of its own picture.",
+   "twin": {
+    "where": "Questions 1 and 3 of the same flow, and the second row of question 2, and the finished site's same card",
+    "difference": "Their cards have equal text, so their pictures are equal (149.7 in row 2). Card 1 carries a badge line (26px plus a 5px gap). On the finished site the badge takes no height; on the clone and in the draft it is a line under the description, so the fix keeps the draft's position."
+   },
+   "reach": {
+    "how": "Today's rule takes each card's own words out of its own picture. It acts on the three lens steps with pictures: right on two (their cards hold equal words), wrong on the thickness step. grep of sites/*/ for choice flows with option pictures; the flows probed on 8189 and 8130; Mama's flows have no option pictures and Indus has no choice flow",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "the thickness cards are uneven again",
+    "detail": "Acts only on a full-screen flow with Fit to screen on, at 768px or wider, where the visible step's pictures differ: one step (lens thickness) of one flow, at 1440x900, 768x900, 1920x1080 and 1440x1080. Does nothing at 375, at 768x1024, at 1440x700 (the step scrolls), on questions 1 and 3, or on the finished site."
+   },
+   "fix": {
+    "rule": "While Fit to screen holds, every option picture of the visible step takes one height: the average, over the rows of cards, of each row's shortest picture, so the room left after each row's tallest text is shared equally between the rows. Equal pictures, and a step that scrolls instead, are left alone.",
+    "reuses": "choice-flow/fit-guard.js (it already watches the visible step on every resize and step change) and one max-height line in the Height fit rules",
+    "home": {
+     "kind": "none",
+     "name": "",
+     "tried": "Fit to screen off evens the pictures but Bean ruled it on. No setting holds a picture height, Custom CSS cannot read the shortest picture, and the motion panel does not apply. A CSS subgrid version was tried in a tab and rejected: it left blank space under every card and broke the fit guard (pictures 29.9px at 1440x700 instead of scrolling).",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "1440x900 question 2: all four pictures 134.2 (before 118.7 / 149.7 / 149.7 / 149.7); cards 249.2 and 218.2; grid 479.3 against 479.4, nothing empty under the cards, no scroll",
+    "second": "768x900: all 84.6 (before 69.1 / 100.1); 1920x1080: all 224.2 (before 208.7 / 239.7); 1440x1080: all 224.2 (before 211.5 / 236.9)",
+    "opposite": "Questions 1 and 3, 768x1024 and 375: unchanged to the pixel, no cap written. 1440x700: the fit guard still switches the fit off and no cap is written; back at 1440x900 the cap returns. Resizing through every window and stepping forward and back re-measures. Within about 12px of the window height where the fit gives up, pictures can differ by about 2px.",
+    "invented": "A long description added to one card of question 3 at 1440x900: without the cap 125.3 / 161.3 / 161.3 / 161.3, with it all 143.3, grid unchanged at 502.6"
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/seven/scratch-b/r6/vis/real2.mjs (the built fit-guard.js and stylesheet injected into 8189); jest choice-flow (11 suites, 61 tests pass)",
+    "today": "fails without the fix: question 2 pictures 118.7 / 149.7 at 1440x900"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "The rule read in the trial and its arithmetic checked; not measured again"
+   },
+   "after": {
+    "onPage": "tab only (built code injected into 8189), not a rebuilt clone",
+    "newlyShown": "nothing: no part becomes readable and no rule starts to match beyond the one new max-height line",
+    "newlyLost": "no saved values. Where it acts, the second row of question 2 gives up picture height to the first (149.7 to 134.2 at 1440x900, 100.1 to 84.6 at 768x900); the step keeps the same height and no empty space appears under the cards."
+   }
+  },
+  {
+   "id": "EC-REST-8",
+   "points": [
+    "P7"
+   ],
+   "seen": "Eye Care lens flow, desktop: each step's intro sentence wraps at about two thirds of the column, where Bean chose the full width.",
+   "measured": {
+    "draft": "56ch (569.4px) on steps 1 and 3, 58ch (589.7px) on steps 2 and 4; overruled by B-1",
+    "clone": "569.408px on all four steps at 1440, introWidth unset",
+    "finished": "none: not measured; it is not the target"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e8ab492b4",
+    "how": "The gap dates from ruling B-1 itself (27 December): it asks for introWidth none through apply.set, which only Apply carries out, and Apply never asked for this flow's intro. The 29 December flow plan has 0 operations and no ruling row. 1a9716318 (26 December) was in that run and Fill still wrote no introWidth; the stated-width fix 0a82312b0 (30 December) is in the worktree and in no kept run, and with it Fill would write 58 and 56, which B-1 takes back, so the gap stays.",
+    "verdict": "Bean, 27 December, ruling B-1 in sites/eye-care-ward-end/build/qa/divergences.json: Bean chose the full width",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: the lens flow was not opened on that clone",
+      "right": null
+     },
+     {
+      "on": "2026-12-29",
+      "value": "569.4px; flow Apply plan 0 operations, no ruling row",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "Two: the ruling's apply.set (27 December), which only Apply carries out and Apply never asked for this block's intro part; and passing the draft's stated width to the resolver, which makes the draft's 56ch and 58ch writable and leaves the ruled 'none' unwritten.",
+   "layer": "filling",
+   "faultPoint": "build/qa/apply/flow-choice-flow-add-prescription-lenses.plan.json holds no row of family 'ruling' (0 ops). lib/apply-rulings.mjs::rulingFor is called by apply.mjs with part = target.slot, which is null for a block's own pair.",
+   "cause": "apply.set names a setting of a block, but rulingFor matches it by the ruling's part as well (lib/apply-ledger.mjs::placeHit, partCovers). B-1's part is 'intro', which only says what its comparison rows are about, so no target without an 'intro' slot ever matches, and the flow has none. Fill, which builds every surface, only takes ruled writes back (lib/fill-rulings.mjs::heldWrites) and never writes the ruled value.",
+   "twin": {
+    "where": "Indus ruling D-41 (removed with the register reset of 3 December, git 94ee1d72e^): apply.set colourTextHover on four named buttons",
+    "difference": "D-41 names its elements by cr-ref and no part, so lib/apply-ledger.mjs::placeHit matches them on the block's own pair and rulingFor writes the value; B-1 names a surface, a block and the part 'intro', so the block's own pair (part null) does not match. Run on both: D-41 writes colourTextHover; B-1 writes nothing with part null and introWidth none with part 'intro'."
+   },
+   "reach": {
+    "how": "python over the three committed registers for entries with apply.set; node A:/sgs-tmp/b30/gate/classify/rule.mjs on the 29 December filled.tree.json",
+    "places": 4,
+    "right": 0,
+    "wrong": 4,
+    "rollback": "Nothing else depends on it: across the three registers there is one apply.set entry today (B-1, Eye Care), and it acts nowhere; only lib/apply-rulings.mjs reads apply.set. Fill builds no tree for Eye Care's seven template surfaces, checkout and cart, so a future ruling on those would still act in Apply alone."
+   },
+   "fix": {
+    "rule": "A ruled value is a setting of a block, so it is written to every block the ruling names (by kind and surface, or by its named elements), whatever part the ruling's comparison rows are about. It is written where Fill finishes a tree: after the list children are added (applyChildren) and before filled.tree.json is saved, set on the tree with a report row, never added to the run's writes (which the same ruling would take back). Surfaces Fill builds no tree for keep Apply's write.",
+    "reuses": "lib/apply-rulings.mjs::rulingFor (its `set` matches without the part; named elements still limit it; a row matched only for its `set` never carries its `remove` into finish), called once from fill.mjs; Apply's call stays, de-duplicated by block, and finds the value already saved on Filled surfaces. No second mechanism.",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/choice-flow-question introWidth 'none'",
+     "tried": "The setting exists, the server prints sgs-choice-flow-question__intro--wnone (includes/choice-flow-showcase.php) and style.css gives it max-width none."
+    }
+   },
+   "tried": {
+    "reported": "rulingFor on the saved tree of the flow with the ruling's part: writes introWidth none on all 4 question blocks (with part null: nothing). The class it prints, added in a browser tab on 8189 at 1440: 569.4px becomes 862.2px on all four steps",
+    "second": "A saved 58 becomes none; a saved none writes nothing",
+    "opposite": "Another surface and another block type: no write",
+    "invented": "not tried: the Fill call itself is not built; it is proved on the function and the page only. Solve would keep the value (its divergenceFor returns B-1 for this part's max-width row, per the verifier)"
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/gate/classify/rule.mjs",
+    "today": "part null question blocks 4 writes [[],[],[],[]]"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "Ruling B-1 reads as stated in the register"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  }
+ ],
+ "proposed": "2026-12-31T15:59:07.000Z"
+}

@@ -1,0 +1,1137 @@
+{
+ "title": "Fourth short list, 31 December: three approved fixes sent back by their checkers and being reworked (pairing of wordless parts, Indus form line height, the trade form's arrow).",
+ "bean": [
+  "29 December: Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "29 December: I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.",
+  "29 December: I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.",
+  "28 December: You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.",
+  "28 December: Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting",
+  "28 December: make sure to follow the process and design universal but surgical … fixes for them",
+  "29 December: \"Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
+  "29 December: \"I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.\"",
+  "29 December: \"I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.\"",
+  "28 December: \"You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.\"",
+  "28 December: \"Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting\"",
+  "28 December: \"make sure to follow the process and design universal but surgical … fixes for them\"",
+  "Before you work on anything after all clones are done. Present the results of all of those fixes we've built. Update the register and present them to me. Also, don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "I don't think it was ever the definition of done that's a problem tbh, I've literally created multiple registers myself, checking absolutely everything at every width and state possible and handed it to you to fix and then you've come back with some of those issues fixed, some not and a bunch of new issues.",
+  "I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else completely like header being too tall or short or something else outside of that block and it makes no sense to record the knock-on effect as an item if it's not got any issues in itself.",
+  "You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. … why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.",
+  "Why are you adding settings that already exist??? The settings mostly if not all already exist. The tile rise is literally just a motion panel setting",
+  "make sure to follow the process and design universal but surgical … fixes for them",
+  "28 December: \"You're supposed to be the expert who's going to deeply investigate and find, you know, like use it as a clue to see what else is wrong. ... why don't you actually look and see what spec 48 and spec 48A say, and also make sure to check the database for these settings that you keep thinking are missing. And lastly, if the clone looks like the test or live site, that doesn't mean that it's what I want. So don't just automatically mark those away.\"",
+  "28 December: \"make sure to follow the process and design universal but surgical ... fixes for them\"",
+  "29 December: I thought that before the cloning runs would be sent off, the main agent would test the fixes, check if they cause any regressions, check if they make any tests fail etc.",
+  "27 December: \"I don't want more dropped on me randomly again\"; \"make sure to follow the process and design universal but surgical … fixes for them\"",
+  "29 December: \"don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register\"",
+  "The launching session, 30 December: the differences of the Indus list no fault covers, the undecided entries, the unseen group, and numbers 40 to 42",
+  "30 December: ok, does this match how we already deal with browser defaults in the cloning pipeline? There's a lot of other browser defaults that get cloned correctly so it would be good to have a unified mechanism where possible.",
+  "30 December: Present the short list",
+  "30 December: 5-8 - ok"
+ ],
+ "points": {
+  "P3": "Investigate deeply and use each symptom as a clue to what else is wrong: the faults between the stages of the route (items ST-1 to ST-12)",
+  "P4": "Fixes handed over as built must act: why some came back not fixed, with new differences beside them",
+  "P5": "Home badge icons 18px for 20px",
+  "P6": "Each new difference: not called old; whose change made it show.",
+  "P7": "Check the specs and the database first; the settings mostly exist already.",
+  "P8": "Design universal but surgical fixes; the finished site is not the target.",
+  "P9": "Does the fix use the same mechanism as other browser defaults? One mechanism where possible.",
+  "P10": "Each approved fix that did not fully cure its item: what still differs and why.",
+  "P11": "Each new difference: not called old; whose change made it show.",
+  "P12": "Check the specs and the database first; the settings mostly exist already.",
+  "P13": "Design universal but surgical fixes; the finished site is not the target.",
+  "P14": "A clone must come out the same from the same draft and the same code, however busy the machine is",
+  "P15": "fix what was listed: some fixed, some not, and new ones",
+  "P16": "investigate deeply, read Spec 48 and 48A, check the database before calling a setting missing",
+  "P17": "universal but surgical fixes",
+  "P18": "Every registered item is to be fixed",
+  "P19": "The narrow intro looks worse: Eye Care keeps the full width (ruling B-1, 27 December)",
+  "P20": "lens question 2 option pictures 119px against the draft's 237 at 1440 and 69 against 115 at 768",
+  "P21": "any other visible difference on lens steps 1 to 4 that no record covers",
+  "P22": "the cloning tool plans labelFloatedOffset 426.09px on the trade form",
+  "P23": "what a visitor sees from it on any form, today and if it were ever kept"
+ },
+ "found": [
+  {
+   "what": "The closing check says some of its measures cannot be explained by one rule: a section stands 183.5px off its draft height for 80px",
+   "where": "Mama's home, 1440, at rest, in replays that did not leave out the product picker",
+   "to": "not a fault",
+   "proof": "all of it comes from cr-ref-home-56, 'Build your Zookie', which the owner builds himself (page-map.json, kind builder) and the real pass leaves out. The replays that showed it were not given that list"
+  },
+  {
+   "id": "F2",
+   "what": "F2: label to box 6px for 8px and error line 4px for 8px on drop-downs",
+   "where": "Indus trade form, careers and catalogue",
+   "to": "STAGES-6"
+  },
+  {
+   "id": "F45",
+   "what": "F45: badge icons 18px for 20px",
+   "where": "Mama's home, all widths",
+   "to": "STAGES-6"
+  },
+  {
+   "id": "F49",
+   "what": "F49: step circles 4px high at 768 and 820 (NEW-4)",
+   "where": "Indus trade form, every step",
+   "to": "STAGES-6"
+  },
+  {
+   "id": "EC-265",
+   "what": "EC-265: photo 1px low: padding-top 1px on the buy box, written by the last pass",
+   "where": "Eye Care product page",
+   "to": "STAGES-6"
+  },
+  {
+   "what": "F45 badge icons 18px for 20px",
+   "where": "home, all widths",
+   "to": "STAGES-6",
+   "proof": "rule wrong. Fault point: Apply's unread-parts look step, lib/apply-looks.mjs::pairParts pairs the unnamed icons in document order (draft label then icon, clone icon then label), so each draft icon meets another badge's: home.apply.log 'cr-ref-home-30: picture: width stays 18px, the draft has 23px/20px/22px/15.5px'. Fill rightly handed icon size to it. Replay: A:/sgs-tmp/b30/causes/mm-rest-scratch/p10.mjs. lib/parity pairPlaces (pairing by place) exists. The stages record (stages.record.json, read at 03:48 on 30 December) has no entry for this pairing fault: it still needs one."
+  },
+  {
+   "what": "EC-265 photo 1px lower (owner: stages)",
+   "where": "product 1440 and 375",
+   "to": "STAGES-6",
+   "proof": "OWNER stages, still a fault: photo 215.5 against 214.5. product.apply.log: space cr-ref-product-2 wrote &{padding-top:1px} (on the page at min-width 1024); removing it in a tab gives 215.5 to 214.5 on the frame (sz.mjs photoY 216.5 to 215.5). The draft's 1px is the frame border, which the clone already has. Checker: written by the \"inset\" branch of lib/apply-space.mjs::candidatesInPage (product.apply.log), not the apply plan.",
+   "owner": "stages"
+  },
+  {
+   "what": "F2 select fields: label to box 6px for 8px, error line 4px",
+   "where": "careers, catalogue (and trade before STAGES-3 runs); 375/1440",
+   "to": "STAGES-6",
+   "proof": "owner: stages. apply.apply.log / form apply logs 29 Dec: \"no partner in the draft for field:Please select\" (clone field name is the words, draft's is select-one), so lib/apply-space.mjs never pairs a select and its spaces are never compared. No fix designed here. On the trade form the taken-back form-level label rule reaches selects too (trial-op.mjs: gap 8.0).",
+   "rows": []
+  },
+  {
+   "what": "NEW-4 step circles stand 4px high under the progress line (16.7px for 20.7px)",
+   "where": "apply, every step, 768 and 820 only",
+   "to": "STAGES-6",
+   "proof": "owner: stages. stepper.mjs/stepper2.mjs: block row margin-top 12px (draft 16). The last pass made it up with .sgs-form__progress-step{padding-top:10px} below 768 and from 1024, but at 768 reports \"space box: > box:1 stays 4px from the draft\" (apply.apply.log 10-39-05): taller padding would make the button 48px for 44px, so the candidate is refused. stepper3.mjs: row margin 16 and step padding 6 (the draft's two values) give 20.7 at 375, 600, 768, 820, 1024 and 1440. F49 is therefore cured by a stand-in value, and not at 768 to 1023.",
+   "rows": []
+  },
+  {
+   "what": "F2: Drop-down labels (7px to the box for 9px; text boxes are right), choices and hints on the trade form stand 2px to 4px too close, so the form card is 7.5px to 20px shorter (4px of it at 768 is NEW-4)",
+   "where": "Indus: apply; 1440/768/375; at rest, form steps 1, 2, 3, 4 (170 saved rows)",
+   "to": "STAGES-6",
+   "proof": "draft against clone: apply 1440, words 'Town or city' space above 108 against 106; apply 1440, words '*' space above 108 against 106; apply 1440, words 'Postcode' space above 162.5 against 160.5",
+   "rows": [
+    {
+     "what": "h|height\\ against\\ its\\ words",
+     "kind": "box",
+     "name": "Step\\ 1\\ of\\ 5\\ Saves\\ as\\ you\\ go\\ 1\\ Business\\ 2\\ Premises\\ 3\\ Contact\\ |Step\\ 1\\ of\\ 5\\ ·\\ Business\\ Saves\\ as\\ you\\ go\\ 1\\ 2\\ 3\\ 4\\ 5\\ Tell\\ us\\ abo|Step\\ 2\\ of\\ 5\\ Progress\\ saved\\ ✓\\ Business\\ 2\\ Premises\\ 3\\ Contact\\ 4|Step\\ 2\\ of\\ 5\\ ·\\ Premises\\ Progress\\ saved\\ ✓\\ 2\\ 3\\ 4\\ 5\\ Where\\ are\\ yo|Step\\ 3\\ of\\ 5\\ Progress\\ saved\\ ✓\\ Business\\ ✓\\ Premises\\ 3\\ Contact\\ 4|Step\\ 3\\ of\\ 5\\ ·\\ Contact\\ Progress\\ saved\\ ✓\\ ✓\\ 3\\ 4\\ 5\\ Who\\ should\\ we|Step\\ 4\\ of\\ 5\\ Progress\\ saved\\ ✓\\ Business\\ ✓\\ Premises\\ ✓\\ Contact\\ 4|Step\\ 4\\ of\\ 5\\ ·\\ Ordering\\ Progress\\ saved\\ ✓\\ ✓\\ ✓\\ 4\\ 5\\ How\\ will\\ you"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "name": "3|4",
+     "draft": "43"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "name": "Afternoon\\ \\(12–5pm\\)|Any\\ time|Awaiting\\ inspection|Caterer\\ or\\ events|Choose\\ a\\ file\\ or\\ drag\\ it\\ here|Credit\\ account\\ \\(30\\ days\\)|Direct\\ debit|Early\\ \\(6–9am\\)|Flour\\ \\&\\ atta|From\\ your\\ local\\ authority\\ \\(Food\\ Standards\\ Agency\\ scheme\\)\\.|Frozen|Green\\ Leaf|Lentils\\ \\&\\ pulses|Morning\\ \\(9am–12pm\\)|Not\\ applicable|Oils\\ \\&\\ ghee|Only\\ needed\\ for\\ credit\\ accounts\\.|Optional|Optional:\\ VAT\\ certificate,\\ food\\ business\\ registration\\ or\\ a\\ recent\\ utility\\ bill\\ speeds\\ up\\ approval\\.|Others|Prefer\\ to\\ apply\\ over\\ the\\ phone\\?|Retailer\\ or\\ convenience|Sanam|Shan|Spices\\ \\&\\ seasonings|The\\ Lemon\\ Tree"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "Back|Continue",
+     "width": "1440|768"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "Food\\ hygiene\\ rating|Restaurant\\ or\\ takeaway",
+     "width": "1440|375|768",
+     "step": "1"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "name": "\\*",
+     "draft": "108|153|162\\.5|163|219|327"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "Deliver\\ to\\ this\\ address|Postcode|Town\\ or\\ city",
+     "width": "1440|375|768",
+     "step": "2"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "Best\\ way\\ to\\ reach\\ you|Email|Home\\ postcode|Phone|Your\\ role",
+     "width": "1440|375|768",
+     "step": "3"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "WhatsApp"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "Card\\ or\\ cash\\ on\\ delivery|How\\ would\\ you\\ like\\ to\\ pay\\?|Rice",
+     "width": "1440|375|768",
+     "step": "4"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "VAT\\ number",
+     "width": "375",
+     "step": "1"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "Last\\ name",
+     "width": "375",
+     "step": "3"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "How\\ often\\ will\\ you\\ order\\?",
+     "width": "375",
+     "step": "4"
+    }
+   ]
+  },
+  {
+   "what": "F45: Four icons in the home badges are 18px for 20px",
+   "where": "Mama's: home; 1440; at rest (8 saved rows)",
+   "to": "STAGES-6",
+   "proof": "draft against clone: home 1440, icon '' w 20 against 18; home 1440, icon '' h 20 against 18",
+   "rows": [
+    {
+     "what": "h",
+     "kind": "icon",
+     "name": "^$",
+     "clone": "18"
+    },
+    {
+     "what": "w",
+     "kind": "icon",
+     "name": "^$",
+     "draft": "20",
+     "clone": "18"
+    }
+   ]
+  },
+  {
+   "what": "F45: Four icons in the home badges are 18px for 20px, so each starts 1px further in",
+   "where": "Mama's: home; 1440; at rest (8 saved rows)",
+   "to": "STAGES-6",
+   "proof": "draft against clone: home 1440, icon '' x 170.4 against 171.4; home 1440, icon '' height against its words 0 against 1",
+   "rows": [
+    {
+     "what": "height\\ against\\ its\\ words",
+     "kind": "icon",
+     "page": "home",
+     "name": "^$",
+     "width": "1440",
+     "draft": "0",
+     "clone": "1"
+    },
+    {
+     "what": "x",
+     "kind": "icon",
+     "name": "^$",
+     "draft": "1049\\.8|170\\.4|464|759"
+    }
+   ]
+  },
+  {
+   "what": "NEW-4: The row of numbered circles stands 4px too close to the progress line at 768, so the circles and their words are high",
+   "where": "Indus: apply; 768; at rest, form steps 1, 2, 3, 4, 5 (50 saved rows)",
+   "to": "STAGES-6",
+   "proof": "draft against clone: apply 768, words 'Progress saved' space above 298.8 against 304.8; apply 768, words 'Business' space above 172 against 171; apply 768, words 'Premises' space above 368.8 against 370.8",
+   "rows": [
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "1|2|Chat\\ with\\ our\\ team"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "name": "3|4",
+     "draft": "369\\.6|370\\.3"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "Business|Progress\\ saved|Saves\\ as\\ you\\ go",
+     "width": "768"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "name": "Contact|Premises",
+     "draft": "368\\.8"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "name": "Ordering|Review"
+    },
+    {
+     "what": "space\\ above",
+     "kind": "words",
+     "page": "apply",
+     "name": "5",
+     "width": "768",
+     "step": "2|3|4|5"
+    }
+   ]
+  },
+  {
+   "what": "With the approved fix alone, the Edit button on the trade form's review page is 38.5px high for 37px",
+   "where": "Indus trade form, 768, step 5",
+   "to": "STAGES-6"
+  },
+  {
+   "what": "The space under the review page's card headings is 12px for 14px",
+   "where": "Indus trade form, 768, step 5",
+   "to": "STAGES-6"
+  },
+  {
+   "what": "With the approved fix alone, the Send button ends 8px low",
+   "where": "Indus careers form, 1440, at rest",
+   "to": "STAGES-6"
+  },
+  {
+   "what": "With the approved fix alone, about 20 questions stand 2px too far under the answer above them",
+   "where": "Indus trade form, 375, step 5",
+   "to": "STAGES-6"
+  },
+  {
+   "what": "Text, email and phone boxes 2px taller (51px for 49px)",
+   "where": "Indus careers and catalogue; 375 and 1440",
+   "to": "IN-FORM-4",
+   "proof": "reach-forms.mjs (offsetHeight): draft 49 (careers 1440: 48), clone 51, with the written value 49.",
+   "rows": [
+    {
+     "what": "height\\ against\\ its\\ words",
+     "kind": "field",
+     "name": "As\\ it\\ appears\\ on\\ official\\ documents|Building\\ and\\ street|Parking,\\ loading\\ bay,\\ height\\ limits,\\ key\\ contact\\ on\\ site.*|email|file|role|select\\-one|team|tel|text|textarea"
+    },
+    {
+     "what": "h",
+     "kind": "field",
+     "name": "email|file|tel|text"
+    }
+   ]
+  },
+  {
+   "what": "File box 1px taller (53px for 52px) on the careers form",
+   "where": "Indus careers; 375 and 1440",
+   "to": "IN-FORM-4",
+   "proof": "draft 14px/normal 52; clone 21px line 53. With the word normal written once on the form, the file box draws 52 (line-height normal injected in a tab on the careers clone, 375 and 1440).",
+   "rows": []
+  },
+  {
+   "what": "HA6 and IN-N9 \"Have these ready\" row 24px for 18px (box 64 for 58)",
+   "where": "apply, 375/768, closed and open",
+   "to": "IN-FORM-1",
+   "proof": "trials.mjs: header 24 (icon box 24px default), 18 with an 18px icon box. Not the 24px minimum: the row's own smallest height reads 0px.",
+   "rows": []
+  },
+  {
+   "what": "The open \"Have these ready\" arrow: 24px grey for 18px gold",
+   "where": "apply, open, 375/768",
+   "to": "IN-FORM-1",
+   "proof": "in-form.verified.md (checker): draft 18px rgb(216,202,80), clone 24px rgb(104,114,124).",
+   "rows": []
+  },
+  {
+   "what": "IN-N9: The 'Have these ready' heading row on phones is 6px taller, so its words and arrow stand 3px lower",
+   "where": "Indus: apply; 768/375; at rest, form steps 1, 2, 3, 4, 5 (61 saved rows)",
+   "to": "IN-FORM-1",
+   "proof": "draft against clone: apply 375, words 'Have these ready' inY 21 against 24; apply 375, words 'Have these ready' space above 191.2 against 194.2; apply 375, icon '' x 315 against 311.8",
+   "rows": []
+  },
+  {
+   "what": "The open and closed arrow's size and colour are still not written with the approved rule alone",
+   "where": "apply, 375/768, closed and open",
+   "to": "IN-FORM-1",
+   "proof": "value check of the approved rule alone wrote iconCircleSize.tablet 18 and no iconSize or iconColour; with the hole-drawn square also taken as the glyph it writes iconSize.tablet 18 and iconColour brand-gold",
+   "rows": []
+  },
+  {
+   "what": "15 entrances lost or gained between two runs of the all-pages check of 30 December (6 Indus lost, 7 Indus gained, Mama's order confirmation icon lost, Eye Care home J-01 reveal refused in one run)",
+   "where": "Indus about, lemon-tree, contact, falak, sixty-years, why, food-service, manufacturing, retail, green-leaf, eid; Mama's template-order-confirmation; Eye Care home; load and scroll",
+   "to": "STAGES-26"
+  },
+  {
+   "what": "No Continue look is written for the lens finder, although the approved rule names it",
+   "where": "Eye Care lens finder, all widths, offline Fill",
+   "to": "EC-BUY-4",
+   "proof": "Fill on the saved reading writes no continue* look setting (only its label); on the new reading it writes eight continue* settings"
+  },
+  {
+   "what": "The intro under each lens step's question stops at the block's default 56 characters",
+   "where": "lens flow, all four steps, 1440",
+   "to": "EC-REST-8",
+   "proof": "8189: max-width 569.408px in a column of 862.2px on every step; with the block's own wnone class in a browser tab the intro is 862.2px. At 375 (335px) and 768 (429.8px) the column is narrower than 56 characters, so nothing differs there"
+  },
+  {
+   "what": "Question 2: card 1 (with the badge) has a picture 31px shorter than the other three and its title 31px higher than its neighbour's",
+   "where": "1440x900, 768x900, 1920x1080, 1440x1080; with the joined fixes (5955dd056 CSS) on 8189",
+   "to": "EC-REST-21",
+   "proof": "pictures 118.7/149.7 at 1440x900, 69.1/100.1 at 768x900, 208.7/239.7 at 1920x1080, 211.5/236.9 at 1440x1080; title 136.7 against 167.7 px from the card top at 1440x900"
+  },
+  {
+   "what": "Pictures shorter than the draft's (question 1 177, question 2 119/150, question 3 161, against 237)",
+   "where": "1440x900 questions 1 to 3; 768x900 question 2",
+   "to": "not a fault",
+   "proof": "Fit to screen shrinks pictures so the step fits the window; Bean ruled it on (27 December: 'setting the fit to screen option should be the default on the clone too'; Spec 48 FR-48-137 register). The finished site does the same (8130: 160.3, 144.7, 156.3). The draft's page scrolls instead (6447px). With the fit class off, every clone picture is 236.9 and 115.3, equal to the draft. The '69 against 115 at 768' is at a window 900 tall; at 768x1024 both sides are 115.3."
+  },
+  {
+   "what": "Pictures the same height as the draft",
+   "where": "375x812 (331x186.2) and 768x1024 (204.9x115.3), questions 1 to 3",
+   "to": "not a fault",
+   "proof": "equal on draft, clone and finished"
+  },
+  {
+   "what": "The thickness drawings are not cropped or shrunk in the shorter panel; the question 3 gradient pictures lose some height top and bottom",
+   "where": "Eye Care lens flow, 1440x900, 768x900, at rest",
+   "to": "not a fault",
+   "proof": "same drawing size in a shorter panel (object-fit cover on the gradient files); follows from Fit to screen. At 1440x700 (question 1 76.7, question 3 61.3) the drawings are clipped by about 1.4px at a window that short. The finished site uses photos here."
+  },
+  {
+   "what": "Question 2 drawing 140x70.9 against 150x76",
+   "where": "Eye Care lens flow, 375, at rest",
+   "to": "cured",
+   "proof": "cured by EC-NEW-5, approved and in the joined build; the running clone 8189 predates it"
+  },
+  {
+   "what": "Step 4: all three cards 257 tall against 239 ('until it arrives.' takes one more line)",
+   "where": "Eye Care lens flow, 768x900 and 768x1024, at rest",
+   "to": "not a fault",
+   "proof": "the draft's line is 87.31px wide in an 87.3125px column, so it fits with nothing to spare; the clone's column is 87.28125px (0.03px of grid rounding). Same text (straight apostrophe), font, size and text-wrap."
+  },
+  {
+   "what": "Step 4: the 'Easiest' badge sits 27px left of the draft's",
+   "where": "Eye Care lens flow, 768, at rest",
+   "to": "not a fault",
+   "proof": "the draft's badge sticks 2.5px out past its own card (right edge 137.8 in a 135.3 card); the clone keeps it inside (111.3). At 1440 both are at 189.3."
+  },
+  {
+   "what": "Step 4: the 'Easiest' badge 66.1 wide against 63.1",
+   "where": "Eye Care lens flow, 375, at rest",
+   "to": "not a fault",
+   "proof": "the draft squeezes its badge 3px; same words, same height"
+  },
+  {
+   "what": "Draft cards looked 280/249 tall against 248/217 in the first measurement",
+   "where": "768x1024 questions 1 and 2",
+   "to": "not a fault",
+   "proof": "our own tool: the draft was measured before its web font loaded; the later run with fonts loaded shows the cards identical"
+  },
+  {
+   "what": "Help note's second line darker",
+   "where": "Eye Care lens flow, all widths, at rest",
+   "to": "cured",
+   "proof": "cured by EC-REST-9, approved and in the joined build; the running clone 8189 predates it"
+  },
+  {
+   "what": "'Most people pick this' cream against white",
+   "where": "Eye Care lens flow, question 2, at rest",
+   "to": "cured",
+   "proof": "cured by EC-REST-6, approved and in the joined build; the running clone 8189 predates it"
+  },
+  {
+   "what": "'Prescription' / 'Sending it later' greyer",
+   "where": "Eye Care lens flow, step 4, at rest",
+   "to": "cured",
+   "proof": "cured by EC-REST-10, approved and in the joined build; the running clone 8189 predates it"
+  },
+  {
+   "what": "Back bar 77px against 85px, summary rows 7 to 8px lower at 768",
+   "where": "Eye Care lens flow, 768, 1440, at rest",
+   "to": "cured",
+   "proof": "cured by MM-BUY-10, approved and in the joined build; the running clone 8189 predates it"
+  },
+  {
+   "what": "Summary and intro 2px higher",
+   "where": "Eye Care lens flow, 375, at rest",
+   "to": "cured",
+   "proof": "cured by EC-NEW-13, approved and in the joined build; the running clone 8189 predates it"
+  },
+  {
+   "what": "Finish tag on the narrow strip",
+   "where": "Eye Care lens flow, 375, at rest",
+   "to": "cured",
+   "proof": "cured by EC-REST-16, approved and in the joined build; the running clone 8189 predates it"
+  },
+  {
+   "what": "Intro line wrapping width",
+   "where": "Eye Care lens flow, questions, at rest",
+   "to": "EC-REST-8",
+   "proof": "already on the list"
+  },
+  {
+   "what": "Header title 2px left beside the logo",
+   "where": "Eye Care lens flow, all widths, at rest",
+   "to": "not a fault",
+   "proof": "already recorded (lens title 2px to the left); the finished site has it too"
+  },
+  {
+   "what": "Curly apostrophe changes some line widths; product name, brand, price and colour differ",
+   "where": "Eye Care lens flow, all widths, at rest",
+   "to": "not a fault",
+   "proof": "recorded as no fault (Bean's taste); the draft shows a different product"
+  },
+  {
+   "what": "Apply plans sgs/form labelFloatedOffset from the draft label's distance to its containing box although the label does not float",
+   "where": "Indus careers, catalogue and trade forms, Mama's send form, apply step at 1440",
+   "to": "LABEL-OFFSET",
+   "proof": "plans: careers and catalogue 149.09px, trade 426.09px, send 1047.09px; apply logs: 'no effect ... labelFloatedOffset: [[1440,\"top\",\"0px\",\"426.09px\"]]', listed in qa/apply/no-effect.json"
+  },
+  {
+   "what": "Today's still labels sit where they should at rest, on focus and filled in: nothing visible comes from this write",
+   "where": "the five forms at 375 and 1440, clones 8179 and 8141 against drafts 5392 and 5390",
+   "to": "not a fault",
+   "proof": "label top minus field top, unchanged between states within 1.2px on both sides: trade -32 draft and clone, send -24 both, careers and catalogue draft -28.9 and clone -26 to -29; the saved CSS variable is empty on those forms"
+  },
+  {
+   "what": "Enquiry form's floating labels",
+   "where": "Indus /contact, 375 and 1440, rest and focus",
+   "to": "not a fault",
+   "proof": "draft 20 to 9, clone 19.2 to 8.6-9, saved value 9px: this write is right"
+  }
+ ],
+ "compared": "none: no page was compared afresh for this list. Five of the six faults are already on the approved list of 30 December (.claude/causes/2026-12-30-after-results.json), whose comparison folders and every saved row are answered there; this list changes only their cause and fix. The sixth (STAGES-23) was found by replaying the last pass twice on saved records. Each fault's own pages were measured again by hand (its 'tried' and 'check').",
+ "notFaults": [],
+ "faults": [
+  {
+   "id": "IN-FORM-4",
+   "seen": "Careers and catalogue forms: text, email and phone boxes are 51px for 49px and the careers file box 53px for 52px, at every width.",
+   "measured": {
+    "draft": "49px; file box 52px (line-height normal), at 375 and 1440 with web fonts loaded",
+    "clone": "51px; file box 53px (line-height 1.5 of 15px and 14px); the two drop-downs 51px, as the draft",
+    "finished": "49px (8083 careers, offsetHeight)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "effd682ca",
+    "how": "The field stylesheet has given inputs line-height 1.5 since the form system arrived (effd682ca; 8114cbc7e only moved it to form/field-sheet/style.css). Two gaps of ours hid the draft's \"normal\": the draft read has never read a form control's own text settings, and the climb to a host's setting (dc7015894) has only ever been given rows that no setting answered, so a normal line refused on the label's setting could not reach the form. Wrong in every kept run.",
+    "verdict": "none: not on the reviewed register (IN-155 to IN-161 are other form parts).",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "input 51px (8132)",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "input 50.5px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "Three tries. The approved rule (save \"normal\" on the form and mark held rows) broke two residual tests; a later held patch added a second writer; the read-only patch of 30 December cured the boxes but wrote line-height:21px as Custom CSS on 11 separate fields, left the careers file box at 53 and called Eye Care contact an opposite case. The checker corrected it: the form already holds the word (fieldLineHeight with fieldLineHeightUnit normal), and the reason it was not used was a gap to close.",
+   "layer": "reading",
+   "faultPoint": "First: lib/fill-read-collect.mjs::collectMany gives a one-line control no line-height key. Second, once it is read: lib/fill-resolve-element.mjs offers the normal line only to the label's line-height setting, refuses it as another part's, and leaves the row unmapped; lib/fill-ancestor.mjs::partWideWrites never sees it.",
+   "cause": "Two decisions, one behind the other. (1) The read takes an element's text settings from whatever holds its words, found as a painted text node (scripts/parity/lib/paint.mjs::textCarrier). A field, drop-down or file box draws its words itself, with no text node, so only declared values were backfilled and the undeclared line height went missing. (2) The only line-height setting a field block has belongs to its label, so the input's row is refused. The climb to the form's part-wide setting took only rows that no setting answered, not refused ones, and compared line heights as lengths, so the word normal was never asked of the form.",
+   "twin": {
+    "where": "A paragraph or button with a normal line: it has a text node, so its line is read and saved. A field's font size, which no field setting holds, climbs to the form through the same pass.",
+    "difference": "The control has no text node, and its line row is refused (another part's setting) where the font size row is answered by no setting at all. Injecting line-height normal on the clone's inputs gives the draft's 49px and 52px."
+   },
+   "reach": {
+    "how": "Value check (scripts/computed-route/tools/value-check.mjs) over the nine form surfaces, run at 160dc0a78 against the first patch, and boxes measured on the clones with normal injected. 38 form controls are read as nodes on surfaces Fill has run, all with a normal line in the draft; 8 draw wrong today (careers 4 including the file box, catalogue 4). Saved values written: the form's word on 6 forms (Indus enquiry, careers, catalogue, trade application; Mama's contact; Eye Care contact), 19px on Mama's two gifts fields (outside any form, boxes already a fixed 52px) and the word on the Eye Care shop search box. Help is unchanged. No drop-down gets a write of its own. Counted: places are those 38 controls, wrong are the 8 today's code draws wrong; the new rule writes on 9 places.",
+    "places": 38,
+    "right": 30,
+    "wrong": 8,
+    "rollback": "Indus careers and catalogue text boxes return to 51px and the file box to 53px on the next clone. Finished sites are not touched."
+   },
+   "fix": {
+    "rule": "Read: a one-line form control that draws words (a drop-down, or an input that is not a tick box, radio, slider, colour, image or hidden input) is its own text carrier; a message box keeps its earlier read. Resolve: on a form field block, a normal line refused because the only setting belongs to another part goes to the host pass as a row with no setting does. Climb: the word normal is written once on the host's part-wide setting (<setting>Unit 'normal') when every instance's draft line is normal at every width it was read, or the instance holds a line height of its own on that part; an instance whose line was not read and that holds none (a message box stating no line) stops the write. The word is compared as a word, never against the default paint. A field outside any host keeps the measured length in its Custom CSS.",
+    "reuses": "lib/fill-read-collect.mjs::collectMany's own-text block; lib/fill-resolve-element.mjs's host rows; lib/fill-ancestor.mjs::partWideWrites; lib/resolve.mjs input.natural, which writes the Unit setting; lib/db.mjs::isFormFieldBlock. No second writer for normal.",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/form fieldLineHeight with fieldLineHeightUnit 'normal'",
+     "tried": "the field blocks' own settings (only the label's line height); the form's setting paints every input from one value and the message box keeps its own inputLineHeight, which is more specific. The two drop-downs on each Indus page take the same word and draw 51px with or without it: harmless, and no rule in Fill can tell, because nothing is built yet when it writes."
+    }
+   },
+   "tried": {
+    "reported": "Indus careers and catalogue clones, 375 and 1440, normal injected: text, email and phone 51 to 49px, careers file box 53 to 52px, drop-downs 51 to 51, message boxes 133 to 133; the draft gives 49, 52, 51 and 133. The value check writes fieldLineHeightUnit 'normal' once on both forms.",
+    "second": "Value check: the same word on the Indus enquiry and trade application forms and on Mama's and Eye Care contact. Contact boxes injected on the three clones do not move (62, 54, 52: a set height decides them).",
+    "opposite": "Unit tests: a field stating its own line (30px) stops the form write; a field whose line was never read stops the write; a refused colour row does not climb; with the host rows removed the rows stay where they were. A message box is not read this way. (Eye Care contact is not an opposite case: its fields ask for normal too, hidden by a 52px height.)",
+    "invented": "tests/fill-read-control-text.test.mjs (a made-up page with an input, drop-down, file box, message box, one stating 20px, a tick box and a slider) and tests/fill-ancestor-natural-line.test.mjs (made-up forms), with 7 planted faults in the climb's test file all caught."
+   },
+   "check": {
+    "run": "node --test scripts/computed-route/tests/fill-read-control-text.test.mjs scripts/computed-route/tests/fill-ancestor-natural-line.test.mjs",
+    "today": "without the fix they fail: a field reads no normal line, a normal line never reaches the form, and a field whose line was never read would be painted over"
+   },
+   "verifier": {
+    "said": "A checker that did not write it ran the tests, confirmed the careers and catalogue numbers in a tab and found all five earlier findings answered. It found one defect: a field with no line read at all counted as leaving its line to its font, so a message box stating none of its own would have taken normal. Corrected after its report (c11e4de95, with a test that fails without it). It did not prove the count of 38 controls and 9 places or the planted faults.",
+    "verdict": "corrected"
+   },
+   "points": [
+    "P6",
+    "P7",
+    "P8",
+    "P9"
+   ]
+  },
+  {
+   "id": "IN-FORM-1",
+   "points": [
+    "P10",
+    "P11",
+    "P12",
+    "P13"
+   ],
+   "seen": "Indus trade form on phones and tablets: the \"Have these ready\" row is 24px tall for the draft's 18px, so its box is 64px for 58px. Its arrow is the accordion's default 24px icon box: closed, the drawing is already gold and 18.5px (Custom CSS), so the row height is what shows; opened, the arrow is 24px grey where the draft's is 18px gold, only turned.",
+   "measured": {
+    "draft": "18px row; arrow 18x18 gold at the row's top right, closed and open, at 375 and 768",
+    "clone": "24px row; closed drawing 18.5px gold; open arrow 24x24 grey rgb(104,114,124)",
+    "finished": "iconSize 18 saved on the apply page accordion (what-paints --site local-indus)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "57569c8b2",
+    "how": "The accordion for this button was added on 28 December (HA6); its icon was never read, because the reader of toggle icons looks only at the widest width and this button exists only below 1024px.",
+    "verdict": "Bean listed HA6: the list could not be opened. The row height was not on Bean's list (IN-N9 is new).",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "plain 16px words, no accordion (8132)",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "header 24px, draft 18px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "rule wrong (incomplete), twice: HA6 (28 December) made the button an accordion and never covered the parts it draws by default. The approved rule of 30 December (widest shown width in all three drawing tests) gives the closed ring its slot but writes neither iconSize nor iconColour, because no glyph slot is made. A trial then added a glyph rule that told a drawing from words by a missing border; the checker showed it would take a number or initials printed from a hole, and a 44px tap box round an 18px icon.",
+   "layer": "reading",
+   "faultPoint": "lib/skeleton-child-slots.mjs::PARTS.glyph: the trade form's accordion gets no glyph slot, so no iconSize slot (skeleton note 'the unit holds no glyph element'), and on the current code no ring slot either (apply.proposal.json 'no closed unit draws an icon ring or a typed toggle glyph'; apply.skeleton.json gives the accordion no __icons slot).",
+   "cause": "Two decisions, one behind the other. (1) As approved: isRing, isGlyph and isGlyphMark judge an element by its box at 1440 only, assuming every part is on screen at desktop width. (2) Added: the accordion's glyph part is found only by isGlyphMark (an svg or img element, or one or two typed characters). That test was written on 13 December (b2da960f9, 'a bare typed plus or cross is the accordion's toggle glyph') on the assumption that a drawn icon appears in the inventory as its own element. A draft that draws its icon from a template hole ({{ chev }}, set by the script to an svg) is listed as one wordless span: its tag is span and its words are empty at every width, so it is no mark, the unit 'holds no glyph element', and the icon's size and colour are never read, even with (1) cured. The same file's isGlyph already recognises exactly that shape and the glyph part does not use it.",
+   "twin": {
+    "where": "The accordions on Indus's FAQs and delivery pages: their icon size is saved right.",
+    "difference": "Their icon sits in a 32px bordered ring shown at 1440, and the route opens one unit through the draft's own state (draftSlotReveals; no unit is open at rest). Their first write was 32, the ring's size, which lib/fill-glyph-mark.mjs replaces with 14 read from the drawing. The trade arrow is a bare 18px square drawn from a hole, shown only below 1024px."
+   },
+   "reach": {
+    "how": "Script over every saved skeleton inventory of the three sites (widest shown width) and over the 12 accordions (Indus 5, Mama's 5, Eye Care 2) for the glyph rule; value check on Indus apply and FAQs. The widest-shown-width test newly reads 30 elements (Indus 5, Eye Care 9, Mama's 16); the glyph rule takes one element, the trade arrow. Only the accordion asks for a glyph part. The saved skeleton inventories record no drawing for the arrow, so the glyph rule acts when the skeleton stage runs again. Counted: places are the 808 elements the three drawing tests judge (scratch/reach.py), wrong are the 31 today's code leaves unread (30 shown only below desktop width, and the trade arrow).",
+    "places": 808,
+    "right": 777,
+    "wrong": 31,
+    "rollback": "Widest shown width changes nothing for an element shown at 1440; undoing it returns 30 elements to unread (Indus 5, Eye Care 9, Mama's 16). Undoing the glyph rule returns the trade arrow to 24px and grey when open."
+   },
+   "fix": {
+    "rule": "The ring, glyph and glyph mark tests read an element at the widest read width where it is shown. Where a widget asks for a glyph part and the unit holds no mark element of its own, a small square that printed no words and whose recorded drawing is at least as wide as its box is the glyph, only where it is the one such drawing after the control's words (an icon ahead of the title, or two after it, take no slot), so the icon's size and colour get a slot and are saved.",
+    "reuses": "lib/skeleton-child-slots.mjs::isGlyph, the inventory's recorded drawing (drawnLead.svg), the accordion's glyph part (data/skeleton-decisions.json childSlots) and its iconSize and iconColour settings. No new setting, part or data.",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/accordion iconSize, iconColour (and iconCircleSize for the box)",
+     "tried": "the accordion's own icon settings paint the closed and open arrow. Fill also writes align-items and justify-content Custom CSS on the icon box, copied from the draft arrow's own alignment; with an 18px drawing filling an 18px box they move nothing. The -6px top margin now on the closed arrow was written by the space step (lib/apply-space.mjs) for the 24px box: Fill writes the item's Custom CSS afresh and the space step measures the 18px box, so nothing is left to write."
+    }
+   },
+   "tried": {
+    "reported": "Value check, Indus apply: iconCircleSize.tablet 18, iconSize.tablet 18, iconColour and iconColourHover brand gold, the two alignment rules; nothing else. In a tab on the clone's trade page at 375 and 768 with those values: row 18px, arrow 18x18 at x 0, y 0, gold, closed and open, the same numbers as the draft. Keeping the old -6px margin puts the closed arrow 6px high, so it must not be carried over.",
+    "second": "Value check, Indus FAQs: no saved value changes.",
+    "opposite": "Unit tests: a bare \"02\" from a hole, initials, a 44px tap box round an 18px icon and a square that drew nothing are not a glyph; nor is an icon drawn ahead of the title, or either of two drawings after it.",
+    "invented": "Unit tests: a hole-drawn square shown only on a narrow width is read as ring and as glyph; a mark element, where there is one, is kept. 10 planted faults all caught."
+   },
+   "check": {
+    "run": "node --test scripts/computed-route/tests/skeleton-child-slots.test.mjs",
+    "today": "without the fix they fail: an arrow drawn from a hole gets no glyph slot, a part shown only on narrow screens gets none, and a leading icon would be taken for the toggle"
+   },
+   "verifier": {
+    "said": "A checker that did not write it ran the test and matched the tab measurement. It found one defect: the first filled square was taken, so a leading icon from a template hole would have had the toggle's size and colour. Corrected after its report (c3bf157ac, with tests that fail without it). It also noted the drawing may be wider than its box, that the arrow is read only when the skeleton stage runs again, and its own count of the narrow-width elements is 30, which the reach now states.",
+    "verdict": "corrected"
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "EC-REST-8",
+   "points": [
+    "P18",
+    "P19"
+   ],
+   "seen": "Eye Care lens flow, desktop: each step's intro sentence wraps at about two thirds of the column, where Bean chose the full width.",
+   "measured": {
+    "draft": "56ch (569.4px) on steps 1 and 3, 58ch (589.7px) on steps 2 and 4; overruled by B-1",
+    "clone": "569.408px on all four steps at 1440, introWidth unset",
+    "finished": "none: not measured; it is not the target"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e8ab492b4",
+    "how": "The gap dates from ruling B-1 itself (27 December): it asks for introWidth none through apply.set, which only Apply carries out, and Apply never asked for this flow's intro. The 29 December flow plan has 0 operations and no ruling row. 1a9716318 (26 December) was in that run and Fill still wrote no introWidth; the stated-width fix 0a82312b0 (30 December) is in the worktree and in no kept run, and with it Fill would write 58 and 56, which B-1 takes back, so the gap stays.",
+    "verdict": "Bean, 27 December, ruling B-1 in sites/eye-care-ward-end/build/qa/divergences.json: Bean chose the full width",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: the lens flow was not opened on that clone",
+      "right": null
+     },
+     {
+      "on": "2026-12-29",
+      "value": "569.4px; flow Apply plan 0 operations, no ruling row",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "Two: the ruling's apply.set (27 December), which only Apply carries out and Apply never asked for this block's intro part; and passing the draft's stated width to the resolver, which makes the draft's 56ch and 58ch writable and leaves the ruled 'none' unwritten.",
+   "layer": "filling",
+   "faultPoint": "build/qa/apply/flow-choice-flow-add-prescription-lenses.plan.json holds no row of family 'ruling' (0 ops). lib/apply-rulings.mjs::rulingFor is called by apply.mjs with part = target.slot, which is null for a block's own pair.",
+   "cause": "apply.set names a setting of a block, but rulingFor matches it by the ruling's part as well (lib/apply-ledger.mjs::placeHit, partCovers). B-1's part is 'intro', which only says what its comparison rows are about, so no target without an 'intro' slot ever matches, and the flow has none. Fill, which builds every surface, only takes ruled writes back (lib/fill-rulings.mjs::heldWrites) and never writes the ruled value.",
+   "twin": {
+    "where": "Indus ruling D-41 (removed with the register reset of 3 December, git 94ee1d72e^): apply.set colourTextHover on four named buttons",
+    "difference": "D-41 names its elements by cr-ref and no part, so lib/apply-ledger.mjs::placeHit matches them on the block's own pair and rulingFor writes the value; B-1 names a surface, a block and the part 'intro', so the block's own pair (part null) does not match. Run on both: D-41 writes colourTextHover; B-1 writes nothing with part null and introWidth none with part 'intro'."
+   },
+   "reach": {
+    "how": "python over the three committed registers for entries with apply.set; node A:/sgs-tmp/b30/gate/classify/rule.mjs on the 29 December filled.tree.json",
+    "places": 4,
+    "right": 0,
+    "wrong": 4,
+    "rollback": "Nothing else depends on it: across the three registers there is one apply.set entry today (B-1, Eye Care), and it acts nowhere; only lib/apply-rulings.mjs reads apply.set. Fill builds no tree for Eye Care's seven template surfaces, checkout and cart, so a future ruling on those would still act in Apply alone."
+   },
+   "fix": {
+    "rule": "A ruled value is a setting of a block, so it is written to every block the ruling names (by kind and surface, or by its named elements), whatever part the ruling's comparison rows are about. It is written where Fill finishes a tree: after the list children are added (applyChildren) and before filled.tree.json is saved, set on the tree with a report row, never added to the run's writes (which the same ruling would take back). Surfaces Fill builds no tree for keep Apply's write.",
+    "reuses": "lib/apply-rulings.mjs::rulingFor (its `set` matches without the part; named elements still limit it; a row matched only for its `set` never carries its `remove` into finish), called once from fill.mjs; Apply's call stays, de-duplicated by block, and finds the value already saved on Filled surfaces. No second mechanism.",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/choice-flow-question introWidth 'none'",
+     "tried": "The setting exists, the server prints sgs-choice-flow-question__intro--wnone (includes/choice-flow-showcase.php) and style.css gives it max-width none."
+    }
+   },
+   "tried": {
+    "reported": "rulingFor on the saved tree of the flow with the ruling's part: writes introWidth none on all 4 question blocks (with part null: nothing). The class it prints, added in a browser tab on 8189 at 1440: 569.4px becomes 862.2px on all four steps",
+    "second": "A saved 58 becomes none; a saved none writes nothing",
+    "opposite": "Another surface and another block type: no write",
+    "invented": "not tried: the Fill call itself is not built; it is proved on the function and the page only. Solve would keep the value (its divergenceFor returns B-1 for this part's max-width row, per the verifier)"
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/gate/classify/rule.mjs",
+    "today": "part null question blocks 4 writes [[],[],[],[]]"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Cause confirmed (Apply's pairs include the four question blocks with no slot, so part 'intro' never matches). Corrected: the gap dates from B-1 (e8ab492b4), not 1a9716318; D-41 matches because it names elements; Fill builds no tree for the template, checkout and cart surfaces; the call must come after applyChildren, must not go through the run's writes, and `set` matching must not widen `remove`. Those corrections are in this record. It did not open localhost:8189."
+   }
+  },
+  {
+   "id": "STAGES-26",
+   "points": [
+    "P14"
+   ],
+   "seen": "On Indus, a heading, label or text fades up on one clone and simply appears on the next; the same once for the tick icon on Mama's order confirmation page. Which ones are lost changes from run to run",
+   "measured": {
+    "draft": "the draft's code states 900ms and 80ms delay on the Indus home heading (read today off the draft's own animation: 900 and 80); Eye Care's reveal states 460ms",
+    "clone": "no entrance saved when the frames gave 660 to 854ms or 946 to 954ms for 900ms, 397ms for 460ms, or a 47ms delay for 0ms",
+    "finished": "none: the finished sites were not built by this route"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "91c5c3f7b",
+    "how": "The code has been wrong from the commit on: 91c5c3f7b (13 December) allows a borrowed entrance two frames or 5% (45ms on 900ms), and how late a busy machine draws it is chance, so it fails on some runs and passes on others. Kept runs around the commit: Indus manufacturing wrote its entrances on 1 December (the last kept run of that page before the commit; no run of any site before 13 December refused one) and refused one at 959ms for 900ms on 18 December (the first kept run of that page after it). Later runs both ways: Mama's order confirmation refused on 24, 25 and 29 December and written on 26 and 27; Indus manufacturing written on 24 to 27 and refused on 29 December (948ms). STAGES-21 (30 December) reads a time again only when it is out by more than 90ms or 10%, so times between the two limits are still refused. The 1 December 'right' says only that the check did not exist yet: 91c5c3f7b added it on 13 December",
+    "verdict": "none: looked up in sites/indus-foods/build/qa/divergences.json and the reviewed register (git ce3aca6d1~1); neither holds a ruling on these entrances",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "Indus manufacturing: entrances written, no timing refusal",
+      "right": true
+     },
+     {
+      "on": "2026-12-18",
+      "value": "Indus manufacturing: an entrance refused, the render plays it for 959ms, the record says 900ms",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "Indus manufacturing: an entrance refused at 948ms for 900ms",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "STAGES-21: a time more than 100ms or 10% from what the draft's code states was read again on a fresh page, then the stated time was swapped in (lib/fill-entrance.mjs::settledTimes). It acts in the fill stage but was a second mechanism beside the check, with a wider limit than the check's refusal (two frames or 5%), so times between the two limits were still refused. This fix removes it: one place now decides an animation's time",
+   "layer": "comparison",
+   "faultPoint": "fill-report.json unmapped line 'the render's from-pose matches this run-time entrance, but its timing does not', written by lib/motion-check.mjs::timingDisagreements (called from lib/fill-motion-element.mjs::pickEntrance)",
+   "cause": "The check compares the record's stated time with a time measured off drawn frames, and assumes the frames always come 16ms apart. A busy machine draws them further apart and reports them late, so a right record looks like a different animation and the whole entrance is dropped. The draft's own Animation object, which states the time exactly, was already read (playDuration, playDelay) and not used here",
+   "twin": {
+    "where": "the same entrances on a quiet machine (runs of 24 to 27 December)",
+    "difference": "only the frame times: the draft code, the record and the clone code are the same"
+   },
+   "reach": {
+    "how": "Counted the 'timing does not' lines in the latest fill report of every surface of all three sites before the fix: Indus 26, Mama's 0, Eye Care 0 (both had them in earlier runs). Rightly: 22 Indus background images that play another animation (6083 to 65960ms for 1100ms). Wrongly: 4 Indus entrances refused for a busy machine (524, 819, 948 and 948ms for 900ms); the 30 December check also flipped 13 Indus and 1 Mama's entrance between two runs. Frame-only entrances, counted in the value check on the six surfaces holding borrowed entrances (9e01f42de to 96c7ac3d8; 658 blocks, 11238 saved values; A:/sgs-tmp/b30/last/m.out/vc26): 283 entrance readings, 78 frame-only, all Eye Care, 26 elements (home 19, prescription-lenses 3, product 4; none on Indus manufacturing, Mama's home or Mama's order confirmation). Their widest frame gap was 37ms, so none needed the held reading and 0 were left unwritten. No saved value was removed. Gains in the same run: Mama's order confirmation tick icon entrance is written (it was refused), and 8 coarse-time notes on Indus and Mama's home are gone. The held reading's recovery of a coarse entrance is proved by the planted stall (tried.invented), not by a jank that happened in this run.",
+    "places": 26,
+    "right": 22,
+    "wrong": 4,
+    "rollback": "without the check, a background image would borrow a 1100ms fade-up it never plays"
+   },
+   "fix": {
+    "rule": "One place decides an animation's time (lib/fill-entrance.mjs::shapeEntrance): the time the browser states for the element's own animation (duration; delay where held or played on load), and the drawn frames only where it states none (a script stepping the style, a CSS transition). A frame time's gap is the two gaps added together: for each of the start and end reads (the second change of a held entrance too), the longer of the two frame gaps before it. Where a frames-only reading has a gap over 50ms (the step an author writes times to), the element is sampled again on a fresh page with its clock held, scripts, CSS animations and transitions stepped one frame at a time, and the finer reading is kept. A borrowed record is refused as another animation where the difference is larger than both the allowance (two frames or 5%) and the gap. Only if even the held reading is coarse or misses it is a borrowed record left unwritten and named (unmapped line and unsettled note); an element's own record is written from the record, where the code computes its duration or delay the measured value is used, and a coarse time never sets its tablet or mobile value (lib/motion-check.mjs::entranceCheck). Limit, unchanged on purpose: motion-layers.mjs::delayOf still reads the browser's stated delay itself, because it asks which step of the code's computed delay list an item sits on, and the animation's own delay is the code's number (the script's wait before calling animate is not part of the list); taking the frames for a scroll item with no hold would lose list steps on a busy machine (tests/motion-stagger relies on it).",
+    "reuses": "playDuration and playDelay, already read by scripts/parity/lib/entrances.mjs and carried by lib/fill-entrance.mjs; the sampler's own frame loop gives the gap; the second fresh-page read STAGES-21 built. settledTimes and offItsCode are removed",
+    "home": {
+     "kind": "step",
+     "name": "Fill's motion check, lib/motion-check.mjs::timingDisagreements",
+     "tried": "no setting or Custom CSS is involved: this is the cloning tool refusing its own record",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "The real Indus draft's home heading, sampled with the new code at 375, 768 and 1440: it states 900ms and 80ms delay at each, its frames were 129, 99 and 142ms apart at load, and nothing is left unsettled (saved in A:/sgs-tmp/b30/last/m.out/smp2.out.json). An earlier fresh sample read 917ms from the frames. A frame time of 946ms with a stated 900 is accepted (test), and was refused before",
+    "second": "Mama's order confirmation icon: a 47ms frame delay against 0ms is accepted when the animation states 0 (test, replayed numbers; not sampled on the draft)",
+    "opposite": "An element whose own animation states 800ms or 1600ms, or starts after 200ms, is still refused; a stated time is never widened by late frames. With only frames on a stalled machine: a half length (450ms for 900ms, gaps 250ms), a double length (1800ms, gaps 500ms) and a 200ms delay against 0 (gaps 220ms) are all refused (tests/entrance-borrow-timing.test.mjs)",
+    "invented": "A stepped reveal with no animation to read: with the two gaps totalling 33ms, 930ms for 900ms is accepted and 960ms refused; totalling 80ms, 900 and 960ms are both 'too far apart to tell'; 6083ms is refused as another animation either way. In a real browser with a planted 650ms stall the stepped reveal is taken again under a held clock and written with its true time; a stall on the second change of a held entrance (1500ms read as 900ms with a 33ms gap on the old code) is now counted in the gap. On the real Eye Care home the held reading gives 448 and 464ms for a true 460ms where free readings gave 433 to 484ms. Not tried on a machine busy by chance"
+   },
+   "check": {
+    "run": "cd scripts/computed-route && node --test tests/entrance-borrow-timing.test.mjs tests/fill-entrance.test.mjs tests/fix-R207.test.mjs",
+    "today": "run on the base code (53130bd56), the late-frames, stated-times and too-far-apart tests of entrance-borrow-timing fail; with the fix all pass (the 4 new mutations are killed; two timing tests depend on how busy the machine is)"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Small points only. Checked af81facd2, 5b3fbf547, 7ce6de1cb and 96c7ac3d8. The last gap found, a stall where a hold ends passing 1500ms off as 900ms, is closed: the new test passes now and fails on 7ce6de1cb. No saved value was removed. A measured time still stands in where the draft's code computes a duration or delay. Two timing tests depend on machine speed."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "EC-BUY-4",
+   "points": [
+    "P15",
+    "P16",
+    "P17"
+   ],
+   "seen": "Eye Care lens finder: the Continue button keeps the site's standard button look instead of the draft's.",
+   "measured": {
+    "draft": "Continue: 124.88px wide, padding 0 26px, 52px high",
+    "clone": "none: not rebuilt; offline Fill writes no Continue look (preset padding 0 28px)",
+    "finished": "none: not measured on the finished site; the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e0c20524e",
+    "how": "Every kept Fill run of the flow (18, 22, 24 to 29 December) lists the button's settings as unread.",
+    "verdict": "none: git show ce3aca6d1~1:.claude/reports/2026-12-01-clone-faults/reviewed.json and sites/eye-care-ward-end/build/qa/divergences.json has EC-LF-17 (which buttons the step shows), nothing on its width",
+    "kept": [
+     {
+      "on": "2026-12-18",
+      "value": "addToBasket settings unread",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "188.02px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "22182656f named the add and Continue settings in the flow's slot map and returned both buttons. Add is written; Continue was not, because the reading that feeds Fill held no state with the Continue button.",
+   "layer": "reading",
+   "faultPoint": "inventory `revealed`: no state holds Eye Care Birmingham/1442 (Continue); lib/skeleton-reveal.mjs::probeToggles wrote the states",
+   "cause": "Two things, both in the draft reading. First, the reader pressed the pop-up's Close button before anything else and went on clicking in the detached copy of the pop-up, so no later press changed anything. Second, it had no state for a button that is shown only once a choice is made, where making the choice moves the flow on: that button is met again only by stepping back, and no pass kept that.",
+   "twin": {
+    "where": "The Add to bag button of the same flow",
+    "difference": "Add is on screen on a step the reading reaches by choosing; Continue is only seen again after Back, a click made after Close."
+   },
+   "reach": {
+    "how": "All surfaces of the three sites counted from surfaces.json: Eye Care 29, Indus 47, Mama's 38. The change acts only on a pop-up or drawer (a root holding no <main>) that the reading has to open. 28 surfaces are opened that way or drawn as pop-ups; 25 of them open and were read old against new and compared by script; 3 (Eye Care filter drawer, addresses, account details) do not open in either reading. Pages keep their previous reading. Only the lens finder and the account page have recorded states, so only they are clicked through; the account page is a page and reads as before, and the other pop-ups cannot change.",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Continue is not read again and keeps the preset look; controls after a Close are not clicked."
+   },
+   "fix": {
+    "rule": "On a pop-up or drawer (not a page), the reading finds it again after a click that closed it, so the later controls are clicked, and keeps a state where stepping back brings up a button no state has read. A control it cannot meet again (a pop-up reopened at its first step) is named in the reading's problems; a page redrawn by a click is walked no further, as before, and its unread controls are now named there. While controls are clicked, a navigation and any request that sends something to another host are aborted. Then the approved rule (every control the skeleton finds is a piece the flow reads) has a reading of Continue to work from.",
+    "reuses": "lib/skeleton-reveal.mjs::discoverNested, probeToggles and overPage; the existing continue* settings and the flow slot map from 22182656f. A second re-find stands beside discoverReveals' `ready`, which cannot run inside the click loop.",
+    "home": {
+     "kind": "step",
+     "name": "draft reading (lib/skeleton-reveal.mjs)",
+     "tried": "The settings and slot map already exist; only the reading lacked the button.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Offline Fill of the lens finder on seeded looks, with the site's text colour ruling (B-13) in force, old reading against new: eight continue* settings are written (padding 26px left and right, no border, hover background ink-hover, size 12.5, weight 400, spacing 0.1, height 52px) and two Custom CSS rules for Continue (pointer; no flex growth under 768px). No setting is lost or changes value. The muted summary-line colour is the same near-black (ink, #141414) before and after.",
+    "second": "not tried: no other choice flow in scope has a Continue button (Mama's Build your Zookie is left out by ruling)",
+    "opposite": "tests/skeleton-reveal-control.test.mjs: a click that only hides content keeps no state",
+    "invented": "tests/skeleton-reveal-control.test.mjs, made-up pages: a dialog whose first control removes the root (later controls are clicked); a dialog drawn again at step 1 when reopened (the later control is named as not reached); a button that posts to another host (the request is aborted, pictures still load); a page redrawn by a click (walked no further, its other controls named together); a page's button met only by stepping back (no state kept). 8 of 8 mutations killed."
+   },
+   "check": {
+    "run": "node scripts/computed-route/tools/value-check.mjs --before 293cd9528 --after 96d49153f --only eye-care-ward-end/flow-choice-flow-add-prescription-lenses --reread --intent A:/sgs-tmp/b30/fixplan/intents/EC-BUY-4.json",
+    "today": "no continue* look setting written on the lens finder"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Checked 46122eec1, 8381b4eee, 9bd5e587b and 96d49153f. The lens finder gains its Continue look (eight values matching the draft, two Custom CSS rules) and loses nothing. Eye Care's home page reads as before apart from a new line naming the controls not reached. Most of the pop-ups read are never clicked in; the lens finder is the only one the change can affect. This is corrected in the entry."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "Offline, lens finder: eight Continue settings and two Custom CSS rules, both Continue's (pointer; flex-grow 0 on phones). The muted summary-line rule is not new: with ruling B-13 in force both readings write it as ink (#141414). The reading holds 5 more painted elements in its states. Nine more draft styles of Continue are listed as having no setting (its transition, two motion entries, a hover translate, display, opacity, align-items).",
+    "newlyLost": "Offline, lens finder: nothing written before is lost and no written value changes."
+   }
+  },
+  {
+   "id": "EC-REST-21",
+   "points": [
+    "P20",
+    "P21"
+   ],
+   "seen": "Lens finder, thickness question, on a window too short for the full-size pictures (for example 1440x900): the 'Standard' card's picture is 31px shorter than the other three and its title starts higher than the one beside it.",
+   "measured": {
+    "draft": "all four pictures equal: 236.9 at 1440, 115.3 at 768, 186.2 at 375; card 1 is 31px taller than card 2",
+    "clone": "1440x900 pictures 118.7 / 149.7 / 149.7 / 149.7, cards all 233.7; 768x900 69.1 / 100.1; equal at 375 (186.2) and 768x1024 (115.3)",
+    "finished": "8130: pictures equal within every step (question 2 144.7, cards 228.7 at 1440x900). Card 1 has the same badge, which a rule saved on that site pins over the picture's corner, so it takes no height."
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e8ab492b4",
+    "how": "f791e433b (9 November) added Fit to screen with each card shrinking on its own; afbce566e (9 December) gave the lens options pictures, the cloning tool then writing Fit to screen off; e8ab492b4 (27 December, on Bean's ruling) turned it on for clones, which made the uneven pictures show.",
+    "verdict": "none on this part: the only ruling is that Fit to screen is on (27 December); looked in sites/eye-care-ward-end/build/qa/divergences.json and the 27 December records",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the part was missing: the 1 December clone (8133) has the fit class on and 0 option pictures (15 options)",
+      "right": null
+     },
+     {
+      "on": "2026-12-27",
+      "value": "not measured: Fit to screen was off on clones then (cause record 2026-12-27-lens-intro-width), so pictures kept 16:9",
+      "right": null
+     },
+     {
+      "on": "2026-12-31",
+      "value": "8189: 118.7 against 149.7 at 1440x900",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no record or commit has a fix for unequal option pictures (git log on choice-flow-question/style.css and fit-guard.js; grep of .claude/causes)",
+   "layer": "block",
+   "faultPoint": "No saved value is wrong (fitToScreen true is the ruling). It is the drawn layout: choice-flow-question/style.css 'Height fit' rules make each card's picture row take the row height minus that card's own text.",
+   "cause": "The fit was written to share a card row's height between the picture and the text, card by card, on the assumption that the cards' text is equal. Each button is its own grid, so nothing ties one card's picture to the next one's: a card with one more line or a badge pays for it out of its own picture.",
+   "twin": {
+    "where": "Questions 1 and 3 of the same flow, and the second row of question 2, and the finished site's same card",
+    "difference": "Their cards have equal text, so their pictures are equal (149.7 in row 2). Card 1 carries a badge line (26px plus a 5px gap). On the finished site the badge takes no height; on the clone and in the draft it is a line under the description, so the fix keeps the draft's position."
+   },
+   "reach": {
+    "how": "Today's rule takes each card's own words out of its own picture. It acts on the three lens steps with pictures: right on two (their cards hold equal words), wrong on the thickness step. grep of sites/*/ for choice flows with option pictures; the flows probed on 8189 and 8130; Mama's flows have no option pictures and Indus has no choice flow",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "the thickness cards are uneven again",
+    "detail": "Acts only on a full-screen flow with Fit to screen on, at 768px or wider, where the visible step's pictures differ: one step (lens thickness) of one flow, at 1440x900, 768x900, 1920x1080 and 1440x1080. Does nothing at 375, at 768x1024, at 1440x700 (the step scrolls), on questions 1 and 3, or on the finished site."
+   },
+   "fix": {
+    "rule": "While Fit to screen holds, every option picture of the visible step takes one height: the average, over the rows of cards, of each row's shortest picture, so the room left after each row's tallest text is shared equally between the rows. Equal pictures, and a step that scrolls instead, are left alone.",
+    "reuses": "choice-flow/fit-guard.js (it already watches the visible step on every resize and step change) and one max-height line in the Height fit rules",
+    "home": {
+     "kind": "none",
+     "name": "",
+     "tried": "Fit to screen off evens the pictures but Bean ruled it on. No setting holds a picture height, Custom CSS cannot read the shortest picture, and the motion panel does not apply. A CSS subgrid version was tried in a tab and rejected: it left blank space under every card and broke the fit guard (pictures 29.9px at 1440x700 instead of scrolling).",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "1440x900 question 2: all four pictures 134.2 (before 118.7 / 149.7 / 149.7 / 149.7); cards 249.2 and 218.2; grid 479.3 against 479.4, nothing empty under the cards, no scroll",
+    "second": "768x900: all 84.6 (before 69.1 / 100.1); 1920x1080: all 224.2 (before 208.7 / 239.7); 1440x1080: all 224.2 (before 211.5 / 236.9)",
+    "opposite": "Questions 1 and 3, 768x1024 and 375: unchanged to the pixel, no cap written. 1440x700: the fit guard still switches the fit off and no cap is written; back at 1440x900 the cap returns. Resizing through every window and stepping forward and back re-measures. Within about 12px of the window height where the fit gives up, pictures can differ by about 2px.",
+    "invented": "A long description added to one card of question 3 at 1440x900: without the cap 125.3 / 161.3 / 161.3 / 161.3, with it all 143.3, grid unchanged at 502.6"
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/seven/scratch-b/r6/vis/real2.mjs (the built fit-guard.js and stylesheet injected into 8189); jest choice-flow (11 suites, 61 tests pass)",
+    "today": "fails without the fix: question 2 pictures 118.7 / 149.7 at 1440x900"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The fault, cause and fix hold: on 8189 the badged card's picture is 31px short and the draft's is not; with the fix the pictures match, the grid keeps its height, nothing overflows and nothing loops. The finished site does have the badge; it avoids the fault by pinning it over the picture, which the draft does not do. At one near-limit window height the pictures differ by about 2px. The entry said the finished site had no badge; that is corrected."
+   },
+   "after": {
+    "onPage": "tab only (built code injected into 8189), not a rebuilt clone",
+    "newlyShown": "nothing: no part becomes readable and no rule starts to match beyond the one new max-height line",
+    "newlyLost": "no saved values. Where it acts, the second row of question 2 gives up picture height to the first (149.7 to 134.2 at 1440x900, 100.1 to 84.6 at 768x900); the step keeps the same height and no empty space appears under the cards."
+   }
+  },
+  {
+   "id": "STAGES-6",
+   "points": [
+    "P3",
+    "P4",
+    "P5"
+   ],
+   "seen": "Drop-downs, text boxes with no placeholder and icons that the draft and the clone name differently are compared with the wrong part or with none. So labels and error lines stay too close to their boxes on the Indus forms (6px and 4px for 8px), Mama's badge icons stay 18px for 20px, the finished step circle on a phone is painted blue and its tick resized where the draft has a yellow circle with a navy tick, and Eye Care's product photo stays 1px low. The step circles standing 4px high are already cured by today's code.",
+   "measured": {
+    "draft": "drop-down label 8px and its error line 8px; careers Full name, Email and Phone label to box 8px, the same at rest and in its errors view; badge icons 20px; finished step circle yellow (#D8CA50) with a navy tick",
+    "clone": "today: label 6px (careers at rest too), error line 4px; badge icons 18px; finished step circle written blue with a white 14px by 14px tick (375). With the changed fix: label 8px, error line 8px, badge icons 20px; no blue and no tick size written",
+    "finished": "none: these looks were agreed on the draft"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "8f4a2e38f",
+    "how": "wrong in every run since the pass was built to cure them; the three habits behind the earlier additions are in the pass since it was written, commit 8f4a2e38f of 28 December, our own work",
+    "verdict": "items F2, F45 and F49 of the list of 27 December, approved by Bean; not or partly cured on 29 December. EC-265 is in the register of Eye Care",
+    "kept": [
+     {
+      "on": "2026-12-27",
+      "value": "6px, 18px and 16.7px, listed as F2, F45 and F49",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "the same for drop-downs, icons and the circles at 768; photo 215.5px",
+      "right": false
+     },
+     {
+      "on": "2026-12-30",
+      "value": "with the approved fix alone, replayed on the clones of 29 December: drop-downs 8px, icons 20px, step row 16px, all right; Edit button 38.5px for 37px, Send button 8px low, review rows 2px too far apart on a phone, all three wrong",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "The approved fix (pair the unnamed parts by where they stand, and by turn when equal numbers are left over) made three right places wrong, so three additions were built on it. The checker blocked that rework and asked for five further conditions. They would have been a pile of exceptions, so none of the additions is kept: the rule below replaces them. It needs the owner's yes.",
+   "layer": "building",
+   "faultPoint": "home.apply.log: \"cr-ref-home-30: picture: width stays 18px, the draft has 23px\"; form-trade-application.apply.log: \"no partner in the draft for field:Please select\"; careers replay: the Full name, Email and Phone labels are never compared. All from how lib/apply-space.mjs::spaceRead names a part and lib/apply-looks.mjs::pairParts and apply-space.mjs::spaceDiffs pair by that name (visitor-diff.mjs::pairWords)",
+   "cause": "The pass pairs every part by its name. (1) A field was named by its placeholder, else its label, else its type. The block prints a placeholder on every control, 'Please select' as a drop-down's first choice and a single space on a text box that has none; the draft prints neither. So the draft's drop-down is named after its type and the clone's 'Please select', and the draft's text box is 'text', 'email' or 'tel' and the clone's is empty: they never meet. The type was the last fallback so that every control had a name to pair by (commit 8f4a2e38f; read from the code, no comment says why). It was also counted as a word of the block while the draft's block was being found, so an email box's 'email' stood in for a word the visitor reads and the Email label was never compared. (2) Icons, dots and empty boxes share one empty name and were paired by their turn: the draft writes a badge's label before its icon and the block the icon first, so every icon met the next badge's, and the draft's current step circle met the clone's finished one. The page comparison already pairs such parts by where they stand (visitor-diff.mjs::pairPlaces); this pass was given only the half that pairs words.",
+   "twin": {
+    "where": "the message box of the same forms (its placeholder is the same words on both sides): its label 'About you' was the only one on careers the pass closed before",
+    "difference": "the message box is named alike on both sides, so it pairs and its label is compared; a drop-down or a text box with no placeholder is named 'Please select' or nothing on the clone and after its type on the draft, so it has no partner. Icons differ the same way: typed words keep their order between draft and clone, unnamed icons do not"
+   },
+   "reach": {
+    "how": "Offline on the dumped readings of 25 pages on three sites (the drawer menu at 375, where it is open; at 1440 it is shut and has no rule), every finished-page part with no words of its own, counted once per place, old pairing by turn against the final rule (A:/sgs-tmp/b30/fix4/pass/scratch/reach9.mjs): picture 178 (148 unchanged, 6 another partner, 6 gained, 18 lost), box 227 (197, 11, 1, 18), mark 9 (1, 0, 0, 8). Drop-downs and text boxes are counted by reach4.mjs, where each code reads for itself because the old reading names fields differently: drop-down 36 (all gain a partner), field 148 (19 unchanged, 129 changed). 'right' is the 365 whose partner is unchanged (not checked one by one); 'wrong' is the 233 that change. All 54 that gain or change a partner in the dumps meet one in the same column of the block at the same size. Of those that lose a partner (47 places, 93 across every reading), none has a right one the rule missed: in one case a like-sized part is free, and it is another field (Address line 2 against First name). Against the earlier changed step (df9c8fd09) one pairing differs, that wrong one. Counts move by a few between runs on pages with sliders and animated circles.",
+    "places": 598,
+    "right": 365,
+    "wrong": 233,
+    "rollback": "pairing by words stays for everything whose words agree; without the place step drop-downs, text boxes and icons go back to no partner or the next one's"
+   },
+   "fix": {
+    "rule": "A wordless part is never paired by its turn. One rule for which parts are partners, in one file (lib/apply-partners.mjs), used by the spaces, the looks and the icon drawings. Parts that say the same and stand in the same place are partners; then the other worded parts are paired by their words. A part with no words of its own (an icon, an empty box, a dot, a drop-down, or a text box with no placeholder: a blank placeholder is none and a field's type is never a word) is paired with the part of its kind standing in the same place: among the words round it, else under the top left corner of its own block (the innermost paired part around it, else the block read) or moved as a word of its own row has moved, boxes placed first, one partner each; with none there it has no partner. A line has no width limit: a word far to the side can place a part, and where the words on a line moved by different amounts, the one that finds a part wins. Only up and down movement is allowed for. This replaces the approved rule and its three additions, and needs the owner's yes.",
+    "reuses": "scripts/parity/lib/visitor-diff.mjs::pairWords, pairPlaces and driftAt, which the page comparison already uses. Commits 1a52bad52, df9c8fd09 and 349194440 (the last step, which takes out the any-word match of df9c8fd09) in A:/sgs-tmp/b30/seven/c, on top of STAGES-23, 24 and 25.",
+    "home": {
+     "kind": "custom-css",
+     "name": "the part's own setting where one paints it, else the block's Custom CSS",
+     "tried": "the badge bar's size setting works only for icons without a circle (approved cause of F45); label and error spaces have the homes the typed fields use"
+    }
+   },
+   "tried": {
+    "reported": "Replayed with the final code, nothing written. Mama's home 1440: badge icons get width and height 20px as the draft (4 rules to 6; 81 measures better, none worse; total distance 81456 to 80081). Trade form 375: 28 rules to 27: five step-circle rules go (white tick, blue background and border, 14px tick width and height), two label gaps and two error line gaps of 8px are added; no measure better or worse (total 7076.5 both). Trade form 768: 23 to 24, the same four added, the tick colour and size gone; one measure better, none worse (3914.9 to 3910.9).",
+    "second": "Careers 1440 (consent row judged at 21px, STAGES-2), rules 1 to 6, label gaps 8px on five fields. The draft's own gap is 8px for Full name, Email and Phone both at rest and in its errors view; the clone draws 6px there without the rule and 8px with it. At rest the block's bottom gap goes from 3.5px off to 2.5px off. In the errors view it goes from 69.8 to 75.8px off: the clone draws error lines and the draft draws none (GB19, they stay). With the clone's error lines hidden, block height is draft 783.7, clone with no rules 778.2, without this change 780.2, with it 786.2 (Send button 745.7, 740.2, 742.2, 748.2): 1.5px of the 2.5px over is the first row of text boxes standing 50.5px for the draft's 49px, not part of this group. Catalogue 1440 (same 21px row): 0 rules to 7, label gaps 8px; Send button's sideways inset 5px off to 3px; errors view 92.4 to 100.4px off for the same error-line reason, and at rest one gap above the Send button 2px off to 3px (lines hidden: draft 682.8, without 677.8, with 685.8). Eye Care home 1440: the -24px top margin that collapsed the reviews' star row is no longer written (12 rules to 11; 34 measures better, none worse; total 71267 to 66503 with the final code). Eye Care shop 375 with the filter drawer open (the view STAGES-4 opens): the toggle switch keeps its #C9C2B8 background, 18px knob and 3px offsets, 9 measures better and none worse than without them; the lens flow at 375 gives the same 7 rules.",
+    "opposite": "Mama's Help 1440, where nothing is unnamed: the same 3 rules, no measure better or worse. Enquiry form 1440: the same 1 rule; its total reads differently between runs only in sub-pixel widths (230 readings, each under 0.1px). Contact 1440: distances 8.7 both; one rule fewer, a 13.5px top margin made up for the character counter, which had moved the 'Reply by' line. Indus home, slider's timer frozen: the same one rule, 20 measures better, none worse.",
+    "invented": "tests/apply-space-partners.test.mjs, 12 tests: a drop-down with another first choice, a typed field with no placeholder, a field whose type is the word on its label, icons written in the other order, a picture centred in a frame the clone draws elsewhere, a frame written after what stands in it, a block with no words that stands lower, a row label next to a repeated count, another word moved 60px with an icon 60px lower (no pair), a dense icon row with one icon missing, an icon with nothing near it, two frames with the same words"
+   },
+   "check": {
+    "run": "cd scripts/computed-route && node --test tests/apply-space-partners.test.mjs (database from the checkout: SGS_FRAMEWORK_DB)",
+    "today": "8 of the 12 tests fail on the code before the change; on df9c8fd09 two fail (the picture under its frame's corner, and another row's moved word); 12 of 12 pass, and 724 of 724 apply tests"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "One limit to state. Checked 1a52bad52, df9c8fd09 and 349194440. The any-word match and its distances are gone, and the replacement reads as one method: pair by place, allowing for movement. Twelve tests pass now and eight fail on the code before the change. Picture, box and mark counts reproduce and the sampled changed pairs are right; drop-down and field counts were not re-run. A word far to the side on the same line can still place a wordless part, so a wrong pair is possible where a line's words moved differently; this showed in made-up cases only."
+   },
+   "after": {
+    "onPage": "nothing written to any site; replays only, and the ten replays of the final code give the same rules and measures as before the any-word step was taken out. Replayed: Mama's home and Help, Eye Care home, Indus home, careers, trade form at 375 and 768, catalogue, contact, enquiry, and Eye Care shop and lens flow at 375 with the drawer open. Other pages not replayed; the recount under reach covers their pairings, not the rules they would write.",
+    "newlyShown": "Now written: Mama's home badge icon width and height (2); label and error line gaps on the trade form, careers and catalogue. A drop-down's red error border against the draft's grey is now noted, not written. Catalogue judged with the old 24px consent row also writes a 2px top margin on the Send button and raises one gap from 2px to 8px (a form measures its Send button across fields that are not yet closed; not part of this group).",
+    "newlyLost": "No longer written: five rules on the trade form at 375 that painted the finished step circle blue with a white tick and resized it; the -24px margin on Eye Care's star row; the 13.5px margin on Contact. All were wrong. Still not cured: Eye Care's product photo 1px low (EC-265; that page was not replayed), and two text boxes on steps 2 and 3 of the trade form that have no partner, as before. Against df9c8fd09 one pairing goes: Mama's checkout town field with the draft's 'Address line 2' box, which was wrong and wrote nothing."
+   }
+  },
+  {
+   "id": "LABEL-OFFSET",
+   "points": [
+    "P22",
+    "P23"
+   ],
+   "seen": "Nothing today, on any form, at 375 or 1440, at rest, focused or filled in: the labels on careers, catalogue, trade and Mama's send form are still, and no wrong value is saved. Had it been kept, those still labels would still not move (tried in a tab with 426.09, 149.09 and 1047.09px injected: -32, -26 and -24 unchanged). Only a floating-label form would show it: with 426.09px injected on the enquiry form, the focused label sits 426px below its field's top instead of 9px.",
+   "measured": {
+    "draft": "label movement against its field on focus: trade 0, careers 0.04, catalogue 0.04, send 0, enquiry -11. The value taken as the offset is the label's distance from a box far above the field (a page wrapper on the Indus forms, the page body on Mama's send form): trade 426.09 at 1440 and 727.78 at 375, while the label sits 32px above its field at both",
+    "clone": "8179 and 8141: CSS variable empty on careers, catalogue, trade and send (nothing saved), 9px on enquiry; labels where the draft puts them or within 3px of it, unmoved by focus on the still forms",
+    "finished": "8083 and 8084: variable empty on careers, catalogue, trade and Mama's contact form, 9px on the enquiry form; Eye Care (8130) contact form empty"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "3cf53b0fa",
+    "how": "3cf53b0fa (8 November) added the setting, the writer and the probe, which took the label's distance from its offsetParent with no test of whether the label floats; dfd27d227 (the same day) changed how that distance is read (transforms off) and kept the same box. Our own work. The current Indus plan (29 December, at 4e7ce382f) and Mama's current send plan still carry the write. The 1 December clones (8131, 8132) save nothing for it, as every clone does since the write is rolled back, and no log of that run was found, so they show neither right nor wrong. It has been wrong in every run whose log is kept.",
+    "verdict": "none on this part: no ruling or register item names a floated label position (looked in the reviewed register at ce3aca6d1~1)",
+    "kept": [
+     {
+      "on": "2026-11-15",
+      "value": "Mama's send form: 1047.09px written and rolled back (site-run 2026-11-15T22-50-39/form-send.apply.log)",
+      "right": false
+     },
+     {
+      "on": "2026-12-22",
+      "value": "Indus: careers and catalogue 149.09px, trade 426.09px written and rolled back",
+      "right": false
+     },
+     {
+      "on": "2026-12-31",
+      "value": "the same writes are still planned (29 and 30 December plans); nothing saved on any running clone or finished site",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no record or commit before b7c1afaf3 tests whether the label floats. The check after each write rolls it back and no-effect.json then leaves it out of later runs on that copy, so it never reached a page, but every fresh copy plans it again",
+   "layer": "reading",
+   "faultPoint": "The apply plan: scripts/computed-route/lib/apply-family-form.mjs::floatedOffset writes the draft's focusLabel.top, which lib/apply-probes.mjs::focusProbe measured from the label's offsetParent (a box far above the field (a page wrapper on the Indus forms, the page body on Mama's send form), on a still label). No saved value is wrong: Apply rolled it back.",
+   "cause": "The probe was written for floating labels, which are positioned inside their field's box, so it takes the label's distance from its containing box as the floated position. A still label is not positioned, its containing box is a box far above the field (a page wrapper on the Indus forms, the page body on Mama's send form), and nothing asks whether the label moves on focus before the distance is written.",
+   "twin": {
+    "where": "Indus enquiry form, the same block, probe and writer",
+    "difference": "Its draft labels are absolute inside the field's box and move 11px on focus, so the distance from that box is the floated position (9px). The other four forms' labels are static, move 0px, and their containing box is a box far above the field (a page wrapper on the Indus forms, the page body on Mama's send form)."
+   },
+   "reach": {
+    "how": "Counted over every sgs/form surface on the three sites from their apply plans and logs: careers, catalogue, trade and enquiry (Indus), send (Mama's), contact (Eye Care). Today's rule plans a write on five and is right on one. Eye Care's contact form has no such write planned. No form on the three sites has a floating label that is already raised when read.",
+    "places": 5,
+    "right": 1,
+    "wrong": 4,
+    "rollback": "the four wrong writes are planned, rolled back and listed as no effect again on each fresh copy",
+    "detail": "Only the form writer names labelFloatedOffset in the computed route. Fill cannot write the same wrong value: its resting pass leaves focus settings unwritten; its state pass writes one only from a focus look the draft declares (a still label declares no position on focus), skips interaction states when switching block defaults off, and takes its values from the draft's declared or resting styles, never from a distance measured to a containing box. No filled tree of the four Indus forms (22 December) carries the setting; it appears there only in the list of settings of a part no finder names."
+   },
+   "fix": {
+    "rule": "Write a form's floated label position only where the draft's label moves against its own field when the field takes focus. A label that holds its place does not float, and its distance from whatever box contains it is no position to save. A floating label already raised when it is read (a value in the field, autofocus, or a select or date as the first field) writes no position.",
+    "reuses": "the existing focus probe (lib/apply-probes.mjs: it now reads the label before focus as well) and lib/apply-family-form.mjs::floatedOffset",
+    "home": {
+     "kind": "step",
+     "name": "Apply's form label writer",
+     "tried": "no new setting: the fix stops a wrong write of an existing one",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "trade: the commit's probe reads moved 0 on the draft at 1440 and 375, so nothing is written (426.09px before)",
+    "second": "careers and catalogue: moved 0.04 in most readings, nothing written; careers has also read about -1px, which would plan the write and see it rolled back; Mama's send: moved 0 in four of five readings at 1440 and 0 at 375. The first reading gave 2px, which would let the write through (and Apply would roll it back, as today)",
+    "opposite": "enquiry: moved -11 at both widths, 9px still written",
+    "invented": "unit tests (tests/apply-floated-offset.test.mjs, 5 of 5 pass): a still label writes nothing; a floating label that moves -40 writes -22px. Not tried: an apply run of the commit against a clone"
+   },
+   "check": {
+    "run": "node A:/sgs-tmp/b30/seven/scratch-b/lab/moved.mjs (the commit's focusRead on the five forms); node --test tests/apply-floated-offset.test.mjs in A:/sgs-tmp/b30/last/r/scripts/computed-route; node A:/sgs-tmp/b30/seven/scratch-b/lab/kept.mjs (the wrong value injected in a tab)",
+    "today": "fails without the fix: the plans for careers, catalogue, trade and send hold a labelFloatedOffset write of 149.09, 149.09, 426.09 and 1047.09px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Small points. A still label's distance is taken from a far containing box (a page wrapper on the Indus forms, the page body on Mama's), and the fix writes the position only where the draft's label moves on focus; the enquiry form keeps 9px. Nothing is visible today, because the wrong value is rolled back and is not on the clones checked. Careers and Mama's send can still plan the write on an odd 1 to 2px reading, which is rolled back as before. A floating label already raised when read would get no position; none of the three sites has one."
+   },
+   "after": {
+    "onPage": "not rebuilt; no page changes, since the value was never kept",
+    "newlyShown": "nothing: no part becomes readable and no rule starts to match",
+    "newlyLost": "no saved values. The planned write usually drops from five forms to one (enquiry, 9px), and four no-effect rows stop appearing. Careers and Mama's send can still plan it on an odd reading."
+   }
+  }
+ ],
+ "proposed": "2026-12-31T10:46:05.000Z"
+}
