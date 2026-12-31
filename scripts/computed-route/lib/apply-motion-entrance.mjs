@@ -6,6 +6,7 @@ import { callRecord, TIER } from './apply-motion-calls.mjs';
 import { draftId } from './apply-records.mjs';
 import { attrRow } from './db.mjs';
 import { templateKey } from './fact-key.mjs';
+import { startLine } from './fill-entrance-default.mjs';
 
 const WIDTHS = [ 1440, 768, 375 ];
 const canon = ( v ) => JSON.stringify( v, ( k, x ) => ( x && 'object' === typeof x && ! Array.isArray( x ) ? Object.fromEntries( Object.entries( x ).sort( ( a, b ) => a[ 0 ].localeCompare( b[ 0 ] ) ) ) : x ) );
@@ -72,9 +73,9 @@ export function draftEntrance( { calls, trig, draft, mdb, ctx, target, offers = 
 		}
 	}
 	// The draft's start line, from its observer's bottom margin, so an element low in the first screen reveals as it does there.
-	const margin = /rootMargin\s+\S+\s+\S+\s+-([\d.]+)%/.exec( trig.detail ?? '' );
-	if ( 'scroll' === layer.trigger && margin ) {
-		layer.values.start = Number( margin[ 1 ] );
+	const start = startLine( trig.detail );
+	if ( 'scroll' === layer.trigger && null !== start ) {
+		layer.values.start = start;
 	}
 	const opacity = layer.values.from?.opacity;
 	if ( 'load' === layer.trigger && 0 === opacity && ( draft[ 1440 ]?.box?.y ?? 9999 ) < 900 ) {

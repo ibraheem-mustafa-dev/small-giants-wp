@@ -79,6 +79,10 @@ function finishedEntrance( record, { mdb, ctx, sampled, named = null } ) {
 	if ( preset ) {
 		e.layer.preset = preset;
 	}
+	// The draft's start line, so an element low in the first screen reveals as it does there (lib/fill-entrance-default.mjs).
+	if ( 'scroll' === e.layer.trigger && null != record.startLine && mdb.field( 'entrance.base', 'values.start' ) ) {
+		e.layer.values.start = record.startLine;
+	}
 	return { layer: e.layer, notes: [ ...e.notes, ...check.differences.map( ( d ) => `render check ${ d }` ) ] };
 }
 
