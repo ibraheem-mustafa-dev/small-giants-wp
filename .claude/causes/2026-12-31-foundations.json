@@ -332,6 +332,21 @@
    "what": "First heading and intro start fully invisible",
    "where": "Indus, 29 pages, on load",
    "to": "FOUND-RULINGS"
+  },
+  {
+   "what": "The basket page's offer card is in plain lettering",
+   "where": "Mama's basket page, every width",
+   "to": "FOUND-OFFER-NAMES"
+  },
+  {
+   "what": "The top strip goes blank in turn with reduced motion on",
+   "where": "Mama's, every page at 375",
+   "to": "FOUND-SWAP-BLANK"
+  },
+  {
+   "what": "\"Secure checkout\" goes blank in turn with reduced motion on",
+   "where": "Mama's checkout, every width",
+   "to": "FOUND-SWAP-BLANK"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -2544,6 +2559,156 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The counts reproduce. The WhatsApp ruling was given for Indus alone, and Eye Care's draft does not dim the page under its menu, so Eye Care's entry was taken out and the count lowered by one."
+   }
+  },
+  {
+   "id": "FOUND-OFFER-NAMES",
+   "points": [
+    "P17"
+   ],
+   "seen": "On Mama's basket page the yellow card \"know another new mum?\" is in the block's plain lettering. The design has a handwritten gold first line and a bold second line.",
+   "measured": {
+    "draft": "first line Caveat 24px, line height 1, #7A5A12; second line Karla 16px bold (Basket.dc.html line 75)",
+    "clone": "first line Karla 16px bold, dark brown; second line Karla 13.6px regular (8141 and 8198)",
+    "finished": "none: the finished shop's basket page has no such card (8084)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "c797d64a1",
+    "how": "The card was first placed on 23 December with these part names, and every clone since has it. Before that the basket page had no card",
+    "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this card's lettering)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "the part was missing (8131's basket page, read from the code: the block did not exist)",
+      "right": false
+     },
+     {
+      "on": "2026-12-30",
+      "value": "Karla 16px bold over Karla 13.6px, measured on 8141",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "the same, measured on the rebuilt copy 8198",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "c797d64a1 placed the card with its product, words and picture. Its test compared the part names with the same hand-written names, so it proved the names were written and not that the block has parts by those names. The report did list both parts as never read and both names as unmapped-element, among thousands of such lines",
+   "layer": "filling",
+   "faultPoint": "scripts/computed-route/lib/site-build-cart-content.mjs::offerBox writes the finder \".sgs-basket-offer__title\"; the block's record holds the part as \".sgs-basket-offer__text > .sgs-basket-offer__title\", so lib/fill-unread.mjs::unreadOf lists it as unread",
+   "cause": "Fill matches a draft element to a block's part by the part's full path. The card's four names were typed by hand as single classes on the day the block was built; the picture and the button sit directly in the card, so theirs match, but the two lines of words sit inside a text column and do not. Fill reports such a name (lib/fill-resolve.mjs::fillTree, \"unmapped-element: … is not a calibrated element\", both names in the saved runs) but does not stop, because most such rows are honest: the draft has an element the block has no part for. Nothing told those apart from a wrong name for a part the block does have, so the block keeps its own look.",
+   "twin": {
+    "where": "the same card's picture and Add button, and the same offer in the basket panel (sgs/cart)",
+    "difference": "the picture's and button's short names are their full paths; the panel's parts are named from the block's record, not by hand"
+   },
+   "reach": {
+    "how": "Every part name in the saved page plans of the three sites (run-mm 378, run-in 733, run-ec 378) and the newest Fill report of all 80 surfaces: 83 names are not a calibrated element. 81 name a draft element the block has no part for, which the report rightly lists. 2 end in the name of a part left unread: this card's two lines of words. The two were typed by hand; other hand-typed names in lib/ (the basket's delivery bar, the form's consent box) match their parts",
+    "places": 1489,
+    "right": 1487,
+    "wrong": 2,
+    "rollback": "the card's two lines go back to the block's own lettering"
+   },
+   "fix": {
+    "rule": "A part is named by the path the block's record holds for it. A finder whose path is none of the block's calibrated paths, ending in the name of a part nobody read, stops the run and prints the right path, so a found element is never dropped in silence. A name with no such part is still only listed.",
+    "reuses": "lib/fill-prop.mjs::knownPaths, the list the unmapped-element row is decided by; lib/fill-unread.mjs::unreadOf, which knows which parts were read; the block's existing lettering settings",
+    "home": {
+     "kind": "existing",
+     "name": "upsellTitleFontFamily, upsellTitleFontSize, upsellTitleFontWeight, upsellTitleLineHeight, upsellTitleColour, upsellTextFontSize, upsellTextFontWeight on sgs/basket-offer",
+     "tried": "the settings exist and hold every value the draft needs",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Fill alone on the basket page with the corrected names (ft-out/mm-cart) against the saved run: 8 settings added on this card (Caveat, 24px, 400, line height 1, gold; 16px, 700), nothing else on the page changed",
+    "second": "Fill alone with the old names now stops and prints the right path (ft-old.log)",
+    "opposite": "the other 1,487 names are accepted, the 81 with no part of that name included; a real part that has no setting of its own is accepted too (a test for it was added after the verifier found the first version refused those)",
+    "invented": "tests/fill-unread.test.mjs: an invented block with a part inside another, named both ways"
+   },
+   "check": {
+    "run": "node --test tests/site-build-basket-offer.test.mjs tests/fill-unread.test.mjs",
+    "today": "both fail without the change",
+    "then": "13 of 13 pass"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The names, the fault point and the date hold. The first version of the stop rule refused real parts that have no setting (reproduced on the business details icon and an accordion title, about 63 paths in 12 blocks): it now uses the tool's own list of parts. The counts and the sentence on what Fill already reports were corrected."
+   }
+  },
+  {
+   "id": "FOUND-SWAP-BLANK",
+   "points": [
+    "P17"
+   ],
+   "seen": "For a visitor whose device asks for less movement, Mama's yellow strip at the top of every page goes blank on a phone for 4 seconds in every 8, and so does \"Secure checkout\" in the checkout's header at every width.",
+   "measured": {
+    "draft": "the words always show",
+    "clone": "today's clone (8141): top strip at 375 blank in 4 of 9 readings over 18 seconds; the checkout header's strip blank in 4 or 5 of 9 at 375, 768, 1023 and 1440",
+    "finished": "never blank at any of the four widths (8084)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "a9c73fe66",
+    "how": "On 20 December 9fb34f093 had every strip that stays on one line change its items in place under reduced motion. On 21 December a9c73fe66 gave a strip worded differently by width one item per wording, hidden where it does not apply. Together, the hidden wording takes a turn",
+    "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git; Bean's words of 20 December asked for the one-line behaviour itself",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "every item shown, wrapped (8131)",
+      "right": true
+     },
+     {
+      "on": "2026-12-30",
+      "value": "blank in 4 to 5 of 9 readings (8141, measured 1 January)",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "blank in 4 to 5 of 9 readings on the rebuilt copy before the change was installed (8198)",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "239ac62e7 taught the moving strip's fit test to skip an item that is not displayed and left the still mode as it was. a9c73fe66 was checked with movement on, where a hidden item only leaves the loop. The still mode was built on 17 November (37e4ff038), when no strip had items hidden by width",
+   "layer": "block",
+   "faultPoint": "plugins/sgs-blocks/src/shared/effects/marquee-swap.js::createSwap, items(): it leaves out only items with the hidden attribute",
+   "cause": "The still mode puts as many items on show as fit, then changes to the next group every 4 seconds. It only ever looked at the hidden attribute, never at an item a style rule hides, so it counts such an item as one of no width with a gap beside it. Where those gaps run past the line and no shown item joins the new group, the hidden item makes a group of its own, and that group's turn shows an empty strip (Mama's at 375: the tenth item, hidden and last, ends at 355px in a 351px line). The moving strip's own fit test was given the rule on 21 December, 32 minutes after items hidden by width arrived (239ac62e7, fx-marquee.js::restingGaps); the still mode was not.",
+   "twin": {
+    "where": "Eye Care's top strip at 768, where two of four items are hidden at that width, and Mama's top strip at 768, 1023 and 1440",
+    "difference": "there the shown items and the gaps of the hidden ones fit in one line, so there is one group and no turn is taken. The moving strip on the same pages is right at every width because restingGaps skips items that are not displayed"
+   },
+   "reach": {
+    "how": "found/bean/sw8.mjs, in a browser started with reduced motion on (emulation is lost after a product page), read every still-mode strip 9 times over 18 seconds at 375, 768, 1023 and 1440 on today's three clones (8141 home and checkout, 8189, 8179) and the finished shop (8084): 10 strips, 40 strip and width pairs (sw8-now.txt). 5 go blank: Mama's top strip at 375 and the checkout header's strip at all four widths",
+    "places": 40,
+    "right": 35,
+    "wrong": 5,
+    "rollback": "those two strips blink again"
+   },
+   "fix": {
+    "rule": "An item not displayed at this width takes no turn in the still mode. It is asked again whenever the strip is measured, so an item shown at another width gets its turn there.",
+    "reuses": "the same test as fx-marquee.js::restingGaps (an item whose display is none is left out); createSwap's own list of items and its refresh on a change of width",
+    "home": {
+     "kind": "none",
+     "name": "no setting: the script's own rule",
+     "tried": "each item's width rule is already saved rightly; the strip only has to respect it",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "the built script with the change served in its place, and then installed on 8198: every strip and width pair reads 0 of 9 blank (sw8-fix.txt, and 8198 in sw8-now.txt)",
+    "second": "the two tests added to marquee-swap.test.js; 17 pass",
+    "opposite": "Eye Care's two strips (375, 768), Indus's brand strip and the finished shop's three take the same turns with and without it",
+    "invented": "a strip of three with the middle one hidden: the two others take turns, and the middle one joins when shown"
+   },
+   "check": {
+    "run": "node found/bean/sw8.mjs",
+    "today": "5 of 40 strip and width pairs on today's clones and the finished shop go blank",
+    "then": "0 of 9 blank in every one"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The dates and the twin hold, and with the change every other strip takes the same turns at all four widths while Mama's strip at 375 loses only the blank one. The cause now says why here: the moving strip was given this rule on 21 December and the still mode was not. The checkout figures come from the saved counts."
    }
   }
  ]
