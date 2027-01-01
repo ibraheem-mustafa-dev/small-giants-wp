@@ -158,3 +158,22 @@ test( 'MUST FAIL: a block that stands on a line as an inline-level box takes nei
 	foldInlineLine( { reads: block, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', calFor: () => ( { elements: { '': { 1440: { display: 'block' } } } } ) } );
 	assert.ok( px( block.widths[ 1440 ][ low ].styles[ 'padding-top' ] ) >= 2 );
 } );
+
+test( 'MUST FAIL: a block that draws a box once padded keeps the letters\' distance as margins, and gets no padding', async () => {
+	// The record a label calibrates to: its padding setting changes its own display, so a padded label hugs its words and a
+	// centred one goes left. `low` is drawn off the middle of its line; `eyebrow` shows the margin box stays the line.
+	const again = await readDraft( { url: served.url, nodes, headless: true, sweep: false } );
+	const cal = { elements: {}, settings: { padding: { property: 'padding', slot: '', effects: [ '|display', '|width' ] } } };
+	foldInlineLine( { reads: again, nodes, flat: TREE, refOf: ( n ) => n.draftRef, scope: 'page', calFor: () => cal, date: '2000-01-01' } );
+	const moved = NAMES.filter( ( n ) => ( px( at( n ).styles[ 'padding-top' ] ) || px( at( n ).styles[ 'padding-bottom' ] ) ) );
+	assert.ok( moved.length, 'the fixture has a piece its line draws off the middle' );
+	for ( const name of moved ) {
+		const s = again.widths[ 1440 ][ `${ NAMES.indexOf( name ) }:` ];
+		const shift = px( at( name ).styles[ 'padding-top' ] ) || -px( at( name ).styles[ 'padding-bottom' ] );
+		assert.equal( px( s.styles[ 'padding-top' ] ) + px( s.styles[ 'padding-bottom' ] ), 0, `${ name } padding` );
+		assert.equal( px( s.styles[ 'margin-top' ] ), shift, `${ name } margin-top` );
+		assert.equal( px( s.styles[ 'margin-bottom' ] ), -shift, `${ name } margin-bottom` );
+		assert.equal( s.layoutRect.y - px( s.styles[ 'margin-top' ] ), at( name ).layoutRect.y - Math.min( shift, 0 ), `${ name } line top` );
+		assert.equal( s.layoutRect.h, px( s.styles[ 'line-height' ] ), `${ name } box is the line` );
+	}
+} );

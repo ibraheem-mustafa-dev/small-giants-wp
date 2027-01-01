@@ -51,6 +51,10 @@ test( 'negative control: a card whose hover leaves the words alone leaves the ho
 	assert.equal( run( { cardHover: INK } ).title.textColourHover, 'ink' );
 } );
 
+test( 'MUST FAIL: a card whose hover names its resting colour in another spelling leaves the hold', () => {
+	assert.equal( run( { cardHover: '#141414' } ).title.textColourHover, 'ink' );
+} );
+
 test( 'negative control: a heading beside the card, not inside it, is held', () => {
 	assert.equal( run( { titleAt: '2' } ).title.textColourHover, 'ink' );
 } );

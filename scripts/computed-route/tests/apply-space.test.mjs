@@ -4,6 +4,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { closeSpaces, judgeSpaces, ruleText } from '../lib/apply-space.mjs';
+import { ledgerIndex, ledgerMatch } from '../lib/apply-ledger.mjs';
 
 let browser;
 before( async () => {
@@ -45,6 +46,16 @@ test( 'negative control: a page that matches the draft takes no rule', async () 
 test( 'negative control: a space an agreed difference names is left', async () => {
 	const { rules } = await run( { draft: fieldCss( 8, 4 ), clone: fieldCss( 6, 4 ), body: field, ruled: ( root, rule ) => 'sgs-form-field__label' === rule.part } );
 	assert.ok( ! rules.some( ( r ) => r.includes( '__label' ) ), rules.join() );
+} );
+
+test( 'a part that carries its name only with a variant is the part an agreed difference names', async () => {
+	const body = field.replace( 'class="sgs-form-field__label"', 'class="sgs-words sgs-form-field__label--large"' );
+	const css = ( gap ) => fieldCss( gap, 4 ).replace( '__label{', '__label--large{' );
+	const index = ledgerIndex( [ { id: 'D-1', scope: 'x', node: '*', block: 'sgs/form-field', surfaces: [ 'page' ], state: '*', property: 'margin-bottom', part: 'label-choice', on: 'sgs-form-field__label', expected: { rule: 'bean-choice' }, reason: 'r', decided: '2020-01-01 test' } ] );
+	const ruled = ( root, rule ) => !! ledgerMatch( index, { ref: root.key, surface: 'page', block: null, prop: rule.prop, part: rule.part, chain: rule.chain } );
+	const gaps = ( { rules } ) => rules.filter( ( r ) => r.includes( 'margin-bottom' ) );
+	assert.equal( gaps( await run( { draft: css( 8 ), clone: css( 6 ), body } ) ).length, 1, 'without the ruling it is closed' );
+	assert.deepEqual( gaps( await run( { draft: css( 8 ), clone: css( 6 ), body, ruled } ) ), [] );
 } );
 
 test( 'negative control: parts of another line height are not a space to close', async () => {

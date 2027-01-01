@@ -15,6 +15,7 @@ import path from 'node:path';
 import { contentRowsFor, STRUCTURE_ROLES, STRUCTURE_WHERE, isStructureRow, structureValues } from './calibrate-content.mjs';
 import { LOOSE } from './resolve.mjs';
 import { calSameBox } from './fill-same-box.mjs';
+import { knownPaths } from './fill-prop.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { logicOf, valuesOf } from './shop-parts-logic.mjs';
 import { snippet } from './intake-ast.mjs';
@@ -44,7 +45,11 @@ export function pathReader( cal, slots = [] ) {
 // The element paths a calibrated setting paints.
 export const settingPaths = ( s ) => ( s?.slots?.length ? s.slots : [ s?.slot ?? '' ] );
 
-// One node's unjudged settings. cal: the block's calibration; attributes: the skeleton node's own attributes; slots:
+// The last step of a part's path, its position dropped: the part's own name, whatever holds it.
+const lastStep = ( p ) => LOOSE( p ).split( ' > ' ).pop();
+
+// One node's unjudged settings. A finder whose path is none of the block's calibrated ones (lib/fill-prop.mjs::knownPaths), ending in
+// the name of a part nobody read, is a wrong name and throws: the draft element was found and its look would be dropped. cal: the block's calibration; attributes: the skeleton node's own attributes; slots:
 // the element paths a finder read on this node ('' is the draftRef element); written: the settings Fill wrote on it. The
 // draft's one element is the block's root and its content band where the look holds the two as one box (`cal.contentBand`,
 // lib/fill-same-box.mjs::calSameBox, the test lib/fill-same-box.mjs::layoutHome writes the band's layout by), so a root that was
@@ -65,7 +70,12 @@ export function unreadOf( { db, block, cal, attributes = {}, slots = [], written
 		byElement.has( paths[ 0 ] ) || byElement.set( paths[ 0 ], [] );
 		byElement.get( paths[ 0 ] ).push( attr );
 	}
+	const known = new Set( knownPaths( cal ).map( LOOSE ) );
 	for ( const [ slot, settings ] of byElement ) {
+		const misnamed = slots.find( ( s ) => s && ! known.has( LOOSE( s ) ) && lastStep( s ) === lastStep( slot ) );
+		if ( misnamed ) {
+			throw new Error( `${ block }: the finder "${ misnamed }" names no part of the block; the part is "${ slot }", so ${ settings.length } settings would keep the block's own look` );
+		}
 		out.push( { kind: 'element', slot, settings, reason: `no draftSlots finder names "${ slot }", so the draft element these settings paint was never read` } );
 	}
 

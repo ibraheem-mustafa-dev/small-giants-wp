@@ -1,0 +1,7 @@
+[
+	{ "file": "lib/fill-rulings.mjs", "find": "return ! ruled;", "replace": "return true;", "why": "a ruled press still sets the stylesheet" },
+	{ "file": "lib/fill-rulings.mjs", "find": "const ruled = e && ! holds( e, value );", "replace": "const ruled = !! e;", "why": "a draft already holding the ruled value loses it" },
+	{ "file": "lib/fill-rulings.mjs", "find": "const INTERACTIONS = [ 'focus', 'active', ...LINK_STATES ];", "replace": "const INTERACTIONS = [ 'focus', 'active' ];", "why": "a ruled link colour still sets the stylesheet" },
+	{ "file": "lib/fill-rulings.mjs", "find": "( stands.length || ! Object.keys( look ).length ) && ( kept[ state ]", "replace": "( kept[ state ]", "why": "a look ruled whole stays as an empty look" },
+	{ "file": "fill.mjs", "find": "open: result.unmapped, rulings: divergenceLedger.entries() } );", "replace": "open: result.unmapped } );", "why": "Fill does not hand the rulings on" }
+]

@@ -11,6 +11,7 @@ import { alphaPairs, oneAlpha, scrimWrites, drawerScrimBlocks } from '../lib/fil
 import { READ_PROPS, buildLook, findPartsInPage, heightPadded, sharedReadFlags, spacedBelow } from '../lib/fill-part-look.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
 import { partResolver } from '../lib/part-look-resolve.mjs';
+import { modeWrites } from '../lib/fill-part-look-modes.mjs';
 import { itemSpacing } from '../lib/part-look-item-spacing.mjs';
 import { lineSetting } from '../lib/fill-item-lines.mjs';
 import { recordRows } from '../lib/setting-record.mjs';
@@ -277,4 +278,52 @@ test( 'MUST FAIL: every second spelling of a part reads it as the part is read (
 	}
 	assert.ok( aliases >= 3 );
 	assert.deepEqual( sharedReadFlags( { a: { keepInitial: [ 'line-height' ] }, b: { from: 'page' } } ).b, { from: 'page' }, 'a part that stands for no other is left (negative control)' );
+} );
+
+// A further element after the rows (`then`) keeps its own distance too: the card under the gift box.
+const followed = ( { gift = true, card = true, rows = [ row(), row() ] } = {} ) => {
+	const at = ( v ) => ( { 1440: v, 768: v, 375: v } );
+	const margin = ( m ) => at( [ { styles: { 'margin-top': m } } ] );
+	return itemSpacing( { block: 'sgs/cart', spec, db: linesDb( true ), reads: { item: at( rows ), panelBody: at( [ list ] ), ...( gift ? { giftBox: margin( '18px' ) } : {} ), ...( card ? { upsell: margin( '14px' ) } : {} ) } } );
+};
+const ruleText = ( got ) => got.rules.map( ( r ) => [ r.sel, r.css[ 1440 ][ 'margin-top' ], r.css[ 375 ][ 'margin-top' ] ] );
+
+test( 'MUST FAIL: the element after the follower keeps its distance from it, and from the rows where nothing stands between', () => {
+	const got = followed();
+	assert.deepEqual( ruleText( got ), [
+		[ '.sgs-cart__panel-upsell', '-2px', '-2px' ],
+		[ ':is(.sgs-cart__panel-extras--after-items, .sgs-cart__panel-gift--after-items):not([hidden]) + .sgs-cart__panel-upsell', '-19px', '-19px' ],
+	] );
+	const holder = got.writes.find( ( w ) => 'panelExtrasPadding' === w.attr );
+	assert.deepEqual( holder.value, { desktop: { bottom: '0px' } } );
+	assert.equal( holder.adds, true );
+	assert.deepEqual( holder.when, { panelExtrasPlacement: 'after-items' } );
+} );
+
+test( 'with no follower drawn the further element is spaced from the rows alone, and the holding box is left alone', () => {
+	const got = followed( { gift: false } );
+	assert.deepEqual( ruleText( got ), [ [ '.sgs-cart__panel-upsell', '-2px', '-2px' ] ] );
+	assert.ok( ! got.writes.some( ( w ) => 'panelExtrasPadding' === w.attr ) );
+} );
+
+test( 'no further element drawn, or rows the draft does not pad, write no rule (negative controls)', () => {
+	const bare = { 'padding-top': '0px', 'padding-bottom': '0px' };
+	for ( const got of [ followed( { card: false } ), followed( { rows: [ row( bare ), row( bare ) ] } ) ] ) {
+		assert.deepEqual( got.rules, [] );
+		assert.ok( ! got.writes.some( ( w ) => 'panelExtrasPadding' === w.attr ) );
+	}
+} );
+
+test( 'MUST FAIL: a rule\'s one side joins the box the node holds, on the placement it was measured for', () => {
+	const write = { attr: 'panelExtrasPadding', value: { desktop: { bottom: '0px' } }, mode: true, adds: true, when: { panelExtrasPlacement: 'after-items' }, property: '(content)', part: null, draft: {} };
+	const on = ( attributes ) => {
+		const node = { name: 'sgs/cart', attributes: structuredClone( attributes ) };
+		const got = modeWrites( { results: { header: { block: 'sgs/cart', build: { writes: [ write ] } } }, wanted: [ { surface: 'header', block: 'sgs/cart' } ], nodes: [ { name: 'sgs/cart', index: 0 } ], flat: [ node ], refOf: () => 'n0', attrExists: () => true, modes: { blocks: {} } } );
+		return { node, got };
+	};
+	assert.deepEqual( on( { panelExtrasPadding: { desktop: { top: '0px' } } } ).node.attributes.panelExtrasPadding, { desktop: { top: '0px', bottom: '0px' } } );
+	const other = on( { panelExtrasPadding: { desktop: { top: '0px', bottom: '8px' } } } );
+	assert.deepEqual( other.node.attributes.panelExtrasPadding, { desktop: { top: '0px', bottom: '8px' } } );
+	assert.equal( other.got.unmapped.length, 1 );
+	assert.equal( on( { panelExtrasPlacement: 'below-totals' } ).node.attributes.panelExtrasPadding, undefined );
 } );

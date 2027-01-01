@@ -60,6 +60,7 @@ import { scriptGapReason, openSlots, openAsHover } from './fill-state-script.mjs
 import { partStateSlots } from './fill-state-parts.mjs';
 import { partPresent } from './fill-part-present.mjs';
 import { calSameBox } from './fill-same-box.mjs';
+import { unruledTokenLooks } from './fill-rulings.mjs';
 import { createPatch, tokenRoute, pickValue, pressVariant, ownedBySetting, applyTokenLooks, conflictRow, ringLook, restShadow } from './fill-state-tokens.mjs';
 import { focusInside, focusSharesHover, settleFocusRests } from './fill-state-focus.mjs';
 import { stateChoice, choiceConflict } from './fill-choice-state.mjs';
@@ -672,10 +673,10 @@ export function answerStateDefaults( { node, ref, rec, nodes, cal, db, reads, ta
 }
 
 // Writes every state look of every node into the tree in place. opts: { tree, nodes (skeletonNodes), reads, calFor,
-// db, snapshot, rawSnapshot (the client's theme-snapshot.json as read, for its motion tokens) }. Returns { writes, unmapped, held, patch, patchEntries }: held lists the looks another setting already
+// db, snapshot, rawSnapshot (the client's theme-snapshot.json as read, for its motion tokens), rulings (the agreed differences, qa/divergences.json) }. Returns { writes, unmapped, held, patch, patchEntries }: held lists the looks another setting already
 // gives (focus as hover); focusSettled lists the refs whose focus-shares-hover rows were settled here and focusPainted maps each ref to the focus looks painted as hover; patch is the theme-snapshot.json patch (settings.custom.focus, settings.custom.buttonPresets,
 // styles.elements.link) with patchEntries listing each key it set.
-export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot = null, open = [] } ) {
+export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot = null, open = [], rulings = [] } ) {
 	const flat = [];
 	walk( tree, ( n, i ) => {
 		flat[ i ] = n;
@@ -863,7 +864,9 @@ export function fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnaps
 			if ( Object.keys( tokenLooks ).length ) {
 				const snap = snapOf( target );
 				const from = { node: ref, block: rec.name, slot: target.slot, index: rec.index };
-				out.unmapped.push( ...applyTokenLooks( { looks: tokenLooks, sink, from, target: { tag: snap.tag, href: snap.href, role: snap.role, className: snap.className, pressRoot: '' === target.slot && null !== pressVariant( rec.name, node ) }, variant: pressVariant( rec.name, node ), owned: ownedBySetting( cal, target.slot ) } ) );
+				const unruled = unruledTokenLooks( { looks: tokenLooks, from, entries: rulings } );
+				out.held.push( ...unruled.held );
+				out.unmapped.push( ...applyTokenLooks( { looks: unruled.looks, sink, from, target: { tag: snap.tag, href: snap.href, role: snap.role, className: snap.className, pressRoot: '' === target.slot && null !== pressVariant( rec.name, node ) }, variant: pressVariant( rec.name, node ), owned: ownedBySetting( cal, target.slot ) } ) );
 			}
 		}
 		// The current item the draft keeps in its look while hovered, where the block's hover look would paint over it: judged once every

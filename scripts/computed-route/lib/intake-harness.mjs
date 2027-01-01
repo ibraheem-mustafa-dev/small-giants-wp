@@ -25,10 +25,11 @@ import { parse } from '@babel/parser';
 import { tplKeyOf } from '../../parity/lib/collect.mjs';
 import { harnessInit } from './intake-harness-page.mjs';
 import { openSandbox } from './intake-sandbox.mjs';
+import { OPEN_CLOCK } from './page-clock.mjs';
 import { applyStateRoute } from './state-route.mjs';
 
 export const HARNESS_DEFAULTS = Object.freeze( {
-	clock: '2026-01-05T10:00:00Z', // a Monday morning, inside every UK opening-hours window
+	clock: new Date( OPEN_CLOCK ).toISOString(),
 	seed: 48028,
 	stepMs: 16,
 	timeoutMaxMs: 10000,

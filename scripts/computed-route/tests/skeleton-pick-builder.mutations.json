@@ -50,5 +50,9 @@
 		"why": "a dot holding a tick is taken for words"
 	},
 	{"file": "lib/skeleton-rules.mjs", "find": "source: surface.draftSource } )", "replace": "source: null } )", "why": "a page's builder is judged from the surface's draft file"},
-	{"file": "lib/skeleton-propose.mjs", "find": "splitMenuOf( draftLinks?.menuItems ), draftSource }", "replace": "splitMenuOf( draftLinks?.menuItems ) }", "why": "the draft file reaches the rules"}
+	{"file": "lib/skeleton-propose.mjs", "find": "splitMenuOf( draftLinks?.menuItems ), draftSource }", "replace": "splitMenuOf( draftLinks?.menuItems ) }", "why": "the draft file reaches the rules"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "attributes[ rule.numbers ] = true;", "replace": "", "why": "numbered headings leave the box's numbering off"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "drawn.forEach( ( k, i ) => ( headings[ k ].text = bare[ i ] ) );", "replace": "", "why": "the numbers stay in the saved words and are printed twice"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "drawn.length && bare.every( Boolean )", "replace": "drawn.length && bare.some( Boolean )", "why": "partly numbered headings turn the box's numbering on"},
+	{"file": "lib/skeleton-pick-builder.mjs", "find": "^${ i + 1 }\\\\s*", "replace": "^\\\\d+\\\\s*", "why": "numbers out of order turn the box's numbering on"}
 ]

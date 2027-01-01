@@ -34,8 +34,9 @@ export function changesInPlace( { target, surface, blocks, template, draft, db }
 }
 
 // { layer, why } or { reason }: the entrance layer the draft plays, with a device override where a narrower width times it
-// differently, and allowLcpFade where the first screen fades in from transparent.
-export function draftEntrance( { calls, trig, draft, mdb, ctx, target, offers = null, held = null, inPlace = false } ) {
+// differently. allowLcpFade is never written: above the fold the renderer starts a fade just visible (Spec 48 FR-48-137), and that
+// setting would undo it.
+export function draftEntrance( { calls, trig, mdb, ctx, target, offers = null, held = null, inPlace = false } ) {
 	const layers = {};
 	for ( const w of WIDTHS ) {
 		const call = calls[ w ]?.one[ 0 ];
@@ -78,10 +79,6 @@ export function draftEntrance( { calls, trig, draft, mdb, ctx, target, offers = 
 	const start = startLine( trig.detail );
 	if ( 'scroll' === layer.trigger && null !== start ) {
 		layer.values.start = start;
-	}
-	const opacity = layer.values.from?.opacity;
-	if ( 'load' === layer.trigger && 0 === opacity && ( draft[ partWidth( draft ) ]?.box?.y ?? 9999 ) < 900 ) {
-		layer.values.allowLcpFade = true;
 	}
 	return { layer, why: `draft plays on ${ layer.trigger }, duration ${ JSON.stringify( layer.values.duration ) }, delay ${ layer.values.delay ?? 0 }` };
 }

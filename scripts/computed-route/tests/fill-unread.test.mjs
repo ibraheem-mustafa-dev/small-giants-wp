@@ -132,3 +132,12 @@ test( 'MUST FAIL: a reveal that reaches nothing at any width is a row naming the
 	assert.deepEqual( rows[ 0 ].settings, [ 's' ] );
 	assert.match( rows[ 0 ].reason, /Product \{"on":true\}/ );
 } );
+
+test( 'MUST FAIL: a finder that names a part by a path the block does not hold stops the run and names the right one', () => {
+	const cal = { settings: { titleSize: { slots: [ '.x__text > .x__title' ] }, imageSize: { slots: [ '.x__image' ] } }, presence: {} };
+	assert.throws( () => unreadOf( { db, block: 'sgs/label', cal, slots: [ '', '.x__title' ] } ), /"\.x__title" names no part.*"\.x__text > \.x__title"/ );
+	assert.doesNotThrow( () => unreadOf( { db, block: 'sgs/label', cal, slots: [ '', '.x__text > .x__title' ] } ) );
+	assert.doesNotThrow( () => unreadOf( { db, block: 'sgs/label', cal, slots: [ '', '.x__image:nth-of-type(2)' ] } ), 'another part left unread is only listed' );
+	const held = { ...cal, elements: { '.x > .x__title': {} } };
+	assert.doesNotThrow( () => unreadOf( { db, block: 'sgs/label', cal: held, slots: [ '', '.x > .x__title' ] } ), 'a part the block holds without a setting is a right name' );
+} );

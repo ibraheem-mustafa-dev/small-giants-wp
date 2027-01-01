@@ -36,6 +36,7 @@ import { LOOSE } from './resolve.mjs';
 import { unownedGaps } from './part-look-layout-gaps.mjs';
 import { PROPS, READ_WIDTHS } from './fill-read.mjs';
 import { widestRead } from './per-width.mjs';
+import { BADGE_FIELD } from './catalogue-texts.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const json = ( v ) => JSON.stringify( v ?? null );
@@ -236,6 +237,22 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 					ended.add( w );
 					continue;
 				}
+				// A rule that states some sides only (`adds`) joins what the node holds of the box, on the placement it was measured for
+				// (`when`). A side the two state differently is the conflict below.
+				if ( w.adds ) {
+					const placed = ! Object.entries( w.when ?? {} ).some( ( [ a, v ] ) => undefined !== node.attributes?.[ a ] && node.attributes[ a ] !== v );
+					const sum = added( whole ?? {}, w.value );
+					if ( placed && sum && json( sum ) !== json( whole ?? {} ) ) {
+						const { before, after } = setAttr( node, { attr: top, value: sum, merge: 'replace' } );
+						out.writes.push( { node: ref, index: rec.index, block, slot: row.slot, prop: row.property, attr: top, before, after, widths: [], how: 'part-look-mode', note: `part-look ${ surface }: ${ what }` } );
+						ended.add( w );
+						continue;
+					}
+					if ( ! placed || sum ) {
+						keep( w, rec, placed ? 'equal' : 'rule' );
+						continue;
+					}
+				}
 				const shaped = boxShaped( w.value, null === key ? attrShape( block, top ) : null );
 				if ( shaped.why ) {
 					out.unmapped.push( { ...row, reason: `part-look ${ surface }: ${ w.attr } ${ shaped.why } (${ what })` } );
@@ -280,6 +297,24 @@ export function modeWrites( { results, wanted, nodes, flat, refOf, attrExists, a
 	return out;
 }
 
+// A box (`{ tier: { side: length } }`) with the sides of `more` it does not state, or null where the two state one side differently.
+function added( held, more ) {
+	const out = { ...held };
+	for ( const [ k, v ] of Object.entries( more ) ) {
+		if ( undefined === out[ k ] ) {
+			out[ k ] = v;
+			continue;
+		}
+		const deeper = v && 'object' === typeof v && out[ k ] && 'object' === typeof out[ k ] ? added( out[ k ], v ) : null;
+		if ( deeper ) {
+			out[ k ] = deeper;
+		} else if ( json( out[ k ] ) !== json( v ) ) {
+			return null;
+		}
+	}
+	return out;
+}
+
 // What a node's inner blocks draw in its place (data/part-look-modes.json `innerReplaces`): `setting( name )` whether the node
 // leaves the setting alone, `build( b )` the surface's gap lists without the replaced parts, `carry( name )` the inner blocks that take a
 // rule's value for the setting on one of their own (`carries`: { to, sides }).
@@ -293,6 +328,28 @@ function replacedBy( modes, block, node ) {
 		build: ( b ) => ( parts.size ? { ...b, noSetting: without( b?.noSetting ), unpaired: without( b?.unpaired ), noLocator: without( b?.noLocator ) } : b ),
 	};
 }
+
+// A gallery tag or sticker whose draft words are each product's own badge (the inventory's product texts row bound to the badge field)
+// takes the product's badge: the block's `<tag>Source` set to `product`, so the typed words are not every product's.
+// Writes into the tree; returns { writes }.
+export function badgeSourceWrites( { flat, refOf, rows = [], attrExists } ) {
+	const own = new Set( rows.filter( ( r ) => 'bound' === r.kind && BADGE_FIELD === r.field ).flatMap( ( r ) => Object.values( r.values || {} ) ).map( spaced ) );
+	const writes = [];
+	for ( const [ index, node ] of ( own.size ? flat : [] ).entries() ) {
+		for ( const prefix of [ 'galleryTag', 'gallerySticker' ] ) {
+			const text = node.attributes?.[ `${ prefix }Text` ];
+			const attr = `${ prefix }Source`;
+			if ( 'string' !== typeof text || ! own.has( spaced( text ) ) || undefined !== node.attributes[ attr ] || ! attrExists( node.name, attr ) ) {
+				continue;
+			}
+			const { before, after } = setAttr( node, { attr, value: 'product', merge: 'replace' } );
+			writes.push( { node: refOf( node ), index, block: node.name, slot: '', prop: '(mode)', attr, before, after, widths: [], how: 'part-look-mode', note: `product texts: the draft's ${ prefix } words are each product's own badge, so the block takes the product's` } );
+		}
+	}
+	return { writes };
+}
+
+const spaced = ( s ) => String( s ?? '' ).replace( /\s+/g, ' ' ).trim();
 
 // Why a value part-look read is written by nobody here (modeWrites `kept`): Fill's own pairing read the part on that node, the node
 // already holds the same value, another node of the block draws the part or is the one drawn at the value's widths, a mode rule writes

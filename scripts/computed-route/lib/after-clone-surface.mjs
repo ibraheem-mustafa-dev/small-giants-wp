@@ -35,7 +35,7 @@ const NOT_BAG = /check ?out|remove|clear|empty/i;
 export const isBag = ( v ) => /(?<![a-z])(bag|basket|cart)(?![a-z])/i.test( [ v.d.words, v.c.words, v.d.label, v.c.label, v.d.cls, v.c.cls, v.part ].join( ' ' ) );
 
 // Every job of a surface, the longest first.
-export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, account = false, member = false, signedOut = false, bag = false } ) {
+export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, account = false, member = false, signedOut = false, bag = false, records = [] } ) {
 	const jobs = [];
 	const missing = [];
 	const fits = ( w ) => ! notApplicableAt( cfg, w );
@@ -62,6 +62,10 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, accou
 	}
 	for ( const w of [ ...widths, ...( overlay ? [] : [ ...own, ...( own.length ? between( [ ...widths, ...own ] ) : [] ) ] ) ].filter( fits ) ) {
 		jobs.push( { key, kind: 'rest', width: w } );
+	}
+	// One template drawn for several records: each record with a view of its own is read at rest (lib/record-views.mjs).
+	for ( const r of records ) {
+		widths.filter( fits ).forEach( ( w ) => jobs.push( { key, kind: 'rest', width: w, record: r.id, state: `the ${ r.id } record` } ) );
 	}
 	for ( const u of cfg.unwalked ?? [] ) {
 		missing.push( { surface: key, state: u.state, width: null, why: u.reason ?? 'the walker configuration leaves this state out' } );
@@ -135,7 +139,9 @@ export async function runJob( browser, surface, job, more = null ) {
 	const { key, kind, width } = job;
 	const out = { views: [], rows: [], missing: [], alone: [] };
 	const miss = ( state, why ) => out.missing.push( { surface: key, state, width, why } );
-	const state = job.state ? surface.cfg.states.find( ( s ) => s.name === job.state ) : null;
+	const record = job.record ? surface.records.find( ( r ) => r.id === job.record ) : null;
+	record && ( surface = { ...surface, draftUrl: record.draftUrl, liveUrl: record.liveUrl } );
+	const state = record ? record.state : job.state ? surface.cfg.states.find( ( s ) => s.name === job.state ) : null;
 	const name = job.state ?? { rest: 'rest', press: 'pressing', point: 'pointing', bag: FILLED }[ kind ];
 	let pages;
 	if ( 'alone' === kind ) {

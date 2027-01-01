@@ -205,16 +205,16 @@ export async function readParts( { cache = null, ...asked } ) {
 		return readPartsFresh( o );
 	}
 	// The saved read (lib/fill-read-cache.mjs) is keyed on the draft folder's files and on what is asked; the folder is served on a port of this read's own.
-	const { draftDir, files, spec, names, pages, config = null, hover = [], states = [], stacks = [] } = o;
+	const { draftDir, files, spec, names, pages, config = null, hover = [], states = [], stacks = [], query = '' } = o;
 	const served = await serveDraft( draftDir, { index: files[ 0 ] } );
 	try {
-		return await cache.run( 'part-look read', { folder: draftDir, origin: new URL( served.url ).origin, inputs: { files, spec, names, pages, config, hover, states, stacks }, read: () => readPartsFresh( { ...o, served } ) } );
+		return await cache.run( 'part-look read', { folder: draftDir, origin: new URL( served.url ).origin, inputs: { files, spec, names, pages, config, hover, states, stacks, ...( query ? { query } : {} ) }, read: () => readPartsFresh( { ...o, served } ) } );
 	} finally {
 		await served.close();
 	}
 }
 
-async function readPartsFresh( { draftDir, files, spec, names, pages, config = null, hover = [], states = [], stacks = [], headed = false, log = () => {}, served: given = null } ) {
+async function readPartsFresh( { draftDir, files, spec, names, pages, config = null, hover = [], states = [], stacks = [], query = '', headed = false, log = () => {}, served: given = null } ) {
 	const { chromium } = await loadChromium();
 	const served = given ?? await serveDraft( draftDir, { index: files[ 0 ] } );
 	const browser = await chromium.launch( { headless: ! headed, args: [ '--hide-scrollbars' ] } );
@@ -232,7 +232,8 @@ async function readPartsFresh( { draftDir, files, spec, names, pages, config = n
 			...( config?.alsoStates ?? [] ).map( ( s, i ) => ( { file: files[ 0 ], key: `${ files[ 0 ] } (state ${ i + 1 })`, opening: { route: s.route ?? config.route ?? null, init: s.init ?? null }, only: s.parts } ) ),
 		];
 		for ( const { file, key, opening, only } of openings ) {
-			const url = `${ served.url }${ encodeURIComponent( file ) }`;
+			// `query`: the address parameters the files are opened with (lib/part-look-record-cards.mjs: the page of another record).
+			const url = `${ served.url }${ encodeURIComponent( file ) }${ query }`;
 			for ( const width of WIDTHS ) {
 				const { ctx, page } = await openPage( browser, { url, width, config: opening } );
 				try {

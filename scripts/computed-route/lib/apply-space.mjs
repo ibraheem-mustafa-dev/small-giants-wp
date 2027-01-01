@@ -80,11 +80,12 @@ export const selectorKit = ( root ) => {
 		const left = narrow ? others.filter( ( x ) => x.classList.contains( mod ) ) : others;
 		return `${ left.some( ( x ) => x.localName !== e.localName ) ? e.localName : '' }.${ name }${ narrow ? `.${ mod }` : '' }`;
 	};
-	// The framework classes of an element, then of each element holding it: how a ruling names the part and the block that draws it.
+	// The framework classes of an element, then of each element holding it: how a ruling names the part and the block that draws it. A part
+	// that carries its name only with a variant (`card__cta--primary`) goes by the name.
 	const chain = ( e ) => {
 		const steps = [];
 		for ( let x = e; x && x !== document.body; x = x.parentElement ) {
-			steps.push( [ ...x.classList ].filter( ( n ) => /^(sgs-|wp-block-)/.test( n ) && ! n.includes( '--' ) ) );
+			steps.push( [ ...new Set( [ ...x.classList ].filter( ( n ) => /^(sgs-|wp-block-)/.test( n ) ).map( ( n ) => ( n.includes( '__' ) ? n.split( '--' )[ 0 ] : n ) ).filter( ( n ) => ! n.includes( '--' ) ) ) ] );
 		}
 		return steps;
 	};
@@ -113,6 +114,10 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 	const LOOKS = [ 'color', 'background-color', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'line-height', 'text-transform', 'text-decoration-line', 'border-width', 'border-style', 'border-color', 'border-radius', 'box-shadow', 'transform', 'padding', 'min-height', 'width', 'height', 'top', 'left' ];
 	const px = ( v ) => parseFloat( v ) || 0;
 	const hidden = ( e ) => {
+		// A closed disclosure keeps a box for what is inside it and draws none of it.
+		if ( ! e.checkVisibility() ) {
+			return true;
+		}
 		for ( let x = e; x && x !== document.documentElement; x = x.parentElement ) {
 			const c = getComputedStyle( x );
 			if ( 'none' === c.display || +c.opacity < 0.02 ) {
@@ -137,6 +142,90 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 	const copies = ( e ) => {
 		const host = ( x ) => x.parentElement?.closest( '.sc-host' )?.dataset.scName;
 		return e?.dataset.dcTpl ? [ ...document.querySelectorAll( `[data-dc-tpl="${ e.dataset.dcTpl }"]` ) ].filter( ( x ) => host( x ) === host( e ) ) : [ e ];
+	};
+	// The number a CSS counter shows in an element's pseudo element: the document is walked in order, as the browser counts it (a counter
+	// made by a reset is held by the parent of what made it, and one left out of the layout counts nothing).
+	const counterAt = ( name, target, at ) => {
+		const held = [];
+		let found = 0;
+		let done = false;
+		const amount = ( list, otherwise ) => {
+			const words = String( list ).split( /\s+/ );
+			const i = words.indexOf( name );
+			return i < 0 ? null : ( /^-?\d+$/.test( words[ i + 1 ] ?? '' ) ? Number( words[ i + 1 ] ) : otherwise );
+		};
+		const count = ( e, pseudo ) => {
+			const k = getComputedStyle( e, pseudo || null );
+			if ( 'none' === k.display || ( pseudo && /^(none|normal)$/.test( k.content ) ) ) {
+				return;
+			}
+			const holder = pseudo ? e : e.parentElement;
+			const list = 'list-item' === name && ! pseudo;
+			const reset = amount( k.counterReset, 0 ) ?? ( list && e.matches( 'ol,ul,menu' ) ? ( e.start ?? 1 ) - 1 : null );
+			if ( null !== reset ) {
+				held.at( -1 )?.holder === holder ? ( held.at( -1 ).value = reset ) : held.push( { holder, value: reset } );
+			}
+			const step = amount( k.counterIncrement, 1 ) ?? ( list && 'list-item' === k.display ? 1 : null );
+			const set = amount( k.counterSet, 0 );
+			if ( null !== step || null !== set ) {
+				held.length || held.push( { holder, value: 0 } );
+				held.at( -1 ).value = set ?? held.at( -1 ).value + step;
+			}
+			if ( e === target && pseudo === at ) {
+				found = held.at( -1 )?.value ?? 0;
+				done = true;
+			}
+		};
+		const walk = ( e ) => {
+			if ( done || 'none' === getComputedStyle( e ).display ) {
+				return;
+			}
+			count( e, '' );
+			count( e, '::before' );
+			[ ...e.children ].forEach( walk );
+			done || count( e, '::after' );
+			while ( ! done && held.at( -1 )?.holder === e ) {
+				held.pop();
+			}
+		};
+		walk( document.documentElement );
+		return found;
+	};
+	const numbered = ( n, style ) => {
+		if ( 'decimal-leading-zero' === style ) {
+			return String( n ).padStart( 2, '0' );
+		}
+		if ( /-(alpha|latin)$/.test( style ) && n > 0 && n <= 26 ) {
+			const letter = String.fromCharCode( 96 + n );
+			return style.startsWith( 'upper' ) ? letter.toUpperCase() : letter;
+		}
+		if ( /-roman$/.test( style ) && n > 0 ) {
+			let left = n;
+			let roman = '';
+			for ( const [ v, l ] of [ [ 1000, 'm' ], [ 900, 'cm' ], [ 500, 'd' ], [ 400, 'cd' ], [ 100, 'c' ], [ 90, 'xc' ], [ 50, 'l' ], [ 40, 'xl' ], [ 10, 'x' ], [ 9, 'ix' ], [ 5, 'v' ], [ 4, 'iv' ], [ 1, 'i' ] ] ) {
+				for ( ; left >= v; left -= v ) {
+					roman += l;
+				}
+			}
+			return style.startsWith( 'upper' ) ? roman.toUpperCase() : roman;
+		}
+		return String( n );
+	};
+	// The words a pseudo element's content writes: its quoted strings, and each counter as the number it shows there. The text after the
+	// slash is what a screen reader is told, not what is drawn.
+	const writes = ( e, pseudo, content ) => {
+		const tokens = String( content ).match( /"(?:[^"\\]|\\.)*"|counters?\((?:"[^"]*"|[^()"])*\)|\/|[^\s"\/]+/g ) ?? [];
+		const drawn = tokens.includes( '/' ) ? tokens.slice( 0, tokens.indexOf( '/' ) ) : tokens;
+		let counted = false;
+		const words = drawn.map( ( t ) => {
+			if ( t.startsWith( '"' ) ) {
+				return t.slice( 1, -1 );
+			}
+			const counter = /^counters?\(\s*([^,)\s]+)[^)]*?(?:,\s*([a-z-]+))?\s*\)$/.exec( t );
+			counted = counted || !! counter;
+			return counter ? numbered( counterAt( counter[ 1 ], e, pseudo ), counter[ 2 ] ?? 'decimal' ) : '';
+		} ).join( '' );
+		return { words, counted };
 	};
 	window.__space = window.__space ?? {};
 	const out = {};
@@ -355,12 +444,13 @@ export const spaceRead = ( { roots, others = [], resolveSrc, kitSrc, sideSrc } )
 			}
 			for ( const pseudo of [ '::before', '::after' ] ) {
 				const k = getComputedStyle( e, pseudo );
-				const said = /^"(.*)"$/s.exec( k.content )?.[ 1 ] ?? '';
+				const { words: said, counted } = writes( e, pseudo, k.content );
 				// A dot or knob drawn by a pseudo element alone: its look is compared, its place among the words is not.
 				if ( pseudo !== layer && '""' === k.content && 'absolute' === k.position && px( k.width ) >= 1 && px( k.height ) >= 1 && ! clear( k.backgroundColor ) ) {
 					add( e, 'mark', '', { x: r.x + px( k.left ), y: r.y + px( k.top ), width: px( k.width ), height: px( k.height ) }, { pseudo } );
 				}
-				if ( said.trim().length < 3 || 'block' !== k.display ) {
+				// One or two characters are a mark of decoration, unless they are a counter's number, which is a word the draft types out.
+				if ( said.trim().length < ( counted ? 1 : 3 ) || 'block' !== k.display ) {
 					continue;
 				}
 				const h = px( k.height );
@@ -913,7 +1003,7 @@ export async function measureSurfaces( { surfaces, blocks, launch, site, widths 
 // { attr, value } as it is saved, or null.
 export function settingFor( { db, block, part, prop, value } ) {
 	const want = /-gap$/.test( prop ) ? 'gap' : prop;
-	const rows = db.prepare( "SELECT p.setting, p.props, a.attr_type FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND p.part = ? AND p.state = ''" ).all( block, 'root' === part ? 'ROOT' : part );
+	const rows = db.prepare( "SELECT p.setting, p.props, a.attr_type FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND p.part = ? AND p.state = '' AND COALESCE( p.unproved, '' ) <> 'rule-needs-absent-markup'" ).all( block, 'root' === part ? 'ROOT' : part );
 	const mine = rows.filter( ( r ) => JSON.stringify( JSON.parse( r.props ) ) === JSON.stringify( [ want ] ) );
 	const plain = 'number' === typeof value || /^-?[\d.]+px$/.test( value );
 	// Many blocks read 0 as unset and draw their own default.

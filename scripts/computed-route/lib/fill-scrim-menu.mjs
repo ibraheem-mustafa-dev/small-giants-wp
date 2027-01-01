@@ -7,6 +7,7 @@ import { stateOpener, openState, ROOT_HOST } from './fill-open.mjs';
 import { loadChromium, routeDraft } from './fill-read.mjs';
 import { openPage } from './part-look-run.mjs';
 import { backdropPart } from './fill-scrim.mjs';
+import { pageInputs } from './fill-read-cache.mjs';
 
 // The blocks whose scrim is the page dimming behind an open menu, from the framework DB: those that place mega panels (`megaAlign`) and hold
 // a scrim colour and a scrim fade.
@@ -74,4 +75,14 @@ export async function menuShowsBackdrop( { url, facts, openers, rootComponent, w
 		await browser.close();
 	}
 	return { shown: false, state: null, note: `no menu of the header opened, so whether the draft dims the page behind one is not known: ${ refused.join( '; ' ) }` };
+}
+
+// menuShowsBackdrop through the saved reads: whether the draft dims the page behind an open menu.
+export async function menuShowsBackdropCached( cache, args ) {
+	if ( ! cache ) {
+		return menuShowsBackdrop( args );
+	}
+	const { url, facts, openers, rootComponent, external = false, mirror = {}, width = 1440 } = args;
+	const part = openers.length ? backdropPart( facts ) : null;
+	return cache.run( 'menu backdrop', { inputs: { ...pageInputs( { url, external, mirror } ), part, openers, rootComponent, width }, read: () => menuShowsBackdrop( args ) } );
 }

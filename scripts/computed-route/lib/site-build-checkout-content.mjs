@@ -63,7 +63,7 @@ import { loadSnapshot } from './normalise.mjs';
 import { blockRows } from './db.mjs';
 import { draftLinksFor, elementHandler, resolveDraftLink } from './draft-link.mjs';
 import { blocksOf, findBlock, insertBlock, newBlock, removeBlock, wrapBlocks } from './checkout-content-markup.mjs';
-import { summaryRead, summarySets } from './site-build-checkout-fold.mjs';
+import { plainLines, summaryRead, summarySets } from './site-build-checkout-fold.mjs';
 import { readDraftText } from '../../parity/lib/text-colour-ruling.mjs';
 
 export const WC = {
@@ -491,7 +491,7 @@ export function checkoutDraft( { inventory, source = null, link = () => null } )
 		const open = otherHalf( logicOf( source || '' ), strings.summaryShowLabel );
 		open && ( strings.summaryHideLabel = open );
 	}
-	const summaryRows = summaryRead( { summary, rendered, tpl, bar: bar ? { onClick: elementHandler( el( bar ) ), tablet: shownAt( el( bar ), '768' ) } : null } );
+	const summaryRows = { ...summaryRead( { summary, rendered, tpl, bar: bar ? { onClick: elementHandler( el( bar ) ), tablet: shownAt( el( bar ), '768' ) } : null } ), plainLines: plainLines( inventory ) };
 	gaps.push( ...summaryRows.gaps );
 	const divider = all.find( ( n ) => rank.get( n ) < rank.get( steps[ 0 ] ) && hasWords( n ) && n.children.length >= 2 && n.children.every( ( c ) => ! rendered( c ) && ! c.children.length ) );
 	divider && ( strings.expressDivider = words( divider ) );

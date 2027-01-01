@@ -25,13 +25,14 @@ test( 'a one-shot call is not endless; a null iteration count (JSON Infinity) is
 	assert.equal( callsAt( at( [ heroCall ] ), target.ref )[ 1440 ].one.length, 1 );
 } );
 
-test( 'a first-screen reveal the saved block lacks becomes a valid sgsMotion op with allowLcpFade', () => {
+test( 'a first-screen reveal the saved block lacks becomes a valid sgsMotion op that leaves the renderer’s visible start on', () => {
 	const item = run( [ heroCall ] ).find( ( i ) => 'op' === i.status );
 	assert.equal( item.status, 'op' );
 	const layer = item.writes[ 0 ].value.elements.root.entrance.base;
 	assert.equal( layer.trigger, 'load' );
 	assert.equal( layer.values.delay, 80 );
-	assert.equal( layer.values.allowLcpFade, true );
+	assert.equal( layer.values.from.opacity, 0 );
+	assert.equal( 'allowLcpFade' in layer.values, false );
 } );
 
 test( 'the layer a write gives, saved, is equal on the next run (second run, zero ops)', () => {

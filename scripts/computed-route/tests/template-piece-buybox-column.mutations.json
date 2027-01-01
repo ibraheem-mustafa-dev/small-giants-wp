@@ -19,8 +19,8 @@
 	},
 	{
 		"file": "lib/template-piece-buybox.mjs",
-		"find": "! a.visible?.[ w ] || ",
-		"replace": "",
+		"find": "! a.visible?.[ w ] || ! b.visible?.[ w ] || Math.abs",
+		"replace": "! b.visible?.[ w ] || Math.abs",
 		"why": "a hidden gallery counts as drawn"
 	},
 	{
@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/template-piece-buybox.mjs",
-		"find": "galleryColumnGap: 1 === new Set( Object.values( gaps ) ).size ? gaps.desktop : gaps,",
+		"find": "galleryColumnGap: ! stacked.length && 1 === new Set( Object.values( gaps ) ).size ? gaps.desktop : gaps,",
 		"replace": "galleryColumnGap: gaps,",
 		"why": "one gap at every width is written per device"
 	},
@@ -136,5 +136,11 @@
 		"find": " && ! takenAway.has( refKey( n ) ) );",
 		"replace": " );",
 		"why": "the grid's and the column's own nodes count as lost"
+	},
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "! widths.includes( w ) && null !== stackedGap( side, column, w )",
+		"replace": "false",
+		"why": "the stacked phone loses its own gap and takes the tablet's"
 	}
 ]

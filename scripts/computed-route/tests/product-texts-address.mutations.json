@@ -1,0 +1,56 @@
+[
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "const hit = file === productPage && query ?",
+		"replace": "const hit = query ?",
+		"why": "another page's route names the record parameter"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "const pageOf = ( id ) => own.get( id ) ?? own.set( id, more( { [ address ]: id } ) ).get( id );",
+		"replace": "const pageOf = () => ( { page, read } );",
+		"why": "every record is read on the first record's page"
+	},
+	{
+		"file": "lib/skeleton-product-texts.mjs",
+		"find": "const draws = ids.filter( ( id ) => vals[ id ] && Boolean( vals[ id ][ b.test ] ) === b.keys[ b.test ] );",
+		"replace": "const draws = [];",
+		"why": "a part some records draw is not found"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "same || rows.push( {",
+		"replace": "rows.push( {",
+		"why": "a heading the same wherever the part is drawn becomes each record's own"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "node.attributes = { ...node.attributes, [ attr ]: value };",
+		"replace": "node.attributes = { ...node.attributes };",
+		"why": "the part shows on every record"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "return [ ...bound ].filter( ( s ) => ! typed.has( s ) );",
+		"replace": "return [ ...bound ];",
+		"why": "a box with typed words of the same kind is given a rule that never hides it"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": "product.card?.badge && out.push( { key: BADGE_FIELD, text: norm( product.card.badge ) } );",
+		"replace": "",
+		"why": "a badge is written as words of its own, not read as the record's badge"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "undefined !== node.attributes[ attr ] || ",
+		"replace": "",
+		"why": "a source a person chose is replaced"
+	},
+	{
+		"file": "lib/template-piece-product-text.mjs",
+		"find": "if ( BADGE_FIELD === row.field && ! at ) {",
+		"replace": "if ( false ) {",
+		"why": "the badge the tag draws is reported as lost"
+	}
+]

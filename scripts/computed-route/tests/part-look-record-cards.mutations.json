@@ -1,0 +1,20 @@
+[
+	{
+		"file": "lib/part-look-record-cards.mjs",
+		"find": "return name && ! had.has( name );",
+		"replace": "return name;",
+		"why": "a card read before is counted twice"
+	},
+	{
+		"file": "lib/part-look-record-cards.mjs",
+		"find": "key: `again:${ i.key }`",
+		"replace": "key: i.key",
+		"why": "the added card's parts are taken as the first read's card's"
+	},
+	{
+		"file": "lib/part-look-record-cards.mjs",
+		"find": "! productPage || file !== productPage",
+		"replace": "! productPage",
+		"why": "a page that is not the product page is read at a record"
+	}
+]

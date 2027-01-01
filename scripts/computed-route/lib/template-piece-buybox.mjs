@@ -183,7 +183,11 @@ export function place( ctx, piece ) {
 			notes.push( `${ key }: the draft draws the flow's opener before its add-to-basket control, so ${ piece.block } puts the opener first (openerBeforeAddToCart)` );
 		}
 	}
-	const missingParts = Object.fromEntries( surface.parts.filter( ( p ) => 'missing' === p.home?.type ).map( ( p ) => [ p.id, locatedKeys( index, p.locators, dcOf( surface.file ) ).filter( inRun ) ] ).filter( ( [ , keys ] ) => keys.length ) );
+	// A block of a record branch in the run (Spec 48 FR-48-116: what only some products' pages draw, such as a list of what is in the
+	// box) is no control the buy box draws: it is kept as an inner block, where the draft draws it (below).
+	const kept = recordContent( { index, nodes, located: found.parts.flatMap( ( p ) => p.keys ), add: found.parts.find( ( p ) => 'buybox-add-to-basket' === p.id )?.keys } );
+	const isKept = ( k ) => kept.some( ( r ) => index.within( k, refKey( r.node ) ) );
+	const missingParts = Object.fromEntries( surface.parts.filter( ( p ) => 'missing' === p.home?.type ).map( ( p ) => [ p.id, locatedKeys( index, p.locators, dcOf( surface.file ) ).filter( ( k ) => inRun( k ) && ! isKept( k ) ) ] ).filter( ( [ , keys ] ) => keys.length ) );
 	const missing = Object.keys( missingParts );
 	missing.length && notes.push( `${ key }: inside the buy box the draft draws what ${ piece.block } has no setting for (${ missing.join( ', ' ) }); each is a missing-features row of shop-parts.json` );
 	const parent = nodes[ 0 ].parent;
@@ -203,6 +207,7 @@ export function place( ctx, piece ) {
 		took.drawn.length && ( row.run = [ ...run, ...took.drawn ] );
 		notes.push( ...took.notes.map( ( x ) => `${ key }: ${ x }` ) );
 	}
+	keepRecordContent( { box, kept } ) && notes.push( `${ key }: ${ piece.block } keeps ${ kept.map( ( r ) => refKey( r.node ) ).join( ', ' ) }, which only some products' pages draw, as inner blocks where the draft draws them` );
 	// The instalments line the draft draws in the buy box (Bean's D-8), written where the block holds the settings.
 	const inst = instalmentsNote( { L: draftLogic( ctx.draftSource ), found, priceFields: ctx.productFields?.price || [], attrExists: ctx.attrExists || ( ( a ) => Object.hasOwn( blockSchema( piece.block ) || {}, a ) ) } );
 	Object.assign( box.attributes, inst.attrs );
@@ -215,6 +220,29 @@ export function place( ctx, piece ) {
 	// paint check after the pass (lib/template-pieces-context.mjs::piecesPaint) list the run's unread paint as missing features;
 	// `own` (the information column, dropped without its contents) has only its own paint listed.
 	return { tree, placed: [ row ], notes };
+}
+
+// The run's nodes built from a record branch (the inventory's `branch.record`) that neither hold nor sit in a located control,
+// each with `after`: whether the draft draws it below the add-to-basket control (`add`, that part's keys).
+export function recordContent( { index, nodes, located, add = [] } ) {
+	const button = Math.max( ...add.map( ( k ) => index.order( k ) ) );
+	return nodes.filter( ( r ) => {
+		const k = refKey( r.node );
+		return !! index.byKey.get( k )?.branch?.record && ! located.some( ( l ) => index.within( l, k ) || index.within( k, l ) );
+	} ).map( ( r ) => ( { node: r.node, after: add.length > 0 && index.order( refKey( r.node ) ) > button } ) );
+}
+
+// Puts the record content into the buy box's inner blocks: between its choices and its add-to-cart form (counted by
+// `extrasBeforeCartCount`, after those above the price), or at the end where the draft draws it below the controls.
+export function keepRecordContent( { box, kept } ) {
+	if ( ! kept.length ) {
+		return false;
+	}
+	const between = kept.filter( ( r ) => ! r.after ).map( ( r ) => r.node );
+	box.innerBlocks.splice( Number( box.attributes.extrasBeforeCount ) || 0, 0, ...between );
+	box.innerBlocks.push( ...kept.filter( ( r ) => r.after ).map( ( r ) => r.node ) );
+	between.length && ( box.attributes.extrasBeforeCartCount = between.length );
+	return true;
 }
 
 // The widths the inventory reads, each with the buy box's device (the per-device keys of `galleryColumnGap`).
@@ -232,9 +260,23 @@ export function sideGap( a, b, w ) {
 	return round2( B.x - ( A.x + A.w ) );
 }
 
+// The space between two elements drawn one above the other at a width, their own facing margins taken out, or null when they
+// are not stacked there.
+function stackedGap( a, b, w ) {
+	if ( ! a?.box?.[ w ] || ! b?.box?.[ w ] || ! a.visible?.[ w ] || ! b.visible?.[ w ] ) {
+		return null;
+	}
+	const [ top, low ] = a.box[ w ].y <= b.box[ w ].y ? [ a, b ] : [ b, a ];
+	const [ T, L ] = [ top.box[ w ], low.box[ w ] ];
+	const margin = ( e, prop ) => parseFloat( e.resolved?.[ w ]?.[ prop ] ) || 0;
+	return L.y < T.y + T.h - BOX_TOL ? null : round2( Math.max( 0, L.y - ( T.y + T.h ) - margin( top, 'margin-bottom' ) - margin( low, 'margin-top' ) ) );
+}
+
 // The two-column settings of the buy box from the draft's gallery (`side`) and information column (`column`) elements:
 // { attrs, notes } or { why }. `galleryColumnRatio` is the gallery's width over the column's at 1440; `galleryColumnGap` the
-// space between them at each width they sit side by side (one length when those widths agree, else one per device);
+// space between them at each width they sit side by side, and the row space at each width they are stacked (the block's
+// tablet and mobile gaps space its stacked columns too): one length when every width is side by side and agrees, else one
+// per device;
 // `stackBelow` `mobile` when they sit side by side from the tablet width up, `tablet` when only at the desktop width.
 export function columnSettings( side, column ) {
 	const widths = Object.keys( DEVICE ).map( Number ).filter( ( w ) => null !== sideGap( side, column, w ) );
@@ -242,11 +284,17 @@ export function columnSettings( side, column ) {
 		return { why: `the draft does not draw the gallery ${ side.key } beside the column ${ column.key } at 1440` };
 	}
 	const notes = widths.includes( 375 ) ? [ `the draft keeps the gallery ${ side.key } beside the column ${ column.key } at 375, where sgs/buybox stacks them (stackBelow has no phone value)` ] : [];
-	const gaps = Object.fromEntries( widths.filter( ( w ) => 375 !== w ).map( ( w ) => [ DEVICE[ w ], `${ sideGap( side, column, w ) }px` ] ) );
+	const beside = widths.filter( ( w ) => 375 !== w );
+	const stacked = Object.keys( DEVICE ).map( Number ).filter( ( w ) => ! widths.includes( w ) && null !== stackedGap( side, column, w ) );
+	const gaps = Object.fromEntries( [
+		...beside.map( ( w ) => [ DEVICE[ w ], `${ sideGap( side, column, w ) }px` ] ),
+		...stacked.map( ( w ) => [ DEVICE[ w ], `${ stackedGap( side, column, w ) }px` ] ),
+	] );
 	return {
 		attrs: {
 			galleryColumnRatio: round2( side.box[ 1440 ].w / column.box[ 1440 ].w ),
-			galleryColumnGap: 1 === new Set( Object.values( gaps ) ).size ? gaps.desktop : gaps,
+			// One length prints only where the columns sit side by side, so a stacked width always keeps its own.
+			galleryColumnGap: ! stacked.length && 1 === new Set( Object.values( gaps ) ).size ? gaps.desktop : gaps,
 			stackBelow: widths.includes( 768 ) ? 'mobile' : 'tablet',
 		},
 		notes,

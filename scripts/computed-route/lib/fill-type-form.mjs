@@ -2,8 +2,9 @@
 // view of the same page may draw a product type the buy box hands to WooCommerce (data/type-forms.json). That view's choices, their
 // heading and box, and its add button are read at every width, and written as the buy box's Custom CSS on the parts the type prints.
 // A view of a handed-over product (the catalogue says which) that no entry reads is listed as unread, never passed over.
-// The fields that form prints and the view does not draw take the look of the fields the draft's pages draw, found by the shop
-// look's own field locator (data/part-locators.json, FR-48-87).
+// A field the view draws itself keeps the view's look; a field that form prints and the view does not draw takes the look of the
+// fields the draft's pages draw, found by the shop look's own field locator (data/part-locators.json, FR-48-87). The view's
+// product photo (how it fills its frame and the frame's ground) is written the same way, only where the type's form is on the page.
 import fs from 'node:fs';
 import { settleAnimations } from '../../parity/lib/devtools.mjs';
 import { mediaRule, TIER_RANGES } from './fill-width-gate.mjs';
@@ -66,15 +67,24 @@ export function readChoices( [ choiceWords, submitWords, props ] ) {
 	const submit = new RegExp( submitWords, 'i' );
 	const shown = ( e ) => e.getBoundingClientRect().width > 0 && 'hidden' !== getComputedStyle( e ).visibility;
 	const buttons = [ ...document.querySelectorAll( 'button' ) ].filter( shown );
+	// A choice is any control: a button, a label or link, an element given a control's role, or one that takes the pointer.
+	const takes = ( e ) => e.matches( 'button,label,a,[role="button"],[role="radio"],[role="option"]' ) || ( 'pointer' === getComputedStyle( e ).cursor && 'pointer' !== getComputedStyle( e.parentElement ).cursor );
+	const named = [ ...document.querySelectorAll( 'body *' ) ].filter( ( e ) => choice.test( e.textContent.trim() ) && shown( e ) && takes( e ) );
 	const sets = new Map();
-	for ( const b of buttons.filter( ( x ) => choice.test( x.textContent.trim() ) ) ) {
-		sets.set( b.parentElement, [ ...( sets.get( b.parentElement ) || [] ), b ] );
+	for ( const b of named.filter( ( e ) => ! named.some( ( o ) => o !== e && o.contains( e ) ) ) ) {
+		// A choice alone in a wrapper of its own (with its radio, or not) is grouped by the wrapper's parent.
+		let cell = b;
+		while ( cell.parentElement && [ ...cell.parentElement.children ].every( ( c ) => c === cell || c.matches( 'input' ) ) ) {
+			cell = cell.parentElement;
+		}
+		sets.set( cell.parentElement, [ ...( sets.get( cell.parentElement ) || [] ), b ] );
 	}
 	const found = [ ...sets ].find( ( [ , list ] ) => list.length > 1 );
 	if ( ! found ) {
 		return null;
 	}
 	const [ group, list ] = found;
+	const painted = ( e ) => ! /^(transparent|rgba\(.*, 0\))$/.test( getComputedStyle( e ).backgroundColor ) || parseFloat( getComputedStyle( e ).borderTopWidth ) > 0;
 	const read = ( e, names ) => Object.fromEntries( names.map( ( p ) => [ p, getComputedStyle( e ).getPropertyValue( p ) ] ) );
 	const control = ( e ) => {
 		const style = read( e, props.control );
@@ -91,7 +101,6 @@ export function readChoices( [ choiceWords, submitWords, props ] ) {
 	rest.setAttribute( 'data-sgs-type-form', 'choice' );
 	// The add button: in the nearest box round the choices that draws one after them, the submit control, else the one whose
 	// words say so, else the tallest painted one. A toggle and an icon button are neither.
-	const painted = ( e ) => ! /^(transparent|rgba\(.*, 0\))$/.test( getComputedStyle( e ).backgroundColor ) || parseFloat( getComputedStyle( e ).borderTopWidth ) > 0;
 	const later = buttons.filter( ( b ) => ! group.contains( b ) && group.compareDocumentPosition( b ) & Node.DOCUMENT_POSITION_FOLLOWING && ! b.matches( '[aria-pressed],[aria-expanded]' ) && b.textContent.trim().length > 1 );
 	let add = null;
 	for ( let e = group.parentElement; e && ! add; e = e.parentElement ) {
@@ -104,11 +113,46 @@ export function readChoices( [ choiceWords, submitWords, props ] ) {
 	for ( let e = group.parentElement, up = 0; e && up < 2 && ! box; e = e.parentElement, up++ ) {
 		const s = getComputedStyle( e );
 		const paints = ! /^(transparent|rgba\(.*, 0\))$/.test( s.backgroundColor ) || parseFloat( s.borderTopWidth ) > 0;
-		box = paints && e.querySelectorAll( 'button,input,select,textarea,a[href]' ).length === list.length ? e : null;
+		box = paints && [ ...e.querySelectorAll( 'button,input,select,textarea,a[href]' ) ].every( ( c ) => list.includes( c ) || c.matches( 'input[type="radio"],input[type="checkbox"]' ) ) ? e : null;
 	}
 	const head = [ group.previousElementSibling, group.parentElement === box ? null : group.parentElement.previousElementSibling ].find( ( e ) => e && shown( e ) && ! e.querySelector( 'button,input' ) && e.textContent.trim().length <= 60 ) || null;
 	const rects = list.map( ( e ) => e.getBoundingClientRect() );
 	const g = getComputedStyle( group );
+	// The product's photo: the largest shown picture that is no link and no page chrome and does not hold the choices. A
+	// background picture drawn at a share of a square frame reads as the whole picture with the rest of the frame as padding.
+	const area = ( e ) => e.getBoundingClientRect().width * e.getBoundingClientRect().height;
+	const picture = [ ...document.querySelectorAll( '*' ) ]
+		.filter( ( e ) => ( 'IMG' === e.tagName || /url\(/.test( getComputedStyle( e ).backgroundImage ) ) && shown( e ) && ! e.contains( group ) && ! e.closest( 'a,button,header,nav,footer' ) )
+		.filter( ( e ) => e.getBoundingClientRect().width >= 200 && e.getBoundingClientRect().height >= 200 )
+		.sort( ( a, b ) => area( b ) - area( a ) )[ 0 ] || null;
+	let photo = null;
+	if ( picture ) {
+		const s = getComputedStyle( picture );
+		const size = s.backgroundSize.split( ' ' )[ 0 ];
+		const share = size.endsWith( '%' ) ? parseFloat( size ) : null;
+		const background = { fit: 'contain' === size || ( null !== share && share < 100 ) ? 'contain' : 'cover', pad: null !== share && share < 100 ? `${ ( 100 - share ) / 2 }%` : '0px' };
+		const frame = [ picture, picture.parentElement ].find( ( e ) => ! /^(transparent|rgba\(.*, 0\))$/.test( getComputedStyle( e ).backgroundColor ) );
+		photo = { ...( 'IMG' === picture.tagName ? { fit: s.objectFit, pad: s.padding } : background ), ground: frame ? getComputedStyle( frame ).backgroundColor : null };
+	}
+	// The fields the view draws itself: those in the box that holds its choices and its add button.
+	let own = null;
+	if ( props.fields ) {
+		let region = group.parentElement;
+		while ( region.parentElement && add && ! region.contains( add ) ) {
+			region = region.parentElement;
+		}
+		const found = ( e ) => {
+			const r = e.getBoundingClientRect();
+			return { box: { x: r.x, y: r.y, w: r.width, h: r.height }, styles: read( e, props.fields ) };
+		};
+		const fields = [ ...region.querySelectorAll( 'input,textarea' ) ].filter( ( e ) => shown( e ) && ( 'TEXTAREA' === e.tagName || [ 'text', 'email', 'tel', 'number' ].includes( e.type ) ) );
+		fields.find( ( e ) => 'INPUT' === e.tagName )?.setAttribute( 'data-sgs-type-form', 'field' );
+		own = {
+			input: fields.filter( ( e ) => 'INPUT' === e.tagName ).map( found ),
+			textarea: fields.filter( ( e ) => 'TEXTAREA' === e.tagName ).map( found ),
+			label: fields.map( ( e ) => e.labels?.[ 0 ] ).filter( ( l ) => l && shown( l ) ).map( found ),
+		};
+	}
 	return {
 		columns: rects.filter( ( r ) => Math.abs( r.top - rects[ 0 ].top ) < 8 ).length,
 		equal: Math.max( ...rects.map( ( r ) => r.width ) ) - Math.min( ...rects.map( ( r ) => r.width ) ) < 2,
@@ -120,6 +164,8 @@ export function readChoices( [ choiceWords, submitWords, props ] ) {
 		chosen: chosen ? control( chosen ) : null,
 		tick: !! chosen && ! [ 'none', 'normal' ].includes( getComputedStyle( chosen, '::after' ).content ),
 		submit: add ? control( add ) : null,
+		photo,
+		own,
 	};
 }
 
@@ -145,7 +191,7 @@ async function hovered( page, mark ) {
 // One view of the draft read for one type's form at every width: { desktop, tablet, mobile, hover } or null.
 export async function readTypeView( page, form ) {
 	const out = {};
-	const props = { control: CONTROL, box: BOX, head: HEAD };
+	const props = { control: CONTROL, box: BOX, head: HEAD, fields: FIELD_READ };
 	for ( const [ tier, width ] of WIDTHS ) {
 		await page.setViewportSize( { width, height: 900 } );
 		await settleAnimations( page, { floor: 300, cap: 3000 } );
@@ -153,14 +199,19 @@ export async function readTypeView( page, form ) {
 		if ( ! out[ tier ] ) {
 			return null;
 		}
+		out[ tier ].own = fieldsRead( out[ tier ].own );
 		if ( 'desktop' === tier ) {
 			out.hover = { choice: await hovered( page, 'choice' ), submit: await hovered( page, 'submit' ) };
+			if ( out.desktop.own.input.length ) {
+				out.states = await fieldStates( page );
+			}
 		}
 	}
 	return out;
 }
 
 const FIELD_PROPS = { input: [ ...TEXT, ...BOX, 'min-height' ], textarea: [ ...TEXT, ...BOX ], label: TEXT };
+const FIELD_READ = [ ...new Set( [ ...Object.values( FIELD_PROPS ).flat(), 'row-gap', 'margin-top' ] ) ];
 const FIELD_STATE_PROPS = [ 'background-color', 'color', 'border-top-color', 'border-top-width', 'box-shadow' ];
 
 // The shop look's locator for a text field, less the search box (its own control), with the long text box and each field's label.
@@ -183,7 +234,8 @@ function fieldSpec() {
 // What a state changes on the page's first drawn field: hovering it, or putting the cursor in it (the focus ring is the theme's).
 async function fieldStates( page ) {
 	const marked = await page.evaluate( () => {
-		const field = [ ...document.querySelectorAll( 'input:not([type]), input[type="text"], input[type="email"], input[type="tel"]' ) ].find( ( e ) => e.getBoundingClientRect().width > 0 && 'hidden' !== getComputedStyle( e ).visibility );
+		// A field already marked (the view's own) is the one to try.
+		const field = document.querySelector( '[data-sgs-type-form="field"]' ) || [ ...document.querySelectorAll( 'input:not([type]), input[type="text"], input[type="email"], input[type="tel"]' ) ].find( ( e ) => e.getBoundingClientRect().width > 0 && 'hidden' !== getComputedStyle( e ).visibility );
 		field?.setAttribute( 'data-sgs-type-form', 'field' );
 		return !! field;
 	} );
@@ -214,29 +266,33 @@ function fieldSpacing( found ) {
 	const gap = [];
 	const fields = [ ...( found.input || [] ), ...( found.textarea || [] ) ].map( ( control ) => {
 		const c = control.box;
-		const wraps = labels.find( ( l ) => across( l.box, c ) && l.box.y <= c.y + 0.5 && l.box.y + l.box.h >= c.y + c.h - 0.5 );
-		const above = wraps || labels.filter( ( l ) => across( l.box, c ) && l.box.y + l.box.h <= c.y + 0.5 && c.y - ( l.box.y + l.box.h ) < c.h ).sort( ( a, b ) => b.box.y - a.box.y )[ 0 ];
+		const wraps = labels.find( ( l ) => across( l.box, c ) && l.box.y <= c.y + PX_TOL && l.box.y + l.box.h >= c.y + c.h - PX_TOL );
+		const above = wraps || labels.filter( ( l ) => across( l.box, c ) && l.box.y + l.box.h <= c.y + PX_TOL && c.y - ( l.box.y + l.box.h ) < c.h ).sort( ( a, b ) => b.box.y - a.box.y )[ 0 ];
 		above && gap.push( Math.round( wraps ? px( wraps.styles[ 'row-gap' ] ) + px( control.styles[ 'margin-top' ] ) : c.y - above.box.y - above.box.h ) );
 		return { x: c.x, w: c.w, h: c.h, top: above ? above.box.y : c.y, bottom: wraps ? wraps.box.y + wraps.box.h : c.y + c.h };
 	} );
 	const space = fields.flatMap( ( a ) => {
-		const next = fields.filter( ( b ) => across( a, b ) && b.top >= a.bottom - 0.5 ).sort( ( m, n ) => m.top - n.top )[ 0 ];
+		const next = fields.filter( ( b ) => across( a, b ) && b.top >= a.bottom - PX_TOL ).sort( ( m, n ) => m.top - n.top )[ 0 ];
 		return next && next.top - a.bottom < a.h ? [ Math.round( next.top - a.bottom ) ] : [];
 	} );
 	return { gap, space };
 }
 
+// The found fields as their looks by kind, with the room between them.
+const fieldsRead = ( found ) => ( {
+	...Object.fromEntries( Object.entries( FIELD_PROPS ).map( ( [ kind, names ] ) => [ kind, ( found[ kind ] || [] ).map( ( el ) => Object.fromEntries( names.map( ( p ) => [ p, 'min-height' === p ? `${ Math.round( el.box.h ) }px` : el.styles[ p ] ] ) ) ) ] ) ),
+	...fieldSpacing( found ),
+} );
+
 // One page of the draft: the style of every field it draws, and each field's label, at every width.
 export async function readDraftFields( page ) {
 	const out = {};
 	const spec = fieldSpec();
-	const props = [ ...new Set( [ ...Object.values( FIELD_PROPS ).flat(), 'row-gap', 'margin-top' ] ) ];
 	for ( const [ tier, width ] of WIDTHS ) {
 		await page.setViewportSize( { width, height: 900 } );
 		await settleAnimations( page, { floor: 300, cap: 3000 } );
-		const found = await page.evaluate( findPartsInPage, { spec, names: Object.keys( spec.parts ), props, pages: {}, pxTol: PX_TOL } );
-		out[ tier ] = Object.fromEntries( Object.entries( FIELD_PROPS ).map( ( [ kind, names ] ) => [ kind, ( found[ kind ] || [] ).map( ( el ) => Object.fromEntries( names.map( ( p ) => [ p, 'min-height' === p ? `${ Math.round( el.box.h ) }px` : el.styles[ p ] ] ) ) ) ] ) );
-		Object.assign( out[ tier ], fieldSpacing( found ) );
+		const found = await page.evaluate( findPartsInPage, { spec, names: Object.keys( spec.parts ), props: FIELD_READ, pages: {}, pxTol: PX_TOL } );
+		out[ tier ] = fieldsRead( found );
 		if ( 'desktop' === tier ) {
 			out.states = await fieldStates( page );
 		}
@@ -255,9 +311,9 @@ function commonest( values, weight = () => 0 ) {
 	return [ ...tally.values() ].sort( ( a, b ) => b.pages - a.pages || b.fields - a.fields )[ 0 ]?.value;
 }
 
-// The draft's drawn field look from its pages' reads. Each page has one vote per property (its own commonest value), so a long
-// form does not outweigh the site's other forms. Null when no page draws a field.
-export function drawnFields( pages ) {
+// The field looks of some pages' reads. Each page has one vote per property (its own commonest value), so a long form does not
+// outweigh the site's other forms. A kind no page draws is left out.
+function fieldLooks( pages ) {
 	const out = {};
 	for ( const [ tier ] of WIDTHS ) {
 		out[ tier ] = {};
@@ -274,6 +330,15 @@ export function drawnFields( pages ) {
 			}
 		}
 	}
+	const stated = pages.filter( ( p ) => p.desktop.input?.length );
+	out.states = Object.fromEntries( [ 'hover', 'focus' ].map( ( k ) => [ k, commonest( stated.map( ( p ) => ( { value: p.states?.[ k ] || {} } ) ) ) || {} ] ) );
+	return out;
+}
+
+// The draft's drawn field look from its pages' reads; a long text box takes the text box's where none is drawn. Null when no
+// page draws a field.
+export function drawnFields( pages ) {
+	const out = fieldLooks( pages );
 	if ( ! out.desktop.input ) {
 		return null;
 	}
@@ -281,8 +346,18 @@ export function drawnFields( pages ) {
 		const { 'min-height': _, ...box } = out[ tier ].input || {};
 		out[ tier ].textarea ??= box;
 	}
-	const stated = pages.filter( ( p ) => p.desktop.input.length );
-	out.states = Object.fromEntries( [ 'hover', 'focus' ].map( ( k ) => [ k, commonest( stated.map( ( p ) => ( { value: p.states?.[ k ] || {} } ) ) ) || {} ] ) );
+	return out;
+}
+
+// The field look a type's form takes: what its view draws itself, else the look of the draft's pages. Null when neither draws one.
+export function viewFields( views, site ) {
+	if ( ! WIDTHS.some( ( [ tier ] ) => views[ tier ].own?.input.length || views[ tier ].own?.textarea.length ) ) {
+		return site || null;
+	}
+	const none = { input: [], textarea: [], label: [], gap: [], space: [] };
+	const own = fieldLooks( [ { ...Object.fromEntries( WIDTHS.map( ( [ tier ] ) => [ tier, views[ tier ].own || none ] ) ), states: views.states } ] );
+	const out = Object.fromEntries( WIDTHS.map( ( [ tier ] ) => [ tier, { ...site?.[ tier ], ...own[ tier ] } ] ) );
+	out.states = views.desktop.own?.input.length ? own.states : site?.states;
 	return out;
 }
 
@@ -309,8 +384,14 @@ function declarations( style, snapshot ) {
 const rule = ( selector, decls ) => Object.keys( decls ).length ? `${ selector } { ${ Object.entries( decls ).map( ( [ p, v ] ) => `${ p }: ${ v };` ).join( ' ' ) } }` : '';
 const under = ( selector ) => `& ${ selector }`;
 
+// The buy box's photo frame and its picture (blocks/buybox/render.php).
+const PHOTO_FRAME = '.product-card__media';
+const PHOTO = '.sgs-buybox__main-photo';
+// Whether a view draws its photo other than cut to fill its frame.
+const framed = ( photo ) => !! photo && ( 'cover' !== photo.fit || parseFloat( photo.pad ) > 0 );
+
 // One width's rules as selector -> declarations.
-function rulesAt( form, view, snapshot, fields = {} ) {
+function rulesAt( form, view, snapshot, fields = {}, frame = false ) {
 	const { transition, ...rest } = declarations( view.rest, snapshot );
 	const group = { display: 'grid', 'grid-template-columns': view.equal ? `repeat(${ view.columns }, minmax(0, 1fr))` : 'none', gap: `${ view.rowGap }px ${ view.columnGap }px`, margin: '0', 'min-width': '0', ...( view.box ? declarations( view.box, snapshot ) : {} ) };
 	const out = {
@@ -332,6 +413,14 @@ function rulesAt( form, view, snapshot, fields = {} ) {
 		const { transition: _, ...submit } = declarations( view.submit, snapshot );
 		out[ under( form.submit ) ] = { width: '100%', 'box-sizing': 'border-box', ...submit };
 	}
+	// The photo's rules are held to a page that prints this type's form, so no other product's photo changes.
+	const onType = ( selector ) => `&:has(${ form.form }) ${ selector }`;
+	if ( view.photo && frame ) {
+		out[ onType( PHOTO ) ] = { 'box-sizing': 'border-box', 'object-fit': view.photo.fit, padding: view.photo.pad };
+	}
+	if ( view.photo?.ground ) {
+		out[ onType( PHOTO_FRAME ) ] = declarations( { 'background-color': view.photo.ground }, snapshot );
+	}
 	const { gap, space, ...looks } = fields;
 	for ( const [ kind, style ] of Object.entries( looks ) ) {
 		form[ kind ] && ( out[ under( form[ kind ] ) ] = declarations( style, snapshot ) );
@@ -347,11 +436,13 @@ function rulesAt( form, view, snapshot, fields = {} ) {
 }
 
 // The Custom CSS of a read view: the desktop rules, what tablet and mobile change, the hover looks and the transitions.
-export function typeFormCss( form, views, snapshot = null, fields = null ) {
-	const base = rulesAt( form, views.desktop, snapshot, fields?.desktop );
+export function typeFormCss( form, views, snapshot = null, site = null ) {
+	const fields = viewFields( views, site );
+	const frame = WIDTHS.some( ( [ tier ] ) => framed( views[ tier ].photo ) );
+	const base = rulesAt( form, views.desktop, snapshot, fields?.desktop, frame );
 	const css = Object.entries( base ).map( ( [ sel, d ] ) => rule( sel, d ) );
 	for ( const tier of [ 'tablet', 'mobile' ] ) {
-		const body = Object.entries( rulesAt( form, views[ tier ], snapshot, fields?.[ tier ] ) )
+		const body = Object.entries( rulesAt( form, views[ tier ], snapshot, fields?.[ tier ], frame ) )
 			.map( ( [ sel, d ] ) => rule( sel, changed( base[ sel ], d ) ) ).filter( Boolean ).join( ' ' );
 		body && css.push( mediaRule( TIER_RANGES[ tier ], body ) );
 	}
@@ -395,7 +486,7 @@ export async function discoverTypeForms( { nodes, record, records = [], catalogu
 		// A handed-over view is tried against every entry, so a second view of a type already found counts as read.
 		for ( const form of TYPE_FORMS.filter( ( f ) => handed.includes( query ) || ! out.some( ( o ) => o.form === f ) ) ) {
 			const readIt = () => withDraftPage( { ...read, url }, ( page ) => readTypeView( page, form ) );
-			const views = cache ? await cache.run( 'type form view', { inputs: { ...pageInputs( { ...read, url } ), form, read: 1 }, read: readIt } ) : await readIt();
+			const views = cache ? await cache.run( 'type form view', { inputs: { ...pageInputs( { ...read, url } ), form, read: 2 }, read: readIt } ) : await readIt();
 			const known = out.find( ( o ) => o.form === form );
 			if ( views && known ) {
 				( known.also ||= [] ).push( query );
@@ -430,7 +521,7 @@ export function typeFormWrites( { read, nodes, flat, refOf, snapshot = null } ) 
 				writes.push( { node: refOf( node ), index: rec.index, block: rec.name, slot: '', prop: '(content)', attr, before, after, widths: [], how: 'content' } );
 			}
 			css && notes.push( `${ refOf( node ) } ${ rec.name }: ${ label }` );
-			form.input && null === fields && notes.push( `${ refOf( node ) } ${ rec.name }: the draft draws no form field, so the form's fields keep the theme's look` );
+			form.input && null === fields && null === viewFields( views, fields ) && notes.push( `${ refOf( node ) } ${ rec.name }: the draft draws no form field, so the form's fields keep the theme's look` );
 		}
 	}
 	return { writes, notes };

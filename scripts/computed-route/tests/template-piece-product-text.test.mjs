@@ -97,3 +97,17 @@ test( 'MUST FAIL: the piece writes tokens only into blocks the server fills', ()
 	assert.deepEqual( piece.tokens.text, filled );
 	assert.deepEqual( piece.tokens.items, [ 'sgs/icon-list' ] );
 } );
+
+// A part only some products draw, inside the purchase block's slot: the slot's box takes the column's gap, so it goes too.
+const drawnAtSome = ( parentName ) => {
+	const part = { name: 'sgs/container', attributes: {}, draftRef: { tpl: 'Root/700#0' }, innerBlocks: [ { name: 'sgs/icon-list', attributes: { items: [ { text: '{product:meta._sgs_pt_1}' } ] }, innerBlocks: [] } ] };
+	const tree = [ { name: parentName, attributes: {}, innerBlocks: [ part ] } ];
+	const inv = { elements: [ { ...el( 'Root/700#0', '' ), branch: { record: 'p.inside' } } ], revealed: [], productTexts: { rows: ROWS.slice( 2, 3 ) } };
+	return place( { key: 'single-product', tree, inventory: inv, ctx: { inventory: inv } }, piece ).tree[ 0 ].innerBlocks[ 0 ].attributes.sgsCustomCss;
+};
+
+test( 'MUST FAIL: a hidden part that is all its purchase block slot holds takes the slot with it, and only then', () => {
+	const css = drawnAtSome( 'sgs/buybox' );
+	assert.equal( css, '&:not(:has(li)){display:none} .sgs-buybox__extras:has(> &):not(:has(li)):not(:has(> :not(&,style))){display:none}' );
+	assert.equal( drawnAtSome( 'sgs/container' ), '&:not(:has(li)){display:none}' );
+} );

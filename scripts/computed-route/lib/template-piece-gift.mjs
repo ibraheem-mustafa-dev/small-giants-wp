@@ -17,7 +17,7 @@
 // draftRef) and, part by part, at the elements `find.slots` names (its draftSlots). A tick box that is not such a switch, two that are, or none leaves the gift as the buy box's note.
 import { countBlocks } from './template-pieces.mjs';
 import { locateRun } from './template-piece-buybox.mjs';
-import { draftLogic, treeNodes } from './template-piece-draft.mjs';
+import { draftLogic, refKey, treeNodes } from './template-piece-draft.mjs';
 import { parseTemplate } from './shop-parts-read.mjs';
 import { effectOf, valuesOf } from './shop-parts-logic.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
@@ -266,14 +266,17 @@ export function place( ctx, piece ) {
 	const box = boxes[ 0 ];
 	// A buy box whose own draft element holds the tick (it took the information column, lib/template-piece-buybox.mjs::takeColumn)
 	// keeps the gift among its inner blocks, between its choices and its add-to-cart form, as the draft draws it: the first inner
-	// block after those above the price (`extrasBeforeCount`), counted by `extrasBeforeCartCount`.
+	// block after those above the price (`extrasBeforeCount`), counted by `extrasBeforeCartCount`. A block already there that the
+	// draft draws above the gift (content only some products' pages draw) stays above it.
 	const boxRef = 'string' === typeof box.node.draftRef?.tpl ? box.node.draftRef.tpl : null;
 	if ( boxRef && index.within( holder, boxRef ) ) {
-		const at = Number( box.node.attributes?.extrasBeforeCount ) || 0;
+		const before = Number( box.node.attributes?.extrasBeforeCount ) || 0;
+		const between = Number( box.node.attributes?.extrasBeforeCartCount ) || 0;
 		box.node.innerBlocks = box.node.innerBlocks || [];
+		const at = before + box.node.innerBlocks.slice( before, before + between ).filter( ( n ) => index.order( refKey( n ) ) < index.order( holder ) ).length;
 		box.node.innerBlocks.splice( at, 0, node );
-		box.node.attributes.extrasBeforeCartCount = 1;
-		return { tree, placed: [ { id: piece.id, block: piece.block, at: `inside ${ piece.find.after }, between its choices and its add-to-cart form (inner block ${ at + 1 }, extrasBeforeCartCount 1), read at ${ holder } (the tick ${ tick.key })`, settings: Object.keys( attributes ) } ], notes };
+		box.node.attributes.extrasBeforeCartCount = between + 1;
+		return { tree, placed: [ { id: piece.id, block: piece.block, at: `inside ${ piece.find.after }, between its choices and its add-to-cart form (inner block ${ at + 1 }, extrasBeforeCartCount ${ between + 1 }), read at ${ holder } (the tick ${ tick.key })`, settings: Object.keys( attributes ) } ], notes };
 	}
 	box.list.splice( box.list.indexOf( box.node ) + 1, 0, node );
 	return { tree, placed: [ { id: piece.id, block: piece.block, at: `after ${ piece.find.after }, read at ${ holder } (the tick ${ tick.key })`, settings: Object.keys( attributes ) } ], notes };

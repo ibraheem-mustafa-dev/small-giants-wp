@@ -89,3 +89,21 @@ test( 'MUST FAIL: a card and the photo box in it are two parts, however much spa
 	// The photo box alone differs: the rule is the photo box's own ground, never the card's.
 	assert.deepEqual( await run( { draft: css, clone: css.replace( 'rgb(243,240,235)', 'rgb(1,2,3)' ), body: draft, cloneBody: clone } ), [ '.card__in .card__photo{background-color:rgb(243, 240, 235)}' ] );
 } );
+
+// A row of tabs: the draft gives every tab a line under it, clear on all but the open one.
+const tabs = '<button class="tab tab--active">Details</button><button class="tab">Sizing</button>';
+const tab = '.tab{display:inline-block;width:100px;height:40px;padding:0;background:none;color:rgb(139,132,120);border:0 solid;font:16px/20px Arial}.tab--active{color:rgb(20,20,20)}';
+const open = '.tab--active{border-bottom:2px solid rgb(20,20,20)}';
+
+test( 'MUST FAIL: a clear line of the draft is never drawn in the text colour on a part that has no line', async () => {
+	assert.deepEqual( await run( { draft: `${ tab }.tab{border-bottom:2px solid rgba(0,0,0,0)}${ open }`, clone: `${ tab }.tab{border:none;padding-bottom:2px}.tab.tab--active{border-bottom:2px solid rgb(20,20,20);padding:0}`, body: tabs } ), [] );
+} );
+
+test( 'MUST FAIL: a clear side beside a drawn one is not drawn in the text colour', async () => {
+	const top = 'border:0 solid rgb(58,42,34);border-top-width:2px';
+	assert.deepEqual( await run( { draft: `${ size }.card__photo{${ top };border-bottom:2px solid rgba(0,0,0,0)}`, clone: `${ size }.card__photo{${ top }}`, body: frame } ), [] );
+} );
+
+test( 'MUST FAIL: a line the clone lacks is written whole: its width, style and colour together', async () => {
+	assert.deepEqual( await run( { draft: `${ size }.card__photo{border:solid rgb(58,42,34);border-width:0 0 2px}`, clone: `${ size }.card__photo{border:none}`, body: frame } ), [ '.card__photo{border-width:0px 0px 2px}', '.card__photo{border-style:solid}', '.card__photo{border-color:rgb(58, 42, 34)}' ] );
+} );

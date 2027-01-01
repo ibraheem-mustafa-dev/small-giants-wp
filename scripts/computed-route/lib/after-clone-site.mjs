@@ -8,6 +8,7 @@ import { retargetLive } from '../../parity/lib/helpers.mjs';
 import { loadDivergences } from '../../parity/lib/divergences.mjs';
 import { serveSurfaceDraft } from './solve-draft.mjs';
 import { holdSends, openSide } from './after-clone-read.mjs';
+import { recordViews, recordUrls, setRecord } from './record-views.mjs';
 
 const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f, 'utf8' ) ) : null );
 export const saveView = ( dir, name, view ) => {
@@ -111,7 +112,14 @@ function basketOf( { home, product, draftProduct, draftState, cart } ) {
 	return { first: draftState ? fillInPage( draftState ) : null, draft: async ( browser ) => ( await draft( browser ) ).storage, clone: ( browser, fresh ) => ( fresh ? fill( browser ) : once( 'clone', () => fill( browser ) ) ) };
 }
 
-// { surfaces: [ { key, cfg, draftUrl, liveUrl, basket, entries, shopForm } ], missing, close }
+// The other records of a shared template that draw a view of their own (lib/record-views.mjs), each with its own two addresses
+// and, where the draft picks a record by a state key, the step that sets it.
+function recordsOf( { repo, client, key, draftUrl, liveUrl } ) {
+	const view = recordViews( { repo, client, key, liveUrl } );
+	return ( view?.records || [] ).map( ( r ) => ( { id: r.id, ...recordUrls( view, r, { draftUrl, liveUrl } ), state: view.stateKey ? { name: `the ${ r.id } record`, draft: ( h ) => setRecord( h.page, view, r ), live: async () => {} } : null } ) );
+}
+
+// { surfaces: [ { key, cfg, draftUrl, liveUrl, basket, entries, shopForm, records } ], missing, close }
 const HEADER = /(^|\/)sgs_header\//;
 const SHOP_PAGE = /^(cart|checkout)$/;
 // The header's basket panel with goods in it, where a run that was asked for the header leaves it shut: goods are put in only by way of the
@@ -167,7 +175,7 @@ export async function siteSurfaces( { repo, client, origin = null, only = null, 
 		const recorded = new URL( s.cfg.draft.url );
 		const draftUrl = `${ new URL( server.url ).origin }${ recorded.pathname }${ recorded.search }${ recorded.hash }`;
 		const cfg = retargetLive( s.cfg, home );
-		surfaces.push( { key: s.key, entry: s.entry, cfg, draftUrl, liveUrl: cfg.live.url, server, cookies, basket: null, shopForm: 'checkout' === template( s ), entries: loadDivergences( s.file, s.cfg ) } );
+		surfaces.push( { key: s.key, entry: s.entry, cfg, draftUrl, liveUrl: cfg.live.url, server, cookies, basket: null, shopForm: 'checkout' === template( s ), entries: loadDivergences( s.file, s.cfg ), records: 'single-product' === template( s ) ? recordsOf( { repo, client, key: s.key, draftUrl, liveUrl: cfg.live.url } ) : [] } );
 	}
 	const product = surfaces.find( ( s ) => 'single-product' === s.entry.target?.template ) ?? null;
 	const productEntry = list[ Object.keys( list ).find( ( k ) => 'single-product' === list[ k ].target?.template ) ];

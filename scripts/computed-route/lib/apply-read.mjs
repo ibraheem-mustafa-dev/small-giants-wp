@@ -7,22 +7,12 @@ import { attachStateReads, stateReads } from './apply-hover.mjs';
 import { openDraft, openLive } from './pairs-page.mjs';
 import { readLaterSteps, readRevealGroups } from './apply-reveal-read.mjs';
 import { READ_WIDTHS } from './per-width.mjs';
+import { OPEN_CLOCK, fixClock } from './page-clock.mjs';
 
 const PIXEL = Buffer.from( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64' );
 
-// Runs in the page before any script. Fixed on a Wednesday 11:00 UTC: inside any client's opening hours, stable across runs.
-export function instrument( opts ) {
-	const fixed = opts?.fixed ?? Date.UTC( 2026, 6, 8, 11, 0, 0 );
-	const RealDate = Date;
-	// eslint-disable-next-line no-global-assign
-	Date = class extends RealDate {
-		constructor( ...a ) {
-			super( ...( a.length ? a : [ fixed ] ) );
-		}
-		static now() {
-			return fixed + performance.now();
-		}
-	};
+// Runs in the page before any script.
+export function instrument() {
 	Math.random = () => 0.5;
 	try {
 		localStorage.clear();
@@ -46,31 +36,15 @@ export const CLOSED_CLOCK = Date.UTC( 2026, 10, 8, 12, 0, 0 );
 // the same day.
 export const SAME_DAY_CLOCK = Date.UTC( 2026, 10, 9, 2, 0, 0 );
 
-// The live page's clock only: Date fixed, nothing else touched.
-export function clockOnly( { fixed } ) {
-	const RealDate = Date;
-	// eslint-disable-next-line no-global-assign
-	Date = class extends RealDate {
-		constructor( ...a ) {
-			super( ...( a.length ? a : [ fixed ] ) );
-		}
-		static now() {
-			return fixed + performance.now();
-		}
-	};
-}
-
-// A browser whose pages are prepared before the walker's opener navigates them. `clock`: a fixed time in ms, or null for the
-// default open-hours Wednesday on the draft and the real clock on the live page.
-export function preparedBrowser( browser, { side, clock = null } ) {
+// A browser whose pages are prepared before the walker's opener navigates them. `clock`: the time both sides are read at.
+export function preparedBrowser( browser, { side, clock = OPEN_CLOCK } ) {
 	return {
 		newPage: async ( options ) => {
 			const page = await browser.newPage( options );
+			await page.addInitScript( fixClock, { fixed: clock } );
 			if ( 'draft' === side ) {
-				await page.addInitScript( instrument, { fixed: clock ?? undefined } );
+				await page.addInitScript( instrument );
 				await page.route( /images\.unsplash\.com/, ( r ) => r.fulfill( { status: 200, contentType: 'image/png', body: PIXEL } ) );
-			} else if ( clock ) {
-				await page.addInitScript( clockOnly, { fixed: clock } );
 			}
 			return page;
 		},
@@ -260,7 +234,7 @@ export async function readSurface( args ) {
 	}
 }
 
-async function readSide( { browser, surface, side, width, props, extras = null, clock = null, gate = null } ) {
+async function readSide( { browser, surface, side, width, props, extras = null, clock = OPEN_CLOCK, gate = null } ) {
 	// A skeleton slot target reads the part's own element (`live`, null when no calibrated part matches it); `aux` names more draft
 	// elements a family reads beside the target (the burger's bars), keyed `<key>~<tpl>`.
 	const itemsOf = ( pairs ) => pairs.flatMap( ( p ) => ( 'draft' === side

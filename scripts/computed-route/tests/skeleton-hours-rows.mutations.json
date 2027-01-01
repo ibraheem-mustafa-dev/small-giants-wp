@@ -58,5 +58,11 @@
 		"find": "\t\t\t\tdelete node.draftRef;\n",
 		"replace": "",
 		"why": "the hours block inside the cell reads nothing of its own"
+	},
+	{
+		"file": "lib/skeleton-hours-parts.mjs",
+		"find": "\t.filter( ( [ , cell ] ) => cell )",
+		"replace": "\t.filter( () => false )",
+		"why": "today's cells are read at a usual row"
 	}
 ]

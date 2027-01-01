@@ -24,6 +24,7 @@ import { beginSweep } from '../lib/sweep-files.mjs';
 import { acceptedSeen, motionLine } from '../lib/sweep-verdict.mjs';
 import * as act from '../lib/act-checks.mjs';
 import { loadDraft } from '../lib/draft-boot.mjs';
+import { onClock } from '../lib/page-clock.mjs';
 import { serveInternet } from '../lib/draft-internet.mjs';
 
 const REPO = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
@@ -106,6 +107,7 @@ async function on( side, width, use, { height = 900, using = browser, before = n
 			await page.waitForLoadState( 'load', { timeout: 30000 } ).catch( () => {} );
 		};
 		// A draft whose runtime did not start would answer every check with nothing there.
+		await onClock( page );
 		await ( 'draft' === side ? loadDraft( page, load, { what: `act-check draft ${ width }px`, log: console.log } ) : load() );
 		'draft' === side && await page.waitForFunction( () => ( document.body.innerText || '' ).trim().length > 200 && document.querySelector( 'header' ), null, { timeout: 45000 } ).catch( () => {} );
 		// A draft whose router is its own logic is put on the page the address names (lib/state-route.mjs); any other page is untouched.

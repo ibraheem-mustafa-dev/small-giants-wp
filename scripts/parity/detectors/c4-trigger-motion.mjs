@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { chromium, recordDrawerOpen, recordAccordion, recordMega, recordArrow, recordScrollSteps } from './c4-record.mjs';
 import { loadDraft } from '../../computed-route/lib/draft-boot.mjs';
+import { onClock } from '../../computed-route/lib/page-clock.mjs';
 
 const TOL = 0.25;
 const median = ( a ) => {
@@ -102,6 +103,7 @@ async function openPage( browser, side, url, width ) {
 		const page = await ctx.newPage();
 		try {
 			const load = () => page.goto( url, { waitUntil: 'load', timeout: 60000 } );
+			await onClock( page );
 			await ( 'draft' === side ? loadDraft( page, load, { what: `detector draft ${ width }px` } ) : load() );
 			await page.waitForTimeout( 3500 );
 			return { ctx, page };

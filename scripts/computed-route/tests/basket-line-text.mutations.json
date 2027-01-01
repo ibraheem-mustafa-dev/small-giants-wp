@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "\t\tcss.push( NO_LINE_TEXT );",
+		"replace": "",
+		"why": "the checkout summary prints a paragraph under each item"
+	},
+	{
+		"file": "lib/site-build-checkout-fold.mjs",
+		"find": "const PROSE_WORDS = 12;",
+		"replace": "const PROSE_WORDS = 1200;",
+		"why": "a draft that draws the description loses it"
+	}
+]

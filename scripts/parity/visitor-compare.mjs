@@ -8,8 +8,12 @@
 // saved to <out>.lost.json (lib/visitor-lost.mjs), and the exit code is 3. The comparison does not start without it: a site with
 // no earlier comparison says so, `--was "none: <why>"`. Both read pages at rest: a hover is not in them.
 //
+// --records names the site's folder (sites/<client> of the checkout that ran the clone). A page showing one record of a shared
+// template (a product page) is then also read at every record that draws a view of its own (computed-route/lib/record-views.mjs),
+// saved as <page>@<record>; a site with no such page says so, `--records "none: <why>"`.
+//
 // Usage: node scripts/parity/visitor-compare.mjs --open <module.mjs> --pages home,shop --out <folder> --was <folder>
-//        [--widths 1440,768,375] [--jobs 2] [--no-steps]
+//        --records <sites/client folder> [--widths 1440,768,375] [--jobs 2] [--no-steps]
 //   <module.mjs> exports opener( browser, 'draft'|'clone', page, width ) => an opened Playwright page.
 import fs from 'fs';
 import path from 'path';
@@ -19,6 +23,9 @@ import { readVisitor } from './lib/visitor-read.mjs';
 import { diffReadings, groupRows, DRAWN_PX } from './lib/visitor-diff.mjs';
 import { holdPosts, nextStep } from './lib/visitor-steps.mjs';
 import { lostSince, savedPages } from './lib/visitor-lost.mjs';
+import { loadDraft } from '../computed-route/lib/draft-boot.mjs';
+import { onClock } from '../computed-route/lib/page-clock.mjs';
+import { recordViews, recordUrls, setRecord } from '../computed-route/lib/record-views.mjs';
 
 const { chromium } = await import( pathToFileURL( playwrightIndex( { here: path.dirname( fileURLToPath( import.meta.url ) ) } ) ) );
 const args = process.argv.slice( 2 );
@@ -38,6 +45,13 @@ if ( ! first && path.resolve( was ) === path.resolve( out ) ) {
 	console.error( 'visitor-compare: --was and --out are the same folder, so there would be nothing to compare with' );
 	process.exit( 2 );
 }
+const records = opt( 'records', '' );
+const noRecords = /^none: \S/.test( records );
+if ( ! noRecords && ! fs.existsSync( path.join( records, 'build', 'catalogue.json' ) ) ) {
+	console.error( 'visitor-compare: --records <sites/client folder holding build/catalogue.json> is needed, or --records "none: <why no page shows one record of several>"' );
+	process.exit( 2 );
+}
+const site = path.resolve( records );
 const { opener } = await import( pathToFileURL( path.resolve( opt( 'open' ) ) ) );
 fs.mkdirSync( out, { recursive: true } );
 
@@ -89,20 +103,38 @@ async function read( page ) {
 }
 
 const jobs = opt( 'pages' ).split( ',' ).flatMap( ( page ) => opt( 'widths', '1440,768,375' ).split( ',' ).map( ( w ) => ( { page, width: +w } ) ) );
+// One side of a job: the page the opener gives, moved to the job's record where the job has one.
+async function openSide( side, job ) {
+	const page = await opener( browser, side, job.of ?? job.page, job.width );
+	if ( job.record ) {
+		const urls = recordUrls( job.view, job.record, { draftUrl: page.url(), liveUrl: page.url() } );
+		const url = 'draft' === side ? urls.draftUrl : urls.liveUrl;
+		const load = () => page.goto( url, { waitUntil: 'networkidle', timeout: 90000 } );
+		if ( url !== page.url() ) {
+			await onClock( page );
+			await ( 'draft' === side ? loadDraft( page, load, { what: `${ job.page }@${ job.record } ${ job.width }px` } ) : load() );
+		}
+		'draft' === side && await setRecord( page, job.view, job.record );
+	}
+	return page;
+}
 const browser = await chromium.launch();
 let failed = 0;
-const save = ( job, step, body ) => fs.writeFileSync( path.join( out, `${ job.page }-${ job.width }${ step > 1 ? `-step${ step }` : '' }.json` ), JSON.stringify( { ...job, step, ...body }, null, '\t' ) );
+const save = ( job, step, body ) => fs.writeFileSync( path.join( out, `${ job.page }-${ job.width }${ step > 1 ? `-step${ step }` : '' }.json` ), JSON.stringify( { page: job.page, width: job.width, step, ...body }, null, '\t' ) );
 async function one( job ) {
 	const pages = [];
 	try {
 		for ( const side of [ 'draft', 'clone' ] ) {
-			const { page, missing } = await withFonts( () => opener( browser, side, job.page, job.width ) );
+			const { page, missing } = await withFonts( () => openSide( side, job ) );
 			pages.push( page );
 			if ( missing.length ) {
 				console.log( `${ job.page } ${ job.width }: the ${ side } is drawn without ${ missing.join( ', ' ) }, so every size of its words is suspect` );
 			}
 			await holdPosts( page );
 		}
+		// The other records of the template this page shows, each read as a page of its own.
+		const view = ! noRecords && ! job.record && recordViews( { repo: path.resolve( site, '..', '..' ), client: path.basename( site ), key: job.page, liveUrl: pages[ 1 ].url() } );
+		view && jobs.push( ...view.records.map( ( record ) => ( { page: `${ job.page }@${ record.id }`, of: job.page, width: job.width, view, record } ) ) );
 		for ( let step = 1; step <= 8; step++ ) {
 			const got = await Promise.all( pages.map( async ( p ) => {
 				await settle( p );

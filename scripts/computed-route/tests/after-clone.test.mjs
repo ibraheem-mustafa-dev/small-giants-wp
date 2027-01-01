@@ -97,7 +97,11 @@ const why = ( t, view, more = [] ) => judged( folderOf( t, [ [ 'basket', 1440, '
 test( 'the two sides in different states are not compared: another sum, a filled basket beside an empty one, another number of lines, a sign-in', ( t ) => {
 	assert.match( why( t, withWords( [ [ 'Total', 100, 0 ], [ '£0', 400, 0 ] ], [ [ 'Total', 100, 0 ], [ '£', 400, 0 ], [ '139.00', 410, 0 ] ] ) )[ 0 ], /baskets are not the same: total 0.00 on the draft, 139.00 on the clone/ );
 	assert.match( why( t, withWords( [ [ 'Total', 100, 0 ], [ '£30.45', 400, 0 ] ], [] ) )[ 0 ], /30.45 in all on the draft, and no such sum on the clone/ );
-	assert.match( why( t, withWords( [ [ '+', 100, 0 ], [ '+', 100, 1 ] ], [ [ '+', 100, 0 ] ] ) )[ 0 ], /2 lines on the draft, 1 on the clone/ );
+	const line = ( row ) => [ [ '−', 60, row ], [ '1', 80, row ], [ '+', 150, row ] ];
+	assert.match( why( t, withWords( [ ...line( 0 ), ...line( 1 ) ], line( 0 ) ) )[ 0 ], /2 lines on the draft, 1 on the clone/ );
+	const sections = [ 2, 3, 4, 5 ].map( ( row ) => [ '+', 400, row ] );
+	assert.deepEqual( why( t, withWords( [ ...sections, ...line( 0 ) ], line( 0 ) ) ), [], 'a plus that opens a section is no basket line' );
+	assert.ok( ! why( t, withWords( sections, line( 0 ) ) ).some( ( w ) => /baskets/.test( w ) ), 'and a product page with its quantity beside one drawn without is compared' );
 	assert.match( why( t, withWords( [ [ 'Password', 100, 0 ] ], [ [ 'Log out', 100, 0 ] ] ) )[ 0 ], /signed in on the clone and nobody is on the draft/ );
 } );
 

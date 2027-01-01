@@ -1,9 +1,9 @@
 {
-	"_doc": "A product type whose own form the buy box hands to WooCommerce, and how the draft's view of it is recognised. choiceWords: the words every choice of that view matches. submitWords: the words that pick the add button where the view marks none as its submit control. The selectors are the parts of the form that type prints; input, textarea and label are its fields, which take the look of the fields the draft's pages draw.",
+	"_doc": "Hand-kept: what a product type's own add-to-basket form prints, and how the draft's view of that type is recognised. Fill reads only the draft and the block tree, so it cannot see a form the server prints on a product page; each entry is a type whose form the buy box hands to WooCommerce. The gift card entry names the parts of SGS's own form (plugins/sgs-blocks/includes/gift-card/class-gift-card-form-view.php), and tests/fill-type-form.test.mjs fails when a class named here is no longer printed there. A type with no entry keeps the theme's look on its form, and Fill names its draft view as unread. choiceWords: the words every choice of that view matches (an amount with its currency sign or code before or after it; a bare number is not one). submitWords: the words that pick the add button where the view marks none as its submit control. input, textarea and label are the form's fields, which keep the look the view draws and otherwise take the look of the fields the draft's pages draw.",
 	"forms": [
 		{
 			"type": "gift card",
-			"choiceWords": "^(?:\\p{Sc}\\s?\\d[\\d,]*(?:\\.\\d{2})?|\\d[\\d.\\s]*(?:,\\d{2})?\\s?\\p{Sc})$",
+			"choiceWords": "^(?:(?:\\p{Sc}|[A-Z]{1,2}\\$|CHF|Fr\\.|EUR|GBP|USD|PLN|zł|SEK|NOK|DKK|kr\\.?|CZK|Kč|HUF|Ft|RON|lei)\\s?\\d+(?:[.,\\s’']\\d{3})*(?:[.,](?:\\d{2}|-|–))?|\\d+(?:[.,\\s’']\\d{3})*(?:[.,](?:\\d{2}|-|–))?\\s?(?:\\p{Sc}|[A-Z]{1,2}\\$|CHF|Fr\\.|EUR|GBP|USD|PLN|zł|SEK|NOK|DKK|kr\\.?|CZK|Kč|HUF|Ft|RON|lei))$",
 			"submitWords": "^add\\b",
 			"form": ".sgs-gift-card-form",
 			"group": ".sgs-gift-card-form__amounts",

@@ -2,8 +2,8 @@
 // gallery and the information column (lib/template-piece-buybox.mjs::takeColumn makes the grid its draftRef) gets
 // `galleryColumnRatio` and `galleryColumnGap` from the draft's boxes (lib/template-piece-buybox.mjs::columnLayout). Both paint
 // CSS properties, so the skeleton never carries them (the skeleton lint, R-47-10).
-// The two settings hold the layout as the block draws it: a share of the grid against the column's 1fr, and a gap that applies
-// only while the columns sit side by side. The look pass reads the grid's own computed values at one width (a row gap of the
+// The two settings hold the layout as the block draws it: a share of the grid against the column's 1fr, and a gap per device
+// (the space between the columns where they sit side by side, and between the stacked columns below that). The look pass reads the grid's own computed values at one width (a row gap of the
 // stacked columns, pixel columns), so this writer owns the two settings: it runs before the width ladder, replaces a value the
 // look pass put on them, and settles the grid's column and column-gap rows it holds, so the ladder never turns them into pixel
 // Custom CSS. A value any other writer put there (the skeleton, a content decision) is a conflict row, never overwritten; a

@@ -48,6 +48,7 @@ import { recordPartPaint } from './fill-part-inherit.mjs';
 import { echoFollowers, colourEcho, holdEchoedColour, echoRecord } from './fill-colour-echo.mjs';
 import { sizeByInk, insetByInk, tileIsOwnPart, drawnAttributes } from './fill-glyph-ink.mjs';
 import { INLINE_LEVEL } from './fill-inline-box.mjs';
+import { keepsThroughHost } from './fill-state-reach.mjs';
 
 // Whether a resolver result writes only settings calibration measured painting `slot` itself (not ones that only reach it).
 const writesOwnSlot = ( res, cal, slot ) => 'written' === res?.status && res.writes.length > 0 && res.writes.every( ( w ) => {
@@ -637,6 +638,11 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 		// paired setting holds it or it is equal (lib/fill-part-pairing.mjs::reaskWithoutRefused).
 		if ( ! layer && ! target.paired && ! inState && 'written' === res.status && INHERITED.includes( prop ) && LOOSE( target.slot ) === LOOSE( input.slots[ 0 ] ) ) {
 			res = reaskWithoutRefused( { res, slots: input.slots, cal, ask: ( left ) => ask( { slots: left } ), refuses: ( w ) => unpairedPart( { db: st.db, block: rec.name, cal, attr: w.attr, readSlot: target.slot, prop, value: valueText( draft ), ...pairing } ) } );
+		}
+		// Equal to what the block round it shows, and the draft keeps it through that block's pointer look: written for the look to stop at.
+		if ( ! layer && ! target.state && 'equal' === res.status && keepsThroughHost( { reads: st.reads, nodes: st.nodes, rec, target, prop } ) ) {
+			const own = ask( { baseline: () => undefined } );
+			res = 'written' === own.status ? own : res;
 		}
 		autoWritten.length && [ 'written', 'equal' ].includes( res.status ) && autoWritten.forEach( ( w ) => st.autoHeld.get( target.id )?.[ prop ].add( Number( w ) ) );
 		// A width where the property applies to no box the element is paints nothing there (lib/fill-prop.mjs::inapplicableAt): each

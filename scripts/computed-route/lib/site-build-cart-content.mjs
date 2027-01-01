@@ -34,6 +34,7 @@ import { keyName } from './intake-ast.mjs';
 import { ancestors, below, noteSwitches, switchWords } from './template-piece-gift.mjs';
 import { GIFT, NOTE, applyPlanTree, safeLink } from './site-build-checkout-content.mjs';
 import { noteLinkAttrs } from './site-build-note-look.mjs';
+import { NO_LINE_TEXT, NO_LINE_TEXT_NOTE, plainLines } from './site-build-checkout-fold.mjs';
 import { cartSummaryDraft } from './site-build-cart-summary.mjs';
 import { blocksOf, newBlock } from './checkout-content-markup.mjs';
 import { productAddress } from './catalogue-read.mjs';
@@ -253,7 +254,7 @@ export function offerBox( { all, L = null, empty = null, gaps = [] } ) {
 		key: keyOf( card ),
 		value: PLAIN_NAME.test( shownBy ) ? shownBy : '',
 		side: sideOfLines( box ) || 'after',
-		slots: { '.sgs-basket-offer__image': { tpl: keyOf( picture ) }, ...( title ? { '.sgs-basket-offer__title': { tpl: keyOf( title ) } } : {} ), '.sgs-basket-offer__body': { tpl: keyOf( body[ 0 ] ) }, '.sgs-basket-offer__add': { tpl: keyOf( control ) } },
+		slots: { '.sgs-basket-offer__image': { tpl: keyOf( picture ) }, ...( title ? { '.sgs-basket-offer__text > .sgs-basket-offer__title': { tpl: keyOf( title ) } } : {} ), '.sgs-basket-offer__text > .sgs-basket-offer__body': { tpl: keyOf( body[ 0 ] ) }, '.sgs-basket-offer__add': { tpl: keyOf( control ) } },
 		added,
 		attrs: { ...( title ? { upsellTitle: ownWords( title ) } : {} ), upsellText: priced( body.map( ownWords ).join( ' ' ) ), upsellButtonLabel: priced( label ), upsellShowImage: true },
 	};
@@ -280,8 +281,9 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 	const gaps = [];
 	const summary = inventory ? cartSummaryDraft( { inventory, link, wordings, file } ) : null;
 	summary && gaps.push( ...summary.gaps );
+	const plain = Boolean( inventory ) && plainLines( inventory );
 	if ( ! inventory || ! source ) {
-		return { gift: null, offer: null, empty: null, summary, gaps };
+		return { gift: null, offer: null, empty: null, summary, plainLines: plain, gaps };
 	}
 	const template = parseTemplate( source );
 	const all = [ ...below( template ) ];
@@ -303,14 +305,14 @@ export function cartDraft( { inventory, source = null, settings = giftSettings()
 		gaps.push( `${ switches.length } tick boxes each show a note box (${ switches.map( ( s ) => s.tick.key ).join( ', ' ) }), so none is placed as the gift switch` );
 	}
 	if ( 1 !== switches.length ) {
-		return { gift: null, offer, empty, summary, gaps };
+		return { gift: null, offer, empty, summary, plainLines: plain, gaps };
 	}
 	const { tick, area, box } = switches[ 0 ];
 	const words = switchWords( { tick: tick.el, area, L: logicOf( source ), settings } );
 	words.notes.forEach( ( n ) => gaps.push( `the gift switch ${ tick.key }: ${ n }` ) );
 	const side = sideOfLines( box );
 	side || gaps.push( `the gift switch ${ tick.key } sits beside no loop of order lines, so it goes after WooCommerce's line items` );
-	return { gift: { key: tick.key, box: `Root/${ box.tpl }#0`, attrs: words.attributes, side: side || 'after' }, offer, empty, summary, gaps };
+	return { gift: { key: tick.key, box: `Root/${ box.tpl }#0`, attrs: words.attributes, side: side || 'after' }, offer, empty, summary, plainLines: plain, gaps };
 }
 
 // The empty state as a block tree. Its words are the blocks' attributes. Read from the draft (`read`), each block carries its own
@@ -340,6 +342,7 @@ export function planCartContent( draft, { noteRows = null, snapshot = null, coup
 	const { checkoutLabel = null, notes = [], freeDelivery = null } = draft.summary || {};
 	const strings = { ...( couponTitle ? { couponTitle } : {} ), ...( draft.summary?.strings || {} ) };
 	Object.keys( strings ).length && sets.push( { block: CART.cart, attrs: { sgsCheckoutStrings: { ...strings } }, why: 'the basket draft\'s summary heading, delivery row and total line, and the discount box\'s words' } );
+	draft.plainLines && sets.push( { block: CART.cart, attrs: { sgsCustomCss: NO_LINE_TEXT, sgsCustomCssNote: NO_LINE_TEXT_NOTE }, why: 'the basket draft\'s lines draw no product description' } );
 	checkoutLabel && sets.push( { block: CART.proceed, attrs: { buttonLabel: checkoutLabel }, why: 'the basket draft\'s checkout button' } );
 	freeDelivery && inserts.push( { block: FREE_DELIVERY, attrs: { freeDeliveryMessage: freeDelivery.message, ...( freeDelivery.met ? { freeDeliverySuccessMessage: freeDelivery.met } : {} ) }, anchor: CART.lines, parent: CART.items, before: 'before' === freeDelivery.side, once: true, draftKey: freeDelivery.key, draftSlots: freeDelivery.slots, why: `the free-delivery card ${ freeDelivery.key }` } );
 	draft.gift && inserts.push( { block: GIFT, attrs: draft.gift.attrs, parent: CART.items, anchor: CART.lines, before: 'before' === draft.gift.side, draftKey: draft.gift.box, why: `the gift switch ${ draft.gift.key }` } );

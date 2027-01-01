@@ -27,8 +27,6 @@ import { hashTree } from '../../parity/lib/draft-cache.mjs';
 import { readerCode, READ_ROOTS } from './fill-read-reach.mjs';
 import { readDraft, readJobs } from './fill-read.mjs';
 import { sampleMotion } from './fill-entrance.mjs';
-import { menuShowsBackdrop } from './fill-scrim-menu.mjs';
-import { backdropPart } from './fill-scrim.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const ROUTE = path.dirname( HERE );
@@ -221,14 +219,4 @@ export async function sampleMotionCached( cache, args ) {
 	}
 	const { jobs, open = null, opener = null, url, external = false, mirror = {} } = args;
 	return cache.run( 'motion sample', { inputs: { ...pageInputs( { url, open, external, mirror } ), jobs, opener }, read: () => sampleMotion( args ) } );
-}
-
-// lib/fill-scrim-menu.mjs::menuShowsBackdrop through the saved reads: whether the draft dims the page behind an open menu.
-export async function menuShowsBackdropCached( cache, args ) {
-	if ( ! cache ) {
-		return menuShowsBackdrop( args );
-	}
-	const { url, facts, openers, rootComponent, external = false, mirror = {}, width = 1440 } = args;
-	const part = openers.length ? backdropPart( facts ) : null;
-	return cache.run( 'menu backdrop', { inputs: { ...pageInputs( { url, external, mirror } ), part, openers, rootComponent, width }, read: () => menuShowsBackdrop( args ) } );
 }

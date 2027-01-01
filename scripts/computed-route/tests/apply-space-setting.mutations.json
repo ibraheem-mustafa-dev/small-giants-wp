@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/apply-space.mjs",
+		"find": " AND COALESCE( p.unproved, '' ) <> 'rule-needs-absent-markup'",
+		"replace": "",
+		"why": "a setting of a marked row (today's hours) is taken for an ordinary one"
+	}
+]

@@ -51,15 +51,19 @@ const propsOf = ( d, c ) => {
 	return [ ...LOOKS[ c.kind ], ...( control ? CONTROL : [] ) ].filter( ( p ) => ( lined || ! /^border-(color|style)$/.test( p ) ) && ( scaled || 'transform' !== p ) );
 };
 
-// The four sides of a border value, a side with no line as '-': a style or colour stated for it draws nothing.
+// The four sides of a border value, a side with no line as '-': a style or colour stated for it draws nothing. A clear line takes room
+// and shows no colour.
+const CLEAR = /^(transparent|rgba\([^)]*,\s*0\))$/;
 const lines = ( look, prop ) => {
 	const four = ( v ) => {
 		const [ top, right = top, bottom = top, left = right ] = String( v ).match( /[a-z]+\([^)]*\)|\S+/g ) ?? [ '' ];
 		return [ top, right, bottom, left ];
 	};
 	const [ widths, styles, values ] = [ look[ 'border-width' ], look[ 'border-style' ], look[ prop ] ].map( four );
-	return values.map( ( v, i ) => ( parseFloat( widths[ i ] ) > 0 && 'none' !== styles[ i ] ? v : '-' ) ).join( ' ' );
+	return values.map( ( v, i ) => ( parseFloat( widths[ i ] ) > 0 && 'none' !== styles[ i ] && ! ( 'border-color' === prop && CLEAR.test( v ) ) ? v : '-' ) ).join( ' ' );
 };
+const LINE = [ 'border-width', 'border-style', 'border-color' ];
+const unlined = ( look ) => /^[- ]*$/.test( lines( look, 'border-width' ) );
 
 // A value that shows only through the box it draws is no difference where both boxes are drawn alike.
 const unseen = ( prop, d, c ) => ( /^border-(width|style|color)$/.test( prop ) && lines( d.look, prop ) === lines( c.look, prop ) ) || ( 'line-height' === prop && Math.abs( d.lh - c.lh ) <= 0.75 ) || ( 'min-height' === prop && Math.abs( d.h - c.h ) <= 1 );
@@ -103,7 +107,12 @@ export function lookDiffs( from, to ) {
 			const id = `${ c.no }:${ prop }`;
 			const ink = inkFix( c, prop, want, has );
 			off[ id ] = unseen( prop, d, c ) || ink?.same ? 0 : apart( prop, want, has );
-			off[ id ] && ! watched && fix.push( { id, item: c, on: { d: [ d.no ], c: [ c.no ] }, prop, value: ink?.value ?? want, from: ink?.from ?? has } );
+			// A part with no line yet takes the draft's whole, its width, style and colour in one try: a width alone would be drawn in the text's colour.
+			const whole = LINE.includes( prop ) && unlined( c.look ) && ! unlined( d.look );
+			if ( whole && 'border-width' !== prop ) {
+				continue;
+			}
+			off[ id ] && ! watched && fix.push( { id, item: c, on: { d: [ d.no ], c: [ c.no ] }, prop, value: ink?.value ?? want, from: ink?.from ?? has, ...( whole ? { also: LINE.slice( 1 ).map( ( p ) => ( { id: `${ c.no }:${ p }`, prop: p, value: valueOf( d, p ), from: valueOf( c, p ) } ) ) } : {} ) } );
 		}
 	}
 	const order = [ ...new Set( Object.values( LOOKS ).flat() ) ];
@@ -114,7 +123,7 @@ export function lookDiffs( from, to ) {
 // A try is kept where the look reaches the draft and nothing else moved away from it (the part's own size aside: it follows).
 export function looksBetter( was, now, fix ) {
 	const own = [ `${ fix.item.no }:w`, `${ fix.item.no }:h` ];
-	return 0 === now.off[ fix.id ] && keptStill( was.still, now.still ) && Object.keys( was.off ).every( ( k ) => own.includes( k ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + ( /:[wh]$/.test( k ) ? 0.75 : 0 ) );
+	return [ fix, ...( fix.also ?? [] ) ].every( ( f ) => 0 === now.off[ f.id ] ) && keptStill( was.still, now.still ) && Object.keys( was.off ).every( ( k ) => own.includes( k ) || undefined !== now.off[ k ] && now.off[ k ] <= was.off[ k ] + ( /:[wh]$/.test( k ) ? 0.75 : 0 ) );
 }
 
 // The element that draws a look: the layer of a part's own ground, what fills a part and draws its lines, or the part itself.
@@ -139,16 +148,16 @@ export async function closeLooks( { key, draft, live, rules, attempt, ruled } ) 
 			}
 			const { sel, variant, state, part, chain } = drawnBy( fix );
 			for ( const selector of state ? [ state + sel ] : [ ...new Set( [ sel, variant + sel ] ) ] ) {
-				const rule = { key, selector, prop: fix.prop, value: fix.value, part, chain };
-				if ( rules.some( ( r ) => r.key === key && r.selector === selector && r.prop === fix.prop ) || ruled( rule ) ) {
+				const set = [ fix, ...( fix.also ?? [] ) ].map( ( f ) => ( { f, rule: { key, selector, prop: f.prop, value: f.value, part, chain } } ) );
+				if ( set.some( ( { rule } ) => rules.some( ( r ) => r.key === key && r.selector === selector && r.prop === rule.prop ) || ruled( rule ) ) ) {
 					continue;
 				}
 				tries--;
-				const next = await attempt( [ ...rules, rule ] );
+				const next = await attempt( [ ...rules, ...set.map( ( s ) => s.rule ) ] );
 				const after = lookDiffs( draft, next );
 				if ( looksBetter( now, after, fix ) ) {
-					rules.push( rule );
-					kept.push( { ...rule, said: fix.item.name, from: fix.from, id: fix.id, on: fix.on } );
+					rules.push( ...set.map( ( s ) => s.rule ) );
+					kept.push( ...set.map( ( { f, rule } ) => ( { ...rule, said: fix.item.name, from: f.from, id: f.id, on: fix.on } ) ) );
 					[ now, read, changed ] = [ after, next, true ];
 					break;
 				}

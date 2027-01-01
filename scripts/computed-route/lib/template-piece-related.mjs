@@ -9,7 +9,9 @@
 //     sharing that term: `sgsSameTermAs` is the field's taxonomy (the catalogue's brand is `product_brand`, a facet field is its
 //     attribute `pa_<slug>`, a category field `product_cat`; includes/product-collection-same-term.php); a field the catalogue
 //     does not make a taxonomy is refused;
-//   - a filter that keeps every other product is WooCommerce's own Related Products collection (it leaves the shown product out).
+//   - a filter that keeps every other product is WooCommerce's own Related Products collection (it leaves the shown product out)
+//     related by nothing: `query.relatedBy` with categories and tags both off, as the collection otherwise lists only products
+//     sharing a category or tag with the shown one (includes/product-collection-related-all.php).
 // The loop's holder (the element holding its copies) is replaced by the collection, `perPage` the count and `columns` the copies
 // the draft draws side by side at 1440; the card is `sgs/product-card` in `wc-product` mode read at the loop's first copy. A loop
 // whose holder holds anything else, whose nodes do not sit in one list, or whose list reads anything else stays as drawn, with
@@ -396,7 +398,7 @@ export function place( ctx, piece ) {
 			name: piece.block,
 			attributes: {
 				queryId: 0,
-				query: { inherit: false, perPage: rel.count, pages: 1, offset: 0, postType: 'product', isProductCollectionBlock: true },
+				query: { inherit: false, perPage: rel.count, pages: 1, offset: 0, postType: 'product', isProductCollectionBlock: true, ...( tax ? {} : { relatedBy: { categories: false, tags: false } } ) },
 				tagName: 'div',
 				displayLayout: { type: 'flex', columns: Math.min( columns, rel.count ), shrinkColumns: true },
 				...( Object.keys( visibleCards ).length ? { sgsVisibleCards: visibleCards } : {} ),

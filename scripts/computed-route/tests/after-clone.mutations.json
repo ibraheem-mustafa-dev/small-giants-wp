@@ -1,4 +1,5 @@
 [
+	{"file": "lib/after-clone-fit.mjs", "find": "'+' === w.name && counts.some( ( n ) => beside( w, n ) )", "replace": "'+' === w.name", "why": "a plus that opens a section is counted as a basket line, and a product page with a quantity control is left unchecked"},
 	{"file": "lib/after-clone-own.mjs", "find": "const filled = ( box, k ) => 'x' === k && (", "replace": "const filled = ( box, k ) => (", "why": "a page or box that grew down the page is taken as given its height from outside, and the wrong space in it is dropped"},
 	{"file": "lib/after-clone-own.mjs", "find": "return 'the row above changed';", "replace": "return '';", "why": "everything below a thing that grew is a fault of its own"},
 	{"file": "lib/after-clone-judge.mjs", "find": "const k = `${ thing( r ) }|${ r.what }`;", "replace": "const k = `${ thing( r ) }|${ r.what }|${ r.width }|${ r.state }`;", "why": "the same fault at another width is another row"},

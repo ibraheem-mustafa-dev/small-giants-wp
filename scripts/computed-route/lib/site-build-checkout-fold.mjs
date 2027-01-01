@@ -5,7 +5,9 @@
 //     `sgsHideOnTablet`; includes/device-visibility.php), any other row goes to the Checkout block's Custom CSS. The bar itself
 //     shows the total, so the shopper always sees it;
 //   - the delivery line at 768 and wider: a draft whose line holds its label and its price only hides the delivery method's name
-//     WooCommerce prints under them.
+//     WooCommerce prints under them;
+//   - a product's own description under its name, which WooCommerce prints on every basket line, on the Cart and the Checkout block: hidden
+//     unless a repeated line of the draft draws prose (`plainLines`).
 // A draft that folds nothing, or whose panel is not found, hides nothing in the panel. Pure.
 import { below } from './template-piece-account-read.mjs';
 import { AMOUNT_IN, WC, elementKids, ownText, templateBelow } from './site-build-checkout-content.mjs';
@@ -19,6 +21,11 @@ const COUPON = 'woocommerce/checkout-order-summary-coupon-form-block';
 const rowBlock = ( name ) => `woocommerce/checkout-order-summary-${ name }-block`;
 const OPENED = '& .wc-block-components-checkout-order-summary__content.is-open';
 const DELIVERY_NAME = '.wc-block-components-totals-shipping .wc-block-components-totals-item__description';
+// A product's description on a basket line, hidden for a draft whose lines draw none (the rule stands in the Custom CSS of the Cart or the
+// Checkout block).
+export const NO_LINE_TEXT = '& .wc-block-components-product-metadata__description { display: none; }';
+export const NO_LINE_TEXT_NOTE = 'The basket lines show no product description';
+const PROSE_WORDS = 12;
 // The visibility setting and the last width of each folded range, as the setting's own classes hide them.
 const FOLDS = { mobile: { settings: [ 'sgsHideOnMobile' ], to: 767.98 }, tablet: { settings: [ 'sgsHideOnMobile', 'sgsHideOnTablet' ], to: 1023.98 } };
 
@@ -33,6 +40,13 @@ function panelOf( tpl, onClick ) {
 	const beside = at?.parent ? elementKids( at.parent ) : [];
 	const next = beside[ beside.indexOf( at ) + 1 ];
 	return at && 'sc-if' === next?.tag && [ ...templateBelow( next ) ].some( ( t ) => 'sc-for' === t.tag ) ? next : null;
+}
+
+// False where a repeated line of the draft draws prose (a text of twelve words or more), so WooCommerce's description is kept; else true.
+// A draft read with an empty basket shows no line, and the description is left out too: a basket line is a name, its choices and a price.
+export function plainLines( inventory ) {
+	const lines = [ ...( inventory?.elements || [] ), ...( inventory?.revealed || [] ) ].filter( ( e ) => ( e.membership || [] ).some( ( m ) => 'sc-for' === m.kind ) );
+	return lines.every( ( e ) => String( e.words || '' ).split( /\s+/ ).filter( ( w ) => /\p{L}/u.test( w ) ).length < PROSE_WORDS );
 }
 
 // What the draft's summary draws: { deliveryNameless: the delivery line holds its label and its price only, fold: null or { at:
@@ -99,6 +113,10 @@ export function summarySets( read ) {
 	if ( read?.deliveryNameless ) {
 		css.push( `@media (min-width: 768px) { & ${ DELIVERY_NAME } { display: none; } }` );
 		labels.push( 'The delivery line shows its label and price only' );
+	}
+	if ( read?.plainLines ) {
+		css.push( NO_LINE_TEXT );
+		labels.push( NO_LINE_TEXT_NOTE );
 	}
 	css.length && sets.push( { block: WC.checkout, attrs: { sgsCustomCss: css.join( ' ' ), sgsCustomCssNote: labels.join( '; ' ) }, why: 'summary rows the draft does not draw' } );
 	return sets;

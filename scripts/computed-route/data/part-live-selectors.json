@@ -95,7 +95,7 @@
 			"pick-swatch": {
 				"itemColour": { "selector": ".sgs-option-picker__swatch--colour", "variable": "--sgs-op-swatch-bg" }
 			},
-			"pick-box-sub-label": ".sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__sub-label"
+			"pick-box-sub-label": ".sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__sub-label"
 		},
 		"sgs/account": {
 			"authTabOpen": { "selector": ".sgs-account__auth-tab[aria-selected=\"true\"]", "whole": true, "sized": [ "transform" ] },

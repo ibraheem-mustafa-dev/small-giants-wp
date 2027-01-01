@@ -279,6 +279,29 @@ function fireRecorded( types ) {
 // types, once per target and type. Returns how many fired.
 export const fireListeners = ( page, types = LISTENER_TRIGGERS ) => page.evaluate( fireRecorded, types );
 
+// In-page (self-contained). The values `names` take in the renderVals of the first mounted host of `hosts` (the draft's own, not a
+// wrapped one), as plain data (a function in a list is dropped), or null when none is mounted.
+export function renderValsOf( { hosts, names } ) {
+	for ( const host of document.querySelectorAll( '.sc-host' ) ) {
+		const name = host.dataset.scName;
+		if ( ! hosts.includes( name ) ) {
+			continue;
+		}
+		const k = Object.keys( host ).find( ( x ) => x.startsWith( '__reactFiber$' ) );
+		let f = k ? host[ k ] : null;
+		while ( f && ! ( f.stateNode && f.stateNode.logic && f.stateNode.__name === name ) ) {
+			f = f.return;
+		}
+		const logic = f?.stateNode?.logic;
+		if ( ! logic ) {
+			continue;
+		}
+		const values = ( logic.__sgsRenderVals || logic.renderVals ).call( logic ) || {};
+		return Object.fromEntries( names.map( ( n ) => [ n, undefined === values[ n ] ? null : JSON.parse( JSON.stringify( values[ n ] ) ) ] ) );
+	}
+	return null;
+}
+
 // In-page: wraps (patch) or restores (no patch) `logic.renderVals` of every mounted instance of the named hosts, and asks the
 // runtime to render again through the logic's own setState. Returns how many instances it reached.
 export function forceRenderVals( { hosts, patch } ) {

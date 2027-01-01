@@ -682,14 +682,14 @@ export const READERS = {
 	},
 	// The theme's two price slider looks: its own (two ringed handles) and thin (solid round handles on a slim track, small plain
 	// prices). A range input the draft leaves to the browser draws a solid handle, so it is thin; a draft that styles its own
-	// handles is not decided here.
+	// handles is not decided here. A draft that drags the highest price only still gets both handles: Bean prefers a lowest and a highest
+	// price to drag (27 December 2026); the slider's one-handle look is an editor's choice.
 	priceLook: ( ev ) => {
 		const r = nativeRange( ev );
 		if ( r.why ) {
 			return r;
 		}
-		const ranges = ev.index.elements.filter( ( e ) => 'input' === e.tag && 'range' === e.attrs?.type && ev.index.chain( e.key ).includes( ev.rail.key ) );
-		return yes( 1 === ranges.length ? 'thin-max' : 'thin', `the draft's price range ${ r.range.key } is the browser's own control, with a solid handle, one of ${ ranges.length } in the rail` );
+		return yes( 'thin', `the draft's price range ${ r.range.key } is the browser's own control, with a solid handle` );
 	},
 	priceTrack: ( ev ) => {
 		const r = nativeRange( ev );

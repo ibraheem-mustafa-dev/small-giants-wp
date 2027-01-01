@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/apply-ledger.mjs",
+		"find": "\tif ( depth > 0 && ! row.part && bare( depth ) ) {",
+		"replace": "\tif ( false ) {",
+		"why": "a look is written over a block Bean ruled on as a whole"
+	}
+]

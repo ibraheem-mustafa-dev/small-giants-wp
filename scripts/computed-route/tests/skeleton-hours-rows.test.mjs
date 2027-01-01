@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture, propose, nodes, rowAt, wordsOf } from './skeleton-offline-helper.mjs';
 import { hoursSplitLine } from '../lib/skeleton-hours-layout.mjs';
-import { hoursParts } from '../lib/skeleton-hours-parts.mjs';
+import { hoursParts, usualCells } from '../lib/skeleton-hours-parts.mjs';
 
 const ROW = '.sgs-business-info > .sgs-business-hours__row:nth-of-type(1)';
 const TODAY = '.sgs-business-info > .sgs-business-hours__row.sgs-business-info__hours-row--today';
@@ -146,4 +146,12 @@ test( 'R056 (IN-023): the one-line hours element has no rows, so no row separato
 	const hours = hoursNode( r );
 	assert.equal( hours.attributes.separators, undefined );
 	assert.equal( hours.draftRootApart, undefined );
+} );
+
+test( 'MUST FAIL: a slot that names a cell of today\'s row reads the same cell of a usual row, whichever row today is', () => {
+	const cell = ( key ) => ( { key } );
+	const slots = { 'row:nth-of-type(1) > day': { tpl: 'd0' }, 'row:nth-of-type(2) > day': { tpl: 'd1' }, 'row:nth-of-type(2) > time': { tpl: 't1' }, today: { tpl: 'r1' } };
+	const got = usualCells( { slots, cells: [ [ cell( 'd1' ), cell( 't1' ) ], [ cell( 'd0' ), cell( 't0' ) ] ], finder: ( e ) => ( { tpl: e.key } ) } );
+	assert.deepEqual( got, { 'row:nth-of-type(2) > day': { tpl: 'd0' }, 'row:nth-of-type(2) > time': { tpl: 't0' } } );
+	assert.deepEqual( usualCells( { cells: [ [ cell( 'd1' ) ], [ cell( 'd0' ) ] ], finder: ( e ) => e } ), {} );
 } );

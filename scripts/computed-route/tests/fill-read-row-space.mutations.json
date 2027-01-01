@@ -1,0 +1,6 @@
+[
+	{ "file": "lib/fill-read-collect.mjs", "find": "Object.assign( snap.styles ?? {}, rowSpace( j, el ) );", "replace": "", "why": "a heading's gap to its box is its row's" },
+	{ "file": "lib/fill-read-collect.mjs", "find": "jobs.some( ( x ) => x.root && resolve( x.finder ) === el ) || ", "replace": "", "why": "the space round a block is its parent's gap" },
+	{ "file": "lib/fill-read-collect.mjs", "find": "read.some( ( [ , x ] ) => x === row ) || ", "replace": "", "why": "a row a block reads holds its own margin" },
+	{ "file": "lib/fill-read-collect.mjs", "find": "( /flex$/.test( s.display ) && /^column/.test( s.flexDirection ) )", "replace": "false", "why": "a column's margin is under its last child only" }
+]

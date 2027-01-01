@@ -184,5 +184,35 @@
 		"find": "if ( out( n ) ) {",
 		"replace": "if ( false ) {",
 		"why": "a badge taken out of the flow counts as a line"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "Object.values( fromRows ).some( Boolean ) && rule( t.selector, fromRows );",
+		"replace": "",
+		"why": "the element straight after the rows gets no distance"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "ahead?.drawn( a ) ? a.then[ i ] + a.listGap - a.gap : fromRows[ w ]",
+		"replace": "fromRows[ w ]",
+		"why": "the element before it is not counted"
+	},
+	{
+		"file": "lib/part-look-item-spacing.mjs",
+		"find": "if ( ahead.lead && spec.follows.holderPadding ) {",
+		"replace": "if ( false ) {",
+		"why": "the holding box keeps its padding below the follower"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "if ( placed && sum && json( sum ) !== json( whole ?? {} ) ) {",
+		"replace": "if ( false ) {",
+		"why": "a one-side write is refused by the side the node already holds"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "undefined !== node.attributes?.[ a ] && node.attributes[ a ] !== v",
+		"replace": "false",
+		"why": "a rule is written on a placement it was not measured for"
 	}
 ]

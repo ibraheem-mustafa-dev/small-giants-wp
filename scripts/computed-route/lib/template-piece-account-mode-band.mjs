@@ -12,6 +12,7 @@
 //     own, made of ordinary blocks shown at that moment (doneScreen); otherwise the site says it on the sign-in form and the mode is left out.
 // A mode that is none of these (signed in already) has no view on the site and is left out, with a note where its words are its own. The site's two form tabs switch in the page, so their wordings use the tab rules.
 // Pure over its inputs; `db` is read only for which setting holds the rule.
+import { decidePaintingSettings } from '../lint.mjs';
 import { below, authForms, holeKey } from './template-piece-account-read.mjs';
 import { modeOf, modeSetBy, wordsInMode, holeName, modesOf } from './template-piece-account-logic.mjs';
 import { boundAttr, ruleAttr, settingEnum } from './template-piece-order-plugin.mjs';
@@ -149,6 +150,8 @@ export function doneScreen( { root, idx, tokens, db, looks = null } ) {
 	// The screen stands beside the account block, which draws the draft's card itself, so the screen takes that card's look.
 	const outer = card ? { ...wrap, attrs: { ...wrap.attrs, style: `${ card.attrs.style };${ wrap.attrs.style ?? '' }` } } : wrap;
 	const screen = styled( { name: 'sgs/container', attributes: { [ rule ]: RULES.done }, innerBlocks: blocks }, outer, '', { ...drawn.values.get( card ), ...drawn.values.get( wrap ) } );
+	// No draft element stands behind these blocks for Fill to read, so their look is the skeleton's own and travels in `decided`.
+	decidePaintingSettings( [ screen ], db );
 	const fallback = fallbackNote( looks );
 	fallback && notes.push( `the new-password-saved screen: ${ fallback }` );
 	return { node: screen, notes };

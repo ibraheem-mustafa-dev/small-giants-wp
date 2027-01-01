@@ -7,8 +7,8 @@
 	},
 	{
 		"file": "lib/skeleton-product-texts.mjs",
-		"find": "[ stateKey ]: asState( id, current ) } ) );",
-		"replace": "[ stateKey ]: asState( ids[ 0 ], current ) } ) );",
+		"find": "...( address ? {} : { [ stateKey ]: asState( id, current ) } ) };\n\t\t\treturn",
+		"replace": "...( address ? {} : { [ stateKey ]: asState( ids[ 0 ], current ) } ) };\n\t\t\treturn",
 		"why": "every product read is the first product"
 	},
 	{
@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/skeleton-product-texts.mjs",
-		"find": "await restoreDraftState( page, SLOT );\n\t\tawait settleAnimations( page, { floor: 120, cap: 2500 } );",
+		"find": "await restoreDraftState( page, SLOT );\n\t\t\tawait settleAnimations( page, { floor: 120, cap: 2500 } );",
 		"replace": "",
 		"why": "the page is left on the last product"
 	},
@@ -31,14 +31,14 @@
 	},
 	{
 		"file": "lib/skeleton-product-texts.mjs",
-		"find": "if ( ! component || products.length < 2 ) {",
-		"replace": "if ( ! component ) {",
+		"find": "if ( ! component || products.length < 2 || ( address && ! more ) ) {",
+		"replace": "if ( ! component || ( address && ! more ) ) {",
 		"why": "a single product is compared with itself"
 	},
 	{
 		"file": "lib/skeleton-product-texts.mjs",
-		"find": "return stateKey && products.length > 1 ? { stateKey, products } : null;",
-		"replace": "return stateKey ? { stateKey, products: ( catalogue?.products || [] ) } : null;",
+		"find": "const products = ( catalogue?.products || [] ).filter( ( p ) => ! ( catalogue.dropped || [] ).includes( p.draftId ) );",
+		"replace": "const products = ( catalogue?.products || [] );",
 		"why": "a dropped product is read too"
 	},
 	{
@@ -49,8 +49,8 @@
 	},
 	{
 		"file": "lib/skeleton-product-texts.mjs",
-		"find": "( set = { ...set, ...keys, [ stateKey ]: asState( id, current ) } )",
-		"replace": "( { ...keys, [ stateKey ]: asState( id, current ) } )",
+		"find": "set[ at ] = { ...set[ at ], ...keys, ...",
+		"replace": "set[ at ] = { ...keys, ...",
 		"why": "a further page is read without the keys set before, so it shows another state than one page would"
 	}
 ]

@@ -1,4 +1,4 @@
-// A draft price range left to the browser (solid handle) takes the theme's thin slider, with one handle where the draft draws one range input; a draft that styles its own handles,
+// A draft price range left to the browser (solid handle) takes the theme's thin slider with its two handles, however many the draft drags; a draft that styles its own handles,
 // a rail with no range and a draft with no rail are left alone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ const shop = ( { type = 'range', source = '', rail = true } = {} ) => ( {
 } );
 const decided = ( a ) => decideShopOptions( a ).set.sgs_shop_price_look?.value ?? null;
 
-test( 'one native range in the rail is the thin slider with one handle', () => assert.equal( decided( shop() ), 'thin-max' ) );
+test( 'MUST FAIL: one native range in the rail is the thin slider with both handles', () => assert.equal( decided( shop() ), 'thin' ) );
 test( 'two native ranges keep both handles', () => {
 	const a = shop();
 	a.inventory.elements.push( el( 'd', 'b', 'input', { type: 'range' } ) );

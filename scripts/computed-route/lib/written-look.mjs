@@ -43,7 +43,7 @@ function whyNot( property, value ) {
 }
 
 // One value where every width agrees, else one for each width.
-const oneOr = ( per ) => ( 1 === new Set( Object.values( per ) ).size ? per[ 1440 ] : per );
+const oneOr = ( per ) => ( 1 === new Set( Object.values( per ) ).size ? Object.values( per )[ 0 ] : per );
 // A computed movement that only shifts the element, as the draft would state it.
 const asMove = ( value ) => value.replace( /^matrix\(1, 0, 0, 1, (-?[\d.]+), (-?[\d.]+)\)$/, 'translate($1px,$2px)' );
 
@@ -98,7 +98,7 @@ export function writtenLook( element, taken = () => false, read = {}, hover = {}
 	const said = ( byState[ '&:hover' ] || [] ).map( ( [ p ] ) => p );
 	add( '&:hover', Object.entries( hover ).filter( ( [ p ] ) => ! said.some( ( s ) => p === s || p.startsWith( `${ s }-` ) ) )
 		.map( ( [ p, per ] ) => [ p, oneOr( 'transform' === p ? Object.fromEntries( Object.entries( per ).map( ( [ w, v ] ) => [ w, asMove( v ) ] ) ) : per ) ] ) );
-	return { css: rules.join( ' ' ), left, rules: byState, ownHover: Boolean( element?.attrs?.[ 'style-hover' ] ) };
+	return { css: rules.join( ' ' ), left, rules: byState };
 }
 
 // What the resolver needs to answer for one client: the framework database, the client's snapshot and each block's record
@@ -210,7 +210,7 @@ function toSettings( node, rules, ctx ) {
 	const calibration = calibrationForNode( ctx.calibration( node.name ), node );
 	calibration || ctx.unrecorded?.add( node.name );
 	const paint = ( property ) => ( calibration ? defaultPaint( calibration, '', property ) : {} );
-	const size = ( rules[ '&' ] || [] ).find( ( [ p ] ) => 'font-size' === p )?.[ 1 ] ?? paint( 'font-size' )[ 1440 ];
+	const size = ( rules[ '&' ] || [] ).find( ( [ p ] ) => 'font-size' === p )?.[ 1 ] ?? paint( 'font-size' );
 	// A declaration holds one value for every width, or one for each.
 	const every = ( v ) => Object.fromEntries( WIDTHS.map( ( w ) => [ w, 'object' === typeof v ? v[ w ] : v ] ) );
 	const fontPx = Object.values( every( size ) ).every( ( v ) => /px$/.test( v ?? '' ) ) ? Object.fromEntries( Object.entries( every( size ) ).map( ( [ w, v ] ) => [ w, parseFloat( v ) ] ) ) : {};
@@ -225,8 +225,9 @@ function toSettings( node, rules, ctx ) {
 		// The element's other declarations, which tell settings apart (a flex row is not a stack). CSS draws a flex box that
 		// states no direction as a row.
 		const siblings = Object.fromEntries( declarations.flatMap( ( [ p, v ] ) => split( p, v ) ?? [] ) );
-		if ( /flex$/.test( siblings.display?.[ 1440 ] ?? '' ) ) {
-			siblings[ 'flex-direction' ] ??= every( 'row' );
+		const flexAt = WIDTHS.filter( ( w ) => /flex$/.test( siblings.display?.[ w ] ?? '' ) );
+		if ( flexAt.length ) {
+			siblings[ 'flex-direction' ] ??= Object.fromEntries( flexAt.map( ( w ) => [ w, 'row' ] ) );
 		}
 		// Longhands an earlier declaration wrote: a later one is written even where it equals the default.
 		const touched = new Set();
@@ -267,8 +268,8 @@ function toSettings( node, rules, ctx ) {
 // The hover settings a button holds beside its resting colours, and the declarations that state each.
 const HELD = { colourBackground: /^background(-color)?$/, colourText: /^color$/ };
 
-// A button whose element states no `style-hover` holds still: the button style's own lift is switched off, and each colour its
-// style sheets' hover does not state stays as at rest.
+// On hover a button does what its element or style sheets state and nothing else: the button style's own lift is switched off,
+// so only a stated movement is painted, and each colour no hover rule states stays as at rest.
 function holdStill( node, rules, db ) {
 	if ( ! ( rules[ '&' ] || rules[ '&:hover' ] ) || ! db.prepare( "SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = 'builtInHoverLift'" ).get( node.name ) ) {
 		return;
@@ -284,7 +285,7 @@ function holdStill( node, rules, db ) {
 // share a key only when they hold the same rule.
 export function putLook( node, look, { ctx = null, also = '', label, why, index } ) {
 	const own = ctx && look?.rules ? toSettings( node, look.rules, ctx ) : look?.css ?? '';
-	ctx && look?.rules && ! look.ownHover && holdStill( node, look.rules, ctx.db );
+	ctx && look?.rules && holdStill( node, look.rules, ctx.db );
 	const css = [ own, also ].filter( Boolean ).join( ' ' );
 	if ( ! css ) {
 		return node;

@@ -6,6 +6,7 @@ import { sampleEntrances, sampleRegion, compareEntrances, NOT_HELD } from '../..
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { loadDraft } from './draft-boot.mjs';
+import { onClock } from './page-clock.mjs';
 import { serveInternet } from './draft-internet.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
@@ -20,6 +21,7 @@ export async function readEntrances( browser, url, width, { side, cfg, act = nul
 			await primeLive( page, prime, url );
 		}
 		const load = () => page.goto( url, { waitUntil: 'load', timeout: 90000 } );
+		await onClock( page );
 		await ( 'draft' === side ? loadDraft( page, load, { what: `entrances ${ width }px` } ) : load() );
 		await applyStateRoute( page );
 		await settleAfter( page, 800 );

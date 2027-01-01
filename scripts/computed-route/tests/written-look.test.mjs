@@ -55,7 +55,16 @@ test( 'MUST FAIL: a button the draft states no hover look for holds still', () =
 	const a = putLook( { name: 'sgs/button', attributes: {} }, writtenLook( { attrs: { style: 'background:#141414;height:44px' } } ), { ctx, label: 'x', why: 'x' } ).attributes;
 	assert.equal( a.builtInHoverLift, false );
 	assert.equal( a.colourBackgroundHover, a.colourBackground );
-	assert.equal( put( ctx ).builtInHoverLift, undefined );
+} );
+
+test( 'MUST FAIL: a hover that states only a colour, or a movement of its own, never adds the button style\'s lift', () => {
+	const colour = putLook( { name: 'sgs/button', attributes: {} }, writtenLook( { attrs: { style: 'background:#141414;color:#fff', 'style-hover': 'background:#990099' } } ), { ctx, label: 'x', why: 'x' } ).attributes;
+	assert.equal( colour.builtInHoverLift, false );
+	assert.equal( colour.colourBackgroundHover, '#990099' );
+	assert.equal( colour.colourTextHover, colour.colourText );
+	const moved = put( { ...ctx, motion: motionDb( ctx.db ) } );
+	assert.equal( moved.builtInHoverLift, false );
+	assert.deepEqual( moved.sgsMotion.elements.root.hover.state.values, { translateX: -3, translateY: -3 } );
 } );
 
 test( 'MUST FAIL: a hover the style sheets state is the block\'s hover look, and what they do not state holds still', () => {

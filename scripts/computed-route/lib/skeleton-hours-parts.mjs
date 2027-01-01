@@ -19,6 +19,13 @@ function oneLook( e ) {
 // The look of one row: its own and each of its cells'. kids( e ): the row's cell elements.
 export const rowLook = ( e, kids ) => [ oneLook( e ), ...kids( e ).map( oneLook ) ].join( '|' );
 
+// The day and time cells of the rows, where a slot names one inside today's row: that slot reads the same cell of a usual row, since a
+// cell's settings (the day's colour and weight) paint every row and today's look is the today part's. `cells`: [ today's, the usual
+// row's ], each in draft order. { <slot>: finder }, the slots that change.
+export const usualCells = ( { slots = {}, cells: [ today, usual ], finder } ) => Object.fromEntries( Object.entries( slots )
+	.map( ( [ slot, f ] ) => [ slot, usual[ today.findIndex( ( c ) => c.key === f?.tpl ) ] ] )
+	.filter( ( [ , cell ] ) => cell ).map( ( [ slot, cell ] ) => [ slot, finder( cell ) ] ) );
+
 // The reading of a run of hours rows: { slots, ref, today, usual, notes }, or null for fewer than two rows. `rows`: the run's row elements
 // in draft order; `cfg`: rules.hoursRows.parts ({ row, today } slot paths); `calKeys`: the block's calibrated element paths (empty
 // when no look is known: the row path is then taken on trust); `finder( e )`: the draft finder of a row. `ref` is the row the block

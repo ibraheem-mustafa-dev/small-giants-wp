@@ -4,6 +4,7 @@ import { collectAuto } from '../../parity/lib/auto-collect.mjs';
 import { AUTO_EXCLUDE } from '../../parity/lib/auto-walk.mjs';
 import { makeHelpers, waitOutHostCheck } from '../../parity/lib/helpers.mjs';
 import { loadDraft } from './draft-boot.mjs';
+import { onClock } from './page-clock.mjs';
 import { liftExclusions, rootFor, assertReachable } from './pairs.mjs';
 import { resolveFinder } from '../../parity/lib/collect.mjs';
 import { PAINT_SRC } from '../../parity/lib/paint.mjs';
@@ -323,6 +324,7 @@ export async function openLive( browser, cfg, width, state = null ) {
 async function openLiveOnce( browser, cfg, width, state, turn ) {
 	const page = watchFonts( await browser.newPage( { viewport: { width, height: 900 } } ) );
 	return closeOnError( page, async () => {
+		await onClock( page );
 		await page.goto( cfg.live.url.replace( '{cb}', String( Date.now() ) ), { waitUntil: 'networkidle', timeout: 90000 } ).catch( ( e ) => {
 			if ( 'TimeoutError' !== e?.name ) {
 				throw new Error( `the live page ${ cfg.live.url } did not open: ${ e.message }` );

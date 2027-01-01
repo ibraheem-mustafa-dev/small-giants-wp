@@ -327,6 +327,22 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 		return [ ...( drawing ? [] : [ 'color' ] ), 'font-weight', 'letter-spacing',
 			...[ 'font-family', 'font-size', 'font-style', 'text-transform' ].filter( ( p ) => undefined !== shown[ p ] && shown[ p ] !== getComputedStyle( el ).getPropertyValue( p ) ) ];
 	};
+	// A row whose cells are parts of different blocks (the column headings over a small table of fields, each one printed by the field
+	// under it) is read by none of them: the space above and below the row is then each cell's own, added to the cell's margin.
+	// A cell that is a block's root keeps its own: the space round a block is its parent's gap.
+	const rowSpace = ( j, el ) => {
+		const row = el.parentElement;
+		const s = row && getComputedStyle( row );
+		if ( j.root || ! s || ! /^(inline-)?(grid|flex)$/.test( s.display ) || ( /flex$/.test( s.display ) && /^column/.test( s.flexDirection ) ) ) {
+			return {};
+		}
+		const read = jobs.filter( ( x ) => ! x.stampOnly ).map( ( x ) => [ x.owner, resolve( x.finder ) ] ).filter( ( [ , x ] ) => x && row.contains( x ) );
+		if ( jobs.some( ( x ) => x.root && resolve( x.finder ) === el ) || read.some( ( [ , x ] ) => x === row ) || ! read.some( ( [ owner, x ] ) => owner !== j.owner && x.parentElement === row ) || read.some( ( [ owner, x ] ) => owner === j.owner && x !== el && ! el.contains( x ) ) ) {
+			return {};
+		}
+		const own = getComputedStyle( el );
+		return Object.fromEntries( [ 'margin-top', 'margin-bottom' ].filter( ( p ) => parseFloat( s.getPropertyValue( p ) ) ).map( ( p ) => [ p, `${ ( parseFloat( own.getPropertyValue( p ) ) || 0 ) + parseFloat( s.getPropertyValue( p ) ) }px` ] ) );
+	};
 	for ( const j of jobs.filter( ( x ) => ! x.stampOnly ) ) {
 		const el = resolve( j.finder );
 		if ( el && null !== j.mark ) {
@@ -354,6 +370,7 @@ export async function collectMany( [ jobs, collectSrc, resolveSrc, paintSrc, pro
 			out[ j.id ] = { missing: true };
 			continue;
 		}
+		Object.assign( snap.styles ?? {}, rowSpace( j, el ) );
 		const mixed = j.root ? mixedText( el, [ ...others, ...pinned, ...symbols ].map( resolve ).filter( ( p ) => p && p !== el && el.contains( p ) ) ) : [];
 		mixed.length && ( snap.mixedText = mixed );
 		j.root && ( snap.sameInside = sameInside( el ) );

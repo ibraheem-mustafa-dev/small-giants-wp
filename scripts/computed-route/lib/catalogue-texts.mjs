@@ -5,7 +5,9 @@
 //   - the same at every product: static, nothing to bind;
 //   - at every product, a field the catalogue holds (the brand, the code, a facet's terms): bound to that field, `bound`;
 //   - at every product, a text no field holds: bound to a product meta the site build writes per product, `meta`;
-//   - missing at some product (a branch only some products draw): `partial`, never bound, reported.
+//   - missing at some product (a branch only some products draw): `partial`, never bound, reported; inside a record branch (the
+//     reader's `branches`, a control-free `sc-if` some products draw) a text that differs between the products drawing it is
+//     `meta` with only their values, one that is the same at each stays typed.
 // A `meta` text that holds other elements (a sentence with its numbers in a `<strong>`) also carries `part`, the run of its own words
 // that changes, written as a second meta (`<meta>_part`), so the block can keep the sentence and take only that run per product.
 // The meta keys and values go into catalogue.json's `texts` (`withTexts`), and `textsOf` gives one product's.
@@ -56,11 +58,15 @@ export function optionOf( { key, elements, products } ) {
 	return 1 === found.size && captionMetaKey( [ ...found.values() ][ 0 ].attribute, [ ...found.values() ][ 0 ].value ) ? [ ...found.values() ][ 0 ] : null;
 }
 
+// The product field holding a product's badge (site-build-catalogue writes it from the draft's card).
+export const BADGE_FIELD = 'meta._sgs_card_badge';
+
 // The texts the catalogue's own fields print for a product: [ { key, text } ], `key` the `sgs-product/field` key that prints it.
 export function renderings( product ) {
 	const out = [];
 	product.brand && out.push( { key: 'brand', text: norm( product.brand ) } );
 	product.code && out.push( { key: 'meta._sgs_code', text: norm( product.code ) } );
+	product.card?.badge && out.push( { key: BADGE_FIELD, text: norm( product.card.badge ) } );
 	for ( const [ slug, terms ] of Object.entries( product.facets || {} ) ) {
 		if ( Array.isArray( terms ) && terms.length ) {
 			out.push( { key: `attribute.pa_${ slug }`, text: terms.map( norm ).join( ', ' ) } );
@@ -115,12 +121,21 @@ function partOf( { values, variations, meta } ) {
 // reads: { [elementKey]: [ text per id, null where the element is not drawn ] }, in the order of `ids` (draft ids), each product
 // at its default options; choices: { [elementKey]: { [id]: { [sku]: text } } }, the same texts at each variation.
 // Returns the rows of the texts that are not the same at every product: { key, kind: 'bound' | 'meta' | 'partial', field?, meta?, values: { [id]: text } }.
-export function classifyTexts( { ids, reads, products, elements = null, choices = {} } ) {
+export function classifyTexts( { ids, reads, products, elements = null, choices = {}, branches = [] } ) {
 	const byId = new Map( products.map( ( p ) => [ String( p.draftId ), p ] ) );
 	const shown = ids.map( ( id ) => ( { id: String( id ), say: new Map( renderings( byId.get( String( id) ) || {} ).map( ( r ) => [ r.key, r.text ] ) ) } ) );
 	const rows = [];
 	for ( const [ key, texts ] of Object.entries( reads ) ) {
 		const values = Object.fromEntries( ids.map( ( id, i ) => [ String( id ), texts[ i ] ] ) );
+		// A branch names its elements by the component's file (`Product/90`); a page served as the draft's index keys them `Root/90`.
+		const tpl = key.replace( /#.*$/, '' );
+		const inBranch = branches.find( ( b ) => b.tpls.includes( tpl ) || b.tpls.includes( tpl.replace( /^Root\//, `${ b.component }/` ) ) );
+		if ( inBranch ) {
+			const drawn = inBranch.draws.map( ( id ) => values[ String( id ) ] );
+			const same = drawn.every( ( t ) => null !== t && undefined !== t ) && new Set( drawn.map( norm ) ).size < 2;
+			same || rows.push( { key, kind: 'meta', meta: metaKeyOf( key ), values: Object.fromEntries( inBranch.draws.map( ( id ) => [ String( id ), values[ String( id ) ] ] ).filter( ( [ , t ] ) => null !== t && undefined !== t ) ) } );
+			continue;
+		}
 		const option = elements ? optionOf( { key, elements, products } ) : null;
 		if ( option && texts.some( ( t ) => null !== t && undefined !== t ) ) {
 			const drawn = texts.filter( ( t ) => null !== t && undefined !== t ).map( norm );

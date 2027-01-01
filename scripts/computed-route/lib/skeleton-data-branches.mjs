@@ -37,7 +37,7 @@ import { loadDraft, resolveName } from './intake-ast.mjs';
 import { forceRenderVals } from './intake-state.mjs';
 import { stateKeysOf } from './read-logic-conditions.mjs';
 import { parseInstanceKey, templateKey } from './fact-key.mjs';
-import { loadFacts } from './fact-record.mjs';
+import { factsFile, loadFacts } from './fact-record.mjs';
 import { SERVED_ROOT } from './key-space.mjs';
 import { loadPieces, readsDataBranches } from './template-pieces.mjs';
 import { LAYOUT_KINDS, signInBranches } from './skeleton-sign-in.mjs';
@@ -155,6 +155,29 @@ export function dataBranches( { record, draft, component, within = null, only = 
 	return { branches, notes };
 }
 
+const CONTROL_TAG = /^(button|input|select|textarea)$/;
+
+// The data branches of a product page that can be a record's own content (Spec 48 FR-48-116): those that hold no control, since
+// a control (the option buttons, the quantity buttons) is the working block's to draw. Each carries `tpls`, the template keys
+// inside it, and `lists`, the names of the lists it repeats. Which products draw each is read from the products' own pages
+// (lib/skeleton-product-texts.mjs). `component`: the product page's draft file without `.dc.html`.
+export function recordBranchCandidates( { repo, client, component } ) {
+	const folder = path.join( repo, 'sites', client, 'handoff' );
+	if ( ! component || ! fs.existsSync( path.join( folder, `${ component }.dc.html` ) ) || ! fs.existsSync( factsFile( repo, client ) ) ) {
+		return [];
+	}
+	const record = loadFacts( client, { repo } );
+	const { branches } = dataBranches( { record, draft: loadDraft( folder, `${ component }.dc.html` ), component } );
+	return branches.flatMap( ( b ) => {
+		const inside = Object.entries( record.elements || {} ).filter( ( [ , e ] ) => ( e.template?.membership?.scIf || [] ).some( ( s ) => s.key === b.el ) );
+		if ( inside.some( ( [ , e ] ) => CONTROL_TAG.test( e.template.tag ) || ( e.template.holes || [] ).some( ( h ) => /^attr:on[A-Z]/.test( h.where ) ) ) ) {
+			return [];
+		}
+		const lists = inside.filter( ( [ , e ] ) => 'sc-for' === e.template.tag ).map( ( [ , e ] ) => strip( e.template.own?.list ) ).filter( ( k ) => KEY.test( k ) );
+		return [ { ...b, tpls: inside.map( ( [ k ] ) => k ), lists } ];
+	} );
+}
+
 // The data branches of one surface from its files: the client's fact record and the component's draft in the handoff folder.
 // `rootTpl`: the surface root's template number (the intake skeleton's `root.tpl`), so a branch outside the surface is not read.
 export function surfaceDataBranches( { repo, client, component, rootTpl = null } ) {
@@ -215,14 +238,14 @@ export function mergeDataReads( base, reads ) {
 export async function readDataBranches( { page, branches, read, base, settle = () => settleAnimations( page, { floor: 500, cap: 3000 } ), hosts = ( c ) => [ c ], log = () => {} } ) {
 	const reads = [];
 	for ( const b of branches ) {
-		const names = hosts( b.component );
+		const names = b.hosts ?? hosts( b.component );
 		if ( ! await page.evaluate( forceRenderVals, { hosts: names, patch: b.keys } ) ) {
 			log( `data branch ${ b.el } ({{ ${ b.test } }}): ${ b.component } is not mounted` );
 			continue;
 		}
 		try {
 			await settle();
-			reads.push( { branch: { component: b.component, hosts: names, keys: b.keys }, records: await read() } );
+			reads.push( { branch: { component: b.component, hosts: names, keys: b.keys, ...( b.record ? { record: b.record } : {} ) }, records: await read() } );
 		} finally {
 			// A read or settle that throws still puts the page's renderVals back, so the caller's page is never left forced.
 			await page.evaluate( forceRenderVals, { hosts: names, patch: null } );

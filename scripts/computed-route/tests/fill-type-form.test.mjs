@@ -4,7 +4,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadChromium } from '../lib/fill-read.mjs';
-import { TYPE_FORMS, otherViews, handedOverViews, unreadTypeViews, readChoices, readDraftFields, drawnFields, draftPages, discoverTypeForms, typeFormCss, typeFormWrites } from '../lib/fill-type-form.mjs';
+import { TYPE_FORMS, otherViews, handedOverViews, unreadTypeViews, readChoices, readDraftFields, drawnFields, viewFields, draftPages, discoverTypeForms, typeFormCss, typeFormWrites } from '../lib/fill-type-form.mjs';
 
 const VIEWS = JSON.parse( fs.readFileSync( new URL( './fixtures/fill-type-form/money-view.json', import.meta.url ), 'utf8' ) );
 const FORM = TYPE_FORMS[ 0 ];
@@ -210,4 +210,82 @@ test( 'the add button is the view\'s own control, not only the word add', async 
 	assert.equal( ( await submitOf( `<button style="height:30px;background:#eee">Add a note</button><button type="submit" style="height:52px">Send gift</button>` ) )[ 'min-height' ], '52px' );
 	// Neither: the tallest painted button beside the choices, not the footer's.
 	assert.equal( ( await submitOf( `${ icon }${ link }<button style="height:58px;background:#fc0">Give this card</button><button style="height:40px;background:#eee">Save</button>` ) )[ 'min-height' ], '58px' );
+} );
+
+const CHOICE_VIEW = '<div style="display:flex;gap:8px"><button style="height:60px">£10</button><button style="height:60px">£20</button></div>';
+const AREAS = { ...PROPS, fields: [ 'font-size', 'background-color', 'border-top-left-radius', 'border-top-width', 'row-gap', 'margin-top' ] };
+const readView = async ( html ) => {
+	const page = await browser.newPage( { viewport: { width: 1440, height: 900 } } );
+	await page.setContent( html );
+	const read = await page.evaluate( readChoices, [ FORM.choiceWords, FORM.submitWords, AREAS ] );
+	await page.close();
+	return read;
+};
+
+test( 'the view photo is read as its fit, its padding and its ground, and only a shown product picture counts', async () => {
+	const dot = 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%224%22%20height=%223%22/%3E';
+	const view = ( picture ) => `<nav><div style="width:800px;height:800px;background-image:url(${ dot })"></div></nav>${ picture }<div>${ CHOICE_VIEW }<button>Add to basket</button></div>`;
+	const share = await readView( view( `<div style="width:600px;height:600px;background:#f9d5d3 url(${ dot }) center/66% no-repeat"></div>` ) );
+	assert.deepEqual( share.photo, { fit: 'contain', pad: '17%', ground: 'rgb(249, 213, 211)' } );
+	const cover = await readView( view( `<div style="width:600px;height:600px;background:url(${ dot }) center/cover"></div>` ) );
+	assert.deepEqual( cover.photo, { fit: 'cover', pad: '0px', ground: null } );
+	const image = await readView( view( `<div style="background:#eee"><img src="${ dot }" style="width:500px;height:500px;object-fit:contain;padding:20px;box-sizing:border-box"></div>` ) );
+	assert.deepEqual( image.photo, { fit: 'contain', pad: '20px', ground: 'rgb(238, 238, 238)' } );
+	const none = await readView( view( '<div style="width:600px;height:600px;background:#f00"></div>' ) );
+	assert.equal( none.photo, null );
+} );
+
+test( 'the photo is written for the type page only, and a picture cut to fill writes no fit', () => {
+	const photo = ( p ) => Object.fromEntries( Object.entries( VIEWS ).map( ( [ k, v ] ) => [ k, 'hover' === k ? v : { ...v, photo: p } ] ) );
+	const scope = `&:has(${ FORM.form })`;
+	const whole = typeFormCss( FORM, photo( { fit: 'contain', pad: '17%', ground: 'rgb(249, 213, 211)' } ) );
+	assert.ok( whole.includes( `${ scope } .sgs-buybox__main-photo { box-sizing: border-box; object-fit: contain; padding: 17%; }` ) );
+	assert.ok( whole.includes( `${ scope } .product-card__media { background-color: rgb(249, 213, 211); }` ) );
+	assert.equal( whole.match( /sgs-buybox__main-photo|product-card__media/g ).length, 2, 'no rule reaches another product' );
+	const filled = typeFormCss( FORM, photo( { fit: 'cover', pad: '0px', ground: null } ) );
+	assert.doesNotMatch( filled, /sgs-buybox__main-photo|product-card__media/ );
+} );
+
+test( 'a view that draws its own field keeps it, and takes the site look only for what it does not draw', async () => {
+	const read = await readView( `<div><div>${ CHOICE_VIEW }</div><label>To<input style="border:2px solid #000;border-radius:9px;background:#fff"></label><button>Add to basket</button></div><footer><input style="border-radius:1px"></footer>` );
+	assert.equal( read.own.input.length, 1 );
+	assert.equal( read.own.textarea.length, 0 );
+	const own = { input: [ { 'border-top-left-radius': '9px' } ], textarea: [], label: [], gap: [], space: [] };
+	const views = { desktop: { ...VIEWS.desktop, own }, tablet: { ...VIEWS.tablet, own }, mobile: { ...VIEWS.mobile, own }, hover: VIEWS.hover, states: { hover: {}, focus: {} } };
+	const tier = { input: { 'border-top-left-radius': '14px' }, textarea: { 'border-top-left-radius': '14px' } };
+	const site = { desktop: tier, tablet: tier, mobile: tier, states: { hover: {}, focus: {} } };
+	const merged = viewFields( views, site );
+	assert.equal( merged.desktop.input[ 'border-top-left-radius' ], '9px' );
+	assert.equal( merged.desktop.textarea[ 'border-top-left-radius' ], '14px' );
+	const css = typeFormCss( FORM, views, null, site );
+	assert.match( css.slice( css.indexOf( `& ${ FORM.input } {` ) ).split( '}' )[ 0 ], /border-radius: 9px;/ );
+	assert.match( css.slice( css.indexOf( `& ${ FORM.textarea } {` ) ).split( '}' )[ 0 ], /border-radius: 14px;/ );
+	assert.equal( viewFields( VIEWS, site ), site, 'a view that draws no field takes the site look whole' );
+} );
+
+test( 'choices that are not buttons are read: radio labels, and blocks that take the pointer', async () => {
+	const radios = [ 10, 20, 40 ].map( ( n ) => `<span><input type="radio" name="a" style="position:absolute;opacity:0"><label style="display:block;height:50px;background:#eee">${ n } zł</label></span>` ).join( '' );
+	const labelled = await readPage( `<div style="display:flex;gap:8px">${ radios }</div><button>Add to basket</button>` );
+	assert.equal( labelled.columns, 3 );
+	const tiles = [ 'CHF 40.–', 'CHF 60.–' ].map( ( t ) => `<div style="cursor:pointer;height:50px"><span>${ t }</span></div>` ).join( '' );
+	assert.equal( ( await readPage( `<div style="display:flex">${ tiles }</div><button>Add</button>` ) ).columns, 2 );
+	assert.equal( await readPage( '<div><div>£10</div><div>£20</div></div><button>Add to basket</button>' ), null, 'plain words are no choice' );
+} );
+
+test( 'an amount with its currency before or after is a choice; a size or a bare number is not', () => {
+	const words = new RegExp( FORM.choiceWords, 'u' );
+	for ( const yes of [ '£10', '€25.00', '40 €', '1 000,00 zł', 'CHF 40.–', '250 kr', 'A$40', 'PLN 1,000' ] ) {
+		assert.match( yes, words );
+	}
+	for ( const no of [ '10', '200g', '3 pack £12', 'XL', '6 ft', 'Other amount' ] ) {
+		assert.doesNotMatch( no, words );
+	}
+} );
+
+test( "the gift card entry names only parts the plugin's form prints", () => {
+	const view = fs.readFileSync( new URL( '../../../plugins/sgs-blocks/includes/gift-card/class-gift-card-form-view.php', import.meta.url ), 'utf8' );
+	const printed = new Set( [ ...view.matchAll( /class="([^"]*)"/g ) ].flatMap( ( m ) => m[ 1 ].split( /\s+/ ) ) );
+	const named = Object.entries( FORM ).filter( ( [ k ] ) => ! /Words$|^type$/.test( k ) ).flatMap( ( [ , v ] ) => [].concat( v ) ).flatMap( ( sel ) => [ ...sel.matchAll( /\.([a-z][\w-]*)/g ) ].map( ( m ) => m[ 1 ] ) );
+	assert.ok( named.length > 5 );
+	assert.deepEqual( named.filter( ( c ) => ! printed.has( c ) ), [] );
 } );

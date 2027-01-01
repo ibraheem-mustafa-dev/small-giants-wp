@@ -1,0 +1,44 @@
+[
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "keepRecordContent( { box, kept } ) && notes.push(",
+		"replace": "false && notes.push(",
+		"why": "the part only some records draw is dropped with the controls"
+	},
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "return !! index.byKey.get( k )?.branch?.record && ",
+		"replace": "return ",
+		"why": "a part every record draws is kept too"
+	},
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "inRun( k ) && ! isKept( k )",
+		"replace": "inRun( k )",
+		"why": "what sits inside the kept part is reported as a missing control"
+	},
+	{
+		"file": "lib/template-piece-buybox.mjs",
+		"find": "add: found.parts.find( ( p ) => 'buybox-add-to-basket' === p.id )?.keys } );",
+		"replace": "add: [] } );",
+		"why": "a part drawn below the button goes above the add-to-cart form"
+	},
+	{
+		"file": "lib/template-piece-gift.mjs",
+		"find": "const at = before + box.node.innerBlocks.slice( before, before + between ).filter( ( n ) => index.order( refKey( n ) ) < index.order( holder ) ).length;",
+		"replace": "const at = before;",
+		"why": "the gift goes above what the draft draws above it"
+	},
+	{
+		"file": "lib/skeleton-model.mjs",
+		"find": "list.filter( ( e ) => readWith( e ) === readWith( byKey[ e.parentKey ] || e ) )",
+		"replace": "list",
+		"why": "a part measured on another record's page makes its siblings a row"
+	},
+	{
+		"file": "lib/catalogue-texts.mjs",
+		"find": " || b.tpls.includes( tpl.replace( /^Root\\//, `${ b.component }/` ) )",
+		"replace": "",
+		"why": "a part's words stay typed on a page served as the draft's index"
+	}
+]

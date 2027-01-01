@@ -161,7 +161,7 @@ export const motion = {
 			if ( first && ! opened ) {
 				const t = triggerFor( { call: first, recs, draft } );
 				const inPlace = 'state' === t.trigger.type && changesInPlace( { target, surface: input.surface, blocks: input.all?.blocks ?? {}, template: input.template, draft, db } );
-				const e = draftEntrance( { calls: pc.calls, trig: t.trigger, draft, mdb, ctx, target: name, offers, held: el.entrance?.base, inPlace } );
+				const e = draftEntrance( { calls: pc.calls, trig: t.trigger, mdb, ctx, target: name, offers, held: el.entrance?.base, inPlace } );
 				e.layer && ( e.layer = overRest( e.layer, el ) );
 				if ( e.reason ) {
 					items.push( { status: 'no-setting', prop: `${ name } entrance`, why: e.reason } );

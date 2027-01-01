@@ -50,6 +50,7 @@ import { layoutGaps } from './lib/part-look-layout-gaps.mjs';
 import { REPO, assertMayWrite, blockRows, customCssOf, liveProductPath, modeInputs, readParts, readSavedBlock, templateIdOf, unlocatedParts } from './lib/part-look-run.mjs';
 import { shownAsOpened } from './lib/part-look-reveal.mjs';
 import { choiceCardReads, instancePlan } from './lib/part-look-instances.mjs';
+import { joinRecordCards, secondRecord } from './lib/part-look-record-cards.mjs';
 import { livePathOf } from './lib/part-look-address.mjs';
 import { deriveInputs, deriveOnLive, deriveOnLiveSignedIn, notDrawnOf, withDerived } from './lib/part-derive.mjs';
 import { draftProductSlugs } from './lib/template-live-address.mjs';
@@ -413,11 +414,21 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 					cfg = { ...cfg, ...way, ...( chosen.opener ? { opener: chosen.opener } : {} ), ...( emptied?.opener ? { emptyOpener: emptied.opener } : {} ) };
 				}
 			}
-			const got = await guarded( () => readParts( { cache: readCache, draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks || cfg.alsoStates ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => [ r.from?.stackBelow, r.whenBelow?.stacked ].filter( Boolean ) ).filter( ( p, i, all ) => all.findIndex( ( q ) => q.part === p.part && q.of === p.of ) === i ), headed, log } ) );
+			const asked = { draftDir: path.resolve( repo, entry.draftDir ), files: [ cfg.file ?? mainFile, ...also ], spec, names: Object.keys( spec.parts ), pages, config: cfg.route || cfg.init || cfg.empty || cfg.opener || cfg.emptyOpener || cfg.clicks || cfg.alsoStates ? cfg : null, hover: hoverPartsOf( blockRowsOf, builtin ), states: stateRows, stacks: ( modesData.blocks?.[ loc.block ]?.rules || [] ).flatMap( ( r ) => [ r.from?.stackBelow, r.whenBelow?.stacked ].filter( Boolean ) ).filter( ( p, i, all ) => all.findIndex( ( q ) => q.part === p.part && q.of === p.of ) === i ), headed, log };
+			const got = await guarded( () => readParts( { cache: readCache, ...asked } ) );
 			if ( ! got ) {
 				continue;
 			}
 			( { reads, stackBelow, holders = {} } = got );
+			// A record page's list of the other records leaves the shown one out: its card is read on the page of another record.
+			const again = loc.loopCards && secondRecord( { catalogue: catalogueRead, records: handoffRecords( repo, client ), file: cfg.file ?? mainFile, reads } );
+			if ( again ) {
+				const more = await guarded( () => readParts( { cache: readCache, ...asked, files: asked.files.slice( 0, 1 ), stacks: [], query: again.query ?? '', config: again.init ? { ...cfg, alsoStates: undefined, init: `${ cfg.init ?? '' }\n${ again.init }` } : asked.config && { ...asked.config, alsoStates: undefined } } ) );
+				if ( ! more ) {
+					continue;
+				}
+				reads = joinRecordCards( reads, more.reads );
+			}
 			// A part every other part of the group is read from (the basket drawer's panel) that the draft read did not locate makes the
 			// surface's whole read empty: a refusal, never a quiet report of unpaired parts.
 			// The account's lost-password views, which a visitor reaches only from the sign-in form: each of the group's `viewParts` is read in its view.
@@ -499,6 +510,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		const spaced = itemSpacing( { block: loc.block, spec: modesData.blocks?.[ loc.block ]?.itemList, reads: opened, writes: build.writes, snapshot, db } );
 		modes.writes.push( ...spaced.writes );
 		modes.gaps.push( ...spaced.gaps );
+		partLayout.rules.push( ...spaced.rules );
 		Object.assign( modes.settings, spaced.settings );
 		// The modes' writes join the build, then a built-in button's preset and hover look are decided (lib/fill-builtin-button.mjs): the declared
 		// buttons of the block, which read a mode's `<prefix>ShowPrice` write to know the button spreads its label and price.

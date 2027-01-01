@@ -1,0 +1,5 @@
+[
+	{ "file": "lib/fill-state-reach.mjs", "find": "! look( target, state ) && outer.some(", "replace": "outer.some(", "why": "a part with its own hover look takes it from its state setting" },
+	{ "file": "lib/fill-state-reach.mjs", "find": "outer.push( ...( nodes.find( ( n ) => n.index === i )?.targets ?? [] ).filter( round ) );", "replace": "outer.push( ...( nodes.find( ( n ) => n.index === i )?.targets ?? [] ) );", "why": "only what the draft draws round the part reaches it" },
+	{ "file": "lib/fill-state-reach.mjs", "find": "if ( ! INHERITED.includes( prop ) || ! READ_WIDTHS.some(", "replace": "if ( ! READ_WIDTHS.some(", "why": "a ground does not pass down" }
+]

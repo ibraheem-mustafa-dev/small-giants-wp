@@ -2,6 +2,7 @@
 // for draft-live-walk.mjs.
 import { setTimeout as delay } from 'node:timers/promises';
 import { gotoRetrying } from '../../computed-route/lib/goto-retry.mjs';
+import { onClock } from '../../computed-route/lib/page-clock.mjs';
 import { centreOf } from './collect.mjs';
 import { settleAfter } from './devtools.mjs';
 import { untilRoom } from './page-pool.mjs';
@@ -110,6 +111,7 @@ export function makeHelpers( page, side, { cb, RESOLVE, onAction } ) {
 		// same-document navigation that keeps the page's scroll, focus and script state, so that load goes through a blank page.
 		goto: async ( url ) => {
 			h.log.push( { type: 'goto', target: url } );
+			await onClock( page );
 			const target = cb( url );
 			if ( sameDocument( page.url(), target ) ) {
 				await page.goto( 'about:blank' );

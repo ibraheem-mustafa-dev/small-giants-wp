@@ -202,6 +202,13 @@ export function pickBuilders( { m, products, rule, add, source = null } ) {
 		const key = ( g ) => `${ rule.taxonomyPrefix }${ g.slug }`;
 		const drawn = pieces.filter( ( x ) => x.group ).sort( ( a, b ) => order.get( a.at.key ) - order.get( b.at.key ) ).map( ( x ) => key( x.group ) );
 		rule.order && drawn.join( '|' ) !== p.groups.map( key ).filter( ( k ) => drawn.includes( k ) ).join( '|' ) && ( attributes[ rule.order ] = drawn );
+		// Headings that carry a running number in the drawn order are the box's own numbering: the switch prints it and the
+		// words are saved without it, so a product with fewer groups still counts from 1. Any other numbering stays typed.
+		const bare = drawn.map( ( k, i ) => headings[ k ]?.text.match( new RegExp( `^${ i + 1 }\\s*·\\s*(.+)$` ) )?.[ 1 ] );
+		if ( rule.numbers && drawn.length && bare.every( Boolean ) ) {
+			attributes[ rule.numbers ] = true;
+			drawn.forEach( ( k, i ) => ( headings[ k ].text = bare[ i ] ) );
+		}
 		// The amounts the builder shows outside every control: a lone one is a price row, one repeated in a loop that shows no
 		// group a price ladder.
 		const upTo = ( e ) => chain( e ).slice( 0, chain( e ).indexOf( region ) + 1 );

@@ -5,11 +5,18 @@ import { READ_WIDTHS } from './fill-read.mjs';
 import { TIMING_PROPS } from './fill-timing.mjs';
 import { INHERITED } from './fill-prop.mjs';
 import { LOOSE } from './resolve.mjs';
+import { parseColour } from './normalise.mjs';
 import { longhands } from './calibrate-props.mjs';
 import { paintedProps } from './css-families.mjs';
 
 // What an ancestor's hover can leave in an element's own settings.
 const PAINT = /^(color|background-color|background-image|border-[a-z-]*color|box-shadow|text-shadow|opacity)$/;
+
+// A colour the draft's code writes (`#2C3E50`), spelled as the browser reports one, so it compares equal to the same colour read at rest.
+const asRead = ( v ) => {
+	const c = /^#/.test( String( v ).trim() ) ? parseColour( v ) : null;
+	return c ? `rgb${ c.a < 1 ? 'a' : '' }(${ [ c.r, c.g, c.b, ...( c.a < 1 ? [ c.a ] : [] ) ].join( ', ' ) })` : v;
+};
 
 // One target's state looks grouped by state, pseudo-element and property across the read widths: Map
 // `${state}|${pseudo-element or ''}|${prop}` →
@@ -28,7 +35,7 @@ export function stateDrafts( reads, id ) {
 				// A look read from the stylesheet (read 'code': a state no browser can enter) has no rendered value; its declared
 				// value is the value. An entered look's rendered value wins over a code look of the same state and property.
 				const code = 'code' === look.read;
-				const value = look.rendered?.[ prop ] ?? ( code ? look.declared[ prop ] : undefined );
+				const value = asRead( look.rendered?.[ prop ] ?? ( code ? look.declared[ prop ] : undefined ) );
 				if ( ! value ) {
 					continue;
 				}
@@ -106,6 +113,26 @@ export function recolouredRound( { reads, nodes, writes, rec, target, state } ) 
 	const changes = ( a ) => ( ( look ) => !! look && READ_WIDTHS.some( ( w ) => ( ( rest, v ) => undefined !== rest && undefined !== v && rest !== v )( reads.widths?.[ w ]?.[ a.id ]?.styles?.color, look[ w ] ) ) )( stateDrafts( reads, a.id ).get( `${ state }||color` )?.perWidth );
 	const painted = ( x ) => ( nodes.find( ( r ) => r.index === x.index )?.targets || [] ).some( ( a ) => a.slot === x.slot && round( a ) && changes( a ) );
 	return writes.find( ( x ) => 'fill-state' === x.how && x.state === state && 'color' === x.prop && x.index !== rec.index && painted( x ) ) || null;
+}
+
+// Whether the element keeps its own `prop` while a block round it changes that property under the pointer (a card whose words take the
+// hover colour round a small label that states its colour): the draft states the element's own value and no look of its own in that
+// state, and the element of an outer block the draft draws round it takes another value there. At rest the two can look alike, and the
+// element then shows the outer block's value with nothing saved on it, so its own resting value is written for the state to stop at.
+export function keepsThroughHost( { reads, nodes, rec, target, prop } ) {
+	const stated = ( v ) => undefined !== v && ! /^(inherit|currentcolor|unset)$/i.test( String( v ).trim() );
+	if ( ! INHERITED.includes( prop ) || ! READ_WIDTHS.some( ( w ) => stated( reads.declared?.[ w ]?.[ target.id ]?.[ prop ] ) ) ) {
+		return false;
+	}
+	const at = ( t, w ) => reads.widths?.[ w ]?.[ t.id ]?.el;
+	const round = ( a ) => READ_WIDTHS.some( ( w ) => at( a, w ) && at( target, w )?.startsWith( `${ at( a, w ) }.` ) );
+	const look = ( t, state ) => stateDrafts( reads, t.id ).get( `${ state }||${ prop }` )?.perWidth;
+	const changes = ( a, state ) => READ_WIDTHS.some( ( w ) => ( ( rest, v ) => undefined !== rest && undefined !== v && rest !== v )( reads.widths?.[ w ]?.[ a.id ]?.styles?.[ prop ], look( a, state )?.[ w ] ) );
+	const outer = [];
+	for ( let i = rec.parent ?? null; null !== i && undefined !== i; i = nodes.find( ( n ) => n.index === i )?.parent ?? null ) {
+		outer.push( ...( nodes.find( ( n ) => n.index === i )?.targets ?? [] ).filter( round ) );
+	}
+	return [ 'hover', 'active' ].some( ( state ) => ! look( target, state ) && outer.some( ( a ) => changes( a, state ) ) );
 }
 
 // The ancestor target whose `state` look the element's inherited `prop` follows: a pointer state (hover, active) holds on

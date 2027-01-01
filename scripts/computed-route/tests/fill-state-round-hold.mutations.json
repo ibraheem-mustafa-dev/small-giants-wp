@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/fill-state-reach.mjs",
+		"find": "const value = asRead( look.rendered?.[ prop ] ?? ( code ? look.declared[ prop ] : undefined ) );",
+		"replace": "const value = look.rendered?.[ prop ] ?? ( code ? look.declared[ prop ] : undefined );",
+		"why": "the same colour written two ways counts as a change of colour, and the words inside lose their hold"
+	}
+]

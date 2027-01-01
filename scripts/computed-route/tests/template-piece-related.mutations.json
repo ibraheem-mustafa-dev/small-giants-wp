@@ -112,5 +112,11 @@
 		"find": "draftRef: { tpl: mountedRoot( index, loop.copies[ 0 ] ) }, itemTemplate: true, eachRecord: true",
 		"replace": "draftRef: { tpl: mountedRoot( index, loop.copies[ 0 ] ) }, itemTemplate: true",
 		"why": "the related card is not marked as standing for every product"
+	},
+	{
+		"file": "lib/template-piece-related.mjs",
+		"find": "...( tax ? {} : { relatedBy: { categories: false, tags: false } } )",
+		"replace": "...( {} )",
+		"why": "the other products are limited to those sharing a category or tag"
 	}
 ]

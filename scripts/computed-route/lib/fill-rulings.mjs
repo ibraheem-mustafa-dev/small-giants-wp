@@ -6,7 +6,11 @@ import { rulingFor } from './apply-rulings.mjs';
 import { fillWrote, holdsValue, match } from './ledger.mjs';
 import { refOf as treeRef, walk } from './tree.mjs';
 import { partSelector } from './fill-part-css.mjs';
+import { LINK_STATES } from './fill-state-tokens.mjs';
 import { blockClass as classOf } from '../../parity/lib/divergences.mjs';
+
+// The states a look can have: the other keys of a look map name lists beside them (lib/fill-state-tokens.mjs::ringLook).
+const INTERACTIONS = [ 'focus', 'active', ...LINK_STATES ];
 
 const ruledOnly = ( entries ) => entries.filter( ( e ) => ! fillWrote( e ) );
 // The block a ruling is about: the one it states, else the block type its node names.
@@ -109,6 +113,30 @@ export function unruledLooks( { looks, layouts, db, entries } ) {
 		} ) ) ] ) ) } ) ) };
 	} );
 	return { looks: kept, layouts: laid, held };
+}
+
+// The state looks of one element that go to the stylesheet (lib/fill-state-tokens.mjs::applyTokenLooks) without the properties a ruling
+// covers: a stylesheet value reaches every block of its kind on every page, so a ruled look of one element never sets it.
+// looks: { <state>: { <property>: value } } beside lists of names, kept as they are. Returns { looks, held (rows for the report) }.
+export function unruledTokenLooks( { looks, from, entries } ) {
+	const rules = ruledOnly( entries );
+	const held = [];
+	const kept = {};
+	for ( const [ state, look ] of Object.entries( looks ) ) {
+		if ( ! rules.length || ! INTERACTIONS.includes( state ) ) {
+			kept[ state ] = look;
+			continue;
+		}
+		const stands = Object.entries( look ).filter( ( [ property, value ] ) => {
+			const e = rulingOn( rules, { ref: from.node, block: from.block, part: from.slot, properties: [ property ], state } );
+			const ruled = e && ! holds( e, value );
+			ruled && held.push( { node: from.node, slot: from.slot, prop: property, state, reason: `${ e.id } rules this look, so it sets no stylesheet value` } );
+			return ! ruled;
+		} );
+		// A look with every property ruled is no look: no key of its state stays.
+		( stands.length || ! Object.keys( look ).length ) && ( kept[ state ] = Object.fromEntries( stands ) );
+	}
+	return { looks: kept, held };
 }
 
 // The unmapped rows no ruling covers: a ruled one is not written as Custom CSS either.

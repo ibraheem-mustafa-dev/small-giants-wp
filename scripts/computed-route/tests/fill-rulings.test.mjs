@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../lib/db.mjs';
 import { match, partCovers, validate } from '../lib/ledger.mjs';
-import { heldWrites, unmatchedRulings, unruledLooks, unruledRows } from '../lib/fill-rulings.mjs';
+import { heldWrites, unmatchedRulings, unruledLooks, unruledRows, unruledTokenLooks } from '../lib/fill-rulings.mjs';
 import { setAttr } from '../lib/tree.mjs';
 
 const base = { state: '*', expected: { rule: 'bean-choice' }, reason: 'chosen', decided: '2026-12-19 Bean' };
@@ -125,4 +125,29 @@ test( 'every site\'s committed ruling names a part its block has', () => {
 		}
 	}
 	assert.ok( seen > 0 );
+} );
+
+const PRESS = { ...base, id: 'D-36', scope: 'header drawer', node: 'sgs/button', state: 'active', property: 'transform', surfaces: [ 'drawer-menu' ], expected: { rule: 'draft-flaw' } };
+const pressed = { transform: 'matrix(1, 0, 0, 1, 2, 2)', 'box-shadow': 'rgb(58, 42, 34) 0px 0px 0px 0px' };
+const button = { node: 'cr-ref-drawer-menu-18', block: 'sgs/button', slot: '', index: 18 };
+
+test( 'a ruled press of one button sets no stylesheet value, and the rest of its look does', () => {
+	const got = unruledTokenLooks( { looks: { active: pressed, focus: { 'outline-width': '2px' }, focusBrowser: [ 'outline-width' ] }, from: button, entries: [ PRESS ] } );
+	assert.deepEqual( got.looks, { active: { 'box-shadow': pressed[ 'box-shadow' ] }, focus: { 'outline-width': '2px' }, focusBrowser: [ 'outline-width' ] } );
+	assert.deepEqual( got.held.map( ( h ) => [ h.node, h.prop, h.state ] ), [ [ 'cr-ref-drawer-menu-18', 'transform', 'active' ] ] );
+	assert.match( got.held[ 0 ].reason, /^D-36 / );
+} );
+
+test( 'a look ruled whole leaves no key of its state, another block keeps its press, and a ruled value the draft holds stands', () => {
+	const only = { active: { transform: pressed.transform } };
+	assert.deepEqual( unruledTokenLooks( { looks: only, from: button, entries: [ PRESS ] } ).looks, {} );
+	assert.deepEqual( unruledTokenLooks( { looks: only, from: { ...button, block: 'sgs/info-box' }, entries: [ PRESS ] } ), { looks: only, held: [] } );
+	assert.deepEqual( unruledTokenLooks( { looks: only, from: button, entries: [ { ...PRESS, expected: { value: pressed.transform } } ] } ), { looks: only, held: [] } );
+	assert.deepEqual( unruledTokenLooks( { looks: { visited: { color: 'rgb(1, 2, 3)' } }, from: button, entries: [ { ...PRESS, state: 'visited', property: 'color' } ] } ).looks, {} );
+} );
+
+test( 'Fill asks the rulings before a press reaches the stylesheet proposal', () => {
+	const read = ( f ) => fs.readFileSync( path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', f ), 'utf8' );
+	assert.match( read( 'fill.mjs' ), /fillStates\( \{[^}]*rulings: divergenceLedger\.entries\(\)/ );
+	assert.match( read( 'lib/fill-state.mjs' ), /applyTokenLooks\( \{ looks: unruled\.looks/ );
 } );

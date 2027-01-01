@@ -154,6 +154,29 @@ test( 'negative: a builder in the box\'s own order writes no group order', () =>
 	assert.equal( boxOf( packFirst() ).pickGroupOrder, undefined );
 } );
 
+// The builder with a heading on its pack group too, so every group's heading carries a number (`words` are the three headings).
+const headed = ( words ) => {
+	const named = { 'Root/7#0': words[ 0 ], 'Root/12#0': words[ 1 ] };
+	const els = builder().map( ( e ) => ( named[ e.key ] ? el( e.key, e.parentKey, e.tag, named[ e.key ], { depth: e.depth } ) : e ) );
+	const at = els.findIndex( ( e ) => 'Root/20#0' === e.key );
+	els.splice( at, 0, el( 'Root/30#0', 'Root/18#0', 'div', words[ 2 ], { depth: 4 } ) );
+	return els;
+};
+
+test( 'MUST FAIL: headings numbered in the drawn order are the box\'s own numbering, and are saved without their numbers', () => {
+	const a = boxOf( headed( [ '1 · Base', '2 · Flavours', '3 · How many' ] ) );
+	assert.equal( a.pickGroupNumbers, true );
+	assert.deepEqual( Object.values( a.pickGroupHeadings ).map( ( h ) => h.text ).sort(), [ 'Base', 'Flavours', 'How many' ] );
+} );
+
+test( 'negative: headings numbered out of order, partly numbered or not numbered stay as typed', () => {
+	for ( const words of [ [ '2 · Base', '1 · Flavours', '3 · How many' ], [ '1 · Base', '2 · Flavours', 'How many' ], [ 'Base', 'Flavours', 'How many' ], [ '1. Base', '2. Flavours', '3. How many' ] ] ) {
+		const a = boxOf( headed( words ) );
+		assert.equal( a.pickGroupNumbers, undefined, words.join( ' | ' ) );
+		assert.deepEqual( Object.values( a.pickGroupHeadings ).map( ( h ) => h.text ).sort(), [ ...words ].sort() );
+	}
+} );
+
 test( 'MUST FAIL: a builder whose only amounts are inside its controls hides the box\'s price row and ladder', () => {
 	const a = boxOf( builder() );
 	assert.equal( a.showPriceRow, false );

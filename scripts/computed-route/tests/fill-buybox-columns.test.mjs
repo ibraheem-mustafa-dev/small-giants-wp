@@ -24,7 +24,7 @@ const run = ( over = {} ) => {
 
 test( 'MUST FAIL: the buy box read at the grid writes the gallery\'s share and the gap per device from the draft\'s boxes', () => {
 	const { flat, out } = run();
-	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.after, w.how ] ), [ [ 'galleryColumnRatio', 1.05, 'buybox-columns' ], [ 'galleryColumnGap', { desktop: '64px', tablet: '36px' }, 'buybox-columns' ] ] );
+	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.after, w.how ] ), [ [ 'galleryColumnRatio', 1.05, 'buybox-columns' ], [ 'galleryColumnGap', { desktop: '64px', tablet: '36px', mobile: '15px' }, 'buybox-columns' ] ] );
 	assert.equal( flat[ 0 ].attributes.galleryColumnRatio, 1.05 );
 	assert.equal( columnLayout( inventoryIndex( INVENTORY ), 'Root/2#0' ).column, 'Root/5#0' );
 } );
@@ -36,7 +36,7 @@ test( 'MUST FAIL: negative controls: another block, a grid holding no h1, a miss
 	const held = run( { flat: [ { name: 'sgs/buybox', attributes: { galleryColumnRatio: 1.15 } } ], attrExists: ( b, a ) => 'galleryColumnRatio' === a } );
 	assert.deepEqual( held.out.writes, [] );
 	assert.deepEqual( held.out.unmapped.map( ( u ) => u.reason.split( ':' )[ 0 ] ), [ 'conflict', 'sgs/buybox has no galleryColumnGap setting' ] );
-	assert.equal( run( { flat: [ { name: 'sgs/buybox', attributes: { galleryColumnRatio: 1.05, galleryColumnGap: { desktop: '64px', tablet: '36px' } } } ] } ).out.writes.length, 0, 'an equal value is not written again' );
+	assert.equal( run( { flat: [ { name: 'sgs/buybox', attributes: { galleryColumnRatio: 1.05, galleryColumnGap: { desktop: '64px', tablet: '36px', mobile: '15px' } } } ] } ).out.writes.length, 0, 'an equal value is not written again' );
 } );
 
 // FR-48-60: the look pass reads the grid's own values at one width (the stacked columns' row gap, pixel columns), so the writer
@@ -52,7 +52,7 @@ const owned = ( over = {} ) => {
 
 test( 'MUST FAIL: a gap the look pass read at one width is replaced by the draft\'s two columns, and the grid\'s column rows are held', () => {
 	const { flat, out } = owned();
-	assert.deepEqual( flat[ 0 ].attributes.galleryColumnGap, { desktop: '64px', tablet: '36px' } );
+	assert.deepEqual( flat[ 0 ].attributes.galleryColumnGap, { desktop: '64px', tablet: '36px', mobile: '15px' } );
 	assert.deepEqual( out.dropped, [ lookGap ], 'the look pass\'s one-width write leaves the run' );
 	assert.deepEqual( out.writes.find( ( w ) => 'galleryColumnGap' === w.attr ).before, '0px' );
 	assert.deepEqual( out.unmapped, [] );
@@ -130,4 +130,20 @@ test( 'MUST FAIL: a stated column list with a floor is written as Custom CSS for
 	assert.equal( plain.flat[ 0 ].attributes.sgsCustomCss, undefined );
 	assert.match( floored( stated( LIST, LIST ) ).flat[ 0 ].attributes.sgsCustomCss, /min-width: 768px/, 'the tablet states the same list' );
 	assert.equal( floored( null ).flat[ 0 ].attributes.sgsCustomCss, undefined, 'no stated list read' );
+} );
+
+// A draft that states one space at every width, and stacks the columns on a phone: the phone's row space is the block's mobile
+// gap, never dropped (the block's phone gap also spaces its stacked columns), and one length is kept only with nothing stacked.
+const stackedAt = ( phone, over = {} ) => ( { elements: [
+	el( 1, null, 'main' ), el( 2, 1, 'div' ),
+	el( 3, 2, 'div', { 1440: { x: 100, y: 188, w: 600, h: 600 }, 768: { x: 32, y: 160, w: 340, h: 400 }, 375: { x: 20, y: 150, w: 335, h: 423 } } ),
+	{ ...el( 5, 2, 'div', { 1440: { x: 724, y: 188, w: 570, h: 900 }, 768: { x: 396, y: 160, w: 325, h: 900 }, 375: phone } ), ...over },
+	el( 6, 5, 'h1' ),
+] } );
+
+test( 'MUST FAIL: the stacked phone keeps the draft\'s row space as the mobile gap, and equal spaces stay per device', () => {
+	const gap = ( inventory ) => run( { inventory } ).flat[ 0 ].attributes.galleryColumnGap;
+	assert.deepEqual( gap( stackedAt( { x: 20, y: 597, w: 335, h: 900 } ) ), { desktop: '24px', tablet: '24px', mobile: '24px' } );
+	assert.deepEqual( gap( stackedAt( { x: 20, y: 605, w: 335, h: 900 }, { resolved: { 375: { 'margin-top': '8px' } } } ) ), { desktop: '24px', tablet: '24px', mobile: '24px' }, 'the column\'s own margin is not the gap' );
+	assert.equal( gap( stackedAt( { x: 20, y: 150, w: 335, h: 900 } ) ), '24px', 'a phone where neither holds the other apart keeps no value of its own' );
 } );

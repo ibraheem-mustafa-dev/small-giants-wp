@@ -61,6 +61,13 @@ export function unfit( view, was = null ) {
 // What state a side's page is in, as its own words say it: what the basket comes to, how many lines it has, and whether someone is signed in.
 const seenWords = ( side ) => ( side?.items ?? [] ).filter( ( i ) => 'words' === i.kind && ! i.hidden && 'all' !== i.cut );
 const pence = ( s ) => ( /^\D{0,3}\s?\d[\d,]*(\.\d\d)?$/.test( s ) && /[^\d\s,.]|\.\d\d$/.test( s ) ? Math.round( 100 * Number( s.replace( /[^\d.]/g, '' ) ) ) : null );
+// A basket line is told by its quantity control: a plus with a number close on its left. A plus on its own opens a section.
+const QUANTITY_GAP = 64;
+const quantities = ( side, words ) => {
+	const counts = ( side?.items ?? [] ).filter( ( i ) => ! i.hidden && 'all' !== i.cut && /^\d{1,3}$/.test( String( 'field' === i.kind ? i.value ?? i.name : 'words' === i.kind ? i.name : '' ).trim() ) );
+	const beside = ( plus, n ) => n.x < plus.x && plus.x - n.x - n.w < QUANTITY_GAP && Math.abs( n.y + ( n.h / 2 ) - plus.y - ( plus.h / 2 ) ) < Math.max( n.h, plus.h ) / 2;
+	return words.filter( ( w ) => '+' === w.name && counts.some( ( n ) => beside( w, n ) ) ).length;
+};
 function stateOf( side ) {
 	const words = seenWords( side );
 	const amounts = {};
@@ -76,7 +83,7 @@ function stateOf( side ) {
 	const signedIn = some( /^(sign|log) ?out\b/i ) ? true : some( /^password\b/i ) || some( /^(sign|log) ?in to (see|view)\b/i ) ? false : null;
 	const every = ( side?.items ?? [] ).filter( ( i ) => 'words' === i.kind );
 	const all = every.map( ( w, n ) => pence( w.name ) ?? pence( `${ w.name }${ every[ n + 1 ]?.name ?? '' }` ) ).filter( ( n ) => null !== n );
-	return { amounts, all, lines: words.filter( ( w ) => '+' === w.name ).length, signedIn };
+	return { amounts, all, lines: quantities( side, words ), signedIn };
 }
 
 // Why the two sides are not the same page in the same state, or null: another sum in the basket, a filled basket beside an empty one, or a

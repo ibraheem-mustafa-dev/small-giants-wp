@@ -13,5 +13,7 @@
 		"find": "add( e, dot ? 'mark' : 'box', e.textContent, r );",
 		"replace": "add( e, dot ? 'mark' : 'box', e.textContent.slice( 0, 60 ), r );",
 		"why": "a card and the photo box in it get one name when the markup opens with spaces"
-	}
+	},
+	{ "file": "lib/apply-looks.mjs", "find": " && ! ( 'border-color' === prop && CLEAR.test( v ) )", "replace": "", "why": "a clear line shows no colour, so drawing it in one is a loss" },
+	{ "file": "lib/apply-looks.mjs", "find": "const whole = LINE.includes( prop ) && unlined( c.look ) && ! unlined( d.look );", "replace": "const whole = false;", "why": "a missing line is written whole or not at all" }
 ]

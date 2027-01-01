@@ -31,7 +31,7 @@
 	},
 	{
 		"file": "lib/template-piece-product-text.mjs",
-		"find": "if ( ! rows.length ) {\n\t\treturn {};\n\t}",
+		"find": "if ( ! rows.length && ! ctx.inventory?.productTexts?.branches?.length ) {\n\t\treturn {};\n\t}",
 		"replace": "",
 		"why": "a page with no product texts returns a tree"
 	},

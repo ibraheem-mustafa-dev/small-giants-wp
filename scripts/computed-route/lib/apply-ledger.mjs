@@ -109,14 +109,18 @@ export function surfaceNames( build ) {
 const onSurface = ( row, surface ) => ( row.surfaces ? row.surfaces.includes( surface ) : row.scope.includes( surface ) || row.scope.includes( '*' ) || row.scope.includes( 'every' ) );
 
 // How far out from a part the block a ruling names stands, -1 where it covers none: `chain` is the classes of the part's element, then of each
-// element holding it. A ruling that names a class (`on`) stands on the element of that class and on what it holds that has no framework class
-// of its own (the frame inside a map); anything named inside it is another part, covered by its own name only.
+// element holding it. A ruling that names a class (`on`), or a whole block (`block` with no `part`), stands on that element and on what it
+// holds that has no framework class of its own (the frame inside a map, the handles of WooCommerce's price slider); anything named inside it
+// is another part, covered by its own name only.
 const heldBy = ( row, chain, part ) => {
-	const at = row.on ? chain.findIndex( ( names ) => names.includes( row.on ) ) : -1;
-	if ( at >= 0 && chain.slice( 0, at ).every( ( names ) => ! names.length ) ) {
+	const bare = ( to ) => to >= 0 && chain.slice( 0, to ).every( ( names ) => ! names.length );
+	if ( row.on && bare( chain.findIndex( ( names ) => names.includes( row.on ) ) ) ) {
 		return 0;
 	}
 	const depth = row.block ? chain.findIndex( ( names ) => names.includes( blockClass( row.block ) ) ) : -1;
+	if ( depth > 0 && ! row.part && bare( depth ) ) {
+		return depth;
+	}
 	return 0 === depth || ( depth > 0 && row.part ) ? ( partCovers( row.part, depth ? part : 'root' ) ? depth : -1 ) : -1;
 };
 

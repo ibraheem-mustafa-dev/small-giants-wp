@@ -3,8 +3,12 @@
 // rule. Planted drafts, one fact changed at a time; the framework database is read only for the setting that holds the rule.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
+import { lintSkeleton } from '../lint.mjs';
+import { loadCalibration } from '../lib/cache.mjs';
 import { openDb } from '../lib/db.mjs';
+import { loadSnapshot } from '../lib/normalise.mjs';
 import { logicOf } from '../lib/template-piece-account-logic.mjs';
 import { applyModeBand, doneScreen, modeBandPlan, placeDoneScreen, rulesFor, viewModes } from '../lib/template-piece-account-mode-band.mjs';
 import { templateTree } from '../lib/template-piece-account-read.mjs';
@@ -113,6 +117,20 @@ test( 'MUST FAIL: the screen after a new password becomes ordinary blocks shown 
 	assert.match( heading.sgsCustomCss, /^&\{margin:0\}$/, 'a value the draft fills in is left to the block' );
 	assert.equal( button.sgsCustomCss, '&{height:60px} &:hover{background:#FFF}', 'the scope class is on the button itself, so the rule is on the block\'s own element' );
 	assert.equal( new Set( [ node, ...node.innerBlocks ].map( ( b ) => b.attributes.sgsCustomCssId ) ).size, 5, 'each block has its own scope' );
+} );
+
+test( 'MUST FAIL: the screen\'s look travels in the skeleton\'s `decided`, so the skeleton check passes it', () => {
+	const CLIENT = 'mamas-munches-redesign';
+	const looks = {
+		db,
+		snapshot: loadSnapshot( path.join( import.meta.dirname, '..', '..', '..', 'sites', CLIENT, 'theme-snapshot.json' ) ),
+		calibration: ( block ) => loadCalibration( path.join( import.meta.dirname, 'fixtures', 'records' ), block, CLIENT ),
+	};
+	const { node } = doneScreen( { ...read( { saved: SCREEN.replace( 'height:60p', 'box-shadow:4px 4px 0 #3A2A22;height:60p' ) } ), tokens: TOKENS, db: seeded, looks } );
+	assert.deepEqual( lintSkeleton( [ node ], db ), [] );
+	const button = node.innerBlocks.find( ( b ) => 'sgs/button' === b.name );
+	assert.equal( button.decided?.boxShadow, '4px 4px 0 #3A2A22' );
+	assert.equal( button.attributes.label, 'Sign in →', 'what does not paint stays an attribute' );
 } );
 
 test( 'negative controls: a saved line with no heading, a draft with no such panel and a framework without the value make no screen', () => {

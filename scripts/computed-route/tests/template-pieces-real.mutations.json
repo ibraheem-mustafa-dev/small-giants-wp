@@ -103,8 +103,8 @@
 	},
 	{
 		"file": "lib/template-piece-buybox.mjs",
-		"find": "\tconst box = { name: piece.block, attributes: {}, innerBlocks: [] };",
-		"replace": "\tconst box = { name: piece.block, attributes: { stickyBarBackground: '#FFFAF0' }, innerBlocks: [] };",
+		"find": "\tconst box = { name: piece.block, attributes: { ...ALWAYS }, innerBlocks: [] };",
+		"replace": "\tconst box = { name: piece.block, attributes: { ...ALWAYS, stickyBarBackground: '#FFFAF0' }, innerBlocks: [] };",
 		"why": "the placed buy box carries a style value Fill refuses"
 	},
 	{
@@ -127,13 +127,13 @@
 	},
 	{
 		"file": "lib/template-piece-gift.mjs",
-		"find": "\t\tbox.node.attributes.extrasBeforeCartCount = 1;",
+		"find": "\t\tbox.node.attributes.extrasBeforeCartCount = between + 1;",
 		"replace": "",
 		"why": "the gift renders below the form"
 	},
 	{
 		"file": "lib/template-piece-gift.mjs",
-		"find": "\t\tconst at = Number( box.node.attributes?.extrasBeforeCount ) || 0;",
+		"find": "\t\tconst at = before + box.node.innerBlocks.slice( before, before + between ).filter( ( n ) => index.order( refKey( n ) ) < index.order( holder ) ).length;",
 		"replace": "\t\tconst at = 0;",
 		"why": "the gift is put before the blocks above the price"
 	},

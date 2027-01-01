@@ -1,4 +1,5 @@
 [
+	{"file": "lib/template-piece-account-mode-band.mjs", "find": "decidePaintingSettings( [ screen ], db );", "replace": "", "why": "the screen's look stays in the attributes, which the skeleton check refuses"},
 	{"file": "lib/template-piece-account-mode-band.mjs", "find": "if ( 1 === asks.length ) {", "replace": "if ( asks.length ) {", "why": "of two forms asking for an address the first is taken as the request"},
 	{"file": "lib/template-piece-account-mode-band.mjs", "find": "sent && sent !== m.mode && ( out.sent = sent );", "replace": "", "why": "the link-sent view is never told"},
 	{"file": "lib/template-piece-account-mode-band.mjs", "find": "const m = take( 'reset', renews[ 0 ] );", "replace": "const m = null;", "why": "the new-password view is never told"},

@@ -1,0 +1,8 @@
+[
+	{
+		"file": "lib/apply-space.mjs",
+		"find": "( n.includes( '__' ) ? n.split( '--' )[ 0 ] : n )",
+		"replace": "n",
+		"why": "a part whose class carries its name only with a variant goes by no name, and a look Bean ruled on is written as Custom CSS"
+	}
+]

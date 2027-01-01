@@ -58,6 +58,8 @@ test( 'MUST FAIL: the list\'s filter decides the term: a facet field, none (WooC
 	assert.deepEqual( relatedList( L( 'x.id !== p.id', '0, m ? 2 : 3' ), '{{ related }}', 'id' ), { field: null, count: 3, counts: { 1440: 3, 768: 3, 375: 2 } } );
 	const mine = place( ctx( { draftSource: SOURCE( 'p.id !== x.id', '0, 3' ) } ), PIECE );
 	assert.equal( mine.tree[ 0 ].innerBlocks[ 1 ].attributes.collection, 'woocommerce/product-collection/related' );
+	// Every other product: no category or tag has to be shared, or a product sharing few of them lists fewer than the draft.
+	assert.deepEqual( mine.tree[ 0 ].innerBlocks[ 1 ].attributes.query.relatedBy, { categories: false, tags: false } );
 	assert.equal( mine.tree[ 0 ].innerBlocks[ 1 ].attributes.sgsSameTermAs, undefined );
 	// Negative controls: the shown product not left out, two shared fields, another comparison, no count, a field the catalogue makes no taxonomy.
 	assert.match( relatedList( L( 'x.brand === p.brand' ), '{{ related }}', 'id' ).why, /does not leave the shown product out/ );

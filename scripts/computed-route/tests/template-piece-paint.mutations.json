@@ -19,7 +19,7 @@
 	},
 	{
 		"file": "lib/template-piece-buybox.mjs",
-		"find": "locatedKeys( index, p.locators, dcOf( surface.file ) ).filter( inRun ) ]",
+		"find": "locatedKeys( index, p.locators, dcOf( surface.file ) ).filter( ( k ) => inRun( k ) && ! isKept( k ) ) ]",
 		"replace": "locatedKeys( index, p.locators, dcOf( surface.file ) ) ]",
 		"why": "a missing-features part located outside the buy box names elements outside it"
 	},

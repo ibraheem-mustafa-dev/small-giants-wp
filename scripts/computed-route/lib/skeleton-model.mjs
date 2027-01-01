@@ -65,9 +65,12 @@ export function inventoryModel( inventory ) {
 		return [ ...( first + own ).matchAll( /\{\{\s*[^}]+?\s*\}\}/g ) ].map( ( m ) => m[ 0 ].replace( /\s+/g, ' ' ) );
 	};
 	const box = ( e ) => e.box?.[ judgedWidth( e ) ] || null;
+	// An element of a record branch (Spec 48 FR-48-116) is measured on another record's page, so its box says nothing about
+	// where its siblings sit: it takes part only among the elements read with it.
+	const readWith = ( e ) => e.branch?.record ?? null;
 	// Whether the elements sit one above the next (each starts at or below the previous one's bottom edge).
-	const stacked = ( list ) => list.every( ( e, i ) => {
-		const a = i ? box( list[ i - 1 ] ) : null;
+	const stacked = ( list ) => list.filter( ( e ) => readWith( e ) === readWith( byKey[ e.parentKey ] || e ) ).every( ( e, i, own ) => {
+		const a = i ? box( own[ i - 1 ] ) : null;
 		const b = box( e );
 		return ! i || ( a && b && b.y >= a.y + a.h - 1 );
 	} );

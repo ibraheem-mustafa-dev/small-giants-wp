@@ -23,7 +23,7 @@ import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from
 import { peekReveals } from './skeleton-peek-layer.mjs';
 import { currentSlide, absorbDecidedRemovals, controlSlots, readByState, slideParts, avatarBadge, cardSlot } from './skeleton-current-slide.mjs';
 import { attrsFor, paintsCss } from './db.mjs';
-import { hoursParts } from './skeleton-hours-parts.mjs';
+import { hoursParts, usualCells } from './skeleton-hours-parts.mjs';
 import { hoursRowSeparator, hoursTodayLook } from './skeleton-hours-layout.mjs';
 import { wrapperLinkSlot } from './skeleton-wrapper-link-slot.mjs';
 import { mediaSelfSlot, partSlots, placePart, codeItemSlots, codeItemPartSlot, codeItemHolder, itemsHolder, codeIconSlots, drawnSvgParts, itemSlots, itemHolder, chipSlots, sharedBox, partElementSlots, droppedAlternative } from './skeleton-part-slots.mjs';
@@ -169,6 +169,8 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 	const { composition } = facts;
 	const overrides = ( e, words ) => overrideFor( e, { clientDecisions, picks, facts, surface, words } );
 	const rowOf = {};
+	// The opening-hours blocks with a row of today's look: { node, row, cells } (lib/skeleton-hours-parts.mjs::usualCells).
+	const hoursCells = [];
 	// The fact record's reading of the template (lib/skeleton-record.mjs), and the surface it places this proposal in: its
 	// parent, kind and opener from `surfaces.json`, and the records whose parent is this surface (`surfaceParts`).
 	const factRecord = undefined === given ? recordFor( facts ) : given;
@@ -661,6 +663,7 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 		if ( hoursRead ) {
 			Object.keys( hoursRead.slots ).length && ( node.draftSlots = { ...node.draftSlots, ...hoursRead.slots }, row.slots = { ...row.slots, ...hoursRead.slots } );
 			hoursRead.ref && ( Object.assign( node, { draftRef: finder( hoursRead.ref ), draftFingerprint: m.fingerprint( hoursRead.ref ) } ), row.cardAt = hoursRead.ref.key );
+			hoursRead.today && hoursCells.push( { node, row, cells: [ hoursRead.today, hoursRead.usual ].map( ( x ) => m.blockKids( x ) ) } );
 			hoursRead.notes.length && ( row.slotNotes = [ ...( row.slotNotes || [] ), ...hoursRead.notes ] );
 			// The rows' own padding is the row part's setting, so the block's root leaves it to the part; the line the rows share under
 			// each is the block's row separator, and the last row's line is the root's own border (the root reads a row).
@@ -1168,6 +1171,10 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 			rowOf[ hostKey ] && ( rowOf[ hostKey ].slots = { ...rowOf[ hostKey ].slots, ...items } );
 		}
 	}
+	hoursCells.forEach( ( { node, row, cells } ) => {
+		const usual = usualCells( { slots: node.draftSlots, cells, finder } );
+		Object.keys( usual ).length && ( node.draftSlots = { ...node.draftSlots, ...usual }, row.slots = { ...row.slots, ...usual } );
+	} );
 	// A loop's copies the draft shows in a state at rest (a picked pill): the resting slot reads a copy in no state and the
 	// state's own slot the copy in it (lib/skeleton-state-copies.mjs).
 	const stateCopies = db ? stateCopySlots( { nodes: [ ...refNodes ].map( ( [ key, node ] ) => ( { key, node } ) ), m, finder, settings: calSettings, matchers: ariaStates( statesVocabulary( db ).rows ), currentKeys: currentCopies( { m, groups: factRecord ? currentItemGroups( factRecord, rootComponent ) : [], templateOf: ( x ) => view.entry( x )?.template?.key ?? null } ) } ) : { changed: [], notes: [] };

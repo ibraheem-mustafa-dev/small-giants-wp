@@ -1,0 +1,9 @@
+[
+	{"file": "lib/record-views.mjs", "find": "p.card?.badge ?? '', ", "replace": "", "why": "a record that differs only by its photo tag is not opened"},
+	{"file": "lib/record-views.mjs", "find": "branches.map( ( b ) => ( b.draws || [] ).includes( String( p.draftId ) ) )", "replace": "[]", "why": "a record that differs only by a drawn box is not opened"},
+	{"file": "lib/record-views.mjs", "find": "const seen = new Set( [ viewOf( base, branches ) ] );", "replace": "const seen = new Set();", "why": "the page the walker already opens is opened twice"},
+	{"file": "lib/record-views.mjs", "find": "! seen.has( viewOf( p, branches ) ) && seen.add( viewOf( p, branches ) )", "replace": "p !== base", "why": "every record of a uniform shop is opened"},
+	{"file": "lib/record-views.mjs", "find": "view.param && draft.searchParams.set( view.param, record.id );", "replace": "", "why": "the draft stays on its first record"},
+	{"file": "lib/record-views.mjs", "find": "live.pathname = live.pathname.replace(", "replace": "live.pathname.replace(", "why": "the clone stays on its first record"},
+	{"file": "lib/after-clone-surface.mjs", "find": "widths.filter( fits ).forEach( ( w ) => jobs.push( { key, kind: 'rest', width: w, record: r.id,", "replace": "[].forEach( ( w ) => jobs.push( { key, kind: 'rest', width: w, record: r.id,", "why": "the other records are never read"}
+]

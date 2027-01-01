@@ -139,7 +139,7 @@
 	},
 	{
 		"file": "lib/part-look-run.mjs",
-		"find": "inputs: { files, spec, names, pages, config, hover, states, stacks }",
+		"find": "inputs: { files, spec, names, pages, config, hover, states, stacks, ...( query ? { query } : {} ) }",
 		"replace": "inputs: { files }",
 		"why": "part-look's read request leaves out the parts, pages, config and states it is asked for"
 	},

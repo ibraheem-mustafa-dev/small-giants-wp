@@ -6,11 +6,14 @@
 //   - the list's padding gains the first row's top padding, which no row of the block draws;
 //   - the element that follows the rows (`follows`: its margin setting) keeps its distance from the last row, less the gap the list now
 //     puts above it;
+//   - every further element the draft places after the rows (`then`: its selector) keeps its own distance too, as a rule of the block's
+//     Custom CSS (no setting spaces it): from the last row where it stands straight after the rows, and from the element before it where
+//     that one is drawn, whose holding box (`follows.holder`) then takes no bottom padding of its own (`follows.holderPadding`);
 //   - the line between rows is written to the Separators setting. The draft's rows each carry it, the last one too, so the setting also
 //     takes its outer line at the end; where the block offers no outer-lines choice (supports.sgs.separators.<setting>.edges) that line is
 //     a gap row.
 // Rows with no padding of their own, rows that differ, or fewer than two rows write nothing. Pure: reads in, { writes, gaps, settings }
-// out, in lib/part-look-modes.mjs::evaluateModes' shape, and `used`: the row's sides these settings took, which no later writer states
+// out, in lib/part-look-modes.mjs::evaluateModes' shape, `rules` in lib/fill-part-layout.mjs::partLayouts' shape, and `used`: the row's sides these settings took, which no later writer states
 // again (`unusedLooks`).
 import { judgedCopies } from './per-width.mjs';
 import { parseColour, snapColour, toHex } from './normalise.mjs';
@@ -53,10 +56,10 @@ function shapeOf( rows ) {
 	return each.every( ( e ) => json( e ) === json( each[ 0 ] ) ) ? each[ 0 ] : null;
 }
 
-// spec: { item, list, gap, padding, lines, follows: { part, margin } }. writes: the block's look writes (the list padding and the
+// spec: { item, list, gap, padding, lines, follows: { part, margin, holder, holderPadding, holderWhen }, then: [ { part, selector } ] }. writes: the block's look writes (the list padding and the
 // follower's margin they already hold are added to). db: the framework DB (for the outer-lines choice).
 export function itemSpacing( { block, spec, reads, writes = [], snapshot = null, db } ) {
-	const out = { writes: [], gaps: [], settings: {}, used: null };
+	const out = { writes: [], gaps: [], settings: {}, rules: [], used: null };
 	if ( ! spec ) {
 		return out;
 	}
@@ -66,15 +69,15 @@ export function itemSpacing( { block, spec, reads, writes = [], snapshot = null,
 		const list = reads[ spec.list ]?.[ w ]?.[ 0 ]?.styles;
 		if ( shape && list && shape.top + shape.bottom > 0 ) {
 			const flex = /flex|grid/.test( String( list.display ) );
-			at[ w ] = { ...shape, gap: ( flex ? px( list[ 'row-gap' ] ) : 0 ) + shape.bottom + ( shape.line?.width ?? 0 ) + shape.top, listTop: px( list[ 'padding-top' ] ) + shape.top, listGap: flex ? px( list[ 'row-gap' ] ) : 0, after: px( reads[ spec.follows?.part ]?.[ w ]?.[ 0 ]?.styles?.[ 'margin-top' ] ) };
+			at[ w ] = { ...shape, gap: ( flex ? px( list[ 'row-gap' ] ) : 0 ) + shape.bottom + ( shape.line?.width ?? 0 ) + shape.top, listTop: px( list[ 'padding-top' ] ) + shape.top, listGap: flex ? px( list[ 'row-gap' ] ) : 0, after: px( reads[ spec.follows?.part ]?.[ w ]?.[ 0 ]?.styles?.[ 'margin-top' ] ), led: !! reads[ spec.follows?.part ]?.[ w ]?.[ 0 ], then: ( spec.then ?? [] ).map( ( t ) => { const s = reads[ t.part ]?.[ w ]?.[ 0 ]?.styles; return s ? px( s[ 'margin-top' ] ) : null; } ) };
 		}
 	}
 	if ( ! Object.keys( at ).length ) {
 		return out;
 	}
 	const held = ( attr ) => writes.find( ( x ) => x.attr === attr )?.value ?? {};
-	const write = ( attr, value, evidence ) => {
-		out.writes.push( { attr, value, part: null, property: '(content)', mode: true, evidence, draft: {} } );
+	const write = ( attr, value, evidence, extra = {} ) => {
+		out.writes.push( { attr, value, part: null, property: '(content)', mode: true, evidence, draft: {}, ...extra } );
 		out.settings[ attr ] = { code: 'written' };
 	};
 	const pick = ( key ) => Object.fromEntries( Object.entries( at ).map( ( [ w, a ] ) => [ w, a[ key ] ] ) );
@@ -93,6 +96,25 @@ export function itemSpacing( { block, spec, reads, writes = [], snapshot = null,
 			margin[ tier ] = { ...( margin[ tier ] ?? {} ), top };
 		}
 		write( spec.follows.margin, margin, `${ said }: the ${ spec.follows.part } keeps its distance from the last row` );
+	}
+	// The element before a further one, where it is drawn: the box the block prints it in, and whether the draft draws it at a width.
+	let ahead = spec.follows?.holder ? { box: spec.follows.holder, drawn: ( a ) => a.led, lead: true } : null;
+	const rule = ( sel, byWidth ) => out.rules.push( { layout: 'item-list', sel, css: Object.fromEntries( Object.entries( byWidth ).map( ( [ w, v ] ) => [ w, { 'margin-top': text( v ) } ] ) ) } );
+	for ( const [ i, t ] of ( spec.then ?? [] ).entries() ) {
+		const drawn = Object.entries( at ).filter( ( [ , a ] ) => null !== a.then[ i ] );
+		if ( ! drawn.length ) {
+			continue;
+		}
+		const fromRows = Object.fromEntries( drawn.map( ( [ w, a ] ) => [ w, a.then[ i ] + a.listGap + a.bottom + ( a.line?.width ?? 0 ) - a.gap ] ) );
+		Object.values( fromRows ).some( Boolean ) && rule( t.selector, fromRows );
+		const fromAhead = Object.fromEntries( drawn.map( ( [ w, a ] ) => [ w, ahead?.drawn( a ) ? a.then[ i ] + a.listGap - a.gap : fromRows[ w ] ] ) );
+		if ( ahead && json( fromAhead ) !== json( fromRows ) ) {
+			rule( `${ ahead.box }:not([hidden]) + ${ t.selector }`, fromAhead );
+			if ( ahead.lead && spec.follows.holderPadding ) {
+				write( spec.follows.holderPadding, tiers( Object.fromEntries( Object.keys( at ).map( ( w ) => [ w, 0 ] ) ), ( v ) => ( { bottom: text( v ) } ) ), `${ said }: the ${ t.part } keeps its distance from the ${ spec.follows.part }, so the box holding that adds none below it`, { adds: true, when: spec.follows.holderWhen } );
+			}
+		}
+		ahead = { box: t.selector, drawn: ( a ) => null !== a.then[ i ] };
 	}
 	const lined = Object.entries( at ).filter( ( [ , a ] ) => a.line );
 	const set = linesOf( db, block, spec.lines );

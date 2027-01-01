@@ -1,5 +1,5 @@
 // The second line of a pick box is a part of its own with a live home, pack tiles apart, so its opacity is written beside the block's settings.
-// The live selector must outweigh the picker's chosen rule (0,5,1), and does at (0,6,0) once scoped to the block's doubled class.
+// The live selector must outweigh the picker's chosen rule (0,5,1), and does once scoped: Custom CSS repeats the block's scope class five times.
 // Run: node tools/run-tests.mjs tests/part-locators-pick-sub-label.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,7 +34,9 @@ test( 'MUST FAIL: each size box gives its second line, a pack tile gives none', 
 	}
 } );
 
+// The place names no wrapper: a buy box draws its pickers inside `.sgs-buybox__pick-box` in the pick-a-set layout only, so a place
+// naming it matches nothing on the standard and guided layouts.
 test( 'MUST FAIL: the sub-label has a live home for boxes that are not tiles', () => {
 	const live = json( 'part-live-selectors.json' ).beyondSettings[ 'sgs/buybox' ][ 'pick-box-sub-label' ];
-	assert.equal( live, '.sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__sub-label' );
+	assert.equal( live, '.sgs-option-picker:not(.sgs-option-picker--tile) .sgs-option-picker__sub-label' );
 } );

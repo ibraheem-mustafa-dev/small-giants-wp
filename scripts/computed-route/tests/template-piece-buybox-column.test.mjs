@@ -53,7 +53,7 @@ test( 'MUST FAIL: the buy box takes the information column: the grid becomes sgs
 	assert.deepEqual( got.placed[ 0 ].own, [ 'Root/5#0' ] );
 	assert.match( got.placed[ 0 ].at, /^Root\/2#0, in place of the grid holding the gallery Root\/3#0 and the information column Root\/5#0/ );
 	const notes = got.notes.join( '\n' );
-	assert.match( notes, /galleryColumnRatio 1\.2, galleryColumnGap "60px", stackBelow tablet, extrasBeforeCount 2, read from the grid Root\/2#0/ );
+	assert.match( notes, /galleryColumnRatio 1\.2, galleryColumnGap \{"desktop":"60px","mobile":"15px","tablet":"30px"\}, stackBelow tablet, extrasBeforeCount 2, read from the grid Root\/2#0/ );
 	assert.match( notes, /Root\/21#0 holds what sgs\/buybox draws itself \(Root\/21#0\)/ );
 	assert.doesNotMatch( notes, /has no draftRef/ );
 } );
@@ -61,15 +61,19 @@ test( 'MUST FAIL: the buy box takes the information column: the grid becomes sgs
 test( 'MUST FAIL: the two-column settings come from the draft\'s boxes: the ratio, one gap or one per device, and where they stack', () => {
 	const side = { key: 'S', box: SIDE, visible: { 375: true, 768: true, 1440: true } };
 	const col = { key: 'C', box: COL, visible: { 375: true, 768: true, 1440: true } };
-	assert.deepEqual( columnSettings( side, col ), { attrs: { galleryColumnRatio: 1.2, galleryColumnGap: '60px', stackBelow: 'tablet' }, notes: [] } );
+	assert.deepEqual( columnSettings( side, col ), { attrs: { galleryColumnRatio: 1.2, galleryColumnGap: { desktop: '60px', tablet: '30px', mobile: '15px' }, stackBelow: 'tablet' }, notes: [] } );
 	// Side by side from 768 with a narrower gap there: stackBelow mobile and one gap per device.
 	const side2 = { ...side, box: { ...SIDE, 768: { x: 32, y: 160, w: 350, h: 500 } } };
 	const col2 = { ...col, box: { ...COL, 768: { x: 418, y: 160, w: 318, h: 900 } } };
-	assert.deepEqual( columnSettings( side2, col2 ).attrs, { galleryColumnRatio: 1.2, galleryColumnGap: { desktop: '60px', tablet: '36px' }, stackBelow: 'mobile' } );
+	assert.deepEqual( columnSettings( side2, col2 ).attrs, { galleryColumnRatio: 1.2, galleryColumnGap: { desktop: '60px', tablet: '36px', mobile: '15px' }, stackBelow: 'mobile' } );
 	// Side by side on phones too: the block cannot, and says so.
 	const side3 = { ...side2, box: { ...side2.box, 375: { x: 20, y: 150, w: 160, h: 160 } } };
 	const col3 = { ...col2, box: { ...col2.box, 375: { x: 190, y: 150, w: 165, h: 900 } } };
 	assert.match( columnSettings( side3, col3 ).notes[ 0 ], /at 375, where sgs\/buybox stacks them/ );
+	// Side by side at every width with one gap: one length.
+	const side4 = { ...side2, box: { ...SIDE, 768: { x: 32, y: 160, w: 300, h: 500 }, 375: { x: 20, y: 150, w: 100, h: 100 } } };
+	const col4 = { ...col2, box: { ...COL, 768: { x: 392, y: 160, w: 318, h: 900 }, 375: { x: 180, y: 150, w: 165, h: 900 } } };
+	assert.equal( columnSettings( side4, col4 ).attrs.galleryColumnGap, '60px' );
 	// Negative controls: stacked at 1440, a gallery to the right, tops apart, or a hidden gallery give no layout.
 	assert.match( columnSettings( { ...side, box: { ...SIDE, 1440: { x: 100, y: 1200, w: 600, h: 600 } } }, col ).why, /does not draw the gallery S beside the column C at 1440/ );
 	assert.equal( sideGap( col, side, 1440 ), null );

@@ -573,8 +573,8 @@ async function addProductTexts( { page, res, args, productTexts, states, w, log,
 	};
 	// Further pages of the draft, so the products and variations are read side by side.
 	const opened = [];
-	const more = open && ( async () => {
-		const extra = await open();
+	const more = open && ( async ( query ) => {
+		const extra = await open( query );
 		opened.push( extra.ctx );
 		await extra.page.route( '**/*', navigationGuard( extra.page ) );
 		return { page: extra.page, read: readOf( extra.page ) };
@@ -585,6 +585,9 @@ async function addProductTexts( { page, res, args, productTexts, states, w, log,
 		await Promise.all( opened.map( ( c ) => c.close() ) );
 	}
 }
+
+// The surface's data branches with the product page's record branches added.
+const withRecordBranches = ( branches, records ) => ( records.length ? { hosts: ( c ) => [ c ], ...branches, list: [ ...( branches?.list || [] ).filter( ( b ) => ! records.some( ( r ) => r.el === b.el ) ), ...records ] } : branches );
 
 // The read on a page the caller prepared (readInventory with `page`): per width, resize, `settle( page, width )`, clear
 // the previous read's data-inv-i marks, read; screenshots only with `shotsDir`; overlays hidden for crops are restored.
@@ -696,17 +699,22 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 	const skipped = [];
 	const uaPadding = {};
 	fs.mkdirSync( shotsDir, { recursive: true } );
-	// The draft opened and settled at width `w`, in a context of its own.
-	const openDraft = async ( w ) => {
+	// The draft opened and settled at width `w`, in a context of its own; `query` sets parameters of its address.
+	const openDraft = async ( w, query = null ) => {
+		const at = new URL( url );
+		Object.entries( query || {} ).forEach( ( [ k, v ] ) => at.searchParams.set( k, v ) );
+		const target = query ? at.href : url;
 		const ctx = await browser.newContext( { viewport: { width: w, height: 900 } } );
 		await serveInternet( ctx );
 		const page = await ctx.newPage();
 		// A page whose runtime did not start would be read as a draft that draws nothing at this width.
-		await loadDraft( page, () => gotoRetrying( page, url, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } ), { what: `inventory ${ w }px`, log } );
+		await loadDraft( page, () => gotoRetrying( page, target, { waitUntil: 'networkidle', timeout: 90000 }, { onRetry: ( e, n ) => log( `inventory ${ w }px: the load failed (${ e.message.split( '\n' )[ 0 ] }); loading once more` ) } ), { what: `inventory ${ w }px`, log } );
 		await applyStateRoute( page );
 		await settle( page, root );
 		return { ctx, page };
 	};
+	// The product page's record branches, found by the 1440 product read (the first width) and read at every width.
+	let records = [];
 	try {
 		for ( const w of INVENTORY_WIDTHS ) {
 			const { ctx, page } = await openDraft( w );
@@ -719,10 +727,11 @@ export async function readInventory( { url, root, shotsDir, log = () => {}, page
 			log( `inventory ${ w }px: ${ res.records.length } elements` );
 			await shootWidth( { page, res, runs, w, root, shotsDir, shots, skipped } );
 			const states = await addReveals( { page, res, args, reveal, w, log } );
-			await addProductTexts( { page, res, args, productTexts, states, w, log, open: () => openDraft( w ) } );
-			await addDataBranches( { page, res, collect, args, branches, w, log } );
-			const records = () => recordsNow( page, args, w );
-			res.records = ( await addFilledBasket( { page, records: res.records, root, read: records, w, log } ) ).records;
+			await addProductTexts( { page, res, args, productTexts, states, w, log, open: ( query ) => openDraft( w, query ) } );
+			records = res.productTexts?.branches ?? records;
+			await addDataBranches( { page, res, collect, args, branches: withRecordBranches( branches, records ), w, log } );
+			const now = () => recordsNow( page, args, w );
+			res.records = ( await addFilledBasket( { page, records: res.records, root, read: now, w, log } ) ).records;
 			await measureUaPadding( page, res.records, uaPadding );
 			await ctx.close();
 		}

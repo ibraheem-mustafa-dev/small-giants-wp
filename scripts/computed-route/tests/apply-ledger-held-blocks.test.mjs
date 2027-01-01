@@ -49,6 +49,15 @@ test( 'the innermost block with a ruling is the one named, and a ruling with no 
 	assert.equal( ask( ledgerIndex( [ row( { id: 'D-3', block: 'sgs/card', property: 'color' } ) ] ), title ), null );
 } );
 
+test( 'MUST FAIL: a ruling on a whole block covers what it draws under no framework name, and nothing named inside it', () => {
+	const index = ledgerIndex( [ row( { id: 'B-1', block: 'woocommerce/product-filter-price-slider', property: '*' } ) ] );
+	const slider = [ 'wp-block-woocommerce-product-filter-price-slider' ];
+	const rail = [ 'sgs-shop-filters' ];
+	assert.equal( ask( index, { block: 'sgs/container', prop: 'background-color', part: 'max ', chain: [ [], [], slider, rail ] } ), 'B-1' );
+	assert.equal( ask( index, { block: 'sgs/container', prop: 'background-color', part: 'sgs-note__line line', chain: [ [ 'sgs-note__line' ], slider, rail ] } ), null );
+	assert.equal( ask( index, { block: 'sgs/container', prop: 'background-color', part: 'heading ', chain: [ [], rail ] } ), null );
+} );
+
 test( 'MUST FAIL: a ruling on one named element covers the part it names, whichever name the box itself goes by', () => {
 	const index = ledgerIndex( [ row( { id: 'D-1', node: 'cr-ref-1', property: 'background-color', part: 'root' } ), row( { id: 'D-2', node: 'cr-ref-2', property: 'color', part: 'label' } ) ] );
 	assert.equal( ask( index, { ref: 'cr-ref-1', prop: 'background-color', part: 'root ' } ), 'D-1' );

@@ -6,10 +6,13 @@
 // differs, and its top and bottom margins 0, so the space above and below it is measured from the line and written once. Letters
 // the draft draws elsewhere than a block with that line height would (`lineBox.shift`, read off both) keep that distance as
 // padding on one side, taken off the margin on the other; a block that draws itself as an inline-level box on a line (`calFor`,
-// its calibrated display, and its parent lays no flex or grid) gets neither, since the pair moves nothing there. A piece that paints
+// its calibrated display, and its parent lays no flex or grid) gets neither, since the pair moves nothing there. A block whose
+// calibration record says its padding setting changes its own display (it draws a box, and hugs its words, once padded, so words
+// centred or right by their alignment would go left) keeps the distance as a pair of margins instead. A piece that paints
 // a box or pads above or below is left as read, since a taller box would stretch what it draws. Solve and the walker compare the
 // block with the draft's own element, so the values written that differ from it are named in the divergence ledger. Mutates
 // `reads`; returns { lines, ledger }.
+import { paintedProps } from './css-families.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { paintsNoBox } from './fill-cross-start.mjs';
 import { nextId } from './ledger.mjs';
@@ -32,6 +35,9 @@ export function foldInlineLine( { reads, nodes, flat, refOf, calFor = needsArgum
 		const holder = reads.widths[ w ]?.[ rootOf( parent )?.id ]?.styles?.display ?? drawnAs( parent, w );
 		return /^inline/.test( drawnAs( rec, w ) ?? '' ) && ! /(flex|grid)$/.test( holder ?? '' );
 	};
+	// Whether padding alone makes the block draw itself another way (its record: the padding setting's effects name its display).
+	const paddingBoxes = ( rec ) => !! calFor && Object.values( calFor( rec.name, rec )?.settings ?? {} )
+		.some( ( s ) => s && paintedProps( s ).includes( 'padding' ) && ! s.slot && ! s.state && s.effects?.includes( '|display' ) );
 	for ( const rec of nodes ) {
 		const root = rootOf( rec );
 		const folded = [];
@@ -42,11 +48,13 @@ export function foldInlineLine( { reads, nodes, flat, refOf, calFor = needsArgum
 			}
 			const { y, h, own, shift } = snap.lineBox;
 			const move = standsOnLine( rec, w ) ? 0 : Math.round( shift );
-			const room = Math.abs( move );
-			const box = { y: y + Math.min( move, 0 ), h: h + room };
+			// The distance is room above or below the line: padding, or for a block padding would box, the same pair as margins.
+			const margins = !! move && paddingBoxes( rec );
+			const room = margins ? 0 : Math.abs( move );
+			const box = { y: y + ( margins ? move : Math.min( move, 0 ) ), h: h + room };
 			snap.layoutRect = { ...snap.layoutRect, ...box };
 			snap.rect = { ...snap.rect, ...box };
-			const set = { 'margin-top': '0px', 'margin-bottom': '0px' };
+			const set = margins ? { 'margin-top': `${ move }px`, 'margin-bottom': `${ -move }px` } : { 'margin-top': '0px', 'margin-bottom': '0px' };
 			Math.abs( h - own ) >= PX_TOL && ( set[ 'line-height' ] = `${ h }px` );
 			if ( room ) {
 				const [ pad, margin ] = move > 0 ? [ 'padding-top', 'margin-bottom' ] : [ 'padding-bottom', 'margin-top' ];

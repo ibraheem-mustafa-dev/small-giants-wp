@@ -8,6 +8,7 @@ import { readHover } from './ledger-hover.mjs';
 import { applyStateRoute } from './state-route.mjs';
 import { primeLive } from '../../parity/lib/prime.mjs';
 import { loadDraft } from './draft-boot.mjs';
+import { onClock } from './page-clock.mjs';
 import { settleAnimations, quietAfter } from '../../parity/lib/devtools.mjs';
 import { serveInternet } from './draft-internet.mjs';
 import { mockCartOn } from './ledger-cart.mjs';
@@ -237,6 +238,7 @@ async function readOpened( ctx, url, width, items, { settleMs = 1500, height = 9
 			return page.goto( url, { waitUntil: 'load', timeout: gotoMs } );
 		} );
 		// A draft that did not load reads as a surface with nothing in it: it is an unread state, never a difference.
+		await onClock( page );
 		await ( 'draft' === side ? loadDraft( page, load, { what: `ledger read ${ width }px`, log: console.error } ).catch( ( e ) => {
 			throw 'DraftLoadError' === e.name ? new UnreadError( e.message ) : e;
 		} ) : load() );

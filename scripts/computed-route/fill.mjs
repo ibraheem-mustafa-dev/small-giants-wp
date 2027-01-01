@@ -34,7 +34,7 @@ import { withEchoes } from './lib/fill-colour-echo.mjs';
 import { draftHashOf, stampOrigin } from './lib/origin-file.mjs';
 import { sheetMark } from './lib/stylesheet-state.mjs';
 import { markFill, clearFill } from './lib/stage-mark.mjs';
-import { openReadCache, readCacheDir, isLocalOrigin, readDraftCached, sampleMotionCached, menuShowsBackdropCached } from './lib/fill-read-cache.mjs';
+import { openReadCache, readCacheDir, isLocalOrigin, readDraftCached, sampleMotionCached } from './lib/fill-read-cache.mjs';
 import { fillLaps } from './lib/fill-laps.mjs';
 import { markedProps } from './lib/fill-odd-row.mjs';
 import { stateOpener, readUrlOf, refusalRows, openedAt, describeWays } from './lib/fill-open.mjs';
@@ -106,7 +106,7 @@ import { factsFile, loadFacts } from './lib/fact-record.mjs';
 import { currentItemGroups } from './lib/fill-current-item.mjs';
 import { currentAttrKeys } from './lib/fill-current-attr.mjs';
 import { alphaPairs, scrimWrites, drawerScrimBlocks, oneAlpha } from './lib/fill-scrim.mjs';
-import { menuScrimBlocks, menuOpeners } from './lib/fill-scrim-menu.mjs';
+import { menuScrimBlocks, menuOpeners, menuShowsBackdropCached } from './lib/fill-scrim-menu.mjs';
 import { widthGateWrites, maskHiddenVariants, draftThresholds, menuPanelFacts, belowBreakpointReads } from './lib/fill-width-gate.mjs';
 import { surfaceKey } from './lib/manifest-build.mjs';
 import { pictureBoxReads } from './lib/fill-picture-box.mjs';
@@ -153,7 +153,7 @@ import { filterBandWrites, filterClearCrossWrites, HOW as PASS_FILTER_BAND } fro
 import { partEntranceWrites } from './lib/part-look-entrance.mjs';
 import { partHoverMotionWrites, partPaintWrites } from './lib/part-hover-motion.mjs';
 import { dropGapTwins } from './lib/fill-gap-margin.mjs';
-import { answersOf, drawsLook, lostMessage, nodeWidths, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, stopOnUnread, unansweredByFill } from './lib/fill-part-look-modes.mjs';
+import { badgeSourceWrites, answersOf, drawsLook, lostMessage, nodeWidths, pairedByFill, partLookModeWrites, partLookRefusals, siteOptionsOf, stopOnUnread, unansweredByFill } from './lib/fill-part-look-modes.mjs';
 import { blockSchema, defaultPaint, LOOSE } from './lib/resolve.mjs';
 import { motionDb } from './lib/motion-db.mjs';
 import { loadMotionSchema } from './lib/motion-schema.mjs';
@@ -473,7 +473,7 @@ export async function fillSurface( o ) {
 		}
 		// FR-48-81: each target's state looks, through the settings that hold their states.
 		// The main pass's unmapped rows are passed on: a held state value is not written beside a resting value the main pass left open (lib/fill-state.mjs::holdDefaults).
-		const states = fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot, open: result.unmapped } );
+		const states = fillStates( { tree, nodes, reads, calFor, db, snapshot, rawSnapshot, open: result.unmapped, rulings: divergenceLedger.entries() } );
 		result.writes.push( ...states.writes );
 		// The state pass holds a field's fill in a state at its resting value: a hold of the form's own fill is the form's alone too.
 		hostFillWrites( { db, nodes, flat, out: result } );
@@ -707,6 +707,8 @@ export async function fillSurface( o ) {
 		const partModes = await laps.lap( 'part-look pages', () => partLookModeWrites( { readCache, client: o.client, repo, site, entry, surfaceKey: o.surface, nodes, flat, refOf, db, drawnAt: ( rec ) => nodeWidths( rec, reads ), pairedByFill: ( block, w, rec ) => pairedByFill( block, calFor( block ), w, result.readSlots[ rec.index ], () => fillAnswers( { node: refOf( flat[ rec.index ] ), block, setting: w.attr, of: w.companionOf ?? w.attr, property: w.property } ) ), out: path.join( outDir, 'part-look' ), log } ) );
 		partModes.surfaces.length && log( `part-look modes: ${ partModes.surfaces.join( ', ' ) }: ${ partModes.writes.length } written, ${ partModes.unmapped.length } rows, ${ partModes.kept.length } kept` );
 		result.writes.push( ...partModes.writes );
+		// FR-48-116: a gallery tag or sticker that says each product's own badge takes the product's.
+		result.writes.push( ...badgeSourceWrites( { flat, refOf, rows: inventory?.productTexts?.rows, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ) } ).writes );
 		result.unmapped.push( ...partModes.unmapped );
 		result.notes.push( ...partModes.notes );
 	dropGapTwins( { writes: result.writes, flat } );

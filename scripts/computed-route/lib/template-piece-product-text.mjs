@@ -8,6 +8,8 @@
 // (plugins/sgs-blocks/includes/class-product-bindings.php::fill_tokens): an item of a list (`piece.tokens.items`, the item the
 // node's draftSlots names), and each changing run of a sentence one block holds (`piece.tokens.text`: a child element's words, or
 // the sentence's own `part`).
+import { BADGE_FIELD } from './catalogue-texts.mjs';
+import { scopedCssPuts } from './scoped-css-puts.mjs';
 import { bindNode } from './template-piece-product-field.mjs';
 import { refKey, treeNodes } from './template-piece-draft.mjs';
 
@@ -75,9 +77,54 @@ function compose( node, members ) {
 	return written[ 0 ][ 0 ];
 }
 
+// Text blocks that print nothing when a binding finds the product has no value (their render.php).
+const SILENT_WHEN_EMPTY = [ 'sgs/text', 'sgs/heading' ];
+
+// What a box waits for, as selectors inside it: a list item or a text block whose words are the product's own. Each prints
+// nothing on a product without them, so a kind that is also typed in the same box says nothing and is left out.
+function boundKinds( root, { text: textBlocks = [], items: itemBlocks = [] } ) {
+	const bound = new Set();
+	const typed = new Set();
+	for ( const { node } of treeNodes( [ root ] ) ) {
+		const own = node.attributes || {};
+		if ( itemBlocks.includes( node.name ) && Array.isArray( own.items ) ) {
+			own.items.forEach( ( item ) => ( String( item?.text ?? '' ).includes( '{product:' ) ? bound : typed ).add( 'li' ) );
+		} else if ( textBlocks.includes( node.name ) ) {
+			const tokens = Object.values( own ).some( ( v ) => 'string' === typeof v && v.includes( '{product:' ) );
+			const binds = SILENT_WHEN_EMPTY.includes( node.name ) && Object.keys( own.metadata?.bindings || {} ).length > 0;
+			( tokens || binds ? bound : typed ).add( `.wp-block-${ node.name.replace( '/', '-' ) }` );
+		}
+	}
+	return [ ...bound ].filter( ( s ) => ! typed.has( s ) );
+}
+
+// Hides the box on a product with none of what it waits for, in the box's own Custom CSS (FR-48-109). A box that is itself
+// one bound text block prints nothing already.
+function hideWhenEmpty( node, parent, record, tokens ) {
+	const kinds = boundKinds( node, tokens );
+	if ( ! kinds.length ) {
+		return null;
+	}
+	if ( tokens.text?.includes( node.name ) ) {
+		return { css: null };
+	}
+	const none = `:not(:has(${ kinds.join( ',' ) }))`;
+	let css = `&${ none }{display:none}`;
+	// The purchase block boxes each group of added blocks, and that box takes the column's gap: it goes with this part
+	// when the part is all it holds and holds nothing.
+	if ( 'sgs/buybox' === parent?.name ) {
+		css += ` .sgs-buybox__extras:has(> &)${ none }:not(:has(> :not(&,style))){display:none}`;
+	}
+	const index = record.replace( /[^a-z0-9]/gi, '' ).toLowerCase();
+	for ( const { attr, value } of scopedCssPuts( node, { css, label: 'Hidden on a product that has no words for it', index, why: 'product texts' } ) ) {
+		node.attributes = { ...node.attributes, [ attr ]: value };
+	}
+	return { css };
+}
+
 export function place( ctx, piece ) {
 	const rows = ctx.inventory?.productTexts?.rows || [];
-	if ( ! rows.length ) {
+	if ( ! rows.length && ! ctx.inventory?.productTexts?.branches?.length ) {
 		return {};
 	}
 	const { key, tree } = ctx;
@@ -96,6 +143,11 @@ export function place( ctx, piece ) {
 		const at = nodeAt( row.key );
 		const element = elements.get( row.key );
 		if ( row.option ) {
+			continue;
+		}
+		// The badge with no node of its own is the buy box's photo tag or sticker, which Fill points at the product's badge
+		// (lib/fill-part-look-modes.mjs::badgeSourceWrites).
+		if ( BADGE_FIELD === row.field && ! at ) {
 			continue;
 		}
 		if ( 'partial' === row.kind ) {
@@ -138,6 +190,26 @@ export function place( ctx, piece ) {
 			continue;
 		}
 		members.forEach( ( m ) => placed.push( { id: piece.id, block: node.name, at: m.row.key, bind: `${ attr } <- product tokens` } ) );
+	}
+	// A record branch is a part only some products draw (`branch.record`). The block built from its outermost element is
+	// hidden on the others once its product words are bound.
+	const parts = new Map();
+	[ ...elements.values() ].filter( ( e ) => e.branch?.record ).forEach( ( e ) => parts.set( e.branch.record, [ ...( parts.get( e.branch.record ) || [] ), e ] ) );
+	for ( const [ record, inside ] of parts ) {
+		const keys = new Set( inside.map( ( e ) => e.key ) );
+		const hit = inside.filter( ( e ) => ! keys.has( e.parentKey ) ).map( ( e ) => nodeAt( e.key ) ).filter( Boolean );
+		if ( ! hit.length ) {
+			notes.push( `${ key }: the part at ${ record } is drawn at some products only and no block of this tree is built from it, so it is not hidden on the others` );
+			continue;
+		}
+		for ( const { node, parent } of hit ) {
+			const done = hideWhenEmpty( node, parent, record, piece.tokens || {} );
+			if ( ! done ) {
+				notes.push( `${ key }: the part at ${ record } is drawn at some products only and nothing in it alone is bound to a product's words, so it shows on every product` );
+				continue;
+			}
+			done.css && placed.push( { id: piece.id, block: node.name, at: record, bind: `sgsCustomCss <- ${ done.css }` } );
+		}
 	}
 	return { tree, placed, notes };
 }
