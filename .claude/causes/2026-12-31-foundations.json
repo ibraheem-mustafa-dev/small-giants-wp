@@ -272,6 +272,18 @@
    "to": "FOUND-EDITOR-CRASH"
   },
   {
+   "what": "The title sits about 18px closer to the photo than in the draft",
+   "where": "Mama's gift card page, 375",
+   "to": "not a fault",
+   "proof": "22px on the copy and 24px on the finished shop against about 42px: the draft prints its thumbnail row empty for a product with one photo and that empty row keeps its own gap (Product.dc.html, thumbs is [] when there is one picture); our gallery prints no row (A:/sgs-tmp/b30/found/cards/gcgap.mjs)"
+  },
+  {
+   "what": "Four frames say 'In stock' where the draft says 'Ordered in from the brand, 3-5 working days' in amber",
+   "where": "Eye Care's Prada, Polaroid, Balenciaga and Armani product pages",
+   "to": "not a fault",
+   "proof": "the draft fakes the line from the product id and its own note says to wire it to real stock; every frame in the shop is in stock (Store API, 8189 and 8130). The buy box has no words or colour for a frame on back-order, on the finished site either: a missing behaviour, put to Bean as an extra"
+  },
+  {
    "what": "The tilted review cards' outer corners are sliced",
    "where": "Mama's clone, five product pages, 768 and 1440",
    "to": "FOUND-SLIDER-CUT"
@@ -285,18 +297,6 @@
    "what": "\"Add to basket\" breaks into two lines beside the price",
    "where": "Mama's clone, care bundle, 375",
    "to": "FOUND-BUTTON-WRAP"
-  },
-  {
-   "what": "The title sits about 18px closer to the photo than in the draft",
-   "where": "Mama's gift card page, 375",
-   "to": "not a fault",
-   "proof": "22px on the copy and 24px on the finished shop against about 42px: the draft prints its thumbnail row empty for a product with one photo and that empty row keeps its own gap (Product.dc.html, thumbs is [] when there is one picture); our gallery prints no row (A:/sgs-tmp/b30/found/cards/gcgap.mjs)"
-  },
-  {
-   "what": "Four frames say 'In stock' where the draft says 'Ordered in from the brand, 3-5 working days' in amber",
-   "where": "Eye Care's Prada, Polaroid, Balenciaga and Armani product pages",
-   "to": "not a fault",
-   "proof": "the draft fakes the line from the product id and its own note says to wire it to real stock; every frame in the shop is in stock (Store API, 8189 and 8130). The buy box has no words or colour for a frame on back-order, on the finished site either: a missing behaviour, put to Bean as an extra"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -2011,9 +2011,9 @@
     "finished": "not cut: the finished shop's sliders pad the track by 16px (slideBleed), so a tilted card has room"
    },
    "since": {
-    "who": "older",
-    "commit": "861527def",
-    "how": "The block's track has always clipped (hidden, then overflow-x clip from 8 November). It showed on the product pages once the skeleton built the review row as a slider that does not loop (loopCarousel off, 25 December); the 1 December clone has no review slider on a product page, and its home slider already cut a card by 2.3px",
+    "who": "mine",
+    "commit": "333ef9912",
+    "how": "25 December made the cut show: the slider got an endless-loop switch and the skeleton began building the product pages' review row as a row that does not loop (loopCarousel off), so the first and last tilted cards sit against the clip. Where clipping began is 861527def (hidden, then overflow-x clip from 8 November). The 1 December clone has no review slider on a product page, and its home slider already cut a card by 2.3px",
     "verdict": "none: looked in the site's divergences.json and the reviewed register in git; nothing on this part",
     "kept": [
      {
@@ -2063,8 +2063,8 @@
     "today": "0 unclipped ranges where 2 are due"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "Cause and fix hold: counts match on all three sites, and the trial copy had no sideways scroll at nine widths from 320 to 1920; our 25 December change made the cut show."
    }
   },
   {
@@ -2072,7 +2072,7 @@
    "points": [
     "P7"
    ],
-   "seen": "On a phone every product page of Mama's clone leaves 12px too much between the photo and what follows",
+   "seen": "On a phone, every product page of a Mama's clone whose phone gap Solve did not write (the pipeline's copies of 31 December and 1 January) leaves 12px too much between the photo and what follows: the column gap is the tablet's 36px. Today's clone (8141) shows 24px there and the older clone on 8131 12px",
    "measured": {
     "draft": "20px from the photo to the line above the title at 375",
     "clone": "34px",
@@ -2081,31 +2081,36 @@
    "since": {
     "who": "mine",
     "commit": "4643e576c",
-    "how": "The step that writes the two columns' settings has dropped the phone gap since it was written on 26 November; cf184b749 (25 December) made the phone and tablet gaps space stacked columns and did not change that step. The 1 December clone has no buy box on a product page, so there is nothing to compare there",
+    "how": "The step that writes the two columns' settings has left the phone gap out since it was written on 26 November, and cf184b749 (25 December), which made the block space stacked columns, did not change that step. Fill's output has been wrong in every run; the 24px on today's clone was hidden repair: Solve wrote the phone value afterwards on 29 December. On the pipeline copies Solve tried the same write and refused it, because the clone's phone page was already 157px shorter than the draft above this point, so the wider gap moved 23 pairs closer. What made that page shorter is not established",
     "verdict": "none: looked in the site's divergences.json and the reviewed register in git; nothing on this part",
     "kept": [
      {
       "on": "2026-12-01",
-      "value": "no sgs/buybox on the product pages (older clone on 8131)",
+      "value": "no two-column buy box read on the product pages (older clone on 8131; its buy box shows 12px)",
+      "right": null
+     },
+     {
+      "on": "2026-12-29",
+      "value": "Fill wrote no phone value; Solve added 24px (today's clone on 8141 shows 24px)",
       "right": null
      },
      {
       "on": "2026-12-31",
-      "value": "34px at 375 where the draft has 20px",
+      "value": "36px on the pipeline's copy: Fill wrote no phone value and Solve refused its correction",
       "right": false
      }
     ]
    },
-   "lastFix": "cf184b749 made the block honour the phone gap; it did not act because the cloning step still removed the value before the block got it",
+   "lastFix": "cf184b749 made the block honour the phone gap; Fill still removed the value before the block got it, so it acted only where Solve put the value back",
    "layer": "filling",
    "faultPoint": "lib/template-piece-buybox.mjs columnSettings: the fill wrote galleryColumnGap {mobile 24, tablet 36, desktop 64} and buybox-columns replaced it with {tablet 36, desktop 64}",
-   "cause": "columnSettings keeps a gap only for widths where the columns stand side by side, because it was written when the gap did nothing once they stacked. Since the gap also spaces stacked columns, dropping the width where they stack makes the phone fall back to the tablet's 36px",
+   "cause": "columnSettings keeps a gap only for widths where the columns stand side by side, because it was written when the gap did nothing once they stacked. Since the gap also spaces stacked columns, dropping the width where they stack makes the phone fall back to the tablet's 36px. Solve can put it back afterwards, but only where that moves no pair further from the draft, so whether a clone gets it depends on the rest of the page",
    "twin": {
     "where": "The same pages at 768 and 1440",
-    "difference": "There the columns stand side by side, so the step keeps the value, and the measured gaps equal the draft's (14px and 14px)"
+    "difference": "There the columns stand side by side, so the step keeps the value: the column gaps on the clone are 36px at 768 and 64px at 1440, as the draft states them"
    },
    "reach": {
-    "how": "searched every site's product skeleton for sgs/buybox read as a grid: Mama's product surface only; Eye Care's and Indus's have none. It acts on the one template, seen on 5 product pages at one width. Places are five product pages at three widths: wrong at the phone, right at the other two",
+    "how": "searched every site's product skeleton for sgs/buybox read as a grid: Mama's product surface only; Eye Care's and Indus's have none. It acts on the one template, seen on 5 product pages at one width. Places are five product pages at three widths: wrong at the phone on a clone Solve did not repair, right at the other two. The correction is in columnSettings itself, the step that drops the value",
     "places": 15,
     "right": 10,
     "wrong": 5,
@@ -2131,8 +2136,8 @@
     "today": "the new stacked-gap case fails: no phone value"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "The tool's code does drop the phone gap, but today's clone (8141) already has 24px on all four product pages checked, and the 1 December clone has a buy box with 12px."
    }
   },
   {
@@ -2140,7 +2145,7 @@
    "points": [
     "P8"
    ],
-   "seen": "On a phone the care bundle's button reads \"Add to / basket\" on two lines beside \"· £42.00\"",
+   "seen": "On a phone the care bundle's button, with the quantity control beside it, reads \"Add to / basket\" on two lines beside \"· £42.00\" (today's clone on 8141, which has no quantity control there, keeps it on one line in a 335px button)",
    "measured": {
     "draft": "one run of text, \"Add to basket ·\" then \"£42.00\" (Product.dc.html line 209 builds one string)",
     "clone": "button 191px wide at 375: the words box 103px by 44px on two lines, separator 13px, price 59px",
@@ -2148,8 +2153,8 @@
    },
    "since": {
     "who": "mine",
-    "commit": "835be42ec",
-    "how": "25 December: the cloning tool began writing the mark the draft draws between the words and the amount. With the button centred, the three parts are three flex items that each wrap alone. The 1 December clone spread the words and price with no separator",
+    "commit": "bf55f3918",
+    "how": "31 December: the quantity control was put on the product block (a trial waiting for Bean), which narrows the button from 335px to 191px at 375 and so makes the words wrap. What lets them wrap apart from the price is older and also ours: 835be42ec (25 December) began writing the mark the draft draws between the words and the amount, and with the button centred the three parts are three flex items that each wrap alone",
     "verdict": "none: looked in the site's divergences.json and the reviewed register in git; nothing on this part",
     "kept": [
      {
@@ -2158,8 +2163,13 @@
       "right": false
      },
      {
+      "on": "2026-12-29",
+      "value": "separator drawn, button alone on its row (335px), one line (today's clone on 8141)",
+      "right": true
+     },
+     {
       "on": "2026-12-31",
-      "value": "separator drawn, words wrap apart from the price at 375",
+      "value": "button 191px beside the quantity control, words wrap apart from the price at 375",
       "right": false
      }
     ]
@@ -2167,16 +2177,16 @@
    "lastFix": "835be42ec added the separator (F-56) and was looked at where the words fit on one line",
    "layer": "block",
    "faultPoint": "includes/buybox-linked-flow.php add button: words, separator and price are three spans inside a flex box, so a narrow button wraps the words inside their own span",
-   "cause": "The button was built for the spread layout, where words and price are meant to be separate columns, and the centred layout with a separator kept that box model, which gives each part its own wrapping although the three read as one phrase",
+   "cause": "The button was built for the spread layout, where words and price are meant to be separate columns, and the centred layout with a separator kept that box model, which gives each part its own wrapping although the three read as one phrase. It did no harm while the button had its row to itself; beside the quantity control there is no longer room for the three on one line, and each part wraps inside its own box",
    "twin": {
-    "where": "The draft's button, and the same button on the products whose price leaves room",
-    "difference": "The draft puts one string in the button; shorter runs fit on one line, so the separate boxes do not show"
+    "where": "The draft's button, and the same button on today's clone (8141)",
+    "difference": "The draft puts one string in the button, so it wraps as one line of text; on 8141 the button has the row to itself (335px), so the separate boxes never have to wrap"
    },
    "reach": {
-    "how": "the rule is emitted only for addToCartShowPrice with a separator and a centred tier; on the three sites that is Mama's clone's one product template (finished sites have no separator). Places are the four product pages with this button at three widths: split in two columns on all four at the phone, one line at desktop; the tablet was not pictured before",
+    "how": "the rule is emitted only for addToCartShowPrice with a separator and a centred tier; only Mama's draft draws a separator, so on the three sites that is Mama's clone's one product template. Places are the four product pages with this button at three widths: right at desktop (one line), wrong at the phone and the tablet, where the button sits beside the quantity control and the draft breaks it as one line of text",
     "places": 12,
     "right": 4,
-    "wrong": 4,
+    "wrong": 8,
     "rollback": "the words and price wrap as separate columns again on a narrow centred button"
    },
    "fix": {
@@ -2199,8 +2209,8 @@
     "today": "no rule is emitted"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "The button only becomes narrow enough to wrap once the quantity control sits beside it: on 8141, without it, it is 335px and on one line."
    }
   }
  ]
