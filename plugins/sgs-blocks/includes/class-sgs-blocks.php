@@ -173,6 +173,10 @@ final class SGS_Blocks {
 		// products sharing the current product's terms in that taxonomy.
 		require_once SGS_BLOCKS_PATH . 'includes/product-collection-same-term.php';
 
+		// Related Products collection with neither "Categories" nor "Tags" ticked:
+		// lists every other product instead of nothing.
+		require_once SGS_BLOCKS_PATH . 'includes/product-collection-related-all.php';
+
 		// Attribute filter chips "Gap between chips" -- `woocommerce/product-filter-chips`
 		// only. Adds the per-device `sgsChipGap` length as a scoped <style> rule.
 		require_once SGS_BLOCKS_PATH . 'includes/product-filter-chips-gap.php';

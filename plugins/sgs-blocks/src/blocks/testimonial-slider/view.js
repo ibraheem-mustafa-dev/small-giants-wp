@@ -612,6 +612,10 @@ sliders.forEach( ( slider ) => {
 
 	if ( total > 1 ) {
 		track.addEventListener( 'pointerdown', ( e ) => {
+			// A row that does not loop and shows every slide has nowhere to travel.
+			if ( ! loops && lastIndex === 0 ) {
+				return;
+			}
 			isDragging = true;
 			dragStartX = e.clientX;
 			dragDelta = 0;

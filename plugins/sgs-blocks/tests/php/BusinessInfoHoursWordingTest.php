@@ -105,4 +105,14 @@ final class BusinessInfoHoursWordingTest extends TestCase {
 		$parse = new ReflectionMethod( \SGS\Blocks\Org_Website_Schema::class, 'parse_day_ranges' );
 		$this->assertSame( $expected, $parse->invoke( null, $text ) );
 	}
+
+	public function test_the_one_line_condensed_hours_hold_a_real_word_space(): void {
+		putenv( 'SGS_QA_OPTIONS=' . json_encode( array( 'sgs_site_info' => array( 'opening_hours' => array( 'mon' => '9-5', 'tue' => '9-5' ) ) ) ) );
+		$html = $this->render_block( 'sgs/business-info', array( 'displayType' => 'hours', 'hoursLayout' => 'condensed', 'hoursCondensedInline' => true ) )['html'];
+		$this->assertStringContainsString( '</dt> <dd', $html );
+		$css = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/business-info/style.css' );
+		preg_match( '/\.sgs-business-hours--condensed-inline \.sgs-business-hours__row \{[^}]*\}/', $css, $row );
+		$this->assertStringContainsString( 'display: inline;', $row[0] ?? '', 'a flex row would draw no word space between the day and the time' );
+		$this->assertStringNotContainsString( 'gap:', $row[0] ?? '' );
+	}
 }

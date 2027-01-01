@@ -3575,5 +3575,22 @@
     "added_commit": null,
     "budget_ms": 8000,
     "order": 407
+  },
+  {
+    "id": "used-before-set",
+    "cmd": "node scripts/check-used-before-set.mjs --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 20000,
+    "order": 408
+  },
+  {
+    "id": "used-before-set-selftest",
+    "cmd": "node scripts/check-used-before-set.mjs --self-test",
+    "tier": "fast",
+    "tier_reason": "Proves the check can fail.",
+    "added_commit": null,
+    "budget_ms": 10000,
+    "order": 409
   }
 ]

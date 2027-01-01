@@ -73,15 +73,16 @@ export function cartFormMock( {
 			style={ { gap: quantity.gap } }
 		>
 			<div className="sgs-buybox__quantity" style={ quantity.pill }>
-				<span className="sgs-buybox__quantity-step" style={ quantity.step } aria-hidden="true">
+				{ /* Buttons, as the page prints them: a button centres its sign in the stretched step. */ }
+				<button type="button" className="sgs-buybox__quantity-step sgs-buybox__quantity-step--less" style={ quantity.step } tabIndex={ -1 } aria-hidden="true" aria-disabled="true">
 					&minus;
-				</span>
+				</button>
 				<span className="sgs-buybox__quantity-number" style={ quantity.number }>
 					1
 				</span>
-				<span className="sgs-buybox__quantity-step" style={ quantity.step } aria-hidden="true">
+				<button type="button" className="sgs-buybox__quantity-step sgs-buybox__quantity-step--more" style={ quantity.step } tabIndex={ -1 } aria-hidden="true">
 					+
-				</span>
+				</button>
 			</div>
 			{ button }
 		</div>

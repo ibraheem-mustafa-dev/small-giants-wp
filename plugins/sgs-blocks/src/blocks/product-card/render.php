@@ -337,6 +337,8 @@ if ( preg_match( '/^\d+(\.\d+)?(px|em|rem)$/', $sgs_price_row_gap ) ) {
 	$sgs_card_typo_css .= '.' . $sgs_card_uid . ' .price-row,.' . $sgs_card_uid . ' .sgs-product-card__price-row{column-gap:' . $sgs_price_row_gap . ';}';
 }
 // Wrap settings of the rows (thumbnails, swatch dots, buttons, price row); the bound price row carries both price-row classes.
+// A price row with more colours than the dots show ends in a "+N" bubble: where that row overruns a narrow card, the dots may drop to
+// a second line, so the bubble is never cut off by the card's edge.
 $sgs_card_typo_css .= sgs_flex_wrap_css(
 	$attributes,
 	'.' . $sgs_card_uid,
@@ -344,7 +346,7 @@ $sgs_card_typo_css .= sgs_flex_wrap_css(
 		'thumbsFlexWrap'   => '.product-card__thumbs',
 		'swatchesFlexWrap' => '.sgs-product-card__swatches',
 		'ctaRowFlexWrap'   => '.sgs-product-card__cta-row',
-		'priceRowFlexWrap' => '.sgs-product-card__price-row',
+		'priceRowFlexWrap' => '.sgs-product-card__price-row:not(:has(.sgs-product-card__swatch-more))',
 	)
 );
 // Price group layout per device: stacked puts the RRP under the price, inline restores the stylesheet's row.

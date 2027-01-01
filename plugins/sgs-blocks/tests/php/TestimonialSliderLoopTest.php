@@ -90,4 +90,59 @@ final class TestimonialSliderLoopTest extends TestCase {
 		);
 		$this->assertSame( 5, self::dots( $two ) );
 	}
+
+	/**
+	 * The media conditions at which the track is told not to clip.
+	 *
+	 * @param string $html The slider's HTML.
+	 * @return string[] One media condition per rule.
+	 */
+	private static function unclipped( string $html ): array {
+		preg_match_all( '/@media([^{]+)\{[^{}]*__track\{overflow:visible\}\}/', $html, $m );
+		return array_map( 'trim', $m[1] );
+	}
+
+	public function test_a_row_whose_slides_all_fit_and_do_not_loop_does_not_clip_them(): void {
+		$three = self::unclipped(
+			$this->render(
+				array(
+					'loopCarousel'  => false,
+					'slidesVisible' => array( 'desktop' => 6 ),
+				)
+			)
+		);
+		$this->assertCount( 2, $three, 'desktop and the tablet that inherits it; a phone shows one of six' );
+		$this->assertStringContainsString( 'min-width', $three[0] );
+		$this->assertCount(
+			1,
+			self::unclipped(
+				$this->render(
+					array(
+						'loopCarousel'  => false,
+						'slidesVisible' => array(
+							'desktop' => 6,
+							'tablet'  => 2,
+						),
+					)
+				)
+			)
+		);
+		$this->assertSame(
+			array(),
+			self::unclipped(
+				$this->render(
+					array(
+						'loopCarousel'  => false,
+						'slidesVisible' => array( 'desktop' => 3 ),
+					)
+				)
+			),
+			'slides outside the window stay hidden'
+		);
+		$this->assertSame(
+			array(),
+			self::unclipped( $this->render( array( 'slidesVisible' => array( 'desktop' => 6 ) ) ) ),
+			'a looping row holds copies outside the window'
+		);
+	}
 }

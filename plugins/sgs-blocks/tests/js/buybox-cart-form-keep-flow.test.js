@@ -89,3 +89,13 @@ describe( 'cartFormMock keeps the opener under the same conditions as render.php
 		expect( addToCart.props.style ).toEqual( { minHeight: '60px' } );
 	} );
 } );
+
+describe( 'cartFormMock draws the quantity control as the page does', () => {
+	it( 'draws minus and plus as buttons, minus greyed at a quantity of one', () => {
+		const form = cartFormMock( { attributes: { showQuantity: true }, cartVariant: '', cartStyle: {} } );
+		const [ less, , more ] = form.props.children[ 0 ].props.children.filter( ( c ) => c && c.props );
+		expect( [ less.type, more.type ] ).toEqual( [ 'button', 'button' ] );
+		expect( less.props[ 'aria-disabled' ] ).toBe( 'true' );
+		expect( more.props[ 'aria-disabled' ] ).toBeUndefined();
+	} );
+} );

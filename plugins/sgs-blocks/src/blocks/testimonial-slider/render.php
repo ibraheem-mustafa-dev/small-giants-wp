@@ -307,6 +307,19 @@ $slider_scoped_css .= sgs_emit_tier_decls(
 		'mobile' => $slides_mobile > 0 ? array( '--sgs-slides-visible-mobile:' . $slides_mobile ) : array(),
 	)
 );
+// The track clips to hide the slides outside the window. In a row with `loopCarousel` off (no loop copies), at a width where
+// every slide fits, none is outside it, so the track does not clip and a tilted card, a hover lift or a shadow is drawn whole.
+// The widths are the ones the counts above apply to: tablet inherits desktop, a phone shows one unless set.
+$slider_shown_at = array(
+	'desktop'     => $slides_visible,
+	'tablet-only' => $slides_tablet > 0 ? $slides_tablet : $slides_visible,
+	'mobile'      => $slides_mobile > 0 ? $slides_mobile : 1,
+);
+foreach ( $slider_shown_at as $range => $shown ) {
+	if ( ! $loops && $total_testimonials <= $shown ) {
+		$slider_scoped_css .= SGS_Breakpoints::media( $range ) . '{' . $root_sel . ' .sgs-testimonial-slider__track{overflow:visible}}';
+	}
+}
 // The peek: a length per device taken off the width the visible cards share, so the next card shows at the edge.
 if ( isset( $attributes['slidePeek'] ) && is_array( $attributes['slidePeek'] ) ) {
 	$slider_scoped_css .= sgs_emit_responsive_css(

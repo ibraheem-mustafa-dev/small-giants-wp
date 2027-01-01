@@ -52,6 +52,48 @@ const SGS_BUYBOX_FLOW_OPENER_ELEMENT = '.buybox__add-to-cart';
  */
 const SGS_BUYBOX_BUTTON_STATE_GUARD = ':not([disabled])';
 
+if ( ! function_exists( 'sgs_buybox_cart_run_css' ) ) {
+	/**
+	 * A centred button whose words, separator and price sit together is one line of text: at each width where
+	 * `addToCartContentAlign` is `center`, they wrap as a sentence does and not as three columns. A button with no separator, or
+	 * with its words and price apart (`space-between`, the default), prints nothing.
+	 *
+	 * @param array<string,mixed> $attributes The buybox block attributes.
+	 * @param string              $root_sel   The block instance's selector.
+	 * @return string CSS text.
+	 */
+	function sgs_buybox_cart_run_css( array $attributes, string $root_sel ): string {
+		$align = $attributes['addToCartContentAlign'] ?? array();
+		if ( empty( $attributes['addToCartShowPrice'] ) || '' === trim( (string) ( $attributes['addToCartPriceSeparator'] ?? '' ) )
+			|| ! is_array( $align ) || ! in_array( 'center', $align, true ) ) {
+			return '';
+		}
+		$button = $root_sel . ' .buybox__add-to-cart:where(:has(> .buybox__cart-separator))';
+		$css    = '';
+		foreach (
+			array(
+				array( '', 'display', 'block', 'flex' ),
+				array( ' > .buybox__add-to-cart-content', 'display', 'inline', 'inline-flex' ),
+				array( ' > .buybox__cart-separator', 'white-space', 'normal', 'pre' ),
+				// The row's gap spaces the icon where the price is apart, so it takes a margin only where the text is one line.
+				array( ' .buybox__cart-icon', 'margin-inline-end', '10px', '0' ),
+			) as list( $part, $property, $run, $apart )
+		) {
+			$css .= sgs_emit_responsive_css(
+				$button . $part,
+				array(
+					array(
+						'value'     => $align,
+						'css'       => $property,
+						'transform' => static fn( $raw ) => 'center' === $raw ? $run : ( in_array( $raw, SGS_BUTTON_KIT_CONTENT_ALIGN, true ) ? $apart : '' ),
+					),
+				)
+			);
+		}
+		return $css . $button . ' .buybox__cart-icon{display:inline-block;vertical-align:middle;}';
+	}
+}
+
 if ( ! function_exists( 'sgs_buybox_add_to_cart_kit_css' ) ) {
 	/**
 	 * Add to Cart's own look as CSS: the built-in button kit's `addToCart` button (block.json supports.sgs.builtinButtons) on
@@ -66,7 +108,7 @@ if ( ! function_exists( 'sgs_buybox_add_to_cart_kit_css' ) ) {
 	 */
 	function sgs_buybox_add_to_cart_kit_css( array $attributes, string $root_sel ): string {
 		require_once __DIR__ . '/helpers-button-style.php';
-		return sgs_button_kit_css(
+		return sgs_buybox_cart_run_css( $attributes, $root_sel ) . sgs_button_kit_css(
 			$attributes,
 			'addToCart',
 			$root_sel . ' .buybox__add-to-cart',

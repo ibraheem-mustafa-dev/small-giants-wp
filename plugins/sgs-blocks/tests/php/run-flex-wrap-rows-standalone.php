@@ -95,7 +95,7 @@ function has_rule( string $css, string $selector_tail, string $value ): bool {
 $css = render_css( 'sgs/product-card', array( 'swatchesFlexWrap' => 'nowrap', 'ctaRowFlexWrap' => 'wrap', 'priceRowFlexWrap' => 'nowrap', 'thumbsFlexWrap' => 'wrap' ) );
 ok( has_rule( $css, ' .sgs-product-card__swatches', 'nowrap' ), 'product-card swatchesFlexWrap nowrap prints a flex-wrap rule on the swatch row' );
 ok( has_rule( $css, ' .sgs-product-card__cta-row', 'wrap' ), 'product-card ctaRowFlexWrap wrap prints a rule on the buttons row' );
-ok( has_rule( $css, ' .sgs-product-card__price-row', 'nowrap' ), 'product-card priceRowFlexWrap nowrap prints a rule on the price row' );
+ok( has_rule( $css, ' .sgs-product-card__price-row:not(:has(.sgs-product-card__swatch-more))', 'nowrap' ), 'product-card priceRowFlexWrap nowrap prints a rule on the price row, leaving out a row with a "+N" colours bubble, which may wrap so the card never cuts it off' );
 ok( has_rule( $css, ' .product-card__thumbs', 'wrap' ), 'product-card thumbsFlexWrap wrap prints a rule on the thumbnail strip' );
 $css = render_css( 'sgs/product-card', array() );
 ok( '' !== $GLOBALS['last_html'] && false === strpos( $css, 'flex-wrap' ), 'product-card with no wrap setting prints no flex-wrap rule' );

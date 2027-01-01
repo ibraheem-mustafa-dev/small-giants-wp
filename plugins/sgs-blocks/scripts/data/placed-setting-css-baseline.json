@@ -17,7 +17,6 @@
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShadowColour"},
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShadowColourHover"},
 		{"rule": "property", "block": "sgs/cart", "setting": "pillShowWord"},
-		{"rule": "property", "block": "sgs/cart", "setting": "separators", "reason": "The setting draws a whole border on the row's ::before; the row's own position is only its anchor, and it is the one part of the line the browser pass can reach."},
 		{"rule": "property", "block": "sgs/choice-flow", "setting": "summaryPosition"},
 		{"rule": "property", "block": "sgs/container", "setting": "bgSvgMinHeight"},
 		{"rule": "property", "block": "sgs/container", "setting": "bgSvgOpacity"},

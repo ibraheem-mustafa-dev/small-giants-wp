@@ -92,8 +92,12 @@ export function createSwap( { root, set, seconds, touchPause, pauseControl } ) {
 		label: 'Pause swapping',
 		observe: root,
 	} );
+	// An item a style rule hides at this width takes no turn: a turn given to it would show an empty strip.
 	const items = () =>
-		Array.from( set.children ).filter( ( el ) => ! el.hidden );
+		Array.from( set.children ).filter(
+			( el ) =>
+				! el.hidden && window.getComputedStyle( el ).display !== 'none'
+		);
 
 	function show( group ) {
 		items().forEach( ( el, position ) => {
@@ -122,8 +126,10 @@ export function createSwap( { root, set, seconds, touchPause, pauseControl } ) {
 		if ( destroyed ) {
 			return;
 		}
+		Array.from( set.children ).forEach( ( el ) =>
+			el.removeAttribute( OFF_ATTR )
+		);
 		const list = items();
-		list.forEach( ( el ) => el.removeAttribute( OFF_ATTR ) );
 		const rootStyle = window.getComputedStyle( root );
 		const gap = parseFloat( window.getComputedStyle( set ).columnGap ) || 0;
 		const view =
@@ -185,7 +191,9 @@ export function createSwap( { root, set, seconds, touchPause, pauseControl } ) {
 				window.clearInterval( timer );
 			}
 			set.removeEventListener( 'focusin', onFocusIn );
-			items().forEach( ( el ) => el.removeAttribute( OFF_ATTR ) );
+			Array.from( set.children ).forEach( ( el ) =>
+				el.removeAttribute( OFF_ATTR )
+			);
 			root.style.removeProperty( '--sgs-marquee-swap-height' );
 			loop.destroy();
 		},

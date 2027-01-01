@@ -162,6 +162,25 @@ describe( 'buybox add-to-basket bar', () => {
 		expect( bar.querySelector( '[data-sgs-bar-variant]' ).textContent ).toBe( 'Large' );
 	} );
 
+	it( "presses a type form's own submit, never a modal opener elsewhere in the buy box", () => {
+		const root = markup( { context: {} } );
+		root.querySelector( '.buybox__cart-form' ).outerHTML =
+			'<button type="button" id="other-modal" data-sgs-modal-open="guide">Size guide</button>' +
+			'<div class="sgs-buybox__type-form"><form><button type="submit" id="own-submit">Add to basket</button></form></div>';
+		const bar = root.querySelector( '.sgs-buybox__bar' );
+		bar.getBoundingClientRect = () => ( { height: 64, top: 0 } );
+		const own = jest.fn( ( event ) => event.preventDefault() );
+		const other = jest.fn();
+		document.getElementById( 'own-submit' ).addEventListener( 'click', own );
+		document.getElementById( 'other-modal' ).addEventListener( 'click', other );
+		require( '../../src/blocks/buybox/sticky-bar' );
+		expect( observers[ 0 ].targets[ 0 ] ).toBe( document.getElementById( 'own-submit' ) );
+		controlMoves( -120 );
+		document.getElementById( 'bar-btn' ).click();
+		expect( own ).toHaveBeenCalledTimes( 1 );
+		expect( other ).not.toHaveBeenCalled();
+	} );
+
 	it( 'does nothing on a buybox with no bar', () => {
 		document.body.innerHTML = '<div class="sgs-buybox"><form class="buybox__cart-form"></form></div>';
 		require( '../../src/blocks/buybox/sticky-bar' );

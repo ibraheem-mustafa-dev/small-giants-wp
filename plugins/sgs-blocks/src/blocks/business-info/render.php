@@ -259,10 +259,12 @@ switch ( $display_type ) {
 				$hours_last  = (int) array_search( $hours_group['end'], $hours_shorts, true );
 				$hours_day_text = sgs_site_info_hours_day_text( $hours_group, $hours_long_names );
 				$has_rows       = true;
+				// The one-line layout prints a word space between the day and the time.
 				$rows          .= sprintf(
-					'<div class="sgs-business-hours__row" data-days="%s"><dt class="sgs-business-hours__day">%s</dt><dd class="sgs-business-hours__time">%s</dd></div>',
+					'<div class="sgs-business-hours__row" data-days="%s"><dt class="sgs-business-hours__day">%s</dt>%s<dd class="sgs-business-hours__time">%s</dd></div>',
 					esc_attr( implode( ' ', array_slice( $hours_slugs, $hours_first, $hours_last - $hours_first + 1 ) ) ),
 					esc_html( $hours_day_text ),
+					$hours_condensed_inline ? ' ' : '',
 					esc_html( $hours_group['value'] )
 				);
 			}

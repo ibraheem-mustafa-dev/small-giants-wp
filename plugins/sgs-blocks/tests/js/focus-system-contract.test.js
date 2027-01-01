@@ -440,7 +440,7 @@ const CHECKS = {
 		return problems;
 	},
 	cardOverlayCarriesTheRing( root ) {
-		const OVERLAY = '.sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay:not(#wpadminbar *)';
+		const OVERLAY = '.sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay:not(:where(:not(.sgs-focus--inset) > .sgs-focus-source)):not(#wpadminbar *)';
 		const INSET = '.sgs-focus--inset.sgs-focus-card > .sgs-block-link-overlay';
 		let base = false;
 		let forced = false;

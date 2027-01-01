@@ -660,6 +660,42 @@
 				"entries": []
 			},
 			{
+				"selector": ".sgs-buybox__quantity",
+				"attrs": {
+					"quantityBgHover": {
+						"properties": [
+							"background-color"
+						],
+						"always": false
+					},
+					"quantityBorderColourHover": {
+						"properties": [
+							"border-color"
+						],
+						"always": false
+					},
+					"quantityColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
+				"selector": ".sgs-buybox__quantity a",
+				"attrs": {
+					"quantityColourHover": {
+						"properties": [
+							"color"
+						],
+						"always": false
+					}
+				},
+				"entries": []
+			},
+			{
 				"selector": ".sgs-buybox__saving-badge",
 				"attrs": {
 					"savingBadgeBackgroundColourHover": {

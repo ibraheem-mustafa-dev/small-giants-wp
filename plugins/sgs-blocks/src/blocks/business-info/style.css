@@ -354,11 +354,16 @@
 	column-gap: 0.35em;
 }
 
+/* A row is one run of text: the day and the time are a word space apart, as the words of a sentence are. */
 .sgs-business-hours--condensed-inline .sgs-business-hours__row {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 0.35em;
+	display: inline;
 	padding: 0;
+}
+
+.sgs-business-hours--condensed-inline .sgs-business-hours__day,
+.sgs-business-hours--condensed-inline .sgs-business-hours__time {
+	display: inline;
+	margin: 0;
 }
 
 .sgs-business-hours--condensed-inline .sgs-business-hours__row:not(:first-child)::before {

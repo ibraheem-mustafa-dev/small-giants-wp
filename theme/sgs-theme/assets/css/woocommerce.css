@@ -2597,9 +2597,10 @@ body.sgs-shop-filters-plain .sgs-shop-filters:modal {
 	padding-inline: 14px;
 }
 
+/* The row is 52px with its rule: the rule is on the row's wrapper, so the label holds the rest. */
 .sgs-shop-filters-plain .sgs-shop-filters__bool-filter-label {
 	justify-content: space-between;
-	min-height: 52px;
+	min-height: calc(52px - 1px);
 	margin: 0;
 }
 
@@ -3614,7 +3615,8 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	border-width: 1px;
 	flex-direction: column;
 	align-items: stretch;
-	justify-content: flex-start;
+	/* Cards share a row's height, so the shorter one's words sit in the middle of it. */
+	justify-content: center;
 	height: auto;
 	min-height: 0;
 	margin: 0;

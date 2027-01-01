@@ -103,12 +103,13 @@ input[type="radio"] {
    whole card, because the overlay is a pseudo-element and an outline on the link would wrap only its own text box.
    A card that also carries the block-link overlay (`.sgs-block-link-overlay`, positioned above the card's media) rings
    that overlay too: an outline on the card itself paints below its positioned children, so the overlay carries the same
-   ring over the photo. */
+   ring over the photo. An overlay that is itself the card's focus source on a card that rings outside takes none: the
+   card's ring lies outside every child, and a second one on the overlay would sit just inside it. */
 :focus-visible:not(#wpadminbar *, .editor-styles-wrapper :is([contenteditable], .block-editor-block-list__block, .components-button, [class*="block-editor-"]), [tabindex="-1"], .sgs-focus-source, input[type="range"]),
 .sgs-focus-source:focus-visible + .sgs-focus-proxy:not(#wpadminbar *),
 .sgs-focus-scope:has(.sgs-focus-source:focus-visible) .sgs-focus-proxy:not(#wpadminbar *),
 .sgs-focus-card:has(.sgs-focus-source:focus-visible):not(#wpadminbar *),
-.sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay:not(#wpadminbar *),
+.sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay:not(:where(:not(.sgs-focus--inset) > .sgs-focus-source)):not(#wpadminbar *),
 .sgs-focus-preview:not(#wpadminbar *),
 input:is([type="checkbox"], [type="radio"]):focus:not(:focus-visible):not(#wpadminbar *) {
 	outline: var(--sgs-focus-width) var(--wp--custom--focus--style, solid) var(--sgs-focus-ring);
@@ -128,7 +129,7 @@ input:is([type="checkbox"], [type="radio"]):focus:not(:focus-visible):not(#wpadm
 	.sgs-focus-source:focus-visible + .sgs-focus-proxy:not(#wpadminbar *),
 	.sgs-focus-scope:has(.sgs-focus-source:focus-visible) .sgs-focus-proxy:not(#wpadminbar *),
 	.sgs-focus-card:has(.sgs-focus-source:focus-visible):not(#wpadminbar *),
-	.sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay:not(#wpadminbar *),
+	.sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay:not(:where(:not(.sgs-focus--inset) > .sgs-focus-source)):not(#wpadminbar *),
 	.sgs-focus-preview:not(#wpadminbar *),
 	input:is([type="checkbox"], [type="radio"]):focus:not(:focus-visible):not(#wpadminbar *) {
 		box-shadow: var(--sgs-focus-under, none);
@@ -247,7 +248,7 @@ input[type="range"]:not(.sgs-focus-source):focus-visible:not(#wpadminbar *) {
 	.sgs-focus-source:focus-visible + .sgs-focus-proxy:not(#wpadminbar *),
 	.sgs-focus-scope:has(.sgs-focus-source:focus-visible) .sgs-focus-proxy:not(#wpadminbar *),
 	.sgs-focus-card:has(.sgs-focus-source:focus-visible):not(#wpadminbar *),
-	.sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay:not(#wpadminbar *),
+	.sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay:not(:where(:not(.sgs-focus--inset) > .sgs-focus-source)):not(#wpadminbar *),
 	.sgs-focus-preview:not(#wpadminbar *),
 	input:is([type="checkbox"], [type="radio"]):focus:not(:focus-visible):not(#wpadminbar *) {
 		outline: var(--sgs-focus-width) solid Highlight;

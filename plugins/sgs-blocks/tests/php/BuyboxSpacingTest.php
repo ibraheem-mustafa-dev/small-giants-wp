@@ -122,4 +122,29 @@ final class BuyboxSpacingTest extends TestCase {
 		$this->assertStringNotContainsString( 'display:none', $css );
 		$this->assertStringNotContainsString( 'body{x', $css );
 	}
+
+	public function test_a_centred_button_with_a_separator_is_one_line_of_text(): void {
+		$set  = array( 'addToCartShowPrice' => true, 'addToCartPriceSeparator' => '·', 'addToCartContentAlign' => array( 'desktop' => 'center' ) );
+		$run  = '.BB.wp-block-sgs-buybox .buybox__add-to-cart:where(:has(> .buybox__cart-separator))';
+		$css  = self::css( $set );
+		$this->assertStringContainsString( $run . '{display:block;}', $css );
+		$this->assertStringContainsString( $run . ' > .buybox__add-to-cart-content{display:inline;}', $css );
+		$this->assertStringContainsString( $run . ' > .buybox__cart-separator{white-space:normal;}', $css );
+		$phone = self::css( array( 'addToCartContentAlign' => array( 'desktop' => 'center', 'mobile' => 'space-between' ) ) + $set );
+		$this->assertStringContainsString( '{' . $run . '{display:flex;}}', $phone, 'a width with the price apart keeps the row' );
+		$icon = $run . ' .buybox__cart-icon';
+		$this->assertStringContainsString( $icon . '{margin-inline-end:10px;}', $css );
+		$this->assertStringContainsString( '{' . $icon . '{margin-inline-end:0;}}', $phone, 'no margin on top of the row\'s gap' );
+		$wide = self::css( array( 'addToCartContentAlign' => array( 'desktop' => 'space-between', 'mobile' => 'center' ) ) + $set );
+		$this->assertStringContainsString( $icon . '{margin-inline-end:0;}@media', $wide );
+		$this->assertStringContainsString( '{' . $icon . '{margin-inline-end:10px;}}', $wide );
+		foreach ( array(
+			array( 'addToCartContentAlign' => array( 'desktop' => 'space-between' ) ),
+			array( 'addToCartContentAlign' => array() ),
+			array( 'addToCartPriceSeparator' => '' ),
+			array( 'addToCartShowPrice' => false ),
+		) as $apart ) {
+			$this->assertStringNotContainsString( 'buybox__add-to-cart-content{display', self::css( $apart + $set ) );
+		}
+	}
 }

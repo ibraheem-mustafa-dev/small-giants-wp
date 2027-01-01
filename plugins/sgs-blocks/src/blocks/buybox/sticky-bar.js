@@ -80,10 +80,11 @@ function initStickyBar( root ) {
 	const ownSubmit = root.querySelector(
 		'.sgs-buybox__type-form [type="submit"], .sgs-buybox__type-form .single_add_to_cart_button'
 	);
+	// A type's own form is the buy action: another modal opener in the buy box never stands in for it.
 	const control =
+		ownSubmit ||
 		root.querySelector( '.buybox__cart-form' ) ||
-		root.querySelector( '[data-sgs-modal-open]' ) ||
-		ownSubmit;
+		root.querySelector( '[data-sgs-modal-open]' );
 	if (
 		! bar ||
 		! control ||
@@ -224,7 +225,7 @@ function initStickyBar( root ) {
 	const button = bar.querySelector( 'button' );
 	if ( button ) {
 		button.addEventListener( 'click', () => {
-			if ( ownSubmit && control === ownSubmit ) {
+			if ( ownSubmit ) {
 				ownSubmit.click();
 				return;
 			}

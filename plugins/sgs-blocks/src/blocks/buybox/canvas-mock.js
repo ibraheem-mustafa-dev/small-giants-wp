@@ -879,6 +879,8 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		}
 		const kebab = ( prop ) =>
 			prop.replace( /[A-Z]/g, ( c ) => `-${ c.toLowerCase() }` );
+		const tile = `${ root } .sgs-buybox__pick-box .sgs-option-picker--tile`;
+		const pill = `${ root } .sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile)`;
 		const pricedType = Object.entries(
 			typographyPreviewStyle( attributes, 'pickPriced', tier )
 		).map( ( [ prop, val ] ) => `${ kebab( prop ) }:${ val }` );
@@ -930,8 +932,6 @@ export function buyboxMockCss( attributes, scope, palette, tier = 'desktop' ) {
 		if ( attributes.pickTileGap ) {
 			css += `${ root } .sgs-buybox__pick-box .sgs-option-picker__options{gap:${ attributes.pickTileGap };}`;
 		}
-		const tile = `${ root } .sgs-buybox__pick-box .sgs-option-picker--tile`;
-		const pill = `${ root } .sgs-buybox__pick-box .sgs-option-picker:not(.sgs-option-picker--tile)`;
 		[
 			[
 				attributes.pickTileNumberSize,

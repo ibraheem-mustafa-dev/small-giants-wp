@@ -47,7 +47,7 @@ final class BuyboxQuantityTest extends TestCase {
 
 	private static function limits( array $product, array $filtered = array() ): array {
 		$cmd = escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( self::DIR . '/quantity-limits.php' ) . ' ' . self::arg( $product ) . ' ' . self::arg( (object) $filtered );
-		return (array) json_decode( (string) shell_exec( $cmd ), true );
+		return (array) json_decode( (string) sgs_shell_exec( $cmd ), true );
 	}
 
 	/** JSON as one shell argument: the quotes are escaped by hand because escapeshellarg() drops them on Windows. */

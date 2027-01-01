@@ -105,6 +105,28 @@ describe( 'createSwap', () => {
 		expect( on( items ) ).toEqual( [ 0, 1 ] );
 	} );
 
+	test( 'gives no turn to an item its device visibility hides, and swaps nothing when the one item left fits', () => {
+		const { root, set, items } = mount( 150, 2 );
+		items[ 1 ].style.display = 'none';
+		start( { root, set } );
+		jest.advanceTimersByTime( 4000 );
+		expect( on( items ) ).toEqual( [ 0, 1 ] );
+		jest.advanceTimersByTime( 4000 );
+		expect( on( items ) ).toEqual( [ 0, 1 ] );
+	} );
+
+	test( 'skips the hidden item between two that take turns, and gives it its turn once it is shown again', () => {
+		const { root, set, items } = mount( 150, 3 );
+		items[ 1 ].style.display = 'none';
+		start( { root, set } );
+		expect( on( items ) ).toEqual( [ 0, 1 ] );
+		jest.advanceTimersByTime( 4000 );
+		expect( items.map( ( el ) => el.hasAttribute( OFF_ATTR ) ) ).toEqual( [ true, false, false ] );
+		items[ 1 ].style.display = '';
+		swap.refresh();
+		expect( items.filter( ( el ) => ! el.hasAttribute( OFF_ATTR ) ) ).toHaveLength( 1 );
+	} );
+
 	test( 'does not swap when every item fits', () => {
 		const { root, set, items } = mount( 1000 );
 		start( { root, set } );
