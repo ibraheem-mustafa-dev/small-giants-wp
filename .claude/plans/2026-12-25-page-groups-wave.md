@@ -1007,3 +1007,10 @@ Method lesson to put to Bean as wording for root `CLAUDE.md` "Finding a cause": 
 - A dropped connection to Google Fonts or unpkg stopped three pages in Apply (Indus home and ordering-ahead-for-eid, Eye Care's checkout; all redone). The draft's outside files are fetched afresh on every page load, and `draft-boot.mjs::loadDraft` tries twice with no pause: keep one stored copy per run and serve it.
 - `site-settings` writes toast and scrollbar tokens to the snapshot after Fill and does not sync the site's `theme.json`, so a page redone later is refused and the site runs the old value until the next sync (Eye Care's thin scrollbar, 10px for 8px).
 - Site check: "Every Custom CSS rule matches" counts rules for states not open at rest; the menu check refuses brand archive links the page map does not hold; the WooCommerce check stops on the selector `.sgs-commerce-look :has(> input[value=""])) label`; Mama's `/gifts/` redirect to its first filter is the finished site's behaviour too.
+
+**What the results have shown so far (1 January, 22:25; nothing here is built before Bean's yes to the results list):**
+
+- Lost by our own change: Indus's home hero photo no longer floats (12px, 4.2 seconds) or zooms in. Fill now writes the photo's entrance, so Apply's one write of entrance, float and zoom took something away and `lib/apply-late-write.mjs::lateWrites` refused all of it. The food service and retail heroes, which have no float, are right. Ten motion writes were refused this way on the three sites; the other nine lost nothing.
+- Mama's empty basket: "Add a Taster Trio · £5" opens the product page; the draft and the finished shop add it to the basket (the button's `linkSource: add-to-basket` with `addProductId`). No step of the route writes that setting.
+- The after-clone check compares pages at rest, so it cannot see lost movement: `A:/sgs-tmp/b30/res/eye/sweep.mjs` records every animation of every page on two copies and belongs in that check.
+- The background check fails on `main` (five gates) because the shared framework database is behind the code: `/sgs-update` once the results are in.
