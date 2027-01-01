@@ -10,9 +10,17 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus).
-- **Now (2027-01-01, 01:20):** FIRST: Mama's product pages (Bean: "miles better before … I need you to fix it now"), see "Product pages". Then one list to Bean on the morning of 1 January from `.claude/causes/2026-12-31-foundations.json` (23 faults, NOT proposed). Candidate `A:/sgs-tmp/b30/found/cand` (tip `a7d275691` plus uncommitted trials, not pushed). Fix trials are never committed before Bean's yes. No clone starts before that yes and an answer from the "Radeon 7900 XTX local AI" session. Details: end of `A:/sgs-tmp/b30/fix/join-notes.md`.
+- **Now (2027-01-01, 04:45):** Mama's five product pages are built by the real pipeline and their pictures sent to Bean. Next: one list to Bean from `.claude/causes/2026-12-31-foundations.json` (26 faults, three being corrected, NOT proposed). Candidate `A:/sgs-tmp/b30/found/cand` (tip `a7d275691` plus uncommitted trials, not pushed). Fix trials are never committed before Bean's yes. No clone starts before that yes and an answer from the "Radeon 7900 XTX local AI" session. Details: "Before the clone" below and the end of `A:/sgs-tmp/b30/fix/join-notes.md`.
 - **Fixes:** all 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed. The clone chain `go-g3.sh` has ended; the clones read database `A:\sgs-tmp\reseed-1219h\fw23.db`, which stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
+
+## Before the clone (1 January)
+
+- **Tests on the candidate:** the cloning suite 15,038 pass, PHP 7,570 pass, none fail.
+- **Eight areas had no result in the all-pages check** (`candvc/j3/SUMMARY.txt`, "NOT COMPARED"): Eye Care header, product and order confirmation; Indus header; Mama's order confirmation, menu drawer and cart template (the old side read fewer values than the clone saved); Mama's sign-in, whose new-password screen carried its look as attributes, which the page-plan check refuses and which would have stopped the clone (cured in `template-piece-account-mode-band.mjs::doneScreen`). Each is compared before the clone.
+- **Eye Care's 16 product pages** carry their own words (draft against 8189). The draft's amber "Ordered in from the brand" line has no setting for a frame on back-order; no frame is one today. To Bean as an extra, recommended after the clone.
+- **The last five product-page fixes** (`found/words-scratch/patches12/`): the gift card gap fix dropped a saved margin on finished Eye Care (28px to 12px) and is being redone; the button fix's icon margin is being limited to centred widths.
+- **For Bean's list:** happy to build all; when to build the one shared symbol reader (straight after this clone); WooCommerce's stock rule in place of our 30% cap; the two "What's inside" lines (Trio "3 Zookies in the flavours you pick", Care Bundle "Pick up to 3 flavours"); the back-order line.
 
 ## Product pages (1 January, 01:20; Bean's first priority)
 

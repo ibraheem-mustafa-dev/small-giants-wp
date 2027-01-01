@@ -270,6 +270,33 @@
    "what": "The buy box errors in the site editor on the cloned product template",
    "where": "editor, Mama's product template, private copy of the clone",
    "to": "FOUND-EDITOR-CRASH"
+  },
+  {
+   "what": "The tilted review cards' outer corners are sliced",
+   "where": "Mama's clone, five product pages, 768 and 1440",
+   "to": "FOUND-SLIDER-CUT"
+  },
+  {
+   "what": "12px too much space under the photo",
+   "where": "Mama's clone, five product pages, 375",
+   "to": "FOUND-PHOTO-GAP"
+  },
+  {
+   "what": "\"Add to basket\" breaks into two lines beside the price",
+   "where": "Mama's clone, care bundle, 375",
+   "to": "FOUND-BUTTON-WRAP"
+  },
+  {
+   "what": "The title sits about 18px closer to the photo than in the draft",
+   "where": "Mama's gift card page, 375",
+   "to": "not a fault",
+   "proof": "22px on the copy and 24px on the finished shop against about 42px: the draft prints its thumbnail row empty for a product with one photo and that empty row keeps its own gap (Product.dc.html, thumbs is [] when there is one picture); our gallery prints no row (A:/sgs-tmp/b30/found/cards/gcgap.mjs)"
+  },
+  {
+   "what": "Four frames say 'In stock' where the draft says 'Ordered in from the brand, 3-5 working days' in amber",
+   "where": "Eye Care's Prada, Polaroid, Balenciaga and Armani product pages",
+   "to": "not a fault",
+   "proof": "the draft fakes the line from the product id and its own note says to wire it to real stock; every frame in the shop is in stock (Store API, 8189 and 8130). The buy box has no words or colour for a frame on back-order, on the finished site either: a missing behaviour, put to Bean as an extra"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -1948,7 +1975,7 @@
     "rollback": "the buy box errors again in the editor wherever one of those text settings is saved"
    },
    "fix": {
-    "rule": "The two names are set above every rule that reads them, and a check that runs in the normal build refuses any const, let or class read in its own function before the line that sets it, in every block's code.",
+    "rule": "The two names are set above every rule that reads them, and a check that runs in the normal build refuses any const, let or class read in its own function before the line that sets it, in every block's code. Limit: an early read inside a callback that runs at once is not found.",
     "reuses": "ESLint, already installed for the plugin; the gates list",
     "home": {
      "kind": "none",
@@ -1957,7 +1984,7 @@
     }
    },
    "tried": {
-    "reported": "not tried in the editor yet: the private copy is being rebuilt with it",
+    "reported": "Mama's product template built by the tool on a private copy, opened in the site editor with every setting as saved: the buy box draws, no error box, no invalid block, and a test change to its border showed at once (not saved)",
     "second": "The check run on the code before the change names all three reads; after it, none",
     "opposite": "A const read inside a function that runs later, and a function called above its declaration, are left alone (self-test)",
     "invented": "Self-test: a const read above the line that sets it, inside an if, is refused"
@@ -1966,6 +1993,210 @@
     "run": "node plugins/sgs-blocks/scripts/check-used-before-set.mjs --check",
     "today": "fails: 3 findings in buybox/canvas-mock.js",
     "then": "0 in 1415 files"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Cause and commit e15de20cd hold, but the new check misses the same crash when the early read sits in a callback that runs at once, and no existing gate was meant to catch it."
+   }
+  },
+  {
+   "id": "FOUND-SLIDER-CUT",
+   "points": [
+    "P6"
+   ],
+   "seen": "On Mama's clone the tilted review cards on every product page have their outer corners sliced off at 768 and 1440; the draft paints them whole, just outside the row",
+   "measured": {
+    "draft": "card x 97.5 in a row that starts at x 100: 2.5px to 4px outside, painted whole",
+    "clone": "cards 97.5 to 1341.2 in a clipping track 100 to 1340",
+    "finished": "not cut: the finished shop's sliders pad the track by 16px (slideBleed), so a tilted card has room"
+   },
+   "since": {
+    "who": "older",
+    "commit": "861527def",
+    "how": "The block's track has always clipped (hidden, then overflow-x clip from 8 November). It showed on the product pages once the skeleton built the review row as a slider that does not loop (loopCarousel off, 25 December); the 1 December clone has no review slider on a product page, and its home slider already cut a card by 2.3px",
+    "verdict": "none: looked in the site's divergences.json and the reviewed register in git; nothing on this part",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "no review slider on the product pages (older clone on 8131)",
+      "right": null
+     },
+     {
+      "on": "2026-12-31",
+      "value": "outer corners sliced at 768 and 1440",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: git log -S 'overflow-x: clip' on the block's style.css shows 861527def, which kept the clip so shadows are not cut vertically; nobody has reported a sliced card before",
+   "layer": "block",
+   "faultPoint": "src/blocks/testimonial-slider/style.css, .sgs-testimonial-slider__track overflow-x: clip, applied by render.php at every width whether or not anything is outside the window",
+   "cause": "The block clips its track because slides outside the window must be hidden, and assumes there are always such slides. It does not ask: a row that does not loop and whose slides all fit has nothing outside, so the only thing the clip can remove is what a card paints past its own box",
+   "twin": {
+    "where": "The finished shop's sliders, and the same draft row, which paints the cards past the row without clipping",
+    "difference": "The finished shop gives the track 16px of padding (slideBleed); the draft does not clip at all"
+   },
+   "reach": {
+    "how": "words-scratch/sliders.py counted the sliders on the four mirrors: 6 on Mama's clone (home: 6 slides, 3/2/1 visible, does not fit; five product pages: 3 slides, 3/3/1), 1 on Indus and 6 on the finished shop (all looping), none on Eye Care. The rule acts on the five product pages at the two widths where all three slides fit. Places are the six sliders of Mama's clone at three widths: 10 sliced today (five product pages at 1440 and 768), 8 rightly clipped (home at three widths, product pages at the phone)",
+    "places": 18,
+    "right": 8,
+    "wrong": 10,
+    "rollback": "the corners are sliced again on the five product pages"
+   },
+   "fix": {
+    "rule": "At each width where a slider does not loop and shows as many slides as it has, its track does not clip; elsewhere it clips as before. Such a row has nowhere to travel, so a drag does nothing",
+    "reuses": "render.php's own per-width visible counts and loop switch, and SGS_Breakpoints::media; slideBleed was looked at and covers rows that do overflow",
+    "home": {
+     "kind": "none",
+     "name": "none: the block decides from what it already knows",
+     "tried": "slideBleed, which the cloning tool writes at 375 only"
+    }
+   },
+   "tried": {
+    "reported": "cured on the pipeline's copy (8198): at 1440 the track is overflow visible, cards 97.5 to 1341.2 whole against a 100 to 1340 track; 768 cards 28 to 738 against 32 to 736; 375 still clips (more slides than fit); no sideways page scroll at any width",
+    "second": "pictures of all five product pages at 1440 show the same row band as the only slider change against the run before (pics4 to pics5)",
+    "opposite": "Mama's home slider (6 slides, does not fit) and the looping sliders keep the clip: PHP test and the count above",
+    "invented": "TestimonialSliderLoopTest::test_a_row_whose_slides_all_fit_and_do_not_loop_does_not_clip_them"
+   },
+   "check": {
+    "run": "TestimonialSliderLoopTest::test_a_row_whose_slides_all_fit_and_do_not_loop_does_not_clip_them",
+    "today": "0 unclipped ranges where 2 are due"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
+   }
+  },
+  {
+   "id": "FOUND-PHOTO-GAP",
+   "points": [
+    "P7"
+   ],
+   "seen": "On a phone every product page of Mama's clone leaves 12px too much between the photo and what follows",
+   "measured": {
+    "draft": "20px from the photo to the line above the title at 375",
+    "clone": "34px",
+    "finished": "24px"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "4643e576c",
+    "how": "The step that writes the two columns' settings has dropped the phone gap since it was written on 26 November; cf184b749 (25 December) made the phone and tablet gaps space stacked columns and did not change that step. The 1 December clone has no buy box on a product page, so there is nothing to compare there",
+    "verdict": "none: looked in the site's divergences.json and the reviewed register in git; nothing on this part",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "no sgs/buybox on the product pages (older clone on 8131)",
+      "right": null
+     },
+     {
+      "on": "2026-12-31",
+      "value": "34px at 375 where the draft has 20px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "cf184b749 made the block honour the phone gap; it did not act because the cloning step still removed the value before the block got it",
+   "layer": "filling",
+   "faultPoint": "lib/template-piece-buybox.mjs columnSettings: the fill wrote galleryColumnGap {mobile 24, tablet 36, desktop 64} and buybox-columns replaced it with {tablet 36, desktop 64}",
+   "cause": "columnSettings keeps a gap only for widths where the columns stand side by side, because it was written when the gap did nothing once they stacked. Since the gap also spaces stacked columns, dropping the width where they stack makes the phone fall back to the tablet's 36px",
+   "twin": {
+    "where": "The same pages at 768 and 1440",
+    "difference": "There the columns stand side by side, so the step keeps the value, and the measured gaps equal the draft's (14px and 14px)"
+   },
+   "reach": {
+    "how": "searched every site's product skeleton for sgs/buybox read as a grid: Mama's product surface only; Eye Care's and Indus's have none. It acts on the one template, seen on 5 product pages at one width. Places are five product pages at three widths: wrong at the phone, right at the other two",
+    "places": 15,
+    "right": 10,
+    "wrong": 5,
+    "rollback": "the phone falls back to the tablet gap on the five product pages"
+   },
+   "fix": {
+    "rule": "The two columns' gap is kept for every device width the draft states one, stacked or side by side",
+    "reuses": "columnSettings' own reading of each width; the block's galleryColumnGap phone value",
+    "home": {
+     "kind": "existing",
+     "name": "galleryColumnGap (sgs/buybox), phone value",
+     "tried": "the block already draws it; only the cloning step removed it"
+    }
+   },
+   "tried": {
+    "reported": "cured on 8198: stacked gallery to options gap at 375 is 24px (was 36); photo to line above the title on the gift box 22px (the draft's 20 plus the 2px frame; was 34)",
+    "second": "every one of the five product pages at 375 moved up by exactly those 12px and nothing else; 1440 unchanged",
+    "opposite": "widths side by side keep the values they had: tests/fill-buybox-columns.test.mjs",
+    "invented": "the function run on the saved product inventory returns {tablet 36px, desktop 64px, mobile 24px}"
+   },
+   "check": {
+    "run": "node --test tests/fill-buybox-columns.test.mjs",
+    "today": "the new stacked-gap case fails: no phone value"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
+   }
+  },
+  {
+   "id": "FOUND-BUTTON-WRAP",
+   "points": [
+    "P8"
+   ],
+   "seen": "On a phone the care bundle's button reads \"Add to / basket\" on two lines beside \"· £42.00\"",
+   "measured": {
+    "draft": "one run of text, \"Add to basket ·\" then \"£42.00\" (Product.dc.html line 209 builds one string)",
+    "clone": "button 191px wide at 375: the words box 103px by 44px on two lines, separator 13px, price 59px",
+    "finished": "words at the left, price at the right, no separator, 64px high: unchanged by this"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "835be42ec",
+    "how": "25 December: the cloning tool began writing the mark the draft draws between the words and the amount. With the button centred, the three parts are three flex items that each wrap alone. The 1 December clone spread the words and price with no separator",
+    "verdict": "none: looked in the site's divergences.json and the reviewed register in git; nothing on this part",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "no separator, words and price at the two ends, one line, 48px",
+      "right": false
+     },
+     {
+      "on": "2026-12-31",
+      "value": "separator drawn, words wrap apart from the price at 375",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "835be42ec added the separator (F-56) and was looked at where the words fit on one line",
+   "layer": "block",
+   "faultPoint": "includes/buybox-linked-flow.php add button: words, separator and price are three spans inside a flex box, so a narrow button wraps the words inside their own span",
+   "cause": "The button was built for the spread layout, where words and price are meant to be separate columns, and the centred layout with a separator kept that box model, which gives each part its own wrapping although the three read as one phrase",
+   "twin": {
+    "where": "The draft's button, and the same button on the products whose price leaves room",
+    "difference": "The draft puts one string in the button; shorter runs fit on one line, so the separate boxes do not show"
+   },
+   "reach": {
+    "how": "the rule is emitted only for addToCartShowPrice with a separator and a centred tier; on the three sites that is Mama's clone's one product template (finished sites have no separator). Places are the four product pages with this button at three widths: split in two columns on all four at the phone, one line at desktop; the tablet was not pictured before",
+    "places": 12,
+    "right": 4,
+    "wrong": 4,
+    "rollback": "the words and price wrap as separate columns again on a narrow centred button"
+   },
+   "fix": {
+    "rule": "Where a button's words, separator and price are centred together, they flow as one line of text; where they are spread to the two ends they stay separate columns",
+    "reuses": "the button kit's addToCartContentAlign tiers, which already say which layout applies",
+    "home": {
+     "kind": "existing",
+     "name": "addToCartContentAlign (sgs/buybox)",
+     "tried": "no setting joins the three parts: white-space on the button would stop a long name wrapping at all"
+    }
+   },
+   "tried": {
+    "reported": "cured on 8198: 40-day bundle button lines match the draft within 1px at 1440, 768 and 375 ('Add to basket ·' / '£42.00' at 768 and 375, one line at 1440), 191 by 64 with 10px above and below as the draft",
+    "second": "taster trio matches the same way; the finished shop's spread button is unchanged (26px left and right, one line)",
+    "opposite": "a spread button gets no rule: BuyboxSpacingTest::test_a_centred_button_with_a_separator_is_one_line_of_text",
+    "invented": "the same test's made-up attributes"
+   },
+   "check": {
+    "run": "BuyboxSpacingTest::test_a_centred_button_with_a_separator_is_one_line_of_text",
+    "today": "no rule is emitted"
    },
    "verifier": {
     "verdict": "",
