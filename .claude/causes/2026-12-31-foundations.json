@@ -2317,7 +2317,10 @@
     "run": "python A:/sgs-tmp/b30/found/words-scratch/probe-card.py (set the CLONE address to a copy built without the change)",
     "today": "45px from gift box to offer card at 1440 and 375; 14px on the copy built with the trial"
    },
-   "verifier": ""
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The cause and dates hold. The first version covered only the gift box drawn as its own block; the drawer's built-in gift box stands in the same place, so the rule now names both."
+   }
   },
   {
    "id": "FOUND-DOUBLE-RING",
@@ -2388,7 +2391,10 @@
     "run": "python A:/sgs-tmp/b30/found/words-scratch/ringall.py A:/sgs-tmp/b30/found/words-scratch/ring-check.json 8198",
     "today": "15 card links ring card and layer apart before the change; none with the trial installed"
    },
-   "verifier": ""
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "The commit makes the link layer the focused element, and the layer's rule outranks the one that turns its outline off. Cards that ring inside, and sites that do not ring outside, are left alone."
+   }
   },
   {
    "id": "FOUND-CLOCK",
@@ -2462,8 +2468,8 @@
     "then": "passes"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "The cause, the commit and the Friday timing hold. Two corrections: one draft also works out bake dates from the clock, which now read from the same day on every run; and the clock covers what a page's scripts ask, not dates the server prints. Date() without new failed under the first version and now answers too."
    }
   },
   {
@@ -2471,7 +2477,7 @@
    "points": [
     "P18"
    ],
-   "seen": "Three of Bean's rulings are not obeyed. Mama's buttons can press in by 2px instead of 3px (today's clone shows 3px only because another page is read first). On Indus the floating WhatsApp button is dimmed under an open header menu, and Eye Care saves the same kind of layer. On 29 Indus pages the first heading and the lines with it start completely invisible, so the page counts as painted later",
+   "seen": "Three of Bean's rulings are not obeyed. Mama's buttons can press in by 2px instead of 3px (today's clone shows 3px only because another page is read first). On Indus the floating WhatsApp button is dimmed under an open header menu. On 29 Indus pages the first heading and the lines with it start completely invisible, so the page counts as painted later",
    "measured": {
     "draft": "press 2px (ruled not to be copied, D-36 and D-37); WhatsApp layer 140 under its menu's dimming (ruled a draft mistake); first heading fades in from 0 (ruled never fully invisible)",
     "clone": "press 2px on the rebuilt Mama's copy (8198) and 3px on today's (8141); WhatsApp layer 140 under dimming at 199 (8192 and 8179); heading starts at opacity 0 and the largest part counts as painted at 1476 to 2304ms on home and about (8192)",
@@ -2502,25 +2508,25 @@
    },
    "lastFix": "30 December: Fill was made to ask the rulings before it writes a block's setting, a part's look or Custom CSS. The values it proposes for the site's stylesheet, and the entrance step, were not in that change",
    "layer": "filling",
-   "faultPoint": "Mama's: theme-snapshot.patch.json of the drawer's Fill run, buttonPresets.primary.active-transform = matrix(1, 0, 0, 1, 2, 2), written by lib/fill-state-tokens.mjs::applyTokenLooks. Indus and Eye Care: the footer's Fill run, sgsCustomCss of the WhatsApp button. Indus: the page's apply plan, allowLcpFade true, written by lib/apply-motion-entrance.mjs::draftEntrance",
+   "faultPoint": "Mama's: theme-snapshot.patch.json of the drawer's Fill run, buttonPresets.primary.active-transform = matrix(1, 0, 0, 1, 2, 2), written by lib/fill-state-tokens.mjs::applyTokenLooks. Indus: the footer's Fill run, sgsCustomCss of the WhatsApp button. Indus: the page's apply plan, allowLcpFade true, written by lib/apply-motion-entrance.mjs::draftEntrance",
    "cause": "A ruling only acts where a step asks for it, and the list a step asks is the site's own file of agreed differences. Two steps never asked: the one that turns a button's pressed look into the site's stylesheet, because it was written before rulings covered buttons, and the one that copies an entrance, which was written four days before the ruling and states the opposite on purpose. The third ruling was never put in that file, because it was given while answering a list of questions and recorded only as text for people",
    "twin": {
     "where": "Mama's yellow card buttons (D-43) and Eye Care's darker text (B-13) are obeyed; on the finished Indus contact page the heading starts at 0.01",
     "difference": "D-43 and B-13 are in the site's file and concern a block's setting, which Fill asks about; the contact page had the exception removed by hand on 20 November"
    },
    "reach": {
-    "how": "A:/sgs-tmp/b30/found/rulereach.mjs over the last clone of all three sites: every value proposed for the stylesheet (682), every floating button's saved layer (2) and every entrance given the invisible start (119 on 29 Indus pages)",
+    "how": "A:/sgs-tmp/b30/found/rulereach.mjs over the last clone of all three sites: every value proposed for the stylesheet (682), every floating button's saved layer (2, one of them ruled) and every entrance given the invisible start (119 on 29 Indus pages)",
     "places": 803,
-    "right": 681,
-    "wrong": 122,
+    "right": 682,
+    "wrong": 121,
     "rollback": "a ruled look is copied from the draft again, and which one wins depends on the order the pages are read in"
    },
    "fix": {
-    "rule": "A look that a ruling covers never becomes a stylesheet value: the step asks the site's agreed differences for the element, the property and the state first, and the rest of that look still goes through. The entrance step never writes the setting that undoes the visible start. A ruling given in words is entered in the agreed differences of every site whose draft draws that part, here a floating button's layer",
+    "rule": "A look that a ruling covers never becomes a stylesheet value: the step asks the site's agreed differences for the element, the property and the state first, and the rest of that look still goes through. The entrance step never writes the setting that undoes the visible start. A ruling given in words is entered in the agreed differences of the site it was given for, here a floating button's layer",
     "reuses": "lib/fill-rulings.mjs::rulingOn, the check the other looks already pass; the renderer's own visible start (Sgs_Motion_Emitter::clamp_hidden_starts)",
     "home": {
      "kind": "step",
-     "name": "lib/fill-rulings.mjs::unruledTokenLooks, called in lib/fill-state.mjs; lib/apply-motion-entrance.mjs::draftEntrance; qa/divergences.json C-1 and B-16",
+     "name": "lib/fill-rulings.mjs::unruledTokenLooks, called in lib/fill-state.mjs; lib/apply-motion-entrance.mjs::draftEntrance; qa/divergences.json C-1",
      "tried": "no setting is missing: the site's stylesheet and the blocks already hold the ruled values"
     }
    },
@@ -2536,8 +2542,8 @@
     "then": "no ruled look in the stylesheet proposal, and no allowLcpFade"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "The counts reproduce. The WhatsApp ruling was given for Indus alone, and Eye Care's draft does not dim the page under its menu, so Eye Care's entry was taken out and the count lowered by one."
    }
   }
  ]

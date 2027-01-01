@@ -890,7 +890,7 @@ The one list of the situations in which a clone deliberately differs from its dr
 | Reduced motion on a one-line ticker | It stays one line and changes items in place | 20 December | FR-48-78 |
 | The header's change to its small layout | It happens where the live header overflows, not at the draft's number | 7 November | FR-48-50 |
 | The current page's look in a menu | It wins over the hover look | 24 December: "Obviously i agree with the 1st" | this table |
-| A floating WhatsApp button over an open menu | It stays bright above the dimmed page | 24 December | this table |
+| The floating WhatsApp button over an open menu (given for Indus) | It stays bright above the dimmed page | 24 December | C-1 |
 
 **Shop**
 
