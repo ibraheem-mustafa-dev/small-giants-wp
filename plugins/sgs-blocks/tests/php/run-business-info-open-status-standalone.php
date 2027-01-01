@@ -232,6 +232,8 @@ $golden = json_decode( (string) file_get_contents( $golden_file ), true );
 ok( is_array( $golden ) && count( $golden ) === count( $samples ), 'golden fixture lists every sampled display type' );
 foreach ( $samples as $name => $attrs ) {
 	$now = render( $attrs, $site );
+	// The copyright line prints the current year; the golden holds 2026.
+	$now = str_replace( '&copy; ' . gmdate( 'Y' ) . ' ', '&copy; 2026 ', $now );
 	ok( '' !== $now['html'] && isset( $golden[ $name ] ) && $golden[ $name ] === $now, "unchanged: displayType sample '$name' renders byte-identically (html and css)" );
 }
 
