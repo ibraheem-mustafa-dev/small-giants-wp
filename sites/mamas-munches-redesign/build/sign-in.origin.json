@@ -1,0 +1,618 @@
+{
+  "cr-ref-sign-in-0": {
+    "tpl": "Root/8#0",
+    "fingerprint": {
+      "tag": "main",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [],
+      "textHash": "1505",
+      "line": 11
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-1": {
+    "tpl": "Root/9#0",
+    "fingerprint": {
+      "tag": "section",
+      "cls": "",
+      "styleHash": "fefa3b4d",
+      "parentTags": [
+        "main"
+      ],
+      "textHash": "1505",
+      "line": 12
+    },
+    "slots": {
+      ".sgs-hero__content": "Root/10#0"
+    },
+    "decided": {
+      "contentWidth": {
+        "desktop": "1320px",
+        "tablet": "1304px",
+        "mobile": "1280px"
+      }
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-2": {
+    "tpl": "Root/11#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "20ff7c28",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "642c6b58",
+      "line": 14
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-3": {
+    "tpl": "Root/11#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "20ff7c28",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "642c6b58",
+      "line": 14
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-4": {
+    "tpl": "Root/11#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "20ff7c28",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "642c6b58",
+      "line": 14
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-5": {
+    "tpl": "Root/11#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "20ff7c28",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "642c6b58",
+      "line": 14
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-6": {
+    "tpl": "Root/11#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "20ff7c28",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "642c6b58",
+      "line": 14
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-7": {
+    "tpl": "Root/11#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "20ff7c28",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "642c6b58",
+      "line": 14
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-8": {
+    "tpl": "Root/12#0",
+    "fingerprint": {
+      "tag": "h1",
+      "cls": "",
+      "styleHash": "2307097e",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "c0419d31",
+      "line": 15
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-9": {
+    "tpl": "Root/12#0",
+    "fingerprint": {
+      "tag": "h1",
+      "cls": "",
+      "styleHash": "2307097e",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "c0419d31",
+      "line": 15
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-10": {
+    "tpl": "Root/12#0",
+    "fingerprint": {
+      "tag": "h1",
+      "cls": "",
+      "styleHash": "2307097e",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "c0419d31",
+      "line": 15
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-11": {
+    "tpl": "Root/12#0",
+    "fingerprint": {
+      "tag": "h1",
+      "cls": "",
+      "styleHash": "2307097e",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "c0419d31",
+      "line": 15
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-12": {
+    "tpl": "Root/13#0",
+    "fingerprint": {
+      "tag": "section",
+      "cls": "",
+      "styleHash": "c12e9e0e",
+      "parentTags": [
+        "main"
+      ],
+      "textHash": "1505",
+      "line": 19
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-13": {
+    "tpl": "Root/14#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "eabff67b",
+      "parentTags": [
+        "main",
+        "section"
+      ],
+      "textHash": "1505",
+      "line": 20
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-20": {
+    "tpl": "Root/95#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "d0f5b739",
+      "parentTags": [
+        "main",
+        "section",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 114
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-21": {
+    "tpl": "Root/96#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "c99acba9",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div"
+      ],
+      "textHash": "d61fb8a8",
+      "line": 115
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-22": {
+    "tpl": "Root/97#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "ed591ded",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 116
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-23": {
+    "tpl": "Root/99#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "84c7abd9",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-24": {
+    "tpl": "Root/100#0",
+    "fingerprint": {
+      "tag": "span",
+      "cls": "",
+      "styleHash": "bb0dd46e",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "292b6",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-25": {
+    "tpl": "Root/101#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-26": {
+    "tpl": "Root/102#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "f252eb6a",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "99edccc4",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-27": {
+    "tpl": "Root/103#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "cc718cea",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "fa8e6298",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-28": {
+    "tpl": "Root/99#1",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "84c7abd9",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-29": {
+    "tpl": "Root/100#1",
+    "fingerprint": {
+      "tag": "span",
+      "cls": "",
+      "styleHash": "bb0dd46e",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "292b6",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-30": {
+    "tpl": "Root/101#1",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-31": {
+    "tpl": "Root/102#1",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "f252eb6a",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "448aa8d8",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-32": {
+    "tpl": "Root/103#1",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "cc718cea",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "aad2907c",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-33": {
+    "tpl": "Root/99#2",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "84c7abd9",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-34": {
+    "tpl": "Root/100#2",
+    "fingerprint": {
+      "tag": "span",
+      "cls": "",
+      "styleHash": "bb0dd46e",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "292b6",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-35": {
+    "tpl": "Root/101#2",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "1505",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "1505",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-36": {
+    "tpl": "Root/102#2",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "f252eb6a",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "c43b6fe0",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-37": {
+    "tpl": "Root/103#2",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "cc718cea",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div",
+        "div",
+        "div",
+        "div"
+      ],
+      "textHash": "fb451a74",
+      "line": 118
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  },
+  "cr-ref-sign-in-38": {
+    "tpl": "Root/104#0",
+    "fingerprint": {
+      "tag": "div",
+      "cls": "",
+      "styleHash": "25954e8f",
+      "parentTags": [
+        "main",
+        "section",
+        "div",
+        "div"
+      ],
+      "textHash": "acf3df69",
+      "line": 121
+    },
+    "slots": {
+      "a": "Root/105#0"
+    },
+    "draft": "9a4d558ad2776784",
+    "sheet": "0fd37d6d71af4c0a"
+  }
+}

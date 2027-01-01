@@ -708,5 +708,98 @@
     },
     "reason": "A count of nought is hidden.",
     "decided": "2026-12-19 Bean's ruling (\"Hidden makes more sense\")"
+  },
+  {
+    "id": "D-43",
+    "scope": "Product cards: the button on every card",
+    "node": "*",
+    "block": "sgs/product-card",
+    "surfaces": [
+      "shop",
+      "gifts",
+      "product"
+    ],
+    "state": "*",
+    "property": "*",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "Every card's button is the main yellow, as on the live shop. The draft draws Zookies and the gift card with a white button, and every product here needs a choice first, so the draft's second look would turn every card's button white.",
+    "decided": "2027-01-01 Bean's ruling (\"We've already ruled on this! Which is why you should've checked the live site\")",
+    "part": "cta-choice"
+  },
+  {
+    "id": "D-60",
+    "scope": "Product cards: the fill of the button on every card",
+    "node": "*",
+    "block": "sgs/product-card",
+    "surfaces": [
+      "shop",
+      "gifts",
+      "product"
+    ],
+    "state": "*",
+    "property": "background-color",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "The same ruling as D-43, for the button as the page draws it: its fill stays the main yellow on every card.",
+    "decided": "2027-01-01 Bean's ruling (\"We've already ruled on this! Which is why you should've checked the live site\")",
+    "part": "cta-choice",
+    "on": "sgs-product-card__cta"
+  },
+  {
+    "id": "D-44",
+    "scope": "gifts",
+    "node": "cr-ref-gifts-21",
+    "state": "*",
+    "property": "breakpoint",
+    "expected": {
+      "rule": "breakpoint-snap"
+    },
+    "reason": "the draft's width threshold 752px snapped to the 768px tier (distance 16px, within 5% of the tier)",
+    "decided": "2027-01-01 FR-48-50",
+    "snap": {
+      "draft": 752,
+      "tier": 768,
+      "distance": 16
+    },
+    "by": "fill"
+  },
+  {
+    "id": "D-45",
+    "scope": "gifts",
+    "node": "cr-ref-gifts-24",
+    "state": "*",
+    "property": "breakpoint",
+    "expected": {
+      "rule": "breakpoint-snap"
+    },
+    "reason": "the draft's width threshold 752px snapped to the 768px tier (distance 16px, within 5% of the tier)",
+    "decided": "2027-01-01 FR-48-50",
+    "snap": {
+      "draft": 752,
+      "tier": 768,
+      "distance": 16
+    },
+    "by": "fill"
+  },
+  {
+    "id": "D-46",
+    "scope": "shop",
+    "node": "cr-ref-shop-2",
+    "state": "*",
+    "property": "breakpoint",
+    "expected": {
+      "rule": "breakpoint-snap"
+    },
+    "reason": "the draft's width threshold 1008px snapped to the 1024px tier (distance 16px, within 5% of the tier)",
+    "decided": "2027-01-01 FR-48-50",
+    "snap": {
+      "draft": 1008,
+      "tier": 1024,
+      "distance": 16
+    },
+    "by": "fill"
   }
 ]

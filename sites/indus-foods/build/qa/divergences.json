@@ -1,1 +1,3 @@
-[]
+[
+	{"id": "C-1", "scope": "The floating WhatsApp button over an open menu", "node": "sgs/whatsapp-cta", "block": "sgs/whatsapp-cta", "surfaces": ["footer"], "state": "*", "property": "z-index", "expected": {"rule": "draft-flaw"}, "reason": "The draft places the button under its open menu's dimming, which drops its words to about 2:1 against the green. The button keeps the block's own layer, above the dimmed page (Spec 48 FR-48-137).", "decided": "2026-12-24 Bean"}
+]
