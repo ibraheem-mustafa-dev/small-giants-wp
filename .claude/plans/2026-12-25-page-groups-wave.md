@@ -10,9 +10,21 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus).
-- **Now (2027-01-01, 14:27):** the finished groups (header to product) are rebuilt on private copies and none is worse than today's clone. The round is closed: nothing new goes in, and only a page worse than today's clone or a failed run holds the clone. One list goes to Bean from `.claude/causes/2026-12-31-foundations.json` (37 faults, all with a verifier, `check` ok). Candidate `A:/sgs-tmp/b30/found/cand` (tip `a7d275691` plus uncommitted trials). Fix trials are never committed, and no clone starts, before Bean's yes and the "Radeon 7900 XTX local AI" session's answer. Details: "Before the clone" below and the end of `A:/sgs-tmp/b30/fix/join-notes.md`.
+- **Now (2027-01-01, 14:28): the one list is with Bean** (`.claude/causes/2026-12-31-foundations.json`, 37 faults, proposed) together with five questions ("The questions beside the list" below). The finished groups (header to product) are rebuilt on private copies, none worse than today's clone. The round is closed: only a page worse than today's clone or a failed run holds the clone. Candidate `A:/sgs-tmp/b30/found/cand` (tip `a7d275691` plus uncommitted trials). Fix trials are never committed, and no clone starts, before Bean's yes and the "Radeon 7900 XTX local AI" session's answer. Next: the end of `A:/sgs-tmp/b30/fix/join-notes.md`.
 - **Fixes:** all 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed. The clone chain `go-g3.sh` has ended; the clones read database `A:\sgs-tmp\reseed-1219h\fw23.db`, which stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
+
+## The questions beside the list (1 January)
+
+Each has a recommendation, taken when Bean says yes to the list and names no other choice.
+
+1. One shared reader for every symbol a draft types or draws: built straight after this clone, with its own full check.
+2. The stock limit (`includes/class-cart-limits.php`, `class-cart-proxy.php`: at most 30% of a managed product's stock per add): replaced by WooCommerce's own rule, after the clone.
+3. Two "What's inside" lines on Mama's contradict the flavour picker: Taster Trio to "3 Zookies in the flavours you pick", 40-Day Care Bundle to "Pick up to 3 flavours", in the clone.
+4. Menus opening as soon as the keyboard reaches them (Indus and Eye Care drafts do; accessibility guidance advises against): left off. `submenuOpenOnFocus` exists if Bean wants it.
+5. Eye Care's amber "Ordered in from the brand, 3–5 working days" for a frame not in stock: after the clone.
+
+Left for after the clone: the pictures in Indus's About and Trade menus have 12px corners inside a square frame. It needs Fill to read the picture element and both 12px defaults lowered (`mega-panel/render.php` and `style.css`; `mega-aside/style.css` and `editor.css`).
 
 ## Before the clone (1 January)
 

@@ -2748,7 +2748,7 @@
     "finished": "footer 117.16px (one run of text there); contact page 128.16px at 14px, the same extra gap"
    },
    "since": {
-    "who": "older",
+    "who": "mine",
     "commit": "b7885474a",
     "how": "Written with the condensed hours on 25 September; every clone since has the wider gap",
     "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
@@ -2818,7 +2818,7 @@
     "finished": ".72"
    },
    "since": {
-    "who": "older",
+    "who": "mine",
     "commit": "ccdec9cd1",
     "how": "24 September, with the option picker's sub-label. The .72 is the option picker's own look and shows in every clone kept; 5149ef832 (30 December) was meant to write the design's .70 over it and did not act",
     "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
@@ -2888,7 +2888,7 @@
     "finished": "53px"
    },
    "since": {
-    "who": "older",
+    "who": "mine",
     "commit": "e586b7416",
     "how": "The 52px row and its line were written on 26 and 27 September and every build since measures 53",
     "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
@@ -2958,7 +2958,7 @@
     "finished": "19px"
    },
    "since": {
-    "who": "older",
+    "who": "mine",
     "commit": "786c729a6",
     "how": "The delivery cards were first written on 10 November with their content at the top; every build since measures 19",
     "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
@@ -3086,5 +3086,6 @@
     "said": "All 11 numbers are rgb(7,94,128) on the rebuilt copy and rgb(231,215,104) on today's clone. The visibility test drops nothing on show (off-screen sections, fading and hidden parts still read; only closed panels are left out). Corrected: how the pass pairs words, the count (11, not 6) and that today's clone shows the fault too."
    }
   }
- ]
+ ],
+ "proposed": "2027-01-01T14:28:52.000Z"
 }
