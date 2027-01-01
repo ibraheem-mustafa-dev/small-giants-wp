@@ -8,10 +8,11 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
-- **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus).
-- **Now (2027-01-01, 20:45): the final clone of all three sites is done** at `5df70f4c1` with all 37 approved corrections (`.claude/causes/2026-12-31-foundations.json`; Bean took every recommendation in "The questions beside the list"). Mama's two "What's inside" lines are set on 8141. Copies of the clones as they were before: 8180 Mama's, 8181 Indus, 8182 Eye Care. Measured the same way before and after (`A:/sgs-tmp/b30/res/<in|mm|ec>-<old|new>/after-clone.json`; `list.py`, `worse.py` print them), things that differ from the draft fell 185 to 147 (Indus), 252 to 204 (Mama's), 258 to 169 (Eye Care); 107 readings are new or worse. Next: sort those lists by eye (page pictures: `res/sheet.py`, `res/sheets/`), bring Bean the results with pictures on 2 January, then tell the "Radeon 7900 XTX local AI" session it may start (it holds all its work until then) and clear the A: folders on its list once Bean has seen the results. Steps: the end of `A:/sgs-tmp/b30/fix/join-notes.md`.
-- **Fixes:** all 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed. The clone chain `go-g3.sh` has ended; the clones read database `A:\sgs-tmp\reseed-1219h\fw23.db`, which stays untouched until the results are in.
+- **Done (2027-01-01):** the final clone of all three sites at `5df70f4c1`, with all 37 approved corrections (`.claude/causes/2026-12-31-foundations.json`). Clones: http://localhost:8141 (Mama's), 8189 (Eye Care), 8179 (Indus); as they were before: 8180, 8182, 8181.
+- **Measured before and after** (`A:/sgs-tmp/b30/res/`): things that differ from the draft fell 252 to 204 (Mama's), 258 to 169 (Eye Care), 185 to 147 (Indus); 107 readings are new or worse.
+- **Found so far:** Indus's home hero photo lost its float and zoom (`lib/apply-late-write.mjs::lateWrites` refused the whole motion save because it dropped part of the entrance).
+- **Next:** finish sorting the lists, bring Bean the results with pictures on 2 January, tell the "Radeon 7900 XTX local AI" session it may start, then clear the A: folders. Steps: the end of `A:/sgs-tmp/b30/fix/join-notes.md`.
+- **Open records:** the 77, 153, 150 and 37 are built and pushed; `close` needs each fault's `after`, and changing a cause or fix drops its approval. `A:\sgs-tmp\reseed-1219h\fw23.db` stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
 
 ## The questions beside the list (1 January)
