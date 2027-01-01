@@ -10,7 +10,7 @@ created: 2026-12-25
 
 - **The 77 faults** (`.claude/causes/2026-12-26-reclone-faults.json`, approved) are built and pushed. Never change a cause or fix in that record or the 153's: it drops the approval. `close` needs each fault's `after`.
 - **Clones** run at http://localhost:8141 (Mama's), 8189 (Eye Care) and 8179 (Indus).
-- **Now (2027-01-01, 15:45): Bean approved the list of 37** (`.claude/causes/2026-12-31-foundations.json`) with every recommendation in "The questions beside the list", and asked for the clone to run. Order: commit the trials in `A:/sgs-tmp/b30/found/cand`, seed and build the tip, read the drafts again, all tests and the all-pages check, `prepare.sh`, push, copy today's three clones to private mirrors, message the "Radeon 7900 XTX local AI" session and wait for its answer, `full.sh --go`, then compare every page with its draft and with today's copy. The round is closed: only a page worse than today's clone or a failed run holds it. Steps and progress: the end of `A:/sgs-tmp/b30/fix/join-notes.md`.
+- **Now (2027-01-01, 17:15): the final clone runs** at `5df70f4c1` with all 37 approved corrections (`.claude/causes/2026-12-31-foundations.json`; Bean took every recommendation in "The questions beside the list"). Tests and the all-pages check passed (answers: `A:/sgs-tmp/b30/clone/state/answers-5df70f4c1.md`). Status: `A:/sgs-tmp/b30/clone/status/full.txt`; repair with `full.sh --again`. Copies of the clones as they were before: 8180 Mama's, 8181 Indus, 8182 Eye Care. Next: change Mama's two "What's inside" lines on 8141, message the "Radeon 7900 XTX local AI" session and wait for its all-clear, compare every page with its draft and its copy, bring Bean the results with pictures. Steps: the end of `A:/sgs-tmp/b30/fix/join-notes.md`.
 - **Fixes:** all 153 (`.claude/causes/2026-12-27-older-differences.json`, approved, open) are pushed. The clone chain `go-g3.sh` has ended; the clones read database `A:\sgs-tmp\reseed-1219h\fw23.db`, which stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
 
@@ -997,3 +997,9 @@ All 29 pages were read with `vis.mjs in <page> 1440` (its address list now comes
 - **All widths and the final comparison are in** (41 reports in `reports-e1/in`). Cured since `d1`: About and Our Story cards, terms numbers, timeline spacing, question lists, blog cards, footer address and dots. Still open: labels, the dark line, "Reply by" on a line of its own above its pills (f32, not built), hint lines, Our Story's end position (133px, known).
 
 Method lesson to put to Bean as wording for root `CLAUDE.md` "Finding a cause": before naming a cause say (1) whether earlier runs had it and which commit made it show, (2) a working twin and the exact difference, (3) how often the rule fires on all sites and how often it is right; and after a correct fix, list what it newly lets through.
+
+## Later faults found while cloning (1 January)
+
+- The plugin build can hand back an old `block.json` from webpack's saved cache (two blocks, 1 January). The clone's `seed.sh` now compares every copied file with its source (`clone/fresh.py`); the repo's own build and `build-deploy.py` need the same check before the next deploy.
+- The next clone of Mama's reads the draft's two "What's inside" lines again, so the approved wording (Taster Trio: "3 Zookies in the flavours you pick"; 40-Day Care Bundle: "Pick up to 3 flavours") has to be set after each clone until the draft or a per-site correction holds it.
+- A route test run with `SGS_SECRETS_ROOT` set fails `media-upload.test.mjs` falsely: unset it for the suite.
