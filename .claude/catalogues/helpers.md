@@ -232,6 +232,12 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_carousel_arrow_icon_transform` | `function sgs_carousel_arrow_icon_transform( $raw ): string` | The arrow icon for an arrow size: half of it, as the 22px icon is half the 44px default arrow. | no markup |
 | `sgs_carousel_controls_css` | `function sgs_carousel_controls_css( array $attributes, string $scope, array $parts, array $opts = array() )…` | The look of a slider's arrows, pause button and dots, from the two kits' prefixed settings. | no markup |
 
+#### `includes/helpers-cart-panel-border.php` — 1 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_cart_border_rules` | `function sgs_cart_border_rules( array $border, string $selector, string $focus = ':focus-visible' ): array` | The CSS rules for one element's border, from sgs_border_element_decls(): its declarations at rest and at each device, the assembler's own… | no markup |
+
 #### `includes/helpers-cart-panel-css.php` — 4 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -251,12 +257,11 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_cart_upsell_html` | `function sgs_cart_upsell_html( array $args ): string` | The upsell row: an optional picture, a heading, an optional line of text and an Add button for one product. It starts hidden; the view… | tags a, button, div, p |
 | `sgs_cart_upsell_row` | `function sgs_cart_upsell_row( array $attributes, array $markup = array() ): string` | The offer row for the product the settings name, resolved from the shop: the cart drawer's upsell row and the whole of sgs/basket-offer. ''… | tags a, button, div, p; calls ->get_image, wc_price |
 
-#### `includes/helpers-cart-panel-items-css.php` — 5 function(s)
+#### `includes/helpers-cart-panel-items-css.php` — 4 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
-| `sgs_cart_border_rules` | `function sgs_cart_border_rules( array $border, string $selector, string $focus = ':focus-visible' ): array` | The CSS rules for one element's border, from sgs_border_element_decls(): its declarations at rest and at each device, the assembler's own… | no markup |
-| `sgs_cart_qty_stepper_css` | `function sgs_cart_qty_stepper_css( array $attributes, string $p ): array` | Scoped CSS for the quantity stepper (itemQtyStyle "stepper"): fill, text colour, border (width, style, colour, hover and corners) and… | no markup |
+| `sgs_cart_qty_stepper_css` | `function sgs_cart_qty_stepper_css( array $attributes, string $p ): array` | Scoped CSS for the quantity stepper (itemQtyStyle "stepper"): the shared pill look (helpers-qty-stepper.php). | no markup |
 | `sgs_cart_view_cart_css` | `function sgs_cart_view_cart_css( array $attributes, string $p ): array` | Scoped CSS for the "View cart" button or link: its text colour at rest and on hover or keyboard focus. Its typography prints through the… | no markup |
 | `sgs_cart_footer_band_css` | `function sgs_cart_footer_band_css( array $attributes, string $p ): array` | Scoped CSS for the note under the subtotal (its colour; its typography prints through the panel's shared typography loop) and the… | no markup |
 | `sgs_cart_drawer_extras_css` | `function sgs_cart_drawer_extras_css( array $attributes, string $p ): array` | Scoped CSS for the drawer's extra looks that are more than one declaration on one element: the text Remove link's decoration, the empty… | no markup |
@@ -804,6 +809,22 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_preselect_axes_from_url` | `function sgs_preselect_axes_from_url( array $axes ): array` | The requested term slug per axis, keyed by taxonomy. | no markup |
 | `sgs_preselect_apply_to_manifest` | `function sgs_preselect_apply_to_manifest( array $manifest ): array` | Point a manifest's default at the combination the URL asks for. | no markup |
 
+#### `includes/helpers-qty-stepper.php` — 2 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_qty_stepper_css` | `function sgs_qty_stepper_css( string $selector, array $rules, $height, string $height_var ): array` | Scoped CSS for one quantity pill: its colour and border rules, then its height. An unset setting prints nothing. | no markup |
+| `sgs_qty_stepper_inherit_radius` | `function sgs_qty_stepper_inherit_radius( array $attributes, string $prefix, string $from ): array` | A stepper with no corner setting of its own takes another control's saved corners. | no markup |
+
+#### `includes/helpers-quantity-limits.php` — 4 function(s)
+
+| Function | Signature | Purpose | Prints |
+|---|---|---|---|
+| `sgs_stock_share_cap` | `function sgs_stock_share_cap( int $stock ): int` | The most one add may take of a stock-managed item: 30% of the stock, at least 1. | no markup |
+| `sgs_quantity_limits` | `function sgs_quantity_limits( \WC_Product $product ): array` | The quantities one add of this product (a simple product or one variation) may carry: the least, the most (0 when nothing limits it) and… | no markup |
+| `sgs_quantity_offered` | `function sgs_quantity_offered( \WC_Product $product ): bool` | Whether WooCommerce's own quantity control would show for a product at all (QuantitySelector::render): it must be purchasable, not sold… | no markup |
+| `sgs_quantity_has_choice` | `function sgs_quantity_has_choice( array $limits ): bool` | Whether limits leave a shopper any choice of number. | no markup |
+
 #### `includes/helpers-quote-mark.php` — 1 function(s)
 
 | Function | Signature | Purpose | Prints |
@@ -1295,7 +1316,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**125 files, 655 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**128 files, 661 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
@@ -1347,6 +1368,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `OptionsListControl.js` | `OptionsListControl (default)` | A list of rows the editor adds to and removes from, each row a few free-text fields. |
 | `PlacedSuspense.js` | `PlacedSuspense (default)` | PlacedSuspense: a `Suspense` whose late content lands where the JSX puts it, inside an inspector fill. |
 | `ProductPickerControl.js` | `ProductPickerControl (default)` | Picks one WooCommerce product for a one-tap add-to-basket button: the cart drawer's empty state (`emptyProductId`) and… |
+| `QtyStepperPanel.js` | `QtyStepperPanel (default)`, `qtyStepperAttrKeys` | ResponsiveOverride, SgsBorderControl, SgsLengthControl, TypographyControls, } from '../components'; import { ALL_BORDER_STYLES }… |
 | `QuoteMarkPanel.js` | `QuoteMarkPanel (default)`, `quoteMarkAttrKeys`, `quoteMarkPreviewStyle`… | The decorative quote mark group (quoteMarkGlyph, quoteMarkColour, quoteMarkSize, quoteMarkFontWeight, quoteMarkFontFamily) that… |
 | `ResponsiveBoxControl.js` | `ResponsiveBoxControl (default)`, `ResponsiveBorderRadiusControl`, `BOX_UNITS`… | ResponsiveBoxControl / ResponsiveBorderRadiusControl — shared responsive box-family editor controls (Box-object interface… |
 | `ResponsiveBoxControls.js` | `ResponsiveBoxControls (default)` | ResponsiveBoxControls: the one shared "Spacing" inspector panel (Spec 37 FR-37-16, Spec 49 §9.5). |
@@ -1392,7 +1414,7 @@ One row per file (top-level only, not sub-directories, except the dedicated `med
 | `TypographyControls.js` | `TypographyControls (default)`, `isTieredValue`, `typographyAttrName`… | TypographyControls — shared, uniform typography UI for every SGS block. |
 | `TypographyNumberShadowRows.js` | `textShadowIsEditable`, `parseTextShadowShape`, `composeTextShadowShape`… | Number style and text shadow rows for TypographyControls (opt-in: `showNumberStyle`, `showTextShadow`). |
 
-**88 files.**
+**89 files.**
 
 ### JS media atoms — `src/components/media/atoms/*.js`
 

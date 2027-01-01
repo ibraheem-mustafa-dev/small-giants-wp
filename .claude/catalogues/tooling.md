@@ -19,8 +19,8 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3301 | repo-wide tooling (naming lint, site utilities) |
-| `plugins/sgs-blocks/scripts/` | 1100 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
+| `scripts/` | 3321 | repo-wide tooling (naming lint, site utilities) |
+| `plugins/sgs-blocks/scripts/` | 1101 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
 
@@ -129,7 +129,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 942 scripts
+#### `plugins/sgs-blocks/scripts/` — 943 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -345,6 +345,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `check-ungated-paint-rules.py` | manifest+npm | STRUCTURAL GUARD (WARN-ONLY for this build) — Spec 41 FR-41-35 / gate §11 G20c. |
 | `check-universal-fit.js` | manifest+script-call+test-import | WARN-ONLY STRUCTURAL REPORT — maps every universal editor extension |
 | `check-unsanitised-length-emit.py` | manifest+npm | Gate: a responsive length emitter is never fed raw tier values without a unit or a sanitiser. |
+| `check-used-before-set.mjs` | manifest | A `const`, `let` or class read in the same function above the line that sets it throws the moment that line runs, and an editor component that throws… |
 | `check-wiring-fingerprint.py` | manifest+script-call | : every attribute that paints must be wired end to |
 | `check-withdrawn-figures.py` | manifest | a figure withdrawn in one file stays withdrawn everywhere. |
 | `check-wp-package-exports.mjs` | manifest+script-call | The build maps @wordpress/* imports to WordPress's own script globals (wp.dom, wp.blockEditor, ...), and webpack does not check that the name exists… |
@@ -1076,7 +1077,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1335 scripts
+#### `scripts/` — 1341 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1291,6 +1292,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/clone-coverage.mjs` | manifest+script-call | The clone coverage map (clone coverage plan Phase 1, steps 1.3 and 1.4): for every capability ID in data/capabilities.json, how the route recognises… |
 | `computed-route/lib/clone-surface.mjs` | manifest+script-call | The surface command's logic (clone-surface.mjs): one or more surfaces of a client taken through every stage by site-run.mjs, with nothing left to a… |
 | `computed-route/lib/close-glyph.mjs` | manifest+script-call | The geometry of a close glyph drawn as straight strokes, and the size and line thickness that draw a given cross with it: what… |
+| `computed-route/lib/composed-read.mjs` | script-call | What the draft shows in a view a composer builds from its markup (an empty list, a saved password) and the element's own attributes do not state: a… |
 | `computed-route/lib/confirm-live.mjs` | manifest+script-call | The rendered-live half of the confirm record (Spec 48 FR-48-36). Fill writes the record with the declared and rendered-draft values (D–R) before the… |
 | `computed-route/lib/content-coverage.mjs` | manifest+script-call | Content coverage (clone coverage register, per-setting): every content setting of an SGS block has exactly one way a re-clone fills it from the… |
 | `computed-route/lib/content-sync.mjs` | manifest+script-call | Copying a mirror's built content to the site it mirrors (Spec 48 FR-48-55, Bean 2026-10-26): a client's surfaces are built and walked on its local… |
@@ -1524,7 +1526,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-row-spacing.mjs` | manifest+script-call | The space between a header row the block draws and the box it heads (Spec 48 FR-48-8; a pinned timeline's counter row and its track). The draft puts… |
 | `computed-route/lib/fill-row-states.mjs` | manifest+script-call | What a part does at some widths only, written to the settings that hold it per device (Spec 48 FR-48-50, FR-48-57), after every other pass of Fill: |
 | `computed-route/lib/fill-row-widths.mjs` | manifest+script-call | The widths a Fill row (an UNMAPPED or settled row of the Fill report) states its value at: the one reader every pass that takes a row's per-width… |
-| `computed-route/lib/fill-rulings.mjs` | script-call | The agreed differences (qa/divergences.json) over every look a Fill run writes, asked with the block, the part and the property through… |
+| `computed-route/lib/fill-rulings.mjs` | manifest+script-call | The agreed differences (qa/divergences.json) over every look a Fill run writes, asked with the block, the part and the property through… |
 | `computed-route/lib/fill-running-line.mjs` | script-call | A running line of words (Spec 48 FR-48-109): the draft writes a part as one block of text (words of its own, with inline pieces among them), and the… |
 | `computed-route/lib/fill-safe-area.mjs` | manifest+script-call | The device safe area for Fill (FR-48-8, the `env()` part): a draft declaration such as the drawer foot's `padding-bottom: calc(16px +… |
 | `computed-route/lib/fill-same-box.mjs` | manifest+script-call | Two elements of one block that are the same box (Spec 48 FR-48-8), for the Fill post-passes. A block's root and its content band (`sgs/container` and… |
@@ -1574,6 +1576,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/fill-timing.mjs` | manifest+script-call | State transition timing for Fill (Spec 48 FR-48-81): what the draft's code declares as `transition-duration` and `transition-timing-function`… |
 | `computed-route/lib/fill-token-ref.mjs` | manifest+script-call | Token references for Fill's writes (Spec 32 FR-32-29, Spec 48 FR-48-41): a value the draft element states through one of the draft's own tokens is… |
 | `computed-route/lib/fill-twin-reaim.mjs` | manifest+script-call | A property the root reads that belongs to the part sharing its draft element (lib/fill-shared-element.mjs::rootTwinProps): the part's own target… |
+| `computed-route/lib/fill-type-form.mjs` | script-call | The look of a product type's own form (Spec 48 FR-48-109). The shared product template is read in one view of the draft; another view of the same… |
 | `computed-route/lib/fill-typed-glyph.mjs` | script-call | A symbol the draft types as characters (an arrow, a run of stars) that a block prints in its icon place (`iconCharacter`) is drawn by the font, so… |
 | `computed-route/lib/fill-underline-sweep.mjs` | manifest+script-call | The animated underline (Spec 48 FR-48-81; the "sweep" look of the three underline looks): a link drawn with no line of its own whose underline grows… |
 | `computed-route/lib/fill-unnamed-gap.mjs` | manifest+script-call | The gap of a node with no draft element of its own (Spec 48 FR-48-8): a row a block requires round the draft's sections. |
@@ -1805,6 +1808,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/order-address.mjs` | manifest+script-call | The order confirmation's live address. It shows only at a real order's address, and a site run makes one test order and deletes it when it ends… |
 | `computed-route/lib/origin-file.mjs` | script-call | The export an origin file belongs to (Spec 48 FR-48-10 item 3). A `<surface>.origin.json` names each block's draft element by the runtime's tpl… |
 | `computed-route/lib/origin-pairs.mjs` | manifest+script-call | The walker pairs a skeleton's own draft identities give (lib/fill-config.mjs::walkerPairs; the config text is lib/pairs.mjs::configText's). One pair… |
+| `computed-route/lib/page-clock.mjs` | manifest+script-call | The one time every page of a clone is read at. A draft and a built page mark things from the clock (today's row in a list of opening hours, whether… |
 | `computed-route/lib/page-fonts.mjs` | manifest+script-call | A page is read only with its own web fonts: a stand-in font's letters are of another width, so a width stated in letters, a line break and a line… |
 | `computed-route/lib/page-map-fresh.mjs` | script-call | Is a client's committed page map the one today's reader proposes? `intake.mjs --page-map <client>` (lib/intake-pagemap-regen.mjs) rebuilds… |
 | `computed-route/lib/page-map-names.mjs` | script-call | The page map's naming conventions, shared by intake (lib/intake-pagemap-surfaces.mjs writes them) and the site build |
@@ -1847,6 +1851,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/part-look-opening.mjs` | manifest+script-call | How part-look opens a surface no client file describes (Fill's read, lib/fill-part-look-modes.mjs: a new clone has no… |
 | `computed-route/lib/part-look-place-reads.mjs` | manifest+script-call | Where a part sits, how it is turned and how it moves, as the values of a block's settings: the `from` kinds of a mode rule |
 | `computed-route/lib/part-look-press.mjs` | manifest+script-call | Whether a row of pressable chips presses one chip at a time (the shop chips block's one-at-a-time switch, shop investigation F-6). |
+| `computed-route/lib/part-look-record-cards.mjs` | manifest+script-call | The cards a record page's list leaves out. A list of the other records on a product page ("You might also like") never holds the record the page… |
 | `computed-route/lib/part-look-report.mjs` | manifest+script-call | The part-look report (part-look.mjs): report.json holds every number and list, report.md the same for a person. Pure: the per-surface results go in… |
 | `computed-route/lib/part-look-resolve.mjs` | manifest+script-call | Part-look's value converter (R248, Spec 48 FR-48-87): the shop and account surfaces' looks are written through the main road's resolver… |
 | `computed-route/lib/part-look-reveal.mjs` | manifest+script-call | The parts a page draws only after a press (a locator's `revealedBy`, data/part-locators.json: the card a folded order summary bar opens). |
@@ -1872,6 +1877,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/read-surfaces.mjs` | script-call | The surfaces reader (Spec 48 FR-48-7, Spec 48A §3): for each template element, the `surfaces.json` records it belongs to. |
 | `computed-route/lib/read-template.mjs` | manifest+script-call+skill | The template reader (Spec 48 FR-48-7, Spec 48A §3): one record per element of each draft's annotated template, keyed by template key (`<dc… |
 | `computed-route/lib/record-reader.mjs` | manifest+script-call | The code that reads a draft into facts.json or intake.json, as one hash: the record's `sources.reader`, written by intake and compared at the start… |
+| `computed-route/lib/record-views.mjs` | manifest+script-call | The records of one shared template that draw a view of their own (a product page per product), so a comparison of a clone with its draft opens each… |
 | `computed-route/lib/references.mjs` | script-call+skill | Blocks that render another post (Spec 48 §3.3, reference blocks), found by reading each block's render.php, never listed by hand, so a new block is… |
 | `computed-route/lib/refresh-pairs.mjs` | manifest+script-call | Refreshes a surface's pairs from what is saved and what the draft shows now, with no clone route: each saved block is paired with the draft element… |
 | `computed-route/lib/region-stand-in.mjs` | manifest+script-call | A block that stands in for a draft element (Spec 48 FR-48-87): WooCommerce's Cart or Checkout block placed where the draft lays out the form beside… |
@@ -2190,6 +2196,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/worker-pool.mjs` | manifest+script-call | How many workers a run takes, set by the machine and not by a fixed number, so a run on its own uses the machine and several runs side by side share… |
 | `computed-route/lib/wp-run-session.mjs` | manifest+script-call | One logged-in browser for a run that builds pages on a site (scripts/lib/wp-session.js): the run launches it once, every scripts/wp-build-page.js… |
 | `computed-route/lib/wp-slug.mjs` | manifest+script-call | WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline: lower case, a hyphen at every camelCase, letter/digit and… |
+| `computed-route/lib/written-look.mjs` | script-call | The look an element states, for a block composed from the draft's markup. A view the draft shows only in a state of its own |
 | `computed-route/lint.mjs` | manifest+script-call+skill | The route's own gate (R-47-1, R-47-10). |
 | `computed-route/manifest.mjs` | manifest+script-call+skill | The surfaces manifest generator (Spec 48 section 2): sites/<client>/build/surfaces.json from the confirmed page map. |
 | `computed-route/media-upload.mjs` | manifest+script-call+skill | Media upload to an ID map (Spec 48 FR-48-58): lib/media-upload.mjs over one client and one site. |
