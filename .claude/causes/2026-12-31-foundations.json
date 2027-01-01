@@ -347,6 +347,31 @@
    "what": "\"Secure checkout\" goes blank in turn with reduced motion on",
    "where": "Mama's checkout, every width",
    "to": "FOUND-SWAP-BLANK"
+  },
+  {
+   "what": "Opening hours on one line are about 2px wider than the design",
+   "where": "Eye Care footer and contact page, every width",
+   "to": "FOUND-HOURS-SPACE"
+  },
+  {
+   "what": "Second line of the frame size is drawn at .72, design .70",
+   "where": "Eye Care product page, 1023",
+   "to": "FOUND-PICK-LABEL"
+  },
+  {
+   "what": "The \"Polarised only\" row is 53px, design 52px",
+   "where": "Eye Care shop, 1060",
+   "to": "FOUND-SWITCH-ROW"
+  },
+  {
+   "what": "Words in the \"Post it to me\" card sit 9px too high",
+   "where": "Eye Care checkout, 1099",
+   "to": "FOUND-CARD-CENTRE"
+  },
+  {
+   "what": "Phone menu numbers come out gold on gold",
+   "where": "Indus drawer, 375",
+   "to": "FOUND-COUNTER-PAIR"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -2709,6 +2734,356 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The dates and the twin hold, and with the change every other strip takes the same turns at all four widths while Mama's strip at 375 loses only the blank one. The cause now says why here: the moving strip was given this rule on 21 December and the still mode was not. The checkout figures come from the saved counts."
+   }
+  },
+  {
+   "id": "FOUND-HOURS-SPACE",
+   "points": [
+    "P17"
+   ],
+   "seen": "On Eye Care the one-line opening hours (\"Mon–Sat 9.30–17.30\") in the footer and on the contact page have the day and the time about 2px further apart than the design.",
+   "measured": {
+    "draft": "one run of text with a word space: 117.16px at 13px in the footer",
+    "clone": "119.02px in the footer (a 4.55px gap where the word space is 2.86px); 137.33px at 15px on the contact page",
+    "finished": "footer 117.16px (one run of text there); contact page 128.16px at 14px, the same extra gap"
+   },
+   "since": {
+    "who": "older",
+    "commit": "b7885474a",
+    "how": "Written with the condensed hours on 25 September; every clone since has the wider gap",
+    "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: the 1 December clone lays the footer hours out too differently to compare",
+      "right": null
+     },
+     {
+      "on": "2027-01-01",
+      "value": "119.02px on today's clone and on the rebuilt copy",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no commit or record names this gap",
+   "layer": "block",
+   "faultPoint": "plugins/sgs-blocks/src/blocks/business-info/style.css: the condensed inline row is a flex row with gap .35em",
+   "cause": "The one-line layout was built as two boxes pushed apart by a gap measured in ems, because the day and time are separate elements with no space between them in the markup. A gap cannot equal a word space in every typeface, so the line is always wider or narrower than the same words typed out, which is what the design shows. The same rule spaced the separator: on a line with two or more day groups the space after the \"·\" goes from about .7em (margin plus gap) to .35em (margin alone); every saved use today has one group, so no page shows it.",
+   "twin": {
+    "where": "the same hours on the finished footer, and any line the design writes as text",
+    "difference": "there it is one run of text, so the browser draws the typeface's own word space"
+   },
+   "reach": {
+    "how": "reach.sh and reach.php read every published saved block on the rebuilt private copies of the three clones and on the three finished or approved sites: 3 blocks print the one-line hours (the clone's footer and contact page, the finished site's contact page)",
+    "places": 3,
+    "right": 0,
+    "wrong": 3,
+    "rollback": "the day and time go back to a .35em gap"
+   },
+   "fix": {
+    "rule": "A line that reads as one sentence is printed as one: the one-line hours put a real space between day and time and are drawn as text, with no gap of their own.",
+    "reuses": "the condensed renderer in business-info/render.php; the inline switch it already has",
+    "home": {
+     "kind": "none",
+     "name": "no setting: the block's own markup and style",
+     "tried": "no setting holds the space; iconGap is the only gap control and does not reach this row",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "footer on the rebuilt private copy: 117.19px against the draft 117.16 (today's clone 119.02)",
+    "second": "contact page: 137.33 to 135.2px at 15px",
+    "opposite": "the stacked (not inline) condensed hours print no space and are unchanged (56 block tests pass)",
+    "invented": "tests/php/BusinessInfoHoursWordingTest.php: a one-line row holds a real space between the two parts"
+   },
+   "check": {
+    "run": "vendor/bin/phpunit tests/php/BusinessInfoHoursWordingTest.php",
+    "today": "fails on the old code (1 of 9)",
+    "then": "passes; 56 of 56 in the block's tests"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Measured in a browser: 119.02 to 117.19px in the footer, 137.33 to 135.2px on the contact page; the finished contact page is 128.16px. Today's row is still marked and rows wrap as before. Corrected: on a line with two or more groups the space after the dot shrinks too (about .7em to .35em; no saved use has two), and the count was read on the rebuilt copies."
+   }
+  },
+  {
+   "id": "FOUND-PICK-LABEL",
+   "points": [
+    "P17"
+   ],
+   "seen": "On Eye Care's product page the small second line under the frame size (\"55□14 130\") is very slightly darker than the design.",
+   "measured": {
+    "draft": "opacity .70 (font-size 11px)",
+    "clone": "opacity .72",
+    "finished": ".72"
+   },
+   "since": {
+    "who": "older",
+    "commit": "ccdec9cd1",
+    "how": "24 September, with the option picker's sub-label. The .72 is the option picker's own look and shows in every clone kept; 5149ef832 (30 December) was meant to write the design's .70 over it and did not act",
+    "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: the product page on the 1 December clone is laid out too differently",
+      "right": null
+     },
+     {
+      "on": "2027-01-01",
+      "value": ".72 on today's clone and on the rebuilt copy",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "5149ef832 gave this line a live address so the design's opacity would be written; its test checked the address against the pick-box product layout only",
+   "layer": "filling",
+   "faultPoint": "scripts/computed-route/data/part-live-selectors.json, \"pick-box-sub-label\": the address starts with .sgs-buybox__pick-box, and Fill writes the rule with it into the product block's Custom CSS",
+   "cause": "The address for the look names a box that only one of the product block's layouts draws. The other layouts draw the same pickers without that box, so the rule is saved, passes every check on the saved record and matches nothing on the page.",
+   "twin": {
+    "where": "Mama's product page, and the other rules on the same line that Apply wrote on Eye Care",
+    "difference": "Mama's uses the layout that draws the box, so the same rule matches there; Apply's rules name the line without the box"
+   },
+   "reach": {
+    "how": "reach.php counted the sub-line rules in saved Custom CSS: 9, of which 2 were written through this address (one right, one dead). A separate scan of every saved Custom CSS selector on the three clones found no other rule dead because of a box the layout does not draw",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "the pick-box address goes back, and the product page layouts without the box show .72"
+   },
+   "fix": {
+    "rule": "A part's live address names only what every layout that prints the part also prints. The box is dropped from this one.",
+    "reuses": "data/part-live-selectors.json and its existing test (part-locators-pick-sub-label); the Custom CSS scope class already outranks the block's style",
+    "home": {
+     "kind": "step",
+     "name": "Fill, the live address of a part",
+     "tried": "the picker has no setting for this line's opacity",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "the saved rule with the box removed on the private copy: .72 to .70",
+    "second": "Mama's layout draws the box inside the same picker, so the shorter address still matches it",
+    "opposite": "tile pickers stay excluded by the address",
+    "invented": "part-locators-pick-sub-label.test.mjs: the address is checked against the live home, with and without the box"
+   },
+   "check": {
+    "run": "node --test tests/part-locators-pick-sub-label.test.mjs",
+    "today": "fails on the old data (1 of 2)",
+    "then": "passes, 2 of 2"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The cause, the address without the box and the count hold. Corrected: the .72 comes from ccdec9cd1 of 24 September, not 60bde4b0a."
+   }
+  },
+  {
+   "id": "FOUND-SWITCH-ROW",
+   "points": [
+    "P17"
+   ],
+   "seen": "On Eye Care's shop the \"Polarised only\" switch row is 1px taller than in the design.",
+   "measured": {
+    "draft": "52px, the dividing line inside it",
+    "clone": "53px",
+    "finished": "53px"
+   },
+   "since": {
+    "who": "older",
+    "commit": "e586b7416",
+    "how": "The 52px row and its line were written on 26 and 27 September and every build since measures 53",
+    "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "53px",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "53px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the route never compares this row, which the shop build places itself",
+   "layer": "theme",
+   "faultPoint": "theme/sgs-theme/assets/css/woocommerce.css: the row wrapper has a 1px bottom border and the label inside it min-height 52px",
+   "cause": "The design puts the line and the 52px on the same element, so the line is inside the 52. The theme split them over two elements and kept both numbers, so the line is added on top.",
+   "twin": {
+    "where": "the filter group headings on the same panel",
+    "difference": "the design draws those as a bordered box around a 52px button, 53 in both"
+   },
+   "reach": {
+    "how": "reach.php and a row count on the mirrors: the plain filter switch row is drawn on the clone's shop and the finished shop",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "the row goes back to 53px"
+   },
+   "fix": {
+    "rule": "Where the line sits on a wrapper, the part inside holds the row height less the line.",
+    "reuses": "the theme rule itself; no new selector",
+    "home": {
+     "kind": "none",
+     "name": "no setting: the theme's plain filter row",
+     "tried": "the switch is unpaired, placed by lib/site-build-shop-blocks.mjs, so the route writes nothing on it",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "label min-height 51px on the private copy: row 52",
+    "second": "the words move up 0.5px, as in the design",
+    "opposite": "the group headings are untouched and stay 53",
+    "invented": "tests/php/ThemeShopCardRowsTest.php"
+   },
+   "check": {
+    "run": "vendor/bin/phpunit tests/php/ThemeShopCardRowsTest.php",
+    "today": "both fail on the old stylesheet",
+    "then": "both pass"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "53px on the finished shop and today's clone, 52px rebuilt. 84f04635e added the 52px on 26 September, e586b7416 the line on 27 September. The switch block has only a track width setting, no height."
+   }
+  },
+  {
+   "id": "FOUND-CARD-CENTRE",
+   "points": [
+    "P17"
+   ],
+   "seen": "On Eye Care's checkout the words in the shorter delivery card (\"Post it to me\") sit 9px higher than in the design.",
+   "measured": {
+    "draft": "28px from the top of the card to the words",
+    "clone": "19px",
+    "finished": "19px"
+   },
+   "since": {
+    "who": "older",
+    "commit": "786c729a6",
+    "how": "The delivery cards were first written on 10 November with their content at the top; every build since measures 19",
+    "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: the checkout on the 1 December clone has no cards laid out to compare",
+      "right": null
+     },
+     {
+      "on": "2027-01-01",
+      "value": "19px on today's clone and on the rebuilt copy",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the route cannot pair this WooCommerce block, so nothing has compared it",
+   "layer": "theme",
+   "faultPoint": "theme/sgs-theme/assets/css/woocommerce.css, .wc-block-checkout__shipping-method-option: justify-content flex-start",
+   "cause": "The design draws each card as a button, which centres what is in it when the row stretches it. The theme drew a column that starts at the top, so the card with less in it leaves the spare height underneath.",
+   "twin": {
+    "where": "the taller \"Collect\" card, and both cards stacked at 375",
+    "difference": "those have no spare height, so the two alignments draw alike"
+   },
+   "reach": {
+    "how": "a card count on the mirrors: two cards on Eye Care's clone and two on its finished checkout; the other sites offer no collection",
+    "places": 4,
+    "right": 2,
+    "wrong": 2,
+    "rollback": "the shorter card's words go back to the top"
+   },
+   "fix": {
+    "rule": "A card stretched to its neighbour's height centres its content, as a button does.",
+    "reuses": "the theme rule itself",
+    "home": {
+     "kind": "none",
+     "name": "no setting: the theme's delivery card",
+     "tried": "the WooCommerce block is unpaired in the checkout plan and has no alignment setting",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "rebuilt private copy: words 28.0px from the top of the card, 44.0px under the heading, card 98px, all as the design (today's clone 19.0, 35.0)",
+    "second": "the Collect card is unchanged",
+    "opposite": "at 375 the stacked cards do not move",
+    "invented": "tests/php/ThemeShopCardRowsTest.php"
+   },
+   "check": {
+    "run": "vendor/bin/phpunit tests/php/ThemeShopCardRowsTest.php",
+    "today": "both fail on the old stylesheet",
+    "then": "both pass"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "786c729a6 (10 November) wrote the top alignment. Cards of equal height or equal content do not move; only Eye Care offers collection. Where two cards differ in length their titles no longer line up, as in the design."
+   }
+  },
+  {
+   "id": "FOUND-COUNTER-PAIR",
+   "points": [
+    "P17"
+   ],
+   "seen": "In Indus's phone menu all 11 numbers beside the lines of the opened panels (\"01\" and on) are gold where the design has them blue, on today's clone and on a rebuild before this correction.",
+   "measured": {
+    "draft": "rgb(7,94,128)",
+    "clone": "rebuilt copy rgb(231,215,104) on the gold card",
+    "finished": "rgb(7,94,128)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "8f4a2e38f",
+    "how": "Apply's last pass (28 December, changed 30 December in 7d2253696) wrote the gold rules over the saved blue",
+    "verdict": "none: looked in each site's divergences.json, Spec 48's register and the reviewed register in git (nothing on this part)",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "not measured: the drawer on the 1 December clone is a different design",
+      "right": null
+     },
+     {
+      "on": "2027-01-01",
+      "value": "gold on the rebuilt copy",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: looked in the history of lib/apply-space.mjs",
+   "layer": "solving",
+   "faultPoint": "scripts/computed-route/lib/apply-space.mjs writes colour rules for six drawer text blocks (the first rehearsal's record) (apply/kept record of the drawer-site-menu surface)",
+   "cause": "That pass pairs the parts of the draft and the clone that say the same words, by where they stand. The reading took a ::before only when it was quoted text, and skipped anything under 3 characters, so a menu number a counter draws (\"01\") was left out on both counts; it also read the words inside a closed panel as though they were on show. So the menu's own numbers were unread, gold numbers were matched to blue ones of the same wording in a panel, and the wrong colour was written.",
+   "twin": {
+    "where": "the same numbers where both sides type them as text",
+    "difference": "typed words are read on both sides and pair one to one"
+   },
+   "reach": {
+    "how": "the 11 numbers in the four opened panels of the phone menu, read in a browser: all gold on today's clone, all blue on the rebuilt copy; the first rehearsal's saved record held 6 gold rules; the other two drafts print no words through ::before or ::after that a plan writes on",
+    "places": 11,
+    "right": 0,
+    "wrong": 11,
+    "rollback": "the gold rules are written again"
+   },
+   "fix": {
+    "rule": "A number a counter prints is a word in the pairing, in the counter's own numbering style; words inside a closed menu are not.",
+    "reuses": "the reading already takes the element's computed content, and the browser's own checkVisibility answers for a closed menu; the numbering styles handled are decimal, leading zero, letters and roman",
+    "home": {
+     "kind": "step",
+     "name": "Apply's space pass",
+     "tried": "the saved colour setting was already right; only the added rule was wrong",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "all 11 panel numbers are rgb(7,94,128), 21.7px lines, on the rebuilt copy (all 11 gold on today's clone)",
+    "second": "Eye Care and Mama's print words this way (filter \"All\", a swatch tick, an error mark, a source line) and no plan writes on them",
+    "opposite": "text that a pseudo element draws as a mark, not a count, is still left out",
+    "invented": "tests/apply-space-counter.test.mjs, four cases"
+   },
+   "check": {
+    "run": "node --test tests/apply-space-counter.test.mjs",
+    "today": "each half has a case that fails without it",
+    "then": "4 of 4 pass"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "All 11 numbers are rgb(7,94,128) on the rebuilt copy and rgb(231,215,104) on today's clone. The visibility test drops nothing on show (off-screen sections, fading and hidden parts still read; only closed panels are left out). Corrected: how the pass pairs words, the count (11, not 6) and that today's clone shows the fault too."
    }
   }
  ]
