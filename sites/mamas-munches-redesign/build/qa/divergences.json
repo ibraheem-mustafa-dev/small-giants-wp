@@ -708,5 +708,24 @@
     },
     "reason": "A count of nought is hidden.",
     "decided": "2026-12-19 Bean's ruling (\"Hidden makes more sense\")"
+  },
+  {
+    "id": "D-43",
+    "scope": "Product cards: the button on every card",
+    "node": "*",
+    "block": "sgs/product-card",
+    "surfaces": [
+      "shop",
+      "gifts",
+      "product"
+    ],
+    "state": "*",
+    "property": "*",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "reason": "Every card's button is the main yellow, as on the live shop. The draft draws Zookies and the gift card with a white button, and every product here needs a choice first, so the draft's second look would turn every card's button white.",
+    "decided": "2027-01-01 Bean's ruling (\"We've already ruled on this! Which is why you should've checked the live site\")",
+    "part": "cta-choice"
   }
 ]
