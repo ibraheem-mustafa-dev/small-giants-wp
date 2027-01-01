@@ -265,6 +265,11 @@
    "what": "The picker's headings start at \"2 · Base\" on a product with no count step",
    "where": "Mama's clone, the three gift and trial product pages, 375 and 1440",
    "to": "FOUND-STEP-NUMBERS"
+  },
+  {
+   "what": "The buy box errors in the site editor on the cloned product template",
+   "where": "editor, Mama's product template, private copy of the clone",
+   "to": "FOUND-EDITOR-CRASH"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -1792,39 +1797,42 @@
    "lastFix": "Commit 9e0977ead (FR-48-116) binds texts that differ product to product. It was chosen for a draft whose product is a state key (`source.stateKey`). On this draft the key is null, the reading returned nothing, and the run recorded no per-product text, so the fix never acted here. Checked by reading build/skeleton/product.inventory.json from a run at that code: no productTexts",
    "layer": "reading",
    "faultPoint": "sites/mamas-munches-redesign/build/skeleton/product.inventory.json holds no productTexts; lib/skeleton-product-texts.mjs::readProductTexts is reached only when catalogue.json source.stateKey is set, so the opening product's words go into filled.tree.json as typed text",
-   "cause": "The reading assumed that a draft showing one template for several records switches between them by a value in its script, because the one draft it was built against does. A draft that switches by page address therefore counted as having one record. Three further assumptions then let it do harm: a block drawn only for some records was not listed at all, no visibility rule could show a block by a product's own data, and nothing told the buy box to take the photo tag from the product.",
+   "cause": "The reading assumed that a draft showing one template for several records switches between them by a value in its script, because the one draft it was built against does. A draft that switches by page address therefore counted as having one record. Three further assumptions then let it do harm: a block drawn only for some records was not listed at all, nothing hid such a block on a product with none of its words, and nothing told the buy box to take the photo tag from the product.",
    "twin": {
-    "where": "Eye Care's product page (18 products)",
-    "difference": "its draft switches products by the state key curId (catalogue.json source.stateKey), so every differing text was read and bound; Mama's draft reads the address parameter id and its stateKey is null"
+    "where": "a draft that switches products by a value in its script (the fixture in tests/skeleton-product-texts.test.mjs)",
+    "difference": "its products are told apart by a state key, so the reading opens each one and binds every differing text; this draft tells them apart by the page address parameter id, its stateKey is null, and only the opening view was read"
    },
    "reach": {
-    "how": "catalogue texts and product skeleton built offline before and after on the three sites, recordViews and the per-product reading run on each: Mama's goes from 0 to 15 text keys and 67 values with 4 drawn parts changed (line above title, photo tag source, \"What's inside\" box with its list, buy box's count of extra parts); Eye Care identical (36 keys, 576 values); Indus draws no template per record. Places are the line, tag and box on the four product pages that show them (the gift card page shows none of the three): 3 on Zookies were already right, 9 on the other three were wrong",
+    "how": "catalogue texts and product skeleton built offline before and after on the three sites, recordViews and the per-product reading run on each: Mama's gains per-record texts and 4 drawn parts change (line above title, photo tag source, \"What's inside\" box with its list, buy box's count of extra parts); Eye Care's product skeleton came out the same; Indus draws no template per record. Places are the line, tag and box on the four product pages that show them (the gift card page shows none of the three): 3 on Zookies were already right, 9 on the other three were wrong",
     "places": 12,
     "right": 3,
     "wrong": 9,
     "rollback": "every Mama's product page shows the first product's line and tag again and the box goes"
    },
    "fix": {
-    "rule": "A page whose draft draws the same template for several records is read at every record, however the draft picks the record (a state value or the page address). Any text, tag or list that differs by record is saved on the record and bound; a part only some records draw is built once and shown only on the records that have it; a tag whose words are each record's own badge takes the badge. Words that are the same for every record stay typed. The after-clone comparison opens each record that draws a view of its own.",
-    "reuses": "the FR-48-116 reading and binding (lib/skeleton-product-texts.mjs, lib/template-piece-product-text.mjs, includes/class-product-bindings.php), the buy box's galleryTagSource \"product\", the conditional visibility extension that already hides a section for products without reviews",
+    "rule": "A page whose draft draws the same template for several records is read at every record, however the draft picks the record (a state value or the page address). Any text, tag or list that differs by record is saved on the record and bound; a part only some records draw is built once and hidden, by its own Custom CSS told by the kind of bound part inside it, on a record with none of its words; a tag whose words are each record's own badge takes the badge. Words that are the same for every record stay typed. The after-clone comparison opens each record that draws a view of its own.",
+    "reuses": "the FR-48-116 reading and binding (lib/skeleton-product-texts.mjs, lib/template-piece-product-text.mjs, includes/class-product-bindings.php), the buy box's galleryTagSource \"product\", the list dropping an item a record has no words for, the block's own Custom CSS (FR-48-109)",
     "home": {
-     "kind": "new",
-     "name": "the reading step, plus one visibility condition (sgsConditionProductField: show only where the product holds the named field)",
-     "tried": "the handoff's product view draws the box only for three records; the buy box's tag and sticker sources already take the product's own value; the existing visibility conditions cover reviews only; no stylesheet, motion value or Custom CSS rule can know which product is shown",
-     "whyNew": "nothing existing can hide a block by a product's own data. Honest limit: the need seen today is one draft part on three product pages, and no second draft part is known"
+     "kind": "custom-css",
+     "name": "the box's own Custom CSS, &:not(:has(li)){display:none}, written by lib/template-piece-product-text.mjs::hideWhenEmpty; the words go in settings and product fields that exist",
+     "tried": "the buy box's tag and sticker sources already take the product's own value; the list already drops an item a product has no words for, which leaves the box's ground, border and heading behind; the existing visibility conditions cover reviews only; a new visibility condition was tried and dropped, since only one draft part on the three sites needs it",
+     "whyNew": ""
     }
    },
    "tried": {
     "reported": "/product/taster-trio/ on a private copy of the clone (port 8198) reads \"new here? start small\", \"New? Start here\" and shows the box with its 3 lines, at 375 and 1440",
     "second": "Gift Box and Care Bundle on the same copy: their own line, tag and 3 lines at both widths",
-    "opposite": "Zookies keeps its own words and shows no box; Eye Care's catalogue texts and product skeleton are identical before and after (offline); the gift card page was not tried on a page: its trial needs another helper's unmerged work",
+    "opposite": "Zookies keeps its own words and shows no box; Eye Care's catalogue texts and product skeleton are identical before and after (offline); the gift card page on the same copy shows no box (no list items), so does Zookies",
     "invented": "tests/product-texts-address.test.mjs: an invented address-picked draft, where shared words make no row and a part some records draw is marked theirs; a draft whose address names nothing reads no records; a tag with other words is left alone"
    },
    "check": {
     "run": "curl -s http://localhost:8141/product/taster-trio/ | grep -c \"build your own box\"",
     "today": "1 (the Zookies line, on the Taster Trio page)"
    },
-   "verifier": ""
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The cause holds for Mama's; a new visibility option is not justified, because the box's Custom CSS can hide it and only one draft part on the three sites needs it. The option is gone and the Custom CSS is used."
+   }
   },
   {
    "id": "FOUND-STEP-NUMBERS",
@@ -1893,6 +1901,75 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The rule works on the trial (Taster Trio reads 1 to 3, Zookies 1 to 4), but typed numbers reached the product pages on 11 December (22f18d4a9); 9 December (0ab32074b) put them on the home page only."
+   }
+  },
+  {
+   "id": "FOUND-EDITOR-CRASH",
+   "points": [
+    "P1"
+   ],
+   "seen": "In the site editor, Mama's cloned product page shows \"This block has encountered an error\" where the buy box should be, so the buy box cannot be edited there. Visitors see nothing wrong, and no live or hosted site carries it.",
+   "measured": {
+    "draft": "no editor",
+    "clone": "the editor replaces the whole buy box with the error box; clearing the saved tile and priced-option text settings (not saved) brings it back",
+    "finished": "opens: its plugin is from 9 December, before the change; neither mamasmunches.com nor the three hosted test sites has the newer buy box file (no pickPricedFontFamily in their block.json)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e15de20cd",
+    "how": "22 December 2026: every text group gained family, weight and line height, and the buy box preview's three new rules were written above the two lines that name the parts they style",
+    "verdict": "none: no entry about the editor in Mama's divergences.json or the reviewed register",
+    "kept": [
+     {
+      "on": "2026-12-09",
+      "value": "the plugin on 8084: no such rules, the buy box opens",
+      "right": true
+     },
+     {
+      "on": "2026-12-31",
+      "value": "the cloned product template on a private copy: the block errors in the editor",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "None: the crash was never reported. The editor check that opens a mirror's content (--editor-check) is run only when asked for, and was not run after 22 December.",
+   "layer": "block",
+   "faultPoint": "plugins/sgs-blocks/src/blocks/buybox/canvas-mock.js: `pill` and `tile` are read by the priced-option and tile-number rules above the lines that set them",
+   "cause": "The new rules were placed with the other new text rules, above the older ones, and reused two names the older rules set further down the same function. JavaScript throws when a const is read before its line has run, but only on a page that saves one of the new settings, so every page without them opened normally and no build or test ran that branch.",
+   "twin": {
+    "where": "Eye Care's finished product page (same block) and every buy box that saves none of these text settings",
+    "difference": "the three rules sit inside `if` tests on the settings' values; with nothing saved they are never reached and the names are not read"
+   },
+   "reach": {
+    "how": "ESLint's no-use-before-define over all 1,415 source files of the plugin (node scripts/check-used-before-set.mjs --check): three hits, all in this function; saved settings read with what-paints.py sgs/buybox --site-all on Mama's clone, Mama's finished and Eye Care's finished mirrors",
+    "places": 3,
+    "right": 0,
+    "wrong": 3,
+    "rollback": "the buy box errors again in the editor wherever one of those text settings is saved"
+   },
+   "fix": {
+    "rule": "The two names are set above every rule that reads them, and a check that runs in the normal build refuses any const, let or class read in its own function before the line that sets it, in every block's code.",
+    "reuses": "ESLint, already installed for the plugin; the gates list",
+    "home": {
+     "kind": "none",
+     "name": "no setting",
+     "tried": "nothing a page saves is changed"
+    }
+   },
+   "tried": {
+    "reported": "not tried in the editor yet: the private copy is being rebuilt with it",
+    "second": "The check run on the code before the change names all three reads; after it, none",
+    "opposite": "A const read inside a function that runs later, and a function called above its declaration, are left alone (self-test)",
+    "invented": "Self-test: a const read above the line that sets it, inside an if, is refused"
+   },
+   "check": {
+    "run": "node plugins/sgs-blocks/scripts/check-used-before-set.mjs --check",
+    "today": "fails: 3 findings in buybox/canvas-mock.js",
+    "then": "0 in 1415 files"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
    }
   }
  ]
