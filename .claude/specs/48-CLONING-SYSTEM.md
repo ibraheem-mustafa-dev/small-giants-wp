@@ -912,7 +912,7 @@ The one list of the situations in which a clone deliberately differs from its dr
 | Reduced motion on a one-line ticker | It stays one line and changes items in place | 20 December | FR-48-78 |
 | The header's change to its small layout | It happens where the live header overflows, not at the draft's number | 7 November | FR-48-50 |
 | The current page's look in a menu | It wins over the hover look | 24 December: "Obviously i agree with the 1st" | this table |
-| A floating WhatsApp button over an open menu | It stays bright above the dimmed page | 24 December | this table |
+| The floating WhatsApp button over an open menu (given for Indus) | It stays bright above the dimmed page | 24 December | C-1 |
 
 **Shop**
 
@@ -923,14 +923,16 @@ The one list of the situations in which a clone deliberately differs from its dr
 | A working WooCommerce feature the draft does not draw (billing fields and the same-address tick, a coupon or gift card row, an account notice) | It stays, in the draft's look; never put to Bean as a choice. A display-only part the block can hide follows FR-48-87. A product type's own form (a gift card's) takes its look from the view of the product template that draws it, and its fields take the look most of the draft's pages give their drawn fields, written as the buy box's Custom CSS (`lib/fill-type-form.mjs`, `data/type-forms.json`) | 30 December: "just woocommerce features that the draft doesn't have which we just make sure it matches the styling of the draft and fits in" | FR-48-87 |
 | Wallet buttons, the card form, address lookup by postcode, payment options | The provider's or WooCommerce's own; never a difference | 17 and 18 December: "dependent on plugins so can be accepted different" | FR-48-87 |
 | Shop addresses | WooCommerce's own, `/shop/` and its product base | 23 October | FR-48-30 |
-| The review line and stars | Shown only when the product has reviews | 15 December: "This is supposed to be hidden unless there are reviews on the product" | this table |
+| The review line and stars | Shown only when the product has reviews | 15 December: "This is supposed to be hidden unless there are reviews on the product"; 31 December: "just hiding the reviews fully if there's none there" (this covers a draft's stand-in strip too) | this table |
+| Asking for the prescription again at checkout (upload a photo, type it in, send it later) | Not cloned: the lens steps already ask it and the answer travels with the bag line. Parked as custom work for that client; built when the client asks for it at checkout | 31 December: "seems like a custom coding job" | Spec 43 FR-43-21 |
 | The quantity control on a product page | Always on, whether or not the draft draws one; hidden only by WooCommerce's own rule. Its look comes from whichever state of the draft's page draws it, else it fits the add button and the site's field colours. The agent turns it off for a client (a `divergences.json` entry for block `sgs/buybox` on surface `product` with `apply.set` `{"showQuantity": false}`, which Fill and Apply keep) when the product is obviously a one-off or the draft's handoff notes ask | 31 December: "we should always have it on and only turn it off with the agent instead of the pipeline if its obvious that its a single item or if there's a request in the handoff readme or something like that" | Spec 27 FR-30-34 |
 | A price filter | Our slider with two handles, lowest and highest | 27 December: "the SGS version is superior" | this table |
 | Bolder top brands in a brand filter | Not cloned; every name has one weight | 27 December: "I doubt that this would ever be useful" | this table |
 | An account tab's count of nought | Hidden | 19 December: "Hidden makes more sense" | this table |
 | Product cards | The whole card opens the product and this cannot be switched off | 6 October | `product-card` block.json `blockLinkAlways` |
 | A tag beside a product's name on a card under 200px wide | It drops below the name | 27 September | `product-card` style |
-| WooCommerce's country box, privacy sentence and required marks | Kept | 15 and 19 December | this table |
+| WooCommerce's privacy sentence on the sign-up form, and its required marks | Kept | 15 and 19 December | this table |
+| The country box, and the privacy sentence and order note, at the checkout | Left out where the draft draws none: the shop then sells to its own country only | 13 and 25 December | FR-48-87 |
 | "Create an account" that asks no last name | The last name stays required | 28 December | this table |
 | An order page with steps of its own | It follows WooCommerce's order statuses: an order being made lights Order placed and Baking | 28 December | this table |
 | Where Sign out leads | The sign-in form, as the live shop does | 28 December: "live version is better" | this table |
@@ -3125,7 +3127,7 @@ A product page sells, and a template copy is the whole draft page (Bean, 2026-10
 
 **Other template pieces**
 - The draft's sample reviews are never frozen into the template (EC-128). The pieces map's `reviews` piece (`lib/template-piece-reviews.mjs::place`, kind `reviews`) finds, by structure, an element of the surface's own markup, outside header, footer or fixed panel, inside an `sc-if` whose condition reads any field of the record the page's h1 shows (`lib/template-piece-draft.mjs::holeReads` with `fields` null), holding a loop of at least `find.minTiles` shown tiles, at least half with a run of three or more star glyphs and a text of `find.minQuoteWords` words or more.
-- The section's container keeps its draft look and heading and gains `sgsConditionProductReviews: has`; its other draft elements are the piece's run; its contents become `sgs/trustpilot-reviews` with `dataSource: woocommerce`, `variant: list`, `emptyState: hide` and no source logo. A shop-wide gate, tiles without stars or quotes, one tile, a footer and a record gate with no review tiles stay as drawn; two such sections are a note. Not built: the strip the draft shows for a product with no reviews (the opening read does not show it; a handover until a client needs it).
+- The section's container keeps its draft look and heading and gains `sgsConditionProductReviews: has`; its other draft elements are the piece's run; its contents become `sgs/trustpilot-reviews` with `dataSource: woocommerce`, `variant: list`, `emptyState: hide` and no source logo. A shop-wide gate, tiles without stars or quotes, one tile, a footer and a record gate with no review tiles stay as drawn; two such sections are a note. The strip a draft shows for a product with no reviews is not cloned: Bean ruled the reviews part hidden until a product has some (the review line and stars row of the agreed differences table).
 - Fixture and stand-in products stay on a shop while its clone is built and checked, and are deleted only after the clone is confirmed complete and accurate (FR-48-92).
 - Spec 27 FR-30-18 (shop look settings on Cart, Checkout and `sgs/account`) is built; Fill writes them from the draft read of `scripts/computed-route/part-look.mjs` (FR-48-87).
 
