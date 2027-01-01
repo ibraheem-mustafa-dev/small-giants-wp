@@ -4,7 +4,9 @@
   "The points regarding the form 'block' are concerning because it is a cpt as well as a block so the form block is made out of many other blocks which may either have their settings live in the form block or in themselves. You mentioned the send button has switched to the form block but im pretty sure its switched to the form submit block (or a name that's similar), same thing with line height, should it be set in the form block or in the relevant child block?\nFor button tokens im not too sure here, firstly I'm wondering if there's a good reason for the primary preset to have those 2 width padding settings for different pages/contexts, is that normal and does it seem intentional or does it seem like a mistake?\nAlso, why is there this list of blocks/parts that can have these effects which isn't in sync with the actual blocks? If it exists it should be generated/updated dynamically like how we reseed the tables and recalibrate after updating blocks.\nAnd, if it makes more sense for there to only be 1 width wouldn't the first issue be with the token file not being explicit and then the 2nd thing is that, it does actually make sense why the homepage would dictate it because that's the first page that's designed so if there's a mistake it'd have to be with the others that come after. \nAlso, is there any preference between the 2 widths? And, lastly if we can have a range of widths for one preset then why can't we just measure them normally like any other block and then change the values for the specific settings that have any differences compared to its preset",
   "Not a huge fan of your solutions still\n4- check if the handoff schema covers everything it needs to or if we do still need a per instance check on any blindspots- if so, then you can make sure it reads the animation css rather than timing it.\n5. I wasn't asking about any of this measurement stuff you're going on about. The handoff files in the website folders should have a token file with button presets, the primary button should have its own preset visual settings already laid out in that file or does it not explicitly mention a specific side padding?\n2. This desktop only mechanism should never be the case because our settings are mostly responsive and even in the odd case that they're not it won't change anything since the draft value won't be different at that width either, right?\n1. I feel like this might also be missing the mark and might be even deeper than just text, doesn't this shallow reading affect other types of blocks too, like maybe images, icons etc or other types of content. Like how I've seen the issues with the arrows and accordion symbols in mamas struggle to get cloned accurately because for some reason because it wasn't an icon in the draft and was technically text it just ignored all of the css and stuff even though it was there and the settings were there.\nAlso, why is it still taking so long? Are you testing it so that the fixes are guaranteed to  work on the clone and that they don't cause regression?",
   "Just looking at your response to my points - You shouldn't have dropped point 5 is the difference exists especially since the look should really all be set via our button tokens so its important that we figure out the reason that its not matching and also some of these root causes are bizarre and very concerning- My main issue is that why are we skipping per width checks on stuff here when it is supposed to be a universal mechanism that we check for any per width rules and make sure that they're applied either through per device settings, per device visibility settings, a setting that can set a breakpoint at a custom width or custom CSS? why are we timing stuff instead of just reading the css and our animation schema files from the handoff files? Why are we not taking line height or for that matter any css variable from a 'box'? When our text blocks have box properties and our container blocks allow for setting text styles also like line height so the match should have been made either way, i don't understand why we just drop it. What setting is missing from the issue in point 6's images in the clone which caused the odd size in the clone when it didn't exist in the draft? Point 7 is an awesome solution that i love but we need to make sure that it's 100% accurate everywhere this gets applied rather than just here because this definitely has potential to cause issues everywhere else. Point 9's root cause and fix are totally undetermined still. Some of these issues are literally caused by issues that are foundational to the cloning pipeline.\n/sgs-wp-engine /brainstorming",
-  "Wth, this is absolutely awful. This has turned into a never ending staircase, how incompetent!!!\nI don't believe that it should be like this, fixing the same issues in different places over and over again but it takes so much damn time and tokens. I've already used up a quarter of my weekly limit in one night and not all of that was you but a huge amount was for sure.\nWasn't \nAlso, wasn't point 3 already the case? You brought it up because it was different to the draft and I said to leave it like that because it looked better in our cloned version than the draft version. When was point 5 ever an issue, I've never noticed that, also how many of those are actual real issues or are they guesses and you're supposed to present the root cause and universal solutions to me"
+  "Wth, this is absolutely awful. This has turned into a never ending staircase, how incompetent!!!\nI don't believe that it should be like this, fixing the same issues in different places over and over again but it takes so much damn time and tokens. I've already used up a quarter of my weekly limit in one night and not all of that was you but a huge amount was for sure.\nWasn't \nAlso, wasn't point 3 already the case? You brought it up because it was different to the draft and I said to leave it like that because it looked better in our cloned version than the draft version. When was point 5 ever an issue, I've never noticed that, also how many of those are actual real issues or are they guesses and you're supposed to present the root cause and universal solutions to me",
+  "I swear, we specifically worked through these woocommerce and header groups of pages/surfaces specifically and made sure they were 100% and now look at this absolute travesty! Driving me bloody crazy",
+  "Honestly, this is absolutely shambolic. 1 step forward, 10 steps back every damn time. We've already ruled on this! Which is why you should've checked the live site. I dont think the current one youve done is even in the tokens"
  ],
  "points": {
   "P1": "4: check if the handoff schema covers everything it needs to or if we still need a per instance check on any blind spots; if so, it reads the animation css rather than timing it",
@@ -22,7 +24,9 @@
   "P13": "The send button: did it move to the form block or to a form submit block; should its settings, and the line height, live in the form or in the child block?",
   "P14": "Why is the list of blocks that can have these effects not in sync with the blocks? It should be generated dynamically",
   "P15": "Button widths: is having two intentional or a mistake, which is preferred, and should the homepage dictate the preset?",
-  "P16": "Why not measure every button like any other block and change only the settings that differ from its preset?"
+  "P16": "Why not measure every button like any other block and change only the settings that differ from its preset?",
+  "P17": "We made sure the shop and header groups were 100%: nothing there may be worse, and every difference left there is listed",
+  "P18": "We've already ruled on this: a ruling already made is obeyed on every clone, without asking again"
  },
  "found": [
   {
@@ -297,6 +301,37 @@
    "what": "\"Add to basket\" breaks into two lines beside the price",
    "where": "Mama's clone, care bundle, 375",
    "to": "FOUND-BUTTON-WRAP"
+  },
+  {
+   "what": "The offer card sits 45px under the gift box; the design has 14px",
+   "where": "Mama's clone, basket drawer, 1440 and 375",
+   "to": "FOUND-PANEL-CARD"
+  },
+  {
+   "what": "Two heavy rings, one just inside the other, on a whole-card link reached with Tab",
+   "where": "Mama's clone, Gifts \"baby shower\" card and 14 more card links on home, contact, gifts, help and shop",
+   "to": "FOUND-DOUBLE-RING"
+  },
+  {
+   "what": "Indus's footer, rebuilt on a Friday: today's opening hours are not picked out",
+   "size": "today's row grey and plain for the draft's yellow and bold, both widths",
+   "to": "FOUND-CLOCK",
+   "where": "Indus's clone, footer on every page, 375 and 1440, built on a Friday (8192)"
+  },
+  {
+   "what": "Buttons press in by 2px, ruled 3px",
+   "where": "Mama's drawer and product cards, pressed, every width (8198)",
+   "to": "FOUND-RULINGS"
+  },
+  {
+   "what": "WhatsApp button dimmed under the open header menu",
+   "where": "Indus, every page with the header, 1440",
+   "to": "FOUND-RULINGS"
+  },
+  {
+   "what": "First heading and intro start fully invisible",
+   "where": "Indus, 29 pages, on load",
+   "to": "FOUND-RULINGS"
   }
  ],
  "compared": "none: no page was compared afresh for this list. Every fault was measured by hand on the running clones, drafts and finished sites; the full page comparison comes with the next clone, and .claude/causes/2026-12-30-after-results.json holds the last one, every saved row answered.",
@@ -2211,6 +2246,298 @@
    "verifier": {
     "verdict": "corrected",
     "said": "The button only becomes narrow enough to wrap once the quantity control sits beside it: on 8141, without it, it is 335px and on one line."
+   }
+  },
+  {
+   "id": "FOUND-PANEL-CARD",
+   "points": [
+    "P17"
+   ],
+   "seen": "In Mama's basket drawer there is a wide empty gap between the gift box and the offer card under it. The design has them close together.",
+   "measured": {
+    "draft": "gift box to offer card 14px; last basket row to gift box 35px; gift box 70px high; 1440 and 375",
+    "clone": "45px from gift box to offer card; row to gift box 35px and gift box 70px, both right",
+    "finished": "not measured: reaching a filled basket on 8084 would write a guest session there, and this round did not add one"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "fed45458f",
+    "how": "Commit fed45458f (22 December) added the rule that makes the panel's one gap hold each row's padding and line, and corrects only the gift box for it. The drawer drew no offer card until 9612ced74 (28 December) started writing it, which made the gap visible",
+    "verdict": "none: looked in the site's divergences.json and the reviewed register in git (nothing on the basket card's gap)",
+    "kept": [
+     {
+      "on": "2026-12-22",
+      "value": "no offer card in the drawer (the saved build names no offer product); gap between rows 0px and then 33px",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "offer card drawn; gap between rows 33px, no correction for the card, so 45px under the gift box by the same arithmetic",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "45px measured",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "The item-list rule (fed45458f) was chosen to space the basket rows as the draft does. It named one follower (the gift box) and saved its own distance; nothing after it was considered, and no card was drawn then, so no check could see it. The rule does act on this build: Fill writes the 33px gap on both basket nodes",
+   "layer": "filling",
+   "faultPoint": "filled.tree.json, sgs/cart panelBodyGap 33px, written by lib/part-look-item-spacing.mjs::itemSpacing through the part-look mode writes",
+   "cause": "The basket panel has one gap between everything in it. The rule widened that gap so it could hold a row's own bottom padding, line and next row's top padding, because the block has no separate setting for those. It then took the widening back off only the first thing after the last row, on the assumption that the rows are followed by one thing. Every later thing kept the widened gap on top of the 12px bottom padding of the box that holds the gift (33 + 12 = 45).",
+   "twin": {
+    "where": "the gift box in the same drawer, 35px under the last row, as the draft has it",
+    "difference": "it is the part the rule names as the follower, so its margin is set from the draft's distance less the widened gap; the offer card has no such correction"
+   },
+   "reach": {
+    "how": "Fill run on the header before and after on a private copy of Mama's, Eye Care's saved run read for how its basket gap is written, Indus's header tree read for a basket. The rule acts on Mama's two basket nodes (drawer and header); Eye Care's gap comes from a plain one-part reading, so the rule never runs there; Indus has no basket. Places are the two things after the last row in Mama's drawer: the gift box was right, the card was wrong",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "the offer card goes back to 45px under the gift box"
+   },
+   "fix": {
+    "rule": "Where the block's one gap between rows was made to hold the rows' own padding and line, every part after the last row that the draft places by its own distance gets that distance, not only the first. The first keeps its margin setting. Each later one gets a margin that takes the widened gap back off, with a second rule for when the part before it is drawn, and the holder's bottom padding is saved as 0 so it is not added twice.",
+    "reuses": "itemSpacing (the same reading and arithmetic), the panel's extras padding setting panelExtrasPadding, the part-look mode writes (lib/fill-part-look-modes.mjs) and the block's scoped Custom CSS (FR-48-109); the list of later parts is data in data/part-look-modes.json",
+    "home": {
+     "kind": "custom-css",
+     "name": "panelExtrasPadding bottom 0 (an existing setting) and two scoped Custom CSS rules for the offer card's margin",
+     "tried": "panelExtrasPadding alone removes the 12px but not the widened gap; the gift box's margin setting moves only the gift box; the card has no margin setting; lowering panelBodyGap would move the rows apart wrongly",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "private copy 8198 after Fill and build, 1440 and 375: gift box to card 14px; row to gift box 35px, gift box 70px, rows and lines unchanged",
+    "second": "gift box hidden, and the extras box removed: the card sits 31px under the last row's content, the draft's 16 + line 1 + 14",
+    "opposite": "card hidden: gift box unchanged. Eye Care's basket has no such rule: a Fill run with and without the change gave identical output, but in this setup that run lost its basket readings both ways, so it proves no difference rather than exercising the basket; Eye Care's saved run shows its gap comes from a plain reading",
+    "invented": "tests/basket-open-inputs.test.mjs with its mutation rows: invented drafts with a later part, with none, and without the row rule (1063 tests pass, 36 of 36 mutations killed)"
+   },
+   "check": {
+    "run": "python A:/sgs-tmp/b30/found/words-scratch/probe-card.py (set the CLONE address to a copy built without the change)",
+    "today": "45px from gift box to offer card at 1440 and 375; 14px on the copy built with the trial"
+   },
+   "verifier": ""
+  },
+  {
+   "id": "FOUND-DOUBLE-RING",
+   "points": [
+    "P17"
+   ],
+   "seen": "Reaching a whole-card link with the Tab key draws a doubled, heavy ring round it. The design draws one thin ring.",
+   "measured": {
+    "draft": "one 3px ring, 3px outside the card (1240x306, Gifts \"baby shower\" card)",
+    "clone": "two 3px rings, one on the card and one 2px inside it on the link layer, painted as one 5px band, then 1px clear, then the card's own 2px border",
+    "finished": "one ring, drawn inside the card (1236x303)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "752176464",
+    "how": "c62b215bd (17 October) added a rule that rings a card's link layer when the card's title link has focus. 752176464 (21 December) let a site ring whole-card links outside, and on such a card the link layer is itself the focus source, so it now matches both the card's ring and the layer's ring",
+    "verdict": "none: looked in the site's divergences.json and the reviewed register in git (nothing on the focus ring of a card)",
+    "kept": [
+     {
+      "on": "2026-12-20",
+      "value": "one ring inside the card (read from the code, not measured); the design asks for one outside",
+      "right": false
+     },
+     {
+      "on": "2026-12-21",
+      "value": "two rings on a card that rings outside",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "two rings, measured on 15 card links",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "752176464 was chosen to draw the draft's outside ring, by putting the ring on the card and handing focus to it. It did not consider the older layer rule, whose selector also matches a layer that is the source; its own rule switching the source's outline off is outranked by that layer rule",
+   "layer": "theme",
+   "faultPoint": "theme/sgs-theme/assets/css/focus.css, the arm .sgs-focus-card:has(.sgs-focus-source:focus-visible) > .sgs-block-link-overlay",
+   "cause": "The layer rule was written for a card whose focus is on a title link inside it, where the layer must show the ring because the card's own ring paints under the photo. It does not ask which element holds the focus. Once the layer itself could be the source on a card that rings outside, the same rule gave it a second ring just inside the card's.",
+   "twin": {
+    "where": "the same cards on the finished shop (8084), and a card with a link inside it on the same clone",
+    "difference": "on 8084 the site does not ask for outside rings, so the card takes no ring and only the layer's inset ring shows; on a card whose link is a separate element the layer is not the source"
+   },
+   "reach": {
+    "how": "ringall.py focused every whole-card link on every page of the Mama's copy (40) and Eye Care's mirror (19) and read which boxes drew an outline, with sizes and offsets. 15 Mama's container cards drew two separate rings. 24 Mama's and 19 Eye Care product cards draw on card and layer in the same place, so one ring is seen; 1 container with an inner link rings the link only. A site that does not ask for outside rings is not touched",
+    "places": 59,
+    "right": 44,
+    "wrong": 15,
+    "rollback": "the 15 Mama's card links draw two rings again"
+   },
+   "fix": {
+    "rule": "A link layer that is itself the card's focus source, on a card that rings outside, draws no ring of its own: the card's ring lies outside everything in it. A layer that shows the ring for another source, or on a card that rings inside, keeps it.",
+    "reuses": "the existing arms in focus.css (base, ring-only style query, forced colours), each narrowed by the same condition; the contract test's overlay selector",
+    "home": {
+     "kind": "stylesheet",
+     "name": "theme/sgs-theme/assets/css/focus.css",
+     "tried": "the rule that switches the source's outline off is outranked; no block setting chooses which element is ringed",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "private copy 8198: the 15 card links on home, contact, gifts, help and shop draw one ring, on the card",
+    "second": "painted pixels of the Gifts card after the change show one ring outside the card",
+    "opposite": "24 product cards on the copy and 19 on Eye Care are unchanged; a site not ringing outside is unchanged",
+    "invented": "an invented page of card shapes (synth.py): outside card with layer source 2 to 1; inside card with layer source stays 2, title-link source stays 2, not opted outside stays 1; the focus contract test passes 48 of 48"
+   },
+   "check": {
+    "run": "python A:/sgs-tmp/b30/found/words-scratch/ringall.py A:/sgs-tmp/b30/found/words-scratch/ring-check.json 8198",
+    "today": "15 card links ring card and layer apart before the change; none with the trial installed"
+   },
+   "verifier": ""
+  },
+  {
+   "id": "FOUND-CLOCK",
+   "points": [
+    "P12",
+    "P17",
+    "P5"
+   ],
+   "layer": "comparison",
+   "seen": "In Indus's footer the draft shows today's opening hours in bold yellow. On the copy rebuilt on Friday 1 January every day is plain grey, so a visitor cannot see which hours are today's. Today's clone is right: it was built on a Tuesday",
+   "measured": {
+    "draft": "today's row rgb(216, 202, 80) at weight 700, the other rows rgb(220, 228, 234) at 400 (1440 and 375)",
+    "clone": "rebuilt copy on 8192: every row rgb(220, 228, 234) at 400; today's clone on 8179: as the draft",
+    "finished": "8083: today's row yellow and bold, from the same two settings of the hours block"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "b7d15dc2f",
+    "how": "Apply has held its draft at one Wednesday since 6 November while every other stage reads the real day. It shows only on a clone built on a Friday, Saturday or Sunday; the rebuild of 1 January was the first of this footer on such a day since the block's own today settings were filled (266f46a1b, 13 December)",
+    "verdict": "none: no entry for the hours rows in Indus's divergences.json or the reviewed register at ce3aca6d1~1",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "8132: every row yellow and bold (another fault, cured on 13 December)",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "not measured for a Friday to Sunday build: 8179 was built on a Tuesday, where the fault cannot show, and its row is yellow and bold",
+      "right": null
+     },
+     {
+      "on": "2027-01-01",
+      "value": "8192, rebuilt on a Friday: every row plain",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "266f46a1b gave the block its today colour and weight from the draft's marked row, and was checked on a day when both sides marked the same row. Nobody tried another day",
+   "faultPoint": "The footer's apply plan on 8192: Apply's last pass writes the ordinary row's colour into the hours block's today colour, and the ordinary weight beside it",
+   "cause": "The stages of one clone do not share a clock. The first reading of the draft is held on a Monday, Apply's draft on a Wednesday, and the built page and the other stages use the real day, because each reader was given a time (or none) for its own need. A page that marks today therefore marks one row in the draft and another on the built page. The comparison pairs rows by place, sees the built page's marked Friday beside the draft's ordinary Friday, and corrects it. Two things let it do harm: the last pass takes a setting that paints only the marked row for one that paints every row, though the database notes the condition; and when the marked row is not the first, the ordinary rows' look is read from the marked one",
+   "twin": {
+    "where": "The same footer on today's clone (8179), built on a Tuesday with the same rules",
+    "difference": "On Monday to Thursday the real day falls in the same row as the draft's fixed Wednesday, so both sides mark one row; on the other three days they do not"
+   },
+   "reach": {
+    "how": "every script in the three sites' drafts that asks for the day or the hour: Indus's hours list, Indus's open or closed sign, the greeting on Mama's home page; and 1,244 placements in the framework database that note a condition on the part, 86 of which the last pass could pick",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "a clone built on a Friday, Saturday or Sunday loses today's hours"
+   },
+   "fix": {
+    "rule": "Every page a stage opens, draft or built, is told the same moment: the one the first reading of the draft already uses. A reader that needs another moment (the closed sign) still sets its own. With it, a setting that paints a part only while it carries a mark is never taken for the part's ordinary look, and the ordinary rows' look is read from a row that is not marked",
+    "reuses": "the fixed time the first reading and Apply each already had, now one (lib/page-clock.mjs); the database's own note of a condition",
+    "home": {
+     "kind": "none",
+     "name": "",
+     "tried": "no setting is missing: the hours block already has its today colour and weight"
+    }
+   },
+   "tried": {
+    "reported": "On the rebuilt footer (local copy on port 8192, Friday 1 January) the Friday row is yellow rgb(216, 202, 80) at weight 700 and every other row rgb(220, 228, 234) at 400, at 375 and 1440, the same as today's clone; with the browser set to a Tuesday the Monday to Thursday row lights, and on a Sunday the Sunday row.",
+    "second": "the draft, the built page opened by the comparison tools and both of Apply's sides show the same hour (tests/page-clock.test.mjs)",
+    "opposite": "the closed sign, which has to be read at a closed hour, still is: a reader's own time is kept (same test)",
+    "invented": "the hours list with today's mark at each of its four rows: the ordinary rows' colour and weight come out the same every time (tests/skeleton-hours-rows.test.mjs)"
+   },
+   "check": {
+    "run": "node --test tests/page-clock.test.mjs tests/skeleton-hours-rows.test.mjs tests/apply-space-setting.test.mjs",
+    "today": "fails: the sides show different hours, and a setting for today's row is taken for an ordinary one",
+    "then": "passes"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
+   }
+  },
+  {
+   "id": "FOUND-RULINGS",
+   "points": [
+    "P18"
+   ],
+   "seen": "Three of Bean's rulings are not obeyed. Mama's buttons can press in by 2px instead of 3px (today's clone shows 3px only because another page is read first). On Indus the floating WhatsApp button is dimmed under an open header menu, and Eye Care saves the same kind of layer. On 29 Indus pages the first heading and the lines with it start completely invisible, so the page counts as painted later",
+   "measured": {
+    "draft": "press 2px (ruled not to be copied, D-36 and D-37); WhatsApp layer 140 under its menu's dimming (ruled a draft mistake); first heading fades in from 0 (ruled never fully invisible)",
+    "clone": "press 2px on the rebuilt Mama's copy (8198) and 3px on today's (8141); WhatsApp layer 140 under dimming at 199 (8192 and 8179); heading starts at opacity 0 and the largest part counts as painted at 1476 to 2304ms on home and about (8192)",
+    "finished": "press 3px; WhatsApp layer 200 above dimming at 99; contact heading starts at 0.01 (8083), home and about still at 0"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "52f463151",
+    "how": "52f463151 (6 November) wrote the setting that lets a first heading start invisible, four days before the ruling, and nobody took it out when the ruling came; 24 December's ruling on the WhatsApp button was written in the plan and the spec's table and never on the site's list the tool reads; the press has been proposed from the drawer on every clone since D-36 was written, and another page's 3px came first",
+    "verdict": "24 December, header point 11: left bright, the draft's dimming is a draft mistake. 9 and 10 November: nothing above the fold starts fully invisible; 20 November: the exception taken off Indus Contact with Bean's OK. 21 December: D-36 and D-37, press 3px",
+    "kept": [
+     {
+      "on": "2026-12-01",
+      "value": "Indus home heading from 0 (8132); press 3px",
+      "right": false
+     },
+     {
+      "on": "2026-12-26",
+      "value": "Indus footer run saves z-index 140 on the WhatsApp button",
+      "right": false
+     },
+     {
+      "on": "2026-12-29",
+      "value": "z-index 140 saved again; heading from 0 (8179); Mama's press 3px, with 2px proposed by the drawer and refused only because 3px came first",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "30 December: Fill was made to ask the rulings before it writes a block's setting, a part's look or Custom CSS. The values it proposes for the site's stylesheet, and the entrance step, were not in that change",
+   "layer": "filling",
+   "faultPoint": "Mama's: theme-snapshot.patch.json of the drawer's Fill run, buttonPresets.primary.active-transform = matrix(1, 0, 0, 1, 2, 2), written by lib/fill-state-tokens.mjs::applyTokenLooks. Indus and Eye Care: the footer's Fill run, sgsCustomCss of the WhatsApp button. Indus: the page's apply plan, allowLcpFade true, written by lib/apply-motion-entrance.mjs::draftEntrance",
+   "cause": "A ruling only acts where a step asks for it, and the list a step asks is the site's own file of agreed differences. Two steps never asked: the one that turns a button's pressed look into the site's stylesheet, because it was written before rulings covered buttons, and the one that copies an entrance, which was written four days before the ruling and states the opposite on purpose. The third ruling was never put in that file, because it was given while answering a list of questions and recorded only as text for people",
+   "twin": {
+    "where": "Mama's yellow card buttons (D-43) and Eye Care's darker text (B-13) are obeyed; on the finished Indus contact page the heading starts at 0.01",
+    "difference": "D-43 and B-13 are in the site's file and concern a block's setting, which Fill asks about; the contact page had the exception removed by hand on 20 November"
+   },
+   "reach": {
+    "how": "A:/sgs-tmp/b30/found/rulereach.mjs over the last clone of all three sites: every value proposed for the stylesheet (682), every floating button's saved layer (2) and every entrance given the invisible start (119 on 29 Indus pages)",
+    "places": 803,
+    "right": 681,
+    "wrong": 122,
+    "rollback": "a ruled look is copied from the draft again, and which one wins depends on the order the pages are read in"
+   },
+   "fix": {
+    "rule": "A look that a ruling covers never becomes a stylesheet value: the step asks the site's agreed differences for the element, the property and the state first, and the rest of that look still goes through. The entrance step never writes the setting that undoes the visible start. A ruling given in words is entered in the agreed differences of every site whose draft draws that part, here a floating button's layer",
+    "reuses": "lib/fill-rulings.mjs::rulingOn, the check the other looks already pass; the renderer's own visible start (Sgs_Motion_Emitter::clamp_hidden_starts)",
+    "home": {
+     "kind": "step",
+     "name": "lib/fill-rulings.mjs::unruledTokenLooks, called in lib/fill-state.mjs; lib/apply-motion-entrance.mjs::draftEntrance; qa/divergences.json C-1 and B-16",
+     "tried": "no setting is missing: the site's stylesheet and the blocks already hold the ruled values"
+    }
+   },
+   "tried": {
+    "reported": "Fill alone on Mama's drawer: the proposal no longer holds the 2px press, and both rows name D-36. Fill alone on Indus's footer: the button's Custom CSS keeps its place on the page and no longer holds the layer; in a browser tab its layer is then 200, above the dimming at 199",
+    "second": "Indus home and about in a browser tab with the visible start: the heading counts as painted at 1160 to 1556ms against 1476 to 2304ms",
+    "opposite": "the same button's pressed shadow, which no ruling covers, still goes to the stylesheet; a button of another block keeps its press (tests/fill-rulings.test.mjs)",
+    "invented": "a made-up ruling on a visited link's colour, and one whose ruled value the draft already holds (tests/fill-rulings.test.mjs)"
+   },
+   "check": {
+    "run": "tests/fill-rulings.test.mjs and tests/apply-motion.test.mjs",
+    "today": "the drawer's proposal holds the 2px press, and the entrance holds allowLcpFade",
+    "then": "no ruled look in the stylesheet proposal, and no allowLcpFade"
+   },
+   "verifier": {
+    "verdict": "",
+    "said": ""
    }
   }
  ]

@@ -908,7 +908,8 @@ The one list of the situations in which a clone deliberately differs from its dr
 | An account tab's count of nought | Hidden | 19 December: "Hidden makes more sense" | this table |
 | Product cards | The whole card opens the product and this cannot be switched off | 6 October | `product-card` block.json `blockLinkAlways` |
 | A tag beside a product's name on a card under 200px wide | It drops below the name | 27 September | `product-card` style |
-| WooCommerce's country box, privacy sentence and required marks | Kept | 15 and 19 December | this table |
+| WooCommerce's privacy sentence on the sign-up form, and its required marks | Kept | 15 and 19 December | this table |
+| The country box, and the privacy sentence and order note, at the checkout | Left out where the draft draws none: the shop then sells to its own country only | 13 and 25 December | FR-48-87 |
 | "Create an account" that asks no last name | The last name stays required | 28 December | this table |
 | An order page with steps of its own | It follows WooCommerce's order statuses: an order being made lights Order placed and Baking | 28 December | this table |
 | Where Sign out leads | The sign-in form, as the live shop does | 28 December: "live version is better" | this table |
