@@ -18881,7 +18881,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__progress-badge",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23027,7 +23026,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item.is-current .sgs-choice-flow__stepper-circle",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23042,7 +23040,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item.is-complete .sgs-choice-flow__stepper-circle",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23057,7 +23054,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item.is-current .sgs-choice-flow__stepper-circle",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23072,7 +23068,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item.is-complete .sgs-choice-flow__stepper-circle",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23087,7 +23082,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item.is-current .sgs-choice-flow__stepper-circle",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23102,7 +23096,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item.is-complete .sgs-choice-flow__stepper-label",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23117,7 +23110,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item.is-current .sgs-choice-flow__stepper-label",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23132,7 +23124,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item:not(.is-current):not(.is-complete) .sgs-choice-flow__stepper-circle",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23147,7 +23138,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item:not(.is-current):not(.is-complete) .sgs-choice-flow__stepper-circle",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23162,7 +23152,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-item:not(.is-current):not(.is-complete) .sgs-choice-flow__stepper-label",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -23177,7 +23166,6 @@
    "tiers": [],
    "selector": ".sgs-choice-flow.wp-block-sgs-choice-flow .sgs-choice-flow__stepper-connector",
    "kind": "value",
-   "unproved": "script-built-part",
    "values": [
     "#13579b"
    ]
@@ -41565,7 +41553,7 @@
  },
  "stamp": {
   "version": 2,
-  "check": "9b9b51dd77baabab",
+  "check": "1d71b46a574051a6",
   "inputs": {
    "includes/account/class-account-lost-password.php": "6f888be2a38ed40d",
    "includes/account/helpers-account-button-icon.php": "b7abe6ca0948da58",
@@ -41589,7 +41577,7 @@
    "includes/class-page-breadcrumbs.php": "833e5b12a36a0f2b",
    "includes/class-product-bindings.php": "1b0bef0c374bed8a",
    "includes/class-product-field-variations.php": "a4c710840152c52f",
-   "includes/class-product-manifest.php": "99e771eac60671c1",
+   "includes/class-product-manifest.php": "96d563df7f1244d9",
    "includes/class-sgs-breakpoints.php": "b3c1a56b8613ef5a",
    "includes/class-sgs-container-wrapper.php": "5355a149ca590749",
    "includes/class-sgs-first-paint-fonts.php": "2659186dbb327930",
@@ -41643,7 +41631,7 @@
    "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
    "includes/helpers-cart-panel-extras.php": "8c0c7425b3cddb68",
-   "includes/helpers-cart-panel-items-css.php": "e8b68acb67e481c1",
+   "includes/helpers-cart-panel-items-css.php": "43e84e4ec4ef05bf",
    "includes/helpers-cart-panel.php": "4ee08b5df537b0b3",
    "includes/helpers-close-icon.php": "2187ad243c39a60c",
    "includes/helpers-close-offset.php": "5d85290324188318",

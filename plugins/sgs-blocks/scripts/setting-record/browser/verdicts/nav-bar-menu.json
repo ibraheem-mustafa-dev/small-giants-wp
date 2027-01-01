@@ -1,6 +1,6 @@
 {
  "block": "sgs/nav-bar-menu",
- "scriptHash": "74ac4d03894cb246",
- "measured": "2026-12-28, on the local scratch site local-mediatest-verdicts running the plugin build of aa235bca8, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "9c01d543ad5eefdc",
+ "measured": "2027-01-01, on the local scratch site local-mediatest-words-sr running the plugin build of 5b04ffaa4, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": []
 }
