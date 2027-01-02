@@ -376,17 +376,28 @@ function shownOf( { layout, reads } ) {
 	return { changed: drawn, css: new Map( drawn ? Object.entries( layout.css ).map( ( [ sel, decl ] ) => [ sel, { [ WIDE[ 0 ] ]: decl } ] ) : [] ), why: null };
 }
 
-// Two fields the block prints side by side at every width, one under the other at the widths the draft draws them so. The widths it does not draw
-// both at say nothing.
+// Two parts side by side. With `own`, the space the block keeps between them (a number, or `{ gapOf: part }`, the gap of that part, which a setting
+// of the block writes), the block already stands them one under the other where it should: the draft's space is read at each width that draws them
+// side by side and written where it differs. Without it the block prints them side by side at every width, so one under the other is written where
+// the draft draws them so. The widths that do not draw both say nothing.
 function abreastOf( { layout, reads } ) {
-	const by = {};
-	for ( const w of WIDE ) {
+	const drawn = WIDE.flatMap( ( w ) => {
 		const [ a, b ] = layout.abreast.map( ( p ) => at( reads, p, w )[ 0 ]?.box );
-		if ( a && b ) {
-			by[ w ] = { 'grid-template-columns': b.y >= a.y + a.h - TOL ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))' };
-		}
+		return a && b ? [ { w, a, b, under: b.y >= a.y + a.h - TOL } ] : [];
+	} );
+	const by = {};
+	const put = ( w, property, value ) => ( by[ w ] = { ...by[ w ], [ property ]: value } );
+	if ( undefined === layout.own && drawn.some( ( d ) => d.under ) ) {
+		drawn.forEach( ( { w, under } ) => put( w, 'grid-template-columns', under ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))' ) );
 	}
-	const changed = Object.values( by ).some( ( d ) => ! d[ 'grid-template-columns' ].startsWith( 'repeat' ) );
+	const spaces = undefined === layout.own ? [] : drawn.filter( ( d ) => ! d.under ).map( ( { w, a, b } ) => (
+		{ w, space: Math.round( Math.max( b.x - a.x - a.w, a.x - b.x - b.w ) ), own: layout.own.gapOf ? gapOf( { part: layout.own.gapOf, reads, w } ) : layout.own }
+	) ).filter( ( s ) => null !== s.own && s.space >= 0 );
+	// The boxes are read to a tenth of a pixel, so a pixel's difference is left alone.
+	if ( spaces.some( ( s ) => Math.abs( s.space - s.own ) > 1 ) ) {
+		spaces.forEach( ( { w, space } ) => put( w, 'column-gap', px( space ) ) );
+	}
+	const changed = Object.keys( by ).length > 0;
 	return { changed, css: new Map( changed ? [ [ layout.root, by ] ] : [] ), why: null };
 }
 

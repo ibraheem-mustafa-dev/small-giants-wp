@@ -2559,6 +2559,8 @@
 					"match": { "tag": [ "button" ], "type": [ "submit" ] },
 					"pick": "first"
 				},
+				"registerFirstField": {"_comment": "The first and last name boxes of the create-account form, with their labels, which the live form may print side by side.", "view": "register", "from": "viewForm", "match": {"autocomplete": ["given-name"]}, "rel": "label", "placeholder": true, "pick": "first"},
+				"registerLastField": {"view": "register", "from": "viewForm", "match": {"autocomplete": ["family-name"]}, "rel": "label", "placeholder": true, "pick": "first"},
 				"registerOptIn": {
 					"_comment": "The line asking to send news: a tick box and its words, drawn in another weight than the field labels.",
 					"view": "register",
