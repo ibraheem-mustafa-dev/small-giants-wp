@@ -1,0 +1,371 @@
+{
+	"source": "the Fill report and the calibrated product card look of a 1 January clone run (a gifts page card)",
+	"elements": {
+		"": {
+			"375": {
+				"display": "flex",
+				"flex-grow": "0",
+				"flex-direction": "column",
+				"flex-basis": "auto"
+			},
+			"768": {
+				"display": "flex",
+				"flex-grow": "0",
+				"flex-direction": "column",
+				"flex-basis": "auto"
+			},
+			"1440": {
+				"display": "flex",
+				"flex-grow": "0",
+				"flex-direction": "column",
+				"flex-basis": "auto"
+			}
+		},
+		".sgs-product-card__body": {
+			"375": {
+				"display": "flex",
+				"flex-grow": "1",
+				"flex-direction": "column",
+				"flex-basis": "0%"
+			},
+			"768": {
+				"display": "flex",
+				"flex-grow": "1",
+				"flex-direction": "column",
+				"flex-basis": "0%"
+			},
+			"1440": {
+				"display": "flex",
+				"flex-grow": "1",
+				"flex-direction": "column",
+				"flex-basis": "0%"
+			}
+		},
+		".sgs-product-card__body > .sgs-product-card__description": {
+			"375": {
+				"display": "block",
+				"flex-grow": "1",
+				"flex-direction": "row",
+				"flex-basis": "0%"
+			},
+			"768": {
+				"display": "block",
+				"flex-grow": "1",
+				"flex-direction": "row",
+				"flex-basis": "0%"
+			},
+			"1440": {
+				"display": "block",
+				"flex-grow": "1",
+				"flex-direction": "row",
+				"flex-basis": "0%"
+			}
+		},
+		".sgs-product-card__body > .sgs-product-card__price-row": {
+			"375": {
+				"display": "flex",
+				"flex-grow": "0",
+				"flex-direction": "row",
+				"flex-basis": "auto"
+			},
+			"768": {
+				"display": "flex",
+				"flex-grow": "0",
+				"flex-direction": "row",
+				"flex-basis": "auto"
+			},
+			"1440": {
+				"display": "flex",
+				"flex-grow": "0",
+				"flex-direction": "row",
+				"flex-basis": "auto"
+			}
+		},
+		".sgs-product-card__body > .sgs-product-card__price-row > .sgs-product-card__price-group": {
+			"375": {
+				"display": "flex",
+				"flex-grow": "1",
+				"flex-direction": "row",
+				"flex-basis": "0%"
+			},
+			"768": {
+				"display": "flex",
+				"flex-grow": "1",
+				"flex-direction": "row",
+				"flex-basis": "0%"
+			},
+			"1440": {
+				"display": "flex",
+				"flex-grow": "1",
+				"flex-direction": "row",
+				"flex-basis": "0%"
+			}
+		}
+	},
+	"settled": [
+		{
+			"node": "cr-ref-gifts-33",
+			"block": "sgs/product-card",
+			"slot": ".sgs-product-card__body > .sgs-product-card__price-row > .sgs-product-card__price-group",
+			"property": "margin-top",
+			"value": "0px",
+			"widths": [
+				375,
+				768,
+				1440
+			],
+			"reason": "used-size",
+			"detail": "the code declares margin-top: auto at 375, 768, 1440px, the used size that centres the box"
+		}
+	],
+	"unmapped": [
+		{
+			"node": "cr-ref-gifts-33",
+			"block": "sgs/product-card",
+			"slot": ".sgs-product-card__body > .sgs-product-card__price-row > .sgs-product-card__price-group",
+			"property": "flex-grow",
+			"value": "0",
+			"widths": [
+				375,
+				768,
+				1440
+			]
+		},
+		{
+			"node": "cr-ref-gifts-33",
+			"block": "sgs/product-card",
+			"slot": ".sgs-product-card__body > .sgs-product-card__price-row > .sgs-product-card__price-group",
+			"property": "flex-basis",
+			"value": "auto",
+			"widths": [
+				375,
+				768,
+				1440
+			]
+		},
+		{
+			"node": "cr-ref-gifts-33",
+			"block": "sgs/product-card",
+			"slot": ".sgs-product-card__body > .sgs-product-card__description",
+			"property": "flex-grow",
+			"value": "0",
+			"widths": [
+				768,
+				1440
+			]
+		},
+		{
+			"node": "cr-ref-gifts-33",
+			"block": "sgs/product-card",
+			"slot": ".sgs-product-card__body > .sgs-product-card__description",
+			"property": "flex-basis",
+			"value": "auto",
+			"widths": [
+				768,
+				1440
+			]
+		}
+	],
+	"targets": [
+		{
+			"slot": "",
+			"finder": {
+				"tpl": "Root>ProductCard@40#0/0#0"
+			}
+		},
+		{
+			"slot": ".sgs-product-card__image",
+			"finder": {
+				"tpl": "Root>ProductCard@40#0/1#0"
+			}
+		},
+		{
+			"slot": ".sgs-product-card__media-wrap > a",
+			"finder": {
+				"tpl": "Root>ProductCard@40#0/1#0"
+			}
+		},
+		{
+			"slot": ".sgs-product-card__body",
+			"finder": {
+				"tpl": "Root>ProductCard@40#0/4#0"
+			}
+		},
+		{
+			"slot": ".sgs-product-card__body > .sgs-product-card__title-row > .sgs-product-card__title",
+			"finder": {
+				"tpl": "Root>ProductCard@40#0/5#0"
+			}
+		},
+		{
+			"slot": ".sgs-product-card__body > .sgs-product-card__price-row > .sgs-product-card__price-group",
+			"finder": {
+				"tpl": "Root>ProductCard@40#0/8#0"
+			}
+		},
+		{
+			"slot": ".sgs-product-card__body > .sgs-product-card__description",
+			"finder": {
+				"tpl": "Root>ProductCard@40#0/7#0"
+			}
+		},
+		{
+			"slot": ".sgs-product-card__body > .sgs-product-card__price-row > .sgs-product-card__price-group > .sgs-product-card__price",
+			"finder": {
+				"tpl": "Root>ProductCard@40#0/9#0"
+			}
+		}
+	],
+	"grid": {
+		"targets": [
+			{
+				"slot": "",
+				"finder": {
+					"tpl": "Root/157#0"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(1) > .sgs-card-grid__image-wrap > .sgs-card-grid__overlay",
+				"finder": {
+					"tpl": "Root/165#0"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(1) > .sgs-card-grid__image-wrap > .sgs-card-grid__overlay > .sgs-card-grid__title",
+				"finder": {
+					"tpl": "Root/168#0"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(1)",
+				"finder": {
+					"tpl": "Root/159#0"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(2)",
+				"finder": {
+					"tpl": "Root/159#1"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(3)",
+				"finder": {
+					"tpl": "Root/159#2"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(4)",
+				"finder": {
+					"tpl": "Root/159#3"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(5)",
+				"finder": {
+					"tpl": "Root/159#4"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(6)",
+				"finder": {
+					"tpl": "Root/159#5"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(2) > .sgs-card-grid__image-wrap",
+				"finder": {
+					"tpl": "Root/161#0"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(3) > .sgs-card-grid__image-wrap",
+				"finder": {
+					"tpl": "Root/161#1"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(4) > .sgs-card-grid__image-wrap",
+				"finder": {
+					"tpl": "Root/161#2"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(5) > .sgs-card-grid__image-wrap",
+				"finder": {
+					"tpl": "Root/161#3"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(1) > .sgs-card-grid__image-wrap > .sgs-card-grid__no-image-label",
+				"finder": {
+					"tpl": "Root/164#0"
+				}
+			},
+			{
+				"slot": ".sgs-card-grid__item:nth-of-type(6) > .sgs-card-grid__image-wrap > .sgs-card-grid__no-image-label",
+				"finder": {
+					"tpl": "Root/164#1"
+				}
+			}
+		],
+		"elements": {
+			"": {
+				"375": {
+					"display": "grid",
+					"flex-direction": "row"
+				},
+				"768": {
+					"display": "grid",
+					"flex-direction": "row"
+				},
+				"1440": {
+					"display": "grid",
+					"flex-direction": "row"
+				}
+			},
+			".sgs-card-grid__item:nth-of-type(1)": {
+				"375": {
+					"display": "flex",
+					"flex-direction": "column"
+				},
+				"768": {
+					"display": "flex",
+					"flex-direction": "column"
+				},
+				"1440": {
+					"display": "flex",
+					"flex-direction": "column"
+				}
+			},
+			".sgs-card-grid__item:nth-of-type(1) > .sgs-card-grid__image-wrap": {
+				"375": {
+					"display": "block",
+					"flex-direction": "row"
+				},
+				"768": {
+					"display": "block",
+					"flex-direction": "row"
+				},
+				"1440": {
+					"display": "block",
+					"flex-direction": "row"
+				}
+			},
+			".sgs-card-grid__item:nth-of-type(1) > .sgs-card-grid__image-wrap > .sgs-card-grid__overlay": {
+				"375": {
+					"display": "flex",
+					"flex-direction": "column"
+				},
+				"768": {
+					"display": "flex",
+					"flex-direction": "column"
+				},
+				"1440": {
+					"display": "flex",
+					"flex-direction": "column"
+				}
+			}
+		}
+	}
+}

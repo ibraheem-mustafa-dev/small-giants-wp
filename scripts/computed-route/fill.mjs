@@ -64,6 +64,7 @@ import { logoSizeWrites } from './lib/fill-logo-size.mjs';
 import { widthLadderWrites } from './lib/fill-width-ladder.mjs';
 import { belowStepWrites } from './lib/fill-below-step.mjs';
 import { residualCssWrites, PAGE_CAP_BYTES, PASS as PASS_RESIDUAL } from './lib/fill-residual-css.mjs';
+import { columnPushes } from './lib/fill-auto-centre.mjs';
 import { partCssWrites, PASS as PASS_PART_CSS } from './lib/fill-part-css.mjs';
 import { signedInWidthWrites, HOW as PASS_SIGNED_IN } from './lib/fill-signed-in-width.mjs';
 import { hostHoldsWrites } from './lib/fill-host-holds.mjs';
@@ -937,7 +938,11 @@ export async function fillSurface( o ) {
 		// What an agreed difference covers is written by no pass (lib/fill-rulings.mjs); each is a `held` row of the report.
 		const open = unruledRows( { rows: result.unmapped, entries: divergenceLedger.entries() } );
 		( result.held ??= [] ).push( ...open.held );
-		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: open.rows, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
+		// A part the draft pushes along its column with automatic space keeps the push (lib/fill-auto-centre.mjs::columnPushes).
+		const pushes = columnPushes( { nodes, flat, refOf, settled: result.settled, unmapped: open.rows, calFor: nodeCal } );
+		result.settled.push( ...passSettled( open.rows, pushes.unmapped, 'column-push', pushes.answered ) );
+		result.notes.push( ...pushes.notes );
+		const residual = residualCssWrites( { nodes, flat, refOf, reads, db, unmapped: pushes.unmapped, writes: result.writes, calFor: nodeCal, snapshot, scope: o.surface, entries: divergenceLedger.entries(), facts, rootComponent: intakeParts.rootComponent, opened: !! opener?.state } );
 		divergenceLedger.add( residual.ledger );
 		const dropped = divergenceLedger.finish();
 		dropped && log( `divergence ledger: ${ dropped } earlier entry(ies) of this surface no longer hold and are removed` );
@@ -952,7 +957,7 @@ export async function fillSurface( o ) {
 		const signedWidth = signedInWidthWrites( { signedIn: partModes.signedIn, signedOut: partModes.signedOut, nodes, flat, refOf } );
 		const unruled = unruledLooks( { looks: partModes.cssLooks.filter( ( l ) => ! partHover.taken.has( l ) ), layouts: partModes.layouts, db, entries: divergenceLedger.entries() } );
 		result.held.push( ...unruled.held );
-		const partCss = partCssWrites( { looks: unruled.looks, apart: new Set( swatchChipsOf( tree ) ), calOf: calFor, layouts: unruled.layouts, statuses: partModes.statuses, draws, nodes, flat, refOf, reads, db, snapshot, settled: result.settled, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
+		const partCss = partCssWrites( { looks: unruled.looks, apart: new Set( swatchChipsOf( tree ) ), calOf: calFor, layouts: [ ...unruled.layouts, ...pushes.layouts ], statuses: partModes.statuses, draws, nodes, flat, refOf, reads, db, snapshot, settled: result.settled, unmapped: result.unmapped, cap: PAGE_CAP_BYTES - residual.bytes - Buffer.byteLength( signedWidth.gaps.map( ( g ) => g.css ).join( '' ) ) } );
 		result.writes.push( ...partCss.writes, ...signedWidth.writes );
 		result.settled.push( ...passSettled( result.unmapped, partCss.unmapped, PASS_PART_CSS, partCss.answered ) );
 		result.unmapped = partCss.unmapped;

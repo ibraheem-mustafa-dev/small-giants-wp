@@ -7,9 +7,11 @@
 // were held, so no residual rule repeats it.
 import { parentTarget } from './fill-inline-box.mjs';
 import { capCentres } from './cap-centres.mjs';
+import { answer, WIDTHS } from './fill-regap.mjs';
 import { gapTarget } from './fill-resolve-state.mjs';
 import { defaultPaint } from './fill-prop.mjs';
 import { childHost } from './part-derive.mjs';
+import { rowWidthValues } from './fill-row-widths.mjs';
 
 // The free space (px) a margin must absorb before it is written: smaller offsets are sub-pixel layout.
 export const MIN_OFFSET = 2;
@@ -128,4 +130,81 @@ export function placedBy( { prop, auto, held } ) {
 		const at = Number( w );
 		return place && held[ 'margin-left' ]?.has( at ) && ( 'end' === place || held[ 'margin-right' ]?.has( at ) );
 	} ).map( ( [ w ] ) => Number( w ) );
+}
+
+// Whether the box at `path` of a block lays its children out along a flex column at a width, by the block's calibrated paint.
+const columnBox = ( cal, path, w ) => {
+	const shown = ( prop ) => String( defaultPaint( cal, path, w, prop ) ?? '' );
+	return /flex$/.test( shown( 'display' ) ) && /^column/.test( shown( 'flex-direction' ) );
+};
+
+// The widths (of `widths`) at which a part's declared `auto` on `prop` pushes it along a column: a part (`slot`, never the
+// block's root) with automatic space above or below it and not both, which centres. `declared( w, property )` is the
+// draft's own declaration on the part's element.
+export function pushedWidths( { slot, prop, used, declared } ) {
+	const other = { 'margin-top': 'margin-bottom', 'margin-bottom': 'margin-top' }[ prop ];
+	return other && slot ? used.filter( ( w ) => 'auto' !== declared( w, other ) ).map( Number ) : [];
+}
+
+// A flex column's child written with these takes the block's own stretch away from it.
+const STRETCH_OFF = { 'flex-grow': '0', 'flex-basis': 'auto' };
+
+// Whether the box at `sel` stands for the part: the draft maps no other element inside it (a caption over a picture does
+// not speak for the picture's whole box, nor one line for the panel that holds it). `targets`: the node's, each a slot and
+// the draft element it names.
+function standsForPart( targets, sel, slot ) {
+	const within = ( path, box ) => path === box || path.startsWith( `${ box } > ` );
+	const own = targets.find( ( t ) => t.slot === slot )?.finder?.tpl;
+	return targets.every( ( t ) => ! within( t.slot, sel ) || within( t.slot, slot ) || t.finder?.tpl === own );
+}
+
+// A part inside a block that the draft pushes along its column with automatic space on one side (a settled row's `pushed`
+// widths, lib/fill-resolve-element.mjs) keeps that push, written as `auto` on the box of ours that sits directly in a
+// column: walking out from the part, the first box whose parent the block lays out as a flex column (a price group inside a
+// price row: the row takes it), as long as that box stands for the part. Where none does, the block's own stretch is left
+// on: the rows that would switch it off are answered unwritten. Returns { layouts (entries for lib/fill-part-css.mjs, per
+// node), unmapped, answered (for lib/fill-report.mjs::passSettled), notes }.
+export function columnPushes( { nodes, flat, refOf, settled, unmapped, calFor } ) {
+	const byRef = new Map( nodes.map( ( n ) => [ refOf( flat[ n.index ] ), n ] ) );
+	const layouts = [];
+	const notes = [];
+	const unheld = new Set();
+	for ( const push of settled.filter( ( s ) => s.pushed ) ) {
+		const rec = byRef.get( push.node );
+		const cal = calFor( rec.name, rec );
+		const path = push.slot.split( ' > ' );
+		const rules = new Map();
+		for ( const w of push.pushed ) {
+			const depth = path.map( ( step, i ) => i ).reverse().find( ( i ) => columnBox( cal, path.slice( 0, i ).join( ' > ' ), w ) );
+			const sel = undefined === depth ? '' : path.slice( 0, depth + 1 ).join( ' > ' );
+			if ( ! sel || ! standsForPart( rec.targets, sel, push.slot ) ) {
+				continue;
+			}
+			rules.set( sel, { ...rules.get( sel ), [ w ]: { [ push.property ]: 'auto' } } );
+		}
+		if ( rules.size ) {
+			layouts.push( { block: rec.name, only: [ rec.index ], rules: [ ...rules ].map( ( [ sel, css ] ) => ( { sel, css } ) ) } );
+		} else {
+			unheld.add( push.node );
+			notes.push( `${ push.node } ${ push.block }: the draft pushes ${ push.slot } with automatic space that no box of the block takes along a column` );
+		}
+	}
+	// A row that switches a column's stretch off: its value at each width it states, with the widths, or null.
+	const stretchOff = ( u ) => {
+		if ( ! unheld.has( u.node ) || u.state || ! u.slot || ! ( u.property in STRETCH_OFF ) ) {
+			return null;
+		}
+		const rec = byRef.get( u.node );
+		const cal = calFor( rec.name, rec );
+		const parent = u.slot.split( ' > ' ).slice( 0, -1 ).join( ' > ' );
+		const values = Object.entries( rowWidthValues( u, WIDTHS ) );
+		const inColumn = values.some( ( [ w ] ) => columnBox( cal, parent, Number( w ) ) );
+		return inColumn && values.every( ( [ , v ] ) => STRETCH_OFF[ u.property ] === String( v ) ) ? values.map( ( [ w ] ) => Number( w ) ) : null;
+	};
+	return {
+		layouts,
+		notes,
+		unmapped: unmapped.filter( ( u ) => ! stretchOff( u ) ),
+		answered: unmapped.filter( stretchOff ).map( ( u ) => ( { ...answer( u, stretchOff( u ) ), settledDetail: `the draft pushes a part of this block with automatic space that no box of the block takes; the block's own stretch is left on (was: ${ u.reason })` } ) ),
+	};
 }

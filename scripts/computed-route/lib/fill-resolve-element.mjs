@@ -41,7 +41,7 @@ import { restoresDefault } from './fill-font-relative.mjs';
 import { joinAxes } from './fill-gap-axes.mjs';
 import { notInForce } from './fill-device-mode.mjs';
 import { nodeItemPaint } from './fill-parent-item.mjs';
-import { autoMargins, placedBy, SELF_PROPS } from './fill-auto-centre.mjs';
+import { autoMargins, placedBy, pushedWidths, SELF_PROPS } from './fill-auto-centre.mjs';
 import { GAP_PROPS, gapAgreement, pairedGap, textPartFirst, RADIUS_CORNERS, mergedRadius, valueText, json, alternateSlots, baselineFn, baselineSourceFn, equalBaseline, ledgerView, gapTarget, draftOf, recordDisplay } from './fill-resolve-state.mjs';
 import { reachesChildren } from './fill-parent-preset.mjs';
 import { recordPartPaint } from './fill-part-inherit.mjs';
@@ -508,7 +508,9 @@ export function fillElement( st, rec, ref, cal, target, snaps, layer = null, pas
 			autoWritten = Object.keys( draft ).filter( ( w ) => room.has( Number( w ) ) );
 			const used = declaredAuto.filter( ( w ) => ! autoWritten.includes( w ) );
 			if ( used.length ) {
-				settled( st, rec, ref, { slot, property: prop, value: valueText( Object.fromEntries( used.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths: used.map( Number ), reason: 'used-size', detail: `the code declares ${ prop }: auto at ${ used.join( ', ' ) }px, the used size that centres the box` } );
+				// A part's own automatic space on one side of its column is a push, not a centring: lib/fill-auto-centre.mjs::columnPushes writes it.
+				const pushed = pushedWidths( { slot, prop, used, declared: ( w, p ) => declaredAll?.[ w ]?.[ target.id ]?.[ p ] } );
+				settled( st, rec, ref, { ...( pushed.length ? { pushed } : {} ), slot, property: prop, value: valueText( Object.fromEntries( used.map( ( w ) => [ w, draft[ w ] ] ) ) ), widths: used.map( Number ), reason: 'used-size', detail: `the code declares ${ prop }: auto at ${ used.join( ', ' ) }px, the used size that centres the box` } );
 			}
 			used.forEach( ( w ) => delete draft[ w ] );
 			autoWritten.forEach( ( w ) => ( draft[ w ] = 'auto' ) );
