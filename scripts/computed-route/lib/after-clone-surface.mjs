@@ -36,7 +36,7 @@ const NOT_BAG = /check ?out|remove|clear|empty/i;
 export const isBag = ( v ) => /(?<![a-z])(bag|basket|cart)(?![a-z])/i.test( [ v.d.words, v.c.words, v.d.label, v.c.label, v.d.cls, v.c.cls, v.part ].join( ' ' ) );
 
 // Every job of a surface, the longest first.
-export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, account = false, member = false, signedOut = false, bag = false, records = [] } ) {
+export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, account = false, member = false, signedOut = false, bag = false, records = [], inEvery = false } ) {
 	const jobs = [];
 	const missing = [];
 	const fits = ( w ) => ! notApplicableAt( cfg, w );
@@ -64,8 +64,8 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, accou
 	for ( const w of [ ...widths, ...( overlay ? [] : [ ...own, ...( own.length ? between( [ ...widths, ...own ] ) : [] ) ] ) ].filter( fits ) ) {
 		jobs.push( { key, kind: 'rest', width: w } );
 	}
-	// What moves while the page is scrolled: a part that lies over the page is not scrolled to.
-	overlay || widths.filter( fits ).forEach( ( w ) => jobs.push( { key, kind: 'moving', width: w } ) );
+	// What moves while the page is scrolled: a part that lies over the page is not scrolled to, and one drawn on every page is read there.
+	overlay || inEvery || widths.filter( fits ).forEach( ( w ) => jobs.push( { key, kind: 'moving', width: w } ) );
 	// One template drawn for several records: each record with a view of its own is read at rest (lib/record-views.mjs).
 	for ( const r of records ) {
 		widths.filter( fits ).forEach( ( w ) => jobs.push( { key, kind: 'rest', width: w, record: r.id, state: `the ${ r.id } record` } ) );

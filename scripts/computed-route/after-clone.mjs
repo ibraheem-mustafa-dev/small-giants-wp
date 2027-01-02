@@ -116,7 +116,7 @@ export async function read( args, log = console.log ) {
 		const part = partsOut( rulings, s.key, s.cfg );
 		s.cfg = part.cfg;
 		missing.push( ...part.missing );
-		const j = jobsOf( { key: s.key, cfg: s.cfg, widths: args.widths, own, act: ! args.rest, account: isAccount( s ), member: !! s.cookies, signedOut: !! args.signedIn && ! s.cookies, bag: !! s.bag, records: s.records } );
+		const j = jobsOf( { key: s.key, cfg: s.cfg, widths: args.widths, own, act: ! args.rest, account: isAccount( s ), member: !! s.cookies, signedOut: !! args.signedIn && ! s.cookies, bag: !! s.bag, records: s.records, inEvery: /(^|\/)sgs_(header|footer)\//.test( s.entry.tree ?? '' ) } );
 		jobs.push( ...j.jobs );
 		missing.push( ...j.missing );
 	}

@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadChromium } from '../lib/fill-read.mjs';
+import { jobsOf } from '../lib/after-clone-surface.mjs';
 import { lostMovement, movementOf, readMovement, watchMovement } from '../lib/after-clone-motion.mjs';
 
 const thing = ( by, o = {} ) => ( { words: '', part: 'div.', box: [ 700, 230, 550, 360 ], loops: false, by, ...o } );
@@ -44,6 +45,12 @@ test( 'a site\'s movements are one row a thing with its widths, and worse is wha
 	assert.deepEqual( m.added.map( ( r ) => r.widths ), [ [ 768 ] ] );
 	assert.deepEqual( m.worse.map( ( r ) => [ r.surface, r.widths ] ), [ [ 'home', [ 375 ] ] ] );
 	assert.equal( movementOf( [ page( 375, drop, [] ) ] ).worse, null );
+} );
+
+test( 'every page is scrolled once at each width, and a header or footer with the page it stands on', () => {
+	const moving = ( o ) => jobsOf( { key: 'x', cfg: { states: [ { name: 'rest' } ] }, act: false, ...o } ).jobs.filter( ( j ) => 'moving' === j.kind ).map( ( j ) => j.width );
+	assert.deepEqual( moving( {} ), [ 375, 768, 1440 ] );
+	assert.deepEqual( moving( { inEvery: true } ), [] );
 } );
 
 // The first frames of `up` are over before one is drawn, as on a busy machine; `long` is still on its way when the page is scrolled on.
