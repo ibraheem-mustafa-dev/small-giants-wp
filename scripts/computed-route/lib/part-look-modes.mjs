@@ -114,7 +114,8 @@
 //                           width alike writes nothing (the plain show switch says it)
 //   from.stackBelow         { part, of }: the narrowest viewport width at which the draft draws `part` beside `of`, read by resizing the
 //                           draft (lib/part-look-run.mjs::stackWidth), written as a px length (the checkout's stacking width); a draft
-//                           that never draws them side by side, or always does, writes nothing
+//                           that never draws them side by side, or always does, writes nothing;
+//                           a part it was not found to draw is reported
 //   whenLargest             { part, over }: the number the first copy of `part` holds is larger than every number the copies of `over` hold
 //                           (the "all" chip's count against the other chips'); no number on either side writes nothing
 //   value                   the literal to write when the condition holds
@@ -908,6 +909,9 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			const { part, of } = rule.from.stackBelow;
 			const width = stacks?.[ `${ part }|${ of }` ];
 			if ( ! width ) {
+				// A draft read without one of the two parts is reported; a draft that never stacks them needs no word.
+				const unfound = Object.keys( reads ).length ? [ part, of ].filter( ( p ) => ! has( reads, p ) ) : [];
+				unfound.length && gap( `no stacking width: the draft's ${ unfound.join( ' and ' ) } ${ 1 === unfound.length ? 'was' : 'were' } not found`, null );
 				out.settings[ rule.setting ] = { code: 'notStacked' };
 				continue;
 			}

@@ -1646,7 +1646,7 @@
 			]
 		},
 		"woocommerce/cart": {
-			"_comment": "WooCommerce's fields (F-25): the coupon box starts open where the draft draws the coupon's Apply button (coupon-apply) with no click; the label sits above its field where every label the draft draws sits above its field; a draft whose fields carry placeholders and no label keeps WooCommerce's floating label.",
+			"_comment": "WooCommerce's fields (F-25): the coupon box starts open where the draft draws the coupon's Apply button (coupon-apply) with no click; the label sits above its field where every label the draft draws sits above its field; a draft whose fields carry placeholders and no label keeps WooCommerce's floating label. The stacking width is where the draft's order summary drops under the basket's column of items (the checkout measures the same against its steps).",
 			"rules": [
 				{
 					"setting": "sgsCouponOpen",
@@ -1698,7 +1698,8 @@
 					"value": true,
 					"whenFound": "totals-item",
 					"note": "a draft draws no empty line under a totals row"
-				}
+				},
+				{ "setting": "sgsStackBelow", "from": { "stackBelow": { "part": "summary", "of": "items-column" } } }
 			]
 		}
 	}
