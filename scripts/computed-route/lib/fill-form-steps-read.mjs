@@ -97,6 +97,10 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], n
 	const markOf = ( text ) => marks.find( ( m ) => new RegExp( m.words, 'i' ).test( text ) );
 	const out = {};
 	wanted.forEach( ( w, n ) => {
+		// A field the record gives no words for (no label, no option yet) has no row to find.
+		if ( ! w.head && ! w.label && ! w.tick ) {
+			return;
+		}
 		let control = null;
 		const found = [];
 		const padded = [];

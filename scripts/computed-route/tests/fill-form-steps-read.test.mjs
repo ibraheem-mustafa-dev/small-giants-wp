@@ -297,6 +297,18 @@ test( 'MUST FAIL: the width the draft stacks a pair at is read, and the form sta
 	assert.deepEqual( stackedRows( seen ), [ { field: 'Boat', css: own }, { field: 'Berth', css: own }, { field: 'Beam', css: own } ], 'the pair that stays a row takes no rule' );
 } );
 
+test( 'MUST FAIL: a field the record gives no words for has no row to find, and the fields beside it are still read', async () => {
+	// A tiles field as a real skeleton wrote it, with no label and no options yet, in the same one-step form.
+	const wordless = JSON.parse( fs.readFileSync( new URL( './fixtures/form-stacking/wordless-field.json', import.meta.url ), 'utf8' ) );
+	const nodes = build( [ [ 'Boat', 'Berth', 'Beam' ].map( ( l ) => field( 'text', l ) ) ] );
+	const fields = nodes.filter( ( r ) => r.name.startsWith( 'sgs/form-field-' ) );
+	Object.assign( fields[ 1 ], { name: wordless.name, node: { name: wordless.name, attributes: wordless.attributes } } );
+	nodes[ 0 ].children = fields.map( ( r ) => r.index );
+	const url = `data:text/html;base64,${ Buffer.from( STACK_PAGE ).toString( 'base64' ) }`;
+	await discoverFormSteps( { nodes, calFor: () => ( { settings: {} } ), records: [], breakpoints: [ { thresholds: [ 900, 1100 ].map( ( value ) => ( { value, operator: '<' } ) ) } ], read: { url, headless: true } } );
+	assert.deepEqual( fields.map( ( r ) => r.stacksBelow ), [ 900, undefined, 900 ] );
+} );
+
 test( 'one rule takes every half and third field where all stack together, and none is written where the block pairs no narrower', () => {
 	const all = [ { field: 'a', below: 768 }, { field: 'b', below: 768 }, { field: 'waits', below: undefined } ];
 	assert.deepEqual( stackedRows( all ), [ { field: null, css: '@media (max-width: 767px) { & .sgs-form-field--half, & .sgs-form-field--third { grid-column: 1 / -1; } }' } ] );
