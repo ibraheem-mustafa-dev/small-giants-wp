@@ -2,7 +2,7 @@
 // lib/draft.mjs::serveDraft in a fresh, non-persistent Chromium context launched behind a refusing "trap" proxy with no
 // bypass list (Playwright also forces loopback through it), so the browser itself reaches nothing. Every request is
 // answered by a route handler: the draft server's exact origin (scheme, host and port) is fetched by Node from
-// serveDraft and fulfilled; fonts, stock images and the three pinned runtime scripts come from a per-export
+// serveDraft and fulfilled; fonts, stock images and the scripts the export's runtime build may fetch come from a per-export
 // record-and-replay HAR; everything else (another host, another loopback port) is aborted and listed as a blocked row,
 // and every WebSocket is closed and listed. The recording step fetches in Node and runs no draft code.
 // Nothing here reads .claude/secrets/; the secret-free worker process is lib/intake-process.mjs.
@@ -10,17 +10,11 @@ import fs from 'fs';
 import net from 'net';
 import path from 'path';
 import { serveDraft } from './draft.mjs';
-import { readJson, sha256, walkFolder, REPO } from './handoff.mjs';
+import { readJson, readKnown, sha256, walkFolder, REPO } from './handoff.mjs';
 import { loadChromium } from './fill-read.mjs';
 import { parseStateHash, openStateRoute } from './state-route.mjs';
 import { browserPidOf, closeBrowser } from './browser-close.mjs';
 
-// The three runtime scripts every known support.js build pins, with the SRI hash it declares for each.
-export const PINNED_SCRIPTS = {
-	'https://unpkg.com/react@18.3.1/umd/react.production.min.js': 'sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z',
-	'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js': 'sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1',
-	'https://unpkg.com/@babel/standalone@7.29.0/babel.min.js': 'sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y',
-};
 export const FONT_HOSTS = [ 'fonts.googleapis.com', 'fonts.gstatic.com' ];
 // Stock-image hosts a draft may name; a caller adds any other host the draft names through `stockHosts`.
 export const STOCK_HOSTS = [ 'images.unsplash.com' ];
@@ -61,27 +55,28 @@ const QUIET_MS = 300;
 const RESOLVE_MS = 5000;
 const escapeRe = ( s ) => s.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
 
-// What the sandbox does with a URL: 'origin' (the draft server), 'inline' (data:, blob:), 'pinned' (one of the three
-// runtime scripts), 'recordable' (a font or stock-image host, replayed from the HAR) or 'unlisted' (always aborted).
-export function classifyUrl( url, { origin, stockHosts = [] } ) {
+// What the sandbox does with a URL: 'origin' (the draft server), 'inline' (data:, blob:), 'pinned' (a script the
+// export's runtime may fetch, `pinned`), 'recordable' (a font or stock-image host, replayed from the HAR) or 'unlisted'
+// (always aborted).
+export function classifyUrl( url, { origin, stockHosts = [], pinned = {} } ) {
 	if ( /^(data|blob):/.test( url ) ) {
 		return 'inline';
 	}
 	if ( url === origin || url.startsWith( `${ origin }/` ) ) {
 		return 'origin';
 	}
-	if ( Object.hasOwn( PINNED_SCRIPTS, url.split( '#' )[ 0 ] ) ) {
+	if ( Object.hasOwn( pinned, url.split( '#' )[ 0 ] ) ) {
 		return 'pinned';
 	}
 	const host = hostOf( url );
 	return url.startsWith( 'https://' ) && [ ...FONT_HOSTS, ...STOCK_HOSTS, ...stockHosts ].includes( host ) ? 'recordable' : 'unlisted';
 }
 
-// The URL filter the HAR replays: the pinned scripts exactly, and anything on a font or stock host.
-export function replayFilter( stockHosts = [] ) {
+// The URL filter the HAR replays: the runtime's scripts exactly, and anything on a font or stock host.
+export function replayFilter( stockHosts = [], pinned = {} ) {
 	const hosts = [ ...FONT_HOSTS, ...STOCK_HOSTS, ...stockHosts ].map( escapeRe ).join( '|' );
-	const pinned = Object.keys( PINNED_SCRIPTS ).map( escapeRe ).join( '|' );
-	return new RegExp( `^(?:https://(?:${ hosts })/|(?:${ pinned })(?:#.*)?$)` );
+	const scripts = Object.keys( pinned ).map( ( u ) => `|${ escapeRe( u ) }(?:#.*)?$` ).join( '' );
+	return new RegExp( `^(?:https://(?:${ hosts })/${ scripts })` );
 }
 
 // The replay file for an export: sites/<client>/build/intake/replay/<manifest hash>.har.
@@ -134,18 +129,16 @@ export function recheckManifest( folder ) {
 	return { manifestHash: sha256( bytes ), schemaVersion: m.data.schema_version, files: m.data.files };
 }
 
-// The runtime scripts a support.js pins ({ url: sri }, from its `var X_URL = "…"; var X_SRI = "…"` pairs). Throws when
-// they are not exactly PINNED_SCRIPTS, so a build pinning other files never gets network it was not given.
-export function runtimePins( supportSrc ) {
-	const pins = {};
-	for ( const m of supportSrc.matchAll( /var\s+(\w+)_URL\s*=\s*"([^"]+)";\s*var\s+\1_SRI\s*=\s*"([^"]+)"/g ) ) {
-		pins[ m[ 2 ] ] = m[ 3 ];
+// The scripts the export's runtime may load ({ url: sri }): the `fetches` of its build in data/known-runtimes.json, the
+// build being the SHA-256 of its support.js. Throws for a build that is not listed as passed, so an unknown or edited
+// runtime is never run and never gets network access.
+export function runtimeFetches( folder, known = readKnown() ) {
+	const sha = sha256( fs.readFileSync( path.join( folder, 'support.js' ) ) );
+	const build = known.runtimes.find( ( r ) => r.sha256 === sha && 'pass' === r.probe );
+	if ( ! build ) {
+		throw new Error( `support.js (SHA-256 ${ sha }) is not a known Claude Design runtime, so nothing of this draft is run. To accept it: node scripts/computed-route/handoff-check.mjs "${ folder }" --add-runtime (it probes the build first and records it in data/known-runtimes.json)` );
 	}
-	const want = JSON.stringify( Object.entries( PINNED_SCRIPTS ).sort() );
-	if ( JSON.stringify( Object.entries( pins ).sort() ) !== want ) {
-		throw new Error( `support.js pins ${ JSON.stringify( pins ) }, not the three pinned runtime scripts with their SRI hashes` );
-	}
-	return pins;
+	return build.fetches || {};
 }
 
 // A local proxy that refuses every request and logs it ({ method, target }). The browser is launched behind it with no
@@ -233,9 +226,9 @@ export const unlessClosed = ( handler ) => async ( route ) => {
 };
 
 // Opens the sandbox for a verified export. mode 'replay': fonts, stock images and pinned scripts are served from
-// `harPath` only. mode 'discover': the same, except that a missing HAR is allowed and the pinned scripts may be served
+// `harPath` only. mode 'discover': the same, except that a missing HAR is allowed and the runtime's scripts may be served
 // from `pinnedBodies` ({ url: Buffer }) fetched in Node. Every other non-origin request is aborted. Returns
-// { browser, context, origin, manifest, newPage, visit, requests, blocked, proxyAttempts, close }:
+// { browser, context, origin, manifest, pinned, newPage, visit, requests, blocked, proxyAttempts, close }:
 //   requests: { url, host, kind (classifyUrl), outcome: origin|inline|har|memory|aborted|failed } for every request;
 //   blocked:  { url, host, reason: 'unlisted-host'|'replay-miss'|'websocket', draftId } for every aborted request
 //             and every WebSocket (a loopback port other than the draft server's is an unlisted host);
@@ -250,7 +243,7 @@ export async function openSandbox( { folder, index, harPath = null, mode = 'repl
 		throw new Error( `openSandbox mode must be 'replay' or 'discover', not ${ JSON.stringify( mode ) }` );
 	}
 	const manifest = recheckManifest( folder );
-	runtimePins( fs.readFileSync( path.join( folder, 'support.js' ), 'utf8' ) );
+	const pinned = runtimeFetches( folder );
 	const hasHar = Boolean( harPath ) && fs.existsSync( harPath );
 	if ( 'replay' === mode && ! hasHar ) {
 		throw new Error( `replay needs the recorded HAR ${ harPath }; record it first (recordExport)` );
@@ -286,7 +279,7 @@ export async function openSandbox( { folder, index, harPath = null, mode = 'repl
 		return resolving;
 	};
 	context.on( 'request', ( r ) => {
-		const row = { url: r.url(), host: hostOf( r.url() ), kind: classifyUrl( r.url(), { origin, stockHosts } ), outcome: null };
+		const row = { url: r.url(), host: hostOf( r.url() ), kind: classifyUrl( r.url(), { origin, stockHosts, pinned } ), outcome: null };
 		rows.set( r, row );
 		requests.push( row );
 		inflight++;
@@ -317,7 +310,7 @@ export async function openSandbox( { folder, index, harPath = null, mode = 'repl
 	await context.route( '**/*', unlessClosed( async ( route ) => {
 		const req = route.request();
 		const url = req.url();
-		const kind = classifyUrl( url, { origin, stockHosts } );
+		const kind = classifyUrl( url, { origin, stockHosts, pinned } );
 		const row = rows.get( req );
 		if ( 'inline' === kind ) {
 			return route.continue();
@@ -348,7 +341,7 @@ export async function openSandbox( { folder, index, harPath = null, mode = 'repl
 		ws.close( { code: 1008, reason: 'blocked by the intake sandbox' } );
 	} );
 	if ( hasHar ) {
-		await context.routeFromHAR( harPath, { notFound: 'fallback', url: replayFilter( stockHosts ) } );
+		await context.routeFromHAR( harPath, { notFound: 'fallback', url: replayFilter( stockHosts, pinned ) } );
 	}
 	const newPage = async () => {
 		const page = await context.newPage();
@@ -400,5 +393,5 @@ export async function openSandbox( { folder, index, harPath = null, mode = 'repl
 		await srv.close();
 		await trap.close();
 	};
-	return { browser, context, origin, manifest, newPage, visit, requests, blocked, proxyAttempts: trap.attempts, close };
+	return { browser, context, origin, manifest, pinned, newPage, visit, requests, blocked, proxyAttempts: trap.attempts, close };
 }

@@ -2,7 +2,7 @@
 // the run as reads.json (the file census.mjs --check reads for conservation), bound to the run folder's name and the
 // sha256 of the skeleton and draft files read (lib/census-reads.mjs::inputHashes): --check refuses it once either changes.
 //   node census-reads.mjs <run dir> [--allow-external]
-// A Claude Design draft loads its runtime from unpkg, so a draft that does needs --allow-external.
+// A Claude Design draft may load its runtime from the internet, so a draft that does needs --allow-external.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

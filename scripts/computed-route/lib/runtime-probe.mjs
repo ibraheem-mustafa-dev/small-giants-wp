@@ -6,7 +6,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { serveDraft } from './draft.mjs';
-import { REPO, sha256 } from './handoff.mjs';
+import { REPO, sha256, declaredFetches } from './handoff.mjs';
 import { settleAfter } from '../../parity/lib/devtools.mjs';
 
 const DATA = path.join( REPO, 'scripts', 'computed-route', 'data' );
@@ -20,7 +20,7 @@ export const runtimeCopyName = ( sha ) => `${ sha.slice( 0, 12 ) }.support.js`;
 
 // Renders the fixture with `supportFile` and returns { live, annotated, rootName }: each a list of [tag, data-dc-tpl]
 // in document order (live: every stamped element of the rendered page; annotated: every stamped element of
-// __dcAnnotatedTemplate(__dcRootName()) parsed in a <template>). Needs the network for the runtime's pinned unpkg files.
+// __dcAnnotatedTemplate(__dcRootName()) parsed in a <template>). Needs the network for the files the runtime fetches.
 export async function probeRuntime( supportFile, { fixture = PROBE_FIXTURE, timeout = 60000 } = {} ) {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'runtime-probe-' ) );
 	fs.copyFileSync( fixture, path.join( dir, PAGE ) );
@@ -131,7 +131,7 @@ export function addRuntime( supportFile, knownFile, { source, added = new Date()
 	fs.mkdirSync( RUNTIMES_DIR, { recursive: true } );
 	const copy = path.join( RUNTIMES_DIR, runtimeCopyName( sha ) );
 	fs.writeFileSync( copy, buf );
-	const entry = { sha256: sha, added, source, probe: 'pass', path: path.relative( REPO, copy ).split( path.sep ).join( '/' ) };
+	const entry = { sha256: sha, added, source, probe: 'pass', path: path.relative( REPO, copy ).split( path.sep ).join( '/' ), fetches: declaredFetches( buf.toString( 'utf8' ) ) };
 	data.runtimes.push( entry );
 	fs.writeFileSync( knownFile, `${ JSON.stringify( data, null, '\t' ) }\n` );
 	return entry;

@@ -200,7 +200,8 @@ export function buildManifest( root, { project, entryDrafts, generated = new Dat
 	};
 }
 
-// The known-runtimes list ({ runtimes: [ { sha256, added, source, probe, path? } ] }); a missing file is an empty list.
+// The known-runtimes list ({ runtimes: [ { sha256, added, source, probe, path?, fetches? } ] }); a missing file is an empty list.
+// `fetches` ({ url: sri }) is everything a draft on that build may load as a script from the internet.
 export function readKnown( file = KNOWN_RUNTIMES ) {
 	if ( ! fs.existsSync( file ) ) {
 		return { runtimes: [] };
@@ -208,6 +209,16 @@ export function readKnown( file = KNOWN_RUNTIMES ) {
 	const data = JSON.parse( fs.readFileSync( file, 'utf8' ) );
 	return { runtimes: Array.isArray( data.runtimes ) ? data.runtimes : [] };
 }
+
+// The { url: sri } pairs a support.js declares: a script's address followed by its integrity value, whatever the
+// variables are called.
+export function declaredFetches( supportSrc ) {
+	const pairs = supportSrc.matchAll( /"(https:\/\/[^"\s]+)"\s*[,;]\s*(?:var\s+)?[\w$]+\s*=\s*"(sha(?:256|384|512)-[A-Za-z0-9+/=]+)"/g );
+	return Object.fromEntries( [ ...pairs ].map( ( m ) => [ m[ 1 ], m[ 2 ] ] ) );
+}
+
+// Every address any accepted build may fetch.
+export const knownFetchUrls = ( known = readKnown() ) => [ ...new Set( known.runtimes.flatMap( ( r ) => Object.keys( r.fetches || {} ) ) ) ];
 
 // The README headings (levels 1 to 3) that map the design to SGS blocks (FR-48A-8).
 export function blockMappingHeadings( markdown ) {

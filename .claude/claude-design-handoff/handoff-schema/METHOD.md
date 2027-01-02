@@ -43,7 +43,7 @@ let n = 0;
 
 - The result is the same pre-order numbering the runtime puts on every rendered element. Query it like the DOM: `querySelectorAll('[data-mag]')`, `('sc-if')`, `('[ref]')`.
 - Every element inside an `sc-for` shares one id. Code-created nodes have none; record their nearest stamped ancestor.
-- If the comment markers in `support.js` move in a future runtime, find `encodeCase` by name instead. Stop if it no longer exists.
+- A minified `support.js` has no such markers and no function by that name. Serve the folder, open each draft (a component draft on its own too) in a browser, and parse the runtime's own stamped template instead: `t.innerHTML = window.__dcAnnotatedTemplate(window.__dcRootName())`. Every element in it already carries its `data-dc-tpl`. Stop if the runtime has neither.
 
 ## 3. Evaluate the logic class without rendering
 

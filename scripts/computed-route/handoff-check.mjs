@@ -86,6 +86,7 @@ export async function main( argv, log = console.log ) {
 			const listed = readKnown( o.known ).runtimes.some( ( r ) => r.sha256 === sha256( fs.readFileSync( support ) ) );
 			const e = addRuntime( support, o.known, { source: o.source || `${ path.basename( path.resolve( o.folder ) ) } export` } );
 			log( `runtime ${ e.sha256 } ${ listed ? 'was already' : 'now' } recorded in ${ path.relative( process.cwd(), o.known ) } (probe ${ e.probe }, copy ${ e.path })` );
+			log( `a draft on this build may fetch: ${ Object.keys( e.fetches || {} ).join( ', ' ) || 'nothing' }` );
 		}
 		return ok ? 0 : 1;
 	}

@@ -9,8 +9,11 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { knownFetchUrls } from './handoff.mjs';
 
-export const INTERNET_HOSTS = /^https:\/\/(unpkg\.com|fonts\.gstatic\.com|images\.unsplash\.com)\//;
+// Whole hosts, and from any other host only the exact runtime files data/known-runtimes.json lists.
+const runtimeFiles = knownFetchUrls().map( ( u ) => `|${ u.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }(?:#.*)?$` ).join( '' );
+export const INTERNET_HOSTS = new RegExp( `^(?:https://(?:unpkg\\.com|fonts\\.gstatic\\.com|images\\.unsplash\\.com)/${ runtimeFiles })` );
 // Headers that describe the transfer, not the file.
 const DROP = new Set( [ 'content-encoding', 'content-length', 'transfer-encoding', 'connection', 'set-cookie', 'alt-svc' ] );
 

@@ -1,12 +1,12 @@
 // Recording the replay file (Spec 48 FR-48-23). Pass 1 renders the draft in the sandbox with the network closed and lists
-// the URLs it asks for on a recordable host (fonts, stock images) or as a pinned runtime script; the recorder then fetches
-// exactly those in Node (with the browser's own User-Agent, so Google Fonts returns woff2), checks the pinned scripts
+// the URLs it asks for on a recordable host (fonts, stock images) or as a script its runtime may fetch; the recorder then fetches
+// exactly those in Node (with the browser's own User-Agent, so Google Fonts returns woff2), checks the runtime's scripts
 // against their SRI hashes, follows url() references inside recorded CSS, and writes a HAR 1.2 file keyed by the
 // MANIFEST.json hash. The draft's own code never reaches the network.
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import { PINNED_SCRIPTS, FONT_HOSTS, DROP_HEADERS, classifyUrl, hostOf, openSandbox } from './intake-sandbox.mjs';
+import { FONT_HOSTS, DROP_HEADERS, classifyUrl, hostOf, openSandbox, runtimeFetches } from './intake-sandbox.mjs';
 
 const IMAGE_ACCEPT = 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8';
 
@@ -18,8 +18,8 @@ const fetchOk = async ( url, headers ) => {
 	return res;
 };
 
-// The pinned runtime scripts fetched in Node and checked against their SRI hashes: { url: Buffer }.
-export async function fetchPinned( { integrity = PINNED_SCRIPTS } = {} ) {
+// A runtime's scripts ({ url: sri }) fetched in Node and checked against their SRI hashes: { url: Buffer }.
+export async function fetchPinned( integrity ) {
 	const out = {};
 	for ( const [ url, sri ] of Object.entries( integrity ) ) {
 		const body = Buffer.from( await ( await fetchOk( url, {} ) ).arrayBuffer() );
@@ -38,11 +38,11 @@ export function assertIntegrity( url, body, sri ) {
 	}
 }
 
-// Pass 1 of recording: renders each page in `visits` at each width with the network closed (pinned scripts from a
+// Pass 1 of recording: renders each page in `visits` at each width with the network closed (the runtime's scripts from a
 // Node fetch or the HAR, fonts and images from the HAR when it already holds them) and lists every URL the draft asked
-// for on a recordable host or as a pinned script. Returns { urls, blocked (unlisted hosts), userAgent, manifestHash }.
+// for on a recordable host or as a runtime script. Returns { urls, blocked (unlisted hosts), userAgent, manifestHash, pinned }.
 export async function discoverRequests( { folder, index, widths = [ 1440 ], visits = [ index ], stockHosts = [], harPath = null } ) {
-	const pinnedBodies = harPath && fs.existsSync( harPath ) ? {} : await fetchPinned();
+	const pinnedBodies = harPath && fs.existsSync( harPath ) ? {} : await fetchPinned( runtimeFetches( folder ) );
 	const sb = await openSandbox( { folder, index, harPath, mode: 'discover', widths, stockHosts, pinnedBodies } );
 	try {
 		for ( const width of widths ) {
@@ -54,7 +54,7 @@ export async function discoverRequests( { folder, index, widths = [ 1440 ], visi
 		const userAgent = await page.evaluate( () => navigator.userAgent );
 		await page.close();
 		const urls = [ ...new Set( sb.requests.filter( ( r ) => [ 'recordable', 'pinned' ].includes( r.kind ) ).map( ( r ) => r.url.split( '#' )[ 0 ] ) ) ].sort();
-		return { urls, blocked: sb.blocked.filter( ( b ) => 'unlisted-host' === b.reason ), userAgent, manifestHash: sb.manifest.manifestHash };
+		return { urls, blocked: sb.blocked.filter( ( b ) => 'unlisted-host' === b.reason ), userAgent, manifestHash: sb.manifest.manifestHash, pinned: sb.pinned };
 	} finally {
 		await sb.close();
 	}
@@ -83,10 +83,10 @@ function harEntry( url, reqHeaders, res, body ) {
 }
 
 // Pass 2 of recording, in Node with no draft code: fetches each URL not already in the HAR at `harPath` (sending the
-// browser's User-Agent, so Google Fonts answers with woff2), checks pinned scripts against their SRI, follows every
+// browser's User-Agent, so Google Fonts answers with woff2), checks runtime scripts (`integrity`, { url: sri }) against their SRI, follows every
 // url(...) on a recordable host inside recorded CSS until none is new, and writes a HAR 1.2 file (binary bodies in
 // base64). Refuses any URL the sandbox would not replay. Returns { harPath, added, entries, bytes }.
-export async function recordReplay( { urls, harPath, userAgent, stockHosts = [], integrity = PINNED_SCRIPTS } ) {
+export async function recordReplay( { urls, harPath, userAgent, stockHosts = [], integrity = {} } ) {
 	if ( ! userAgent ) {
 		throw new Error( 'recordReplay needs the browser User-Agent (discoverRequests returns it)' );
 	}
@@ -99,7 +99,7 @@ export async function recordReplay( { urls, harPath, userAgent, stockHosts = [],
 		if ( have.has( url ) ) {
 			continue;
 		}
-		const kind = classifyUrl( url, { origin: 'http://127.0.0.1:0', stockHosts } );
+		const kind = classifyUrl( url, { origin: 'http://127.0.0.1:0', stockHosts, pinned: integrity } );
 		if ( ! [ 'recordable', 'pinned' ].includes( kind ) ) {
 			throw new Error( `recordReplay refuses ${ url }: ${ kind } URLs are never recorded` );
 		}
@@ -139,7 +139,7 @@ export async function recordExport( { folder, index, harPath, widths = [ 1440 ],
 		if ( ! missing.length && fs.existsSync( harPath ) ) {
 			return { harPath, urls: found.urls, blocked: found.blocked, rounds: n };
 		}
-		await recordReplay( { urls: missing, harPath, userAgent: found.userAgent, stockHosts } );
+		await recordReplay( { urls: missing, harPath, userAgent: found.userAgent, stockHosts, integrity: found.pinned } );
 	}
 	throw new Error( `recordExport: the draft still asked for unrecorded URLs after ${ rounds } passes` );
 }

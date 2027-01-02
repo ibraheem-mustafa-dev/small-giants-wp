@@ -102,10 +102,11 @@ export async function routeDraft( ctx, { origin, external = false, mirror = {}, 
 }
 
 // The named failure for a read width that resolved none of its targets (R-48-3: no silent failure). A Claude Design draft
-// loads React and Babel from unpkg, so with the external-request block on nothing renders and every target reads missing.
+// may load its runtime from the internet, and then with the external-request block on nothing renders and every target reads
+// missing.
 export function emptyReadError( width, count, aborted ) {
 	const urls = [ ...aborted ];
-	return new Error( `Fill read ${ width }px: 0 of ${ count } targets resolved. The route aborted ${ urls.length } request(s)${ urls.length ? `: ${ urls.slice( 0, 8 ).join( ', ' ) }${ urls.length > 8 ? ', ...' : '' }` : '' }. A Claude Design draft loads its runtime (React, Babel) from unpkg, so run Fill with --allow-external; otherwise the finders match nothing on the draft.` );
+	return new Error( `Fill read ${ width }px: 0 of ${ count } targets resolved. The route aborted ${ urls.length } request(s)${ urls.length ? `: ${ urls.slice( 0, 8 ).join( ', ' ) }${ urls.length > 8 ? ', ...' : '' }` : '' }. A Claude Design draft may load its runtime (React, Babel) from the internet, so run Fill with --allow-external; otherwise the finders match nothing on the draft.` );
 }
 
 // Node side: the jobs for one read of every target: roots first so their slots can scope to them. A tpl finder names one

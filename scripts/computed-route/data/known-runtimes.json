@@ -5,21 +5,36 @@
 			"added": "2026-10-11",
 			"source": "Wholesale food client export, 2026-10-11",
 			"probe": "pass",
-			"path": "scripts/computed-route/data/runtimes/c60c49083997.support.js"
+			"path": "scripts/computed-route/data/runtimes/c60c49083997.support.js",
+			"fetches": {
+				"https://unpkg.com/react@18.3.1/umd/react.production.min.js": "sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z",
+				"https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1",
+				"https://unpkg.com/@babel/standalone@7.29.0/babel.min.js": "sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y"
+			}
 		},
 		{
 			"sha256": "8fe7df74405f3c55f49b7249c74ea1397e65d07dea2b1bd3b4a489bec2e28cbe",
 			"added": "2026-10-11",
 			"source": "Opticians and home-bakery client exports, 2026-10-11",
 			"probe": "pass",
-			"path": "scripts/computed-route/data/runtimes/8fe7df74405f.support.js"
+			"path": "scripts/computed-route/data/runtimes/8fe7df74405f.support.js",
+			"fetches": {
+				"https://unpkg.com/react@18.3.1/umd/react.production.min.js": "sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z",
+				"https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1",
+				"https://unpkg.com/@babel/standalone@7.29.0/babel.min.js": "sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y"
+			}
 		},
 		{
 			"sha256": "14ab1225237ed0c91fdd81ce5bc47e20d1860e71bd51b57c4308f34c3b8da4e2",
 			"added": "2026-12-29",
 			"source": "Claude Design canvas runtime as served 29 Dec 2026 (kit copy: small-giants-business/02-marketing/site-design/runtime/support.js)",
 			"probe": "pass",
-			"path": "scripts/computed-route/data/runtimes/14ab1225237e.support.js"
+			"path": "scripts/computed-route/data/runtimes/14ab1225237e.support.js",
+			"fetches": {
+				"https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js": "sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z",
+				"https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js": "sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1",
+				"https://cdn.jsdelivr.net/npm/@babel/standalone@7.29.9/babel.min.js": "sha384-oLbIC13I/8DNBviftYPfOFQS5DC2WUmwk0SyIPmnzu1Ui+vYyATSSBJiJ5ETa4o/"
+			}
 		}
 	]
 }
