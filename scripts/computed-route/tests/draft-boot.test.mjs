@@ -83,5 +83,6 @@ test( 'MUST FAIL: a width whose load lost the runtime once is read again, and a 
 test( 'MUST FAIL: a width whose load keeps losing the runtime fails the read by name, never an empty width', async () => {
 	asked = 0;
 	fails = ( n ) => n > 3;
-	await assert.rejects( readDraft( { url, nodes: nodes(), sweep: false } ), /Fill read 1024px: the draft did not load after 2 tries/ );
+	// The widths load side by side, so which of them meets the failing requests is not fixed.
+	await assert.rejects( readDraft( { url, nodes: nodes(), sweep: false } ), /Fill read (375|768|1024|1440|1920)px: the draft did not load after 2 tries/ );
 } );
