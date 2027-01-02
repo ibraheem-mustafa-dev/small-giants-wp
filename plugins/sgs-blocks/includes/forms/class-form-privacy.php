@@ -222,13 +222,12 @@ class Form_Privacy {
 		$email_lower = strtolower( $email_address );
 		$like        = '%' . $wpdb->esc_like( '"' . $email_lower . '"' ) . '%';
 
-		// Fetch IDs (+ files, for the file cleanup below) for the current
-		// batch — rows are deleted by ID to avoid a time-of-check/
+		// Fetch the current batch's IDs — rows are deleted by ID to avoid a time-of-check/
 		// time-of-delete race on the LIKE predicate.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, files FROM {$table_name}
+				"SELECT id FROM {$table_name}
 				 WHERE LOWER( data ) LIKE %s
 				 LIMIT %d",
 				$like,
@@ -237,24 +236,9 @@ class Form_Privacy {
 		);
 
 		$ids           = wp_list_pluck( $rows, 'id' );
-		$items_removed = 0;
-		$files_removed = self::delete_uploaded_files( $rows );
-
-		if ( ! empty( $ids ) ) {
-			// Build the IN ( %d, %d, … ) clause dynamically.
-			$id_placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-			$deleted = $wpdb->query(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$wpdb->prepare(
-					"DELETE FROM {$table_name} WHERE id IN ( {$id_placeholders} )",
-					...$ids
-				)
-			);
-
-			$items_removed = ( false !== $deleted ) ? (int) $deleted : 0;
-		}
+		$deleted       = Form_Submission_Store::delete( $ids );
+		$items_removed = $deleted['submissions'];
+		$files_removed = $deleted['files'];
 
 		// If the batch was smaller than the page size there are no more rows.
 		$done = count( $ids ) < self::ITEMS_PER_PAGE;
@@ -280,60 +264,5 @@ class Form_Privacy {
 			'messages'       => $messages,
 			'done'           => $done,
 		];
-	}
-
-	/**
-	 * Delete every uploaded file attached to a batch of submission rows.
-	 *
-	 * Called BEFORE the submission rows themselves are deleted, so this
-	 * is the only chance to clean up the files — leaving them behind
-	 * would defeat the point of a GDPR erasure request for health data.
-	 *
-	 * Only ever touches an attachment that carries
-	 * `Form_Upload::UPLOAD_META_KEY` — a submission's `files` JSON is
-	 * otherwise-untrusted stored data, and this guard is what stops it
-	 * being used to delete an unrelated attachment.
-	 *
-	 * @param object[] $rows Rows with `id` and `files` (raw JSON) properties.
-	 * @return int Number of files actually removed from disk.
-	 */
-	private static function delete_uploaded_files( array $rows ): int {
-		$removed = 0;
-
-		foreach ( $rows as $row ) {
-			if ( empty( $row->files ) ) {
-				continue;
-			}
-
-			$files = json_decode( $row->files, true );
-
-			if ( ! is_array( $files ) ) {
-				continue;
-			}
-
-			foreach ( $files as $file ) {
-				if ( empty( $file['id'] ) ) {
-					continue;
-				}
-
-				$file_id = absint( $file['id'] );
-
-				if ( ! get_post_meta( $file_id, Form_Upload::UPLOAD_META_KEY, true ) ) {
-					continue;
-				}
-
-				$file_path = get_attached_file( $file_id );
-
-				// Deleting the attachment also deletes its private file
-				// (Form_Upload::delete_private_file() on delete_attachment).
-				wp_delete_attachment( $file_id, true );
-
-				if ( ! $file_path || ! file_exists( $file_path ) ) {
-					++$removed;
-				}
-			}
-		}
-
-		return $removed;
 	}
 }

@@ -67,7 +67,7 @@ from deploy_selftest import self_test
 from deploy_timing import finish as finish_timings, record as record_stage, stage, timed, timed_together
 from deploy_ship import SHIP_APPLY_FAILED, SHIP_STAGE_FAILED, SHIP_TREE_DIFFERS, SHIP_UPLOAD_FAILED, run_isolated, step_build, step_collect, step_local_cleanup, step_ship
 from deploy_qa_tier import motion_qa_action, shipped_uncommitted
-from deploy_litespeed_probe import step_litespeed_probe
+from deploy_page_cache import step_page_cache
 from deploy_verify import page_weight_mode, step_first_paint, step_image_sizes, step_motion_qa, step_no_inline, step_page_weight, step_purge_caches, step_scoped_selector_audit, step_shop_check, step_verify, step_verify_payload, step_verify_theme_json
 
 
@@ -672,8 +672,10 @@ def main() -> int:
                   flush=True)
             return 1
 
-    # Read-only warning (never a failure): LiteSpeed's own lazy load and image optimisation must stay off.
-    timed("litespeed-probe", step_litespeed_probe, args.dry_run, use_alias, target["wp_content"])
+    # Page caching, on every target: set up where it is missing, then seen serving. A failure is reported with the live
+    # checks' own, so the payload check still runs.
+    page_cache_rc = timed("page-cache", step_page_cache, args.dry_run, use_alias, target["wp_content"],
+                          f"https://{target['host']}/")
 
     # Post-deploy CHANGE-SPECIFIC gate: is the live plugin what we just shipped?
     # Runs after the smoke test so a broken SITE is reported before a stale PAYLOAD.
@@ -688,6 +690,9 @@ def main() -> int:
     # The checks of the deployed site that run on every deploy. Each runs whatever the others found; their failures
     # are reported together on the run's last lines.
     broken = live_checks(args, target_key)
+    if page_cache_rc != 0:
+        broken.append("[DEPLOYED-BUT-NOT-CACHED] the deploy completed, but the site builds every page afresh for each visitor. "
+                      "Read the [page-cache] lines above.")
 
     # Post-deploy LIVE motion gate, after the payload gate so a STALE payload is reported first; a dry run decides as a real run does.
     qa_action = motion_qa_action(deploy_blocks, args.skip_motion_qa, target_key, args.motion_qa_tier)

@@ -86,6 +86,8 @@ class Form_Processor {
 			$submission_id = $wpdb->insert_id;
 		}
 
+		Form_Submission_Store::claim_files( wp_list_pluck( (array) $files_data, 'id' ), (int) $submission_id );
+
 		// Fire N8N webhook (optional automation event — never the notification
 		// path; see send_webhook()'s own docblock) — always, regardless of
 		// storage setting.
@@ -94,8 +96,17 @@ class Form_Processor {
 		// The owner notification (and, when enabled, the submitter's
 		// confirmation) — the one wp_mail() notification path (Spec 04,
 		// unified-email plan phase 4).
-		require_once __DIR__ . '/class-form-mailer.php';
-		Form_Mailer::send_notifications( $form_id, $form_name, $sanitised_fields, $email_settings );
+		Form_Mailer::send_notifications(
+			$form_id,
+			$form_name,
+			$sanitised_fields,
+			$email_settings,
+			[
+				'labels'        => Form_Submission_Labels::for_form( $form_id ),
+				'files'         => (array) $files_data,
+				'submission_id' => (int) $submission_id,
+			]
+		);
 
 		return [
 			'success'       => true,
@@ -153,21 +164,21 @@ class Form_Processor {
 
 		$files = [];
 
-		foreach ( $file_ids as $file_id ) {
-			$file_id = absint( $file_id );
+		foreach ( array_unique( array_map( 'absint', $file_ids ) ) as $file_id ) {
 
 			// Only accept attachments that Form_Upload itself created —
 			// this is user-supplied input (fileIds from the REST request),
 			// so without this check a submission could reference any
 			// attachment ID on the site and have it treated as one of its
 			// own files (and later be offered for admin download).
-			if ( ! $file_id || ! get_post_meta( $file_id, Form_Upload::UPLOAD_META_KEY, true ) ) {
+			// A file already taken by another submission or an order is
+			// refused too: deleting this submission would delete it.
+			if ( ! Form_Submission_Store::file_is_free( $file_id ) ) {
 				continue;
 			}
 
 			$file_path  = get_attached_file( $file_id );
-			$title      = get_the_title( $file_id );
-			$file_name  = $title ? $title : basename( (string) $file_path );
+			$file_name  = Form_Upload::original_name( $file_id );
 			$file_size  = $file_path && file_exists( $file_path ) ? filesize( $file_path ) : 0;
 
 			$files[] = [

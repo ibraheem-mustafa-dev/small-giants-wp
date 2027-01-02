@@ -84,6 +84,10 @@ require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-rest-upload.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-rest-admin.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-rest-api.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-admin.php';
+require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-submission-store.php';
+require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-mailer.php';
+require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-submission-labels.php';
+require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-submissions-admin.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-privacy.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-download.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/field-render-helpers.php';
@@ -461,8 +465,9 @@ Forms\Choice_Flow_Submit::register();
 // sites/<client>/theme-snapshot.json, pushed via
 // plugins/sgs-blocks/scripts/push-theme-snapshot.py — no theme_mod, no REST.
 
-// Register admin settings page (webhook URL + submissions viewer).
+// Register the webhook settings page and the form submissions screen.
 Forms\Form_Admin::register();
+Forms\Form_Submissions_Admin::register();
 Forms\Form_Download::register();
 // A deleted SGS upload takes its private file with it (core only deletes inside uploads/).
 Forms\Form_Upload::register();

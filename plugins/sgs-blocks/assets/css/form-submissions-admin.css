@@ -1,0 +1,136 @@
+/* SGS > Form submissions (includes/forms/class-form-submissions-admin.php). Admin only. */
+
+.sgs-submissions .tablenav .sgs-submissions-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.sgs-submissions-date {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.sgs-submissions .column-files,
+.sgs-submissions .column-status {
+	width: 10%;
+}
+
+.sgs-submissions-email {
+	color: #50575e;
+	overflow-wrap: anywhere;
+}
+
+.sgs-submission-status {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	background: #f0f0f1;
+	color: #2c3338;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.sgs-submission-status--new {
+	background: #135e96;
+	color: #fff;
+	font-weight: 600;
+}
+
+.sgs-submission-status--replied {
+	background: #d5f0dc;
+	color: #00450c;
+}
+
+.sgs-submission-status--spam {
+	background: #fbe3e4;
+	color: #8a2424;
+}
+
+.sgs-submission-summary {
+	font-size: 14px;
+}
+
+.sgs-submission-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	gap: 24px;
+	align-items: start;
+}
+
+.sgs-submission-answers th {
+	width: 32%;
+	font-weight: 600;
+	text-align: left;
+	vertical-align: top;
+}
+
+.sgs-submission-answers td {
+	overflow-wrap: anywhere;
+}
+
+.sgs-submission-files li {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	overflow-wrap: anywhere;
+}
+
+.sgs-submission-side .postbox {
+	min-width: 0;
+}
+
+.sgs-submission-side label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.sgs-submission-side select,
+.sgs-submission-side textarea {
+	width: 100%;
+	max-width: none;
+}
+
+.sgs-submission-buttons {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.sgs-submissions .submitdelete {
+	color: #b32d2e;
+}
+
+.sgs-submission-details dt {
+	font-weight: 600;
+}
+
+.sgs-submission-details dd {
+	margin: 0 0 10px;
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+	.sgs-submission-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 782px) {
+	.sgs-submissions .tablenav .sgs-submissions-filters {
+		width: 100%;
+	}
+
+	.sgs-submissions-date label {
+		min-width: 3em;
+	}
+
+	.sgs-submissions .column-files,
+	.sgs-submissions .column-status {
+		width: auto;
+	}
+}

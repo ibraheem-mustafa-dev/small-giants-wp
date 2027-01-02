@@ -138,9 +138,10 @@ function wp_mail( $to, $subject, $message, $headers = array(), $attachments = ar
 		'subject' => $subject,
 		'message' => $message,
 		'headers' => $headers,
+		'attachments' => $attachments,
 	);
 
-	return true;
+	return ! ( $GLOBALS['sgs_test_refuse_attachments'] ?? false ) || array() === $attachments;
 }
 
 if ( ! function_exists( 'sanitize_key' ) ) {
@@ -149,12 +150,24 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 	}
 }
 
+define( 'MB_IN_BYTES', 1024 * 1024 );
+
+function get_attached_file( $id ) {
+	return $GLOBALS['sgs_test_attached_files'][ $id ] ?? false;
+}
+
+function admin_url( $path = '' ) {
+	return 'https://example.test/wp-admin/' . $path;
+}
+
 } // end namespace { (global stubs)
 
 namespace {
 
 require dirname( __DIR__, 2 ) . '/includes/mail/class-sgs-mail-template.php';
 require dirname( __DIR__, 2 ) . '/includes/mail/class-sgs-mailer.php';
+require dirname( __DIR__, 2 ) . '/includes/forms/class-form-submission-labels.php';
+require dirname( __DIR__, 2 ) . '/includes/forms/class-form-submissions-admin.php';
 require dirname( __DIR__, 2 ) . '/includes/forms/class-form-mailer.php';
 require dirname( __DIR__, 2 ) . '/includes/forms/class-form-processor.php';
 
@@ -322,6 +335,54 @@ $sanitise->setAccessible( true );
 $cleaned = $sanitise->invoke( null, array( 'email' => "attacker@example.com\r\n", 'your_email' => "a@b.com\nBcc: x@y.com", 'contact_email' => 'ok@example.com' ) );
 ok( '' === $cleaned['email'] && '' === $cleaned['your_email'], 'Form_Processor::sanitise_fields blanks every email field holding a line break' );
 ok( 'ok@example.com' === $cleaned['contact_email'], 'Form_Processor::sanitise_fields keeps a clean email field (positive control)' );
+
+// -- (e) uploaded files travel with the owner notification only -------------
+
+$small = tempnam( sys_get_temp_dir(), 'sgsf' );
+file_put_contents( $small, 'a small cv' );
+$large = tempnam( sys_get_temp_dir(), 'sgsf' );
+$handle = fopen( $large, 'w' );
+ftruncate( $handle, 16 * MB_IN_BYTES );
+fclose( $handle );
+$GLOBALS['sgs_test_attached_files'] = array( 11 => $small, 12 => $small, 13 => $large );
+
+$with_files = static function ( array $files, int $submission_id = 7 ): array {
+	reset_wp_mail_log();
+	Form_Mailer::send_notifications(
+		'careers',
+		'Careers',
+		array( 'email' => 'priya@example.com', 'rolewanted' => 'driver' ),
+		array( 'confirmationEmail' => true ),
+		array(
+			'labels'        => array( 'rolewanted' => array( 'label' => 'Role you want', 'options' => array( 'driver' => 'HGV driver' ) ) ),
+			'files'         => $files,
+			'submission_id' => $submission_id,
+		)
+	);
+	return mail_calls();
+};
+
+$calls = $with_files( array( array( 'id' => 11, 'name' => 'cv.pdf' ), array( 'id' => 12, 'name' => 'cv.pdf' ) ) );
+ok( array( 'cv.pdf' => $small, '2-cv.pdf' => $small ) === $calls[0]['attachments'], "both files are attached under the visitor's own file names, a repeated name numbered" );
+ok( false !== strpos( $calls[0]['message'], 'Attached: cv.pdf, 2-cv.pdf' ), 'the email names the attached files' );
+ok( false !== strpos( $calls[0]['message'], 'page=sgs-form-submissions&amp;submission=7' ) || false !== strpos( $calls[0]['message'], 'submission=7' ), 'the email links to the submission on the site' );
+ok( false !== strpos( $calls[0]['message'], 'Role you want' ) && false !== strpos( $calls[0]['message'], 'HGV driver' ), "answers carry the form's own field and option labels" );
+ok( 2 === count( $calls ) && array() === $calls[1]['attachments'] && false === strpos( $calls[1]['message'], 'submission=7' ), 'the confirmation to the submitter carries no file and no admin link' );
+
+$calls = $with_files( array( array( 'id' => 13, 'name' => 'scan.pdf' ), array( 'id' => 11, 'name' => 'cv.pdf' ), array( 'id' => 99, 'name' => 'gone.pdf' ) ) );
+ok( array( 'cv.pdf' => $small ) === $calls[0]['attachments'], 'a file too large to email and a missing one are left out, the rest still go' );
+ok( false !== strpos( $calls[0]['message'], 'open it on the website: scan.pdf, gone.pdf' ), 'the email says which files were left out and where they are' );
+
+$calls = $with_files( array( array( 'id' => 11, 'name' => 'cv.pdf' ) ), 0 );
+ok( false === strpos( $calls[0]['message'], 'submission=' ), 'a form that stores nothing sends no link' );
+
+$GLOBALS['sgs_test_refuse_attachments'] = true;
+$calls = $with_files( array( array( 'id' => 11, 'name' => 'cv.pdf' ) ) );
+ok( 3 === count( $calls ) && array() === $calls[1]['attachments'] && false !== strpos( $calls[1]['message'], 'open it on the website: cv.pdf' ), 'a refused message with files is sent again without them' );
+$GLOBALS['sgs_test_refuse_attachments'] = false;
+
+unlink( $small );
+unlink( $large );
 
 echo "\n==== {$passes} passed, {$failures} failed ====\n";
 exit( $failures > 0 ? 1 : 0 );
