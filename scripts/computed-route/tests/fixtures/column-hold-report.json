@@ -1,0 +1,257 @@
+{
+ "surfaces": {
+  "cart": {
+   "block": "woocommerce/cart",
+   "postId": null,
+   "liveSelectors": {
+    "layout": ".wc-block-components-sidebar-layout",
+    "summary-column": ".wc-block-cart__sidebar",
+    "items-column": ".wc-block-cart__main",
+    "line-item-stepper": ".wc-block-components-quantity-selector"
+   },
+   "layoutGaps": [
+    {
+     "part": "checkbox-wrap-label",
+     "inside": [],
+     "around": [],
+     "element": "Basket/42#0",
+     "tag": "label",
+     "words": "This is a giftAdd a note. The prices stay off the packing sl",
+     "property": "align-items",
+     "draft": {
+      "375": "center",
+      "768": "center",
+      "1440": "center"
+     }
+    },
+    {
+     "part": "layout",
+     "inside": [],
+     "around": [],
+     "element": "Basket/22#0",
+     "tag": "div",
+     "words": "Add £8.50 more for free UK delivery Zookies · 20 pack Oat · ",
+     "property": "align-items",
+     "draft": {
+      "375": "start",
+      "768": "start",
+      "1440": "start"
+     }
+    },
+    {
+     "part": "line-item-stepper, item-stepper",
+     "inside": [],
+     "around": [],
+     "element": "Basket/35#0",
+     "tag": "div",
+     "words": "− 1 +",
+     "property": "align-items",
+     "draft": {
+      "375": "center",
+      "768": "center",
+      "1440": "center"
+     }
+    }
+   ],
+   "located": {
+    "layout": {
+     "375": [
+      {
+       "text": "Add £8.50 more for free UK delivery Zookies · 20 pack Oat · Milk choc · Strawberry − 1 + Remove £21.50 Taster Trio 3 Classic Zookies − 1 + Remove £5.00 This is a giftAdd a note. The prices stay off the packing slip. Summary Subtotal£26.50 Delivery£3.95 Total£30.45 Checkout securely → Apple Pay Googl",
+       "tag": "div",
+       "box": {
+        "w": 335,
+        "h": 1066.2,
+        "x": 20,
+        "y": 221
+       },
+       "at": "Root/22#0"
+      }
+     ],
+     "768": [
+      {
+       "text": "Add £8.50 more for free UK delivery Zookies · 20 pack Oat · Milk choc · Strawberry − 1 + Remove £21.50 Taster Trio 3 Classic Zookies − 1 + Remove £5.00 This is a giftAdd a note. The prices stay off the packing slip. Summary Subtotal£26.50 Delivery£3.95 Total£30.45 Checkout securely → Apple Pay Googl",
+       "tag": "div",
+       "box": {
+        "w": 704,
+        "h": 928.8,
+        "x": 32,
+        "y": 243
+       },
+       "at": "Root/22#0"
+      }
+     ],
+     "1440": [
+      {
+       "text": "Add £8.50 more for free UK delivery Zookies · 20 pack Oat · Milk choc · Strawberry − 1 + Remove £21.50 Taster Trio 3 Classic Zookies − 1 + Remove £5.00 This is a giftAdd a note. The prices stay off the packing slip. Summary Subtotal£26.50 Delivery£3.95 Total£30.45 Checkout securely → Apple Pay Googl",
+       "tag": "div",
+       "box": {
+        "w": 1240,
+        "h": 483,
+        "x": 100,
+        "y": 289
+       },
+       "at": "Root/22#0"
+      }
+     ]
+    },
+    "summary-column": {
+     "375": [
+      {
+       "text": "Summary Subtotal£26.50 Delivery£3.95 Total£30.45 Checkout securely → Apple Pay Google Pay Baked fresh for you · with you in 3–5 days Keep shopping",
+       "tag": "aside",
+       "box": {
+        "w": 335,
+        "h": 429,
+        "x": 20,
+        "y": 858
+       },
+       "at": "Root/56#0"
+      }
+     ],
+     "768": [
+      {
+       "text": "Summary Subtotal£26.50 Delivery£3.95 Total£30.45 Checkout securely → Apple Pay Google Pay Baked fresh for you · with you in 3–5 days Keep shopping",
+       "tag": "aside",
+       "box": {
+        "w": 704,
+        "h": 429,
+        "x": 32,
+        "y": 743
+       },
+       "at": "Root/56#0"
+      }
+     ],
+     "1440": [
+      {
+       "text": "Summary Subtotal£26.50 Delivery£3.95 Total£30.45 Checkout securely → Apple Pay Google Pay Baked fresh for you · with you in 3–5 days Keep shopping",
+       "tag": "aside",
+       "box": {
+        "w": 480,
+        "h": 429,
+        "x": 860,
+        "y": 289
+       },
+       "at": "Root/56#0"
+      }
+     ]
+    },
+    "items-column": {
+     "375": [
+      {
+       "text": "Add £8.50 more for free UK delivery Zookies · 20 pack Oat · Milk choc · Strawberry − 1 + Remove £21.50 Taster Trio 3 Classic Zookies − 1 + Remove £5.00 This is a giftAdd a note. The prices stay off the packing slip.",
+       "tag": "div",
+       "box": {
+        "w": 335,
+        "h": 617.2,
+        "x": 20,
+        "y": 221
+       },
+       "at": "Root/23#0"
+      }
+     ],
+     "768": [
+      {
+       "text": "Add £8.50 more for free UK delivery Zookies · 20 pack Oat · Milk choc · Strawberry − 1 + Remove £21.50 Taster Trio 3 Classic Zookies − 1 + Remove £5.00 This is a giftAdd a note. The prices stay off the packing slip.",
+       "tag": "div",
+       "box": {
+        "w": 704,
+        "h": 475.8,
+        "x": 32,
+        "y": 243
+       },
+       "at": "Root/23#0"
+      }
+     ],
+     "1440": [
+      {
+       "text": "Add £8.50 more for free UK delivery Zookies · 20 pack Oat · Milk choc · Strawberry − 1 + Remove £21.50 Taster Trio 3 Classic Zookies − 1 + Remove £5.00 This is a giftAdd a note. The prices stay off the packing slip.",
+       "tag": "div",
+       "box": {
+        "w": 720,
+        "h": 483,
+        "x": 100,
+        "y": 289
+       },
+       "at": "Root/23#0"
+      }
+     ]
+    },
+    "line-item-stepper": {
+     "375": [
+      {
+       "text": "− 1 +",
+       "tag": "div",
+       "box": {
+        "w": 110,
+        "h": 44,
+        "x": 124,
+        "y": 431
+       },
+       "at": "Root/35#0"
+      },
+      {
+       "text": "− 1 +",
+       "tag": "div",
+       "box": {
+        "w": 110,
+        "h": 44,
+        "x": 124,
+        "y": 628
+       },
+       "at": "Root/35#1"
+      }
+     ],
+     "768": [
+      {
+       "text": "− 1 +",
+       "tag": "div",
+       "box": {
+        "w": 110,
+        "h": 44,
+        "x": 160,
+        "y": 410
+       },
+       "at": "Root/35#0"
+      },
+      {
+       "text": "− 1 +",
+       "tag": "div",
+       "box": {
+        "w": 110,
+        "h": 44,
+        "x": 160,
+        "y": 559
+       },
+       "at": "Root/35#1"
+      }
+     ],
+     "1440": [
+      {
+       "text": "− 1 +",
+       "tag": "div",
+       "box": {
+        "w": 110,
+        "h": 44,
+        "x": 236,
+        "y": 458
+       },
+       "at": "Root/35#0"
+      },
+      {
+       "text": "− 1 +",
+       "tag": "div",
+       "box": {
+        "w": 110,
+        "h": 44,
+        "x": 236,
+        "y": 610
+       },
+       "at": "Root/35#1"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

@@ -22,6 +22,7 @@ import { preparedBrowser } from './apply-read.mjs';
 import { errorRead } from './apply-probes.mjs';
 import { ledgerMatch, ledgerNow } from './apply-ledger.mjs';
 import { keepTogether, leftOutIn, leftOutOf, rulesNamed } from './apply-space-close.mjs';
+import { columnRules } from './apply-column-hold.mjs';
 import { otherCopy, partReadings, sideKit, withParts } from './apply-draft-side.mjs';
 import { placeBack } from './apply-hold.mjs';
 import { mediaRule, scopedCssPuts, TIER_RANGES } from './fill-width-gate.mjs';
@@ -1104,6 +1105,9 @@ export async function spaceStep( { surfaces, blocks, launch, db, ledger, links, 
 	const measure = ( list, how ) => measureSurfaces( { surfaces: list, blocks, launch, site, ledger: ledgerNow( ledger ), links, log, build: outDir ? path.join( outDir, '..', '..' ) : null, ...how } );
 	write && await giveBack();
 	const found = await measure( surfaces, {} );
+	// The columns a draft starts at the top or keeps in view, which no measure of a space names (apply-column-hold.mjs).
+	const held = outDir ? await columnRules( { surfaces, blocks, launch, site, build: path.join( outDir, '..', '..' ), views: eachView, inject: injectInPage, widths: WIDTHS, log } ) : {};
+	surfaces.forEach( ( s ) => found[ s.name ].rules.push( ...( held[ s.name ] ?? [] ) ) );
 	const savedOn = ( s ) => blocks[ s.postId ]?.blocks ?? {};
 	ledgerNow( ledger );
 	surfaces.forEach( ( s ) => ( found[ s.name ].rules = found[ s.name ].rules.filter( ( r ) => ! ruledBy( ledger, s, { key: r.key, block: savedOn( s )[ r.key ]?.block }, r ) ) ) );
