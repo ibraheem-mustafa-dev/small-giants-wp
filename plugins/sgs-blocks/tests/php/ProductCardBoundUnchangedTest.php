@@ -93,6 +93,8 @@ final class ProductCardBoundUnchangedTest extends TestCase {
 		// so only where it sits is compared here (whitespace around it included).
 		$text = (string) preg_replace( '/\s*<img\b[^>]*>\s*/s', '<img>', $text );
 		$text = str_replace( '"imageSrcset":"",', '', $text );
+		// The drop-.00 setting is read from the page, not from each card (includes/price-trim-zeros.php).
+		$text = str_replace( '"trimZeros":false,', '', $text );
 		// A card with options names its photo box as the other cards do (ProductCardPhotoBoxPartTest).
 		$text = str_replace( 'class="product-card__media sgs-product-card__media-wrap"', 'class="product-card__media"', $text );
 		return (string) preg_replace( '/sgs-([a-z0-9-]+)-[0-9a-f]{8}/', 'sgs-$1-HASH', $text );
