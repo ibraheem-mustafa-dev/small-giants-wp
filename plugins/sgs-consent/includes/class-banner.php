@@ -26,6 +26,7 @@ class Banner {
 	 * starts with it.
 	 */
 	const COOKIE_NAMES = array(
+		'embedded'   => array(),
 		'statistics' => array( '_ga', '_ga_*', '_gid', '_gat*', '_clck', '_clsk', '_hj*' ),
 		'marketing'  => array( '_gcl*', '_gac*', '_fbp', '_fbc', '_ttp', 'li_fat_id' ),
 	);
@@ -67,7 +68,7 @@ class Banner {
 	 * @return mixed
 	 */
 	public static function consent_type( $type ) {
-		return Settings::categories() ? 'optin' : $type;
+		return Settings::tracking_categories() ? 'optin' : $type;
 	}
 
 	/**
@@ -77,7 +78,7 @@ class Banner {
 	 * @return mixed
 	 */
 	public static function choice_days( $days ) {
-		return Settings::categories() ? self::CHOICE_DAYS : $days;
+		return Settings::tracking_categories() ? self::CHOICE_DAYS : $days;
 	}
 
 	/**
@@ -88,7 +89,7 @@ class Banner {
 	 * @return mixed
 	 */
 	public static function order_attribution( $allow ) {
-		return Settings::categories() ? false : $allow;
+		return Settings::tracking_categories() ? false : $allow;
 	}
 
 	/**
@@ -109,7 +110,7 @@ class Banner {
 	 * @return void
 	 */
 	public static function keep_order_source(): void {
-		if ( Settings::categories() && wp_script_is( 'wc-order-attribution', 'registered' ) ) {
+		if ( Settings::tracking_categories() && wp_script_is( 'wc-order-attribution', 'registered' ) ) {
 			wp_add_inline_script(
 				'wc-order-attribution',
 				'(function(k){var c=k&&k.read&&k.read();if(c&&c[k.order]){window.wc_order_attribution.params.allowTracking=true;}})(window.sgsConsentConfig);',
@@ -127,7 +128,7 @@ class Banner {
 	 */
 	public static function hold_other_container(): void {
 		global $wp_filter;
-		if ( ! Settings::categories() ) {
+		if ( ! Settings::tracking_categories() ) {
 			return;
 		}
 		foreach ( array( 'wp_head', 'wp_body_open' ) as $hook ) {
@@ -154,7 +155,7 @@ class Banner {
 		 *
 		 * @param array<string,string[]> $names Names by category.
 		 */
-		$cookies = (array) apply_filters( 'sgs_consent_cookie_names', self::COOKIE_NAMES );
+		$cookies = (array) apply_filters( 'sgs_consent_cookie_names', array_merge_recursive( self::COOKIE_NAMES, Rules::cookie_names() ) );
 		$order   = self::order_category();
 
 		$cookies[ $order ] = array_merge( (array) ( $cookies[ $order ] ?? array() ), array( 'sbjs_*' ) );
@@ -187,9 +188,10 @@ class Banner {
 (function(w,k){w.dataLayer=w.dataLayer||[];w.gtag=w.gtag||function(){w.dataLayer.push(arguments);};
 k.read=function(){var c;try{c=JSON.parse(localStorage.getItem(k.key));}catch(e){}
 return c&&c.asked&&Date.now()-c.at<k.days*864e5&&k.ask.every(function(a){return c.asked.indexOf(a)>-1;})?c:null;};
+k.tracking=k.ask.indexOf('statistics')>-1||k.ask.indexOf('marketing')>-1;
 k.google=function(c){var s=c&&c.statistics?'granted':'denied',m=c&&c.marketing?'granted':'denied';
 return{analytics_storage:s,ad_storage:m,ad_user_data:m,ad_personalization:m};};
-w.gtag('consent','default',k.google(null));var c=k.read();if(c)w.gtag('consent','update',k.google(c));
+if(k.tracking){w.gtag('consent','default',k.google(null));var c=k.read();if(c)w.gtag('consent','update',k.google(c));}
 })(window,window.sgsConsentConfig);
 JS;
 		wp_print_inline_script_tag(
@@ -247,6 +249,7 @@ JS;
 		$names         = array(
 			'statistics' => __( 'Analytics', 'sgs-consent' ),
 			'marketing'  => __( 'Marketing', 'sgs-consent' ),
+			'embedded'   => __( 'Embedded content', 'sgs-consent' ),
 		);
 		$labels        = $several
 			? array(

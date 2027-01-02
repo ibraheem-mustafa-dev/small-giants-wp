@@ -4,6 +4,10 @@
  * `read()` (the stored choice, or null when it is missing, old or did not cover a category now asked about) and
  * `google()` (a choice in Google's terms).
  *
+ * Anything the owner held back sits in the page inert, marked with `data-sgs-hold` (its service) and
+ * `data-sgs-category`: it is put back once the category is accepted. The button in a held map or video accepts that one
+ * service, kept apart from the banner's choice.
+ *
  * A theme or plugin can use: any link to `#cookie-settings`, `sgsConsent.has( 'statistics' )`, `sgsConsent.open()`, and
  * the WP Consent API's own `wp_has_consent()` and `wp_listen_for_consent_change`.
  */
@@ -16,13 +20,17 @@
 		return;
 	}
 
-	const CATEGORIES = [ 'statistics', 'marketing' ];
+	const CATEGORIES = [ 'statistics', 'marketing', 'embedded' ];
+	const loadedKey = config.key + '_loaded';
 	const choices = document.getElementById( 'sgs-consent-choices' );
 	const now = banner.querySelector( '[data-sgs-consent-now]' );
 	const boxes = choices
 		? Array.from( choices.querySelectorAll( 'input' ) )
 		: [];
 	let memory = null; // The choice for this page only, in a browser that refuses storage.
+	let loadedMemory = {}; // The same for the services loaded by their own button.
+	const released = []; // The held things put back in this page: { key, category }.
+	let queue = Promise.resolve(); // Held scripts run one at a time, in page order.
 	let running = {}; // The categories switched on in this page, which only a reload can stop.
 	let tagLoaded = false;
 	let returnTo = null;
@@ -40,9 +48,151 @@
 	const button = ( name ) =>
 		banner.querySelector( '[data-sgs-consent="' + name + '"]' );
 
+	/* The services this visitor loaded by their button, and have not since refused: { service: { at, category } }. */
+	function loaded() {
+		let stored = null;
+		try {
+			stored = JSON.parse( window.localStorage.getItem( loadedKey ) );
+		} catch ( e ) {}
+		const all = Object.assign( {}, stored, loadedMemory );
+		Object.keys( all ).forEach( ( key ) => {
+			if ( ! all[ key ] || Date.now() - all[ key ].at > config.days * 864e5 ) {
+				delete all[ key ];
+			}
+		} );
+		return all;
+	}
+
+	function keepLoaded( all ) {
+		loadedMemory = all;
+		try {
+			window.localStorage.setItem( loadedKey, JSON.stringify( all ) );
+		} catch ( e ) {} // `loadedMemory` still holds it for this page.
+	}
+
+	const allowed = ( key, category ) =>
+		!! ( current() && current()[ category ] ) || !! loaded()[ key ];
+
+	/* A script that was made inert only runs as a new element. */
+	function revive( held ) {
+		const script = document.createElement( 'script' );
+		Array.from( held.attributes ).forEach( ( attribute ) => {
+			if ( attribute.name !== 'type' && attribute.name.indexOf( 'data-sgs-' ) !== 0 ) {
+				script.setAttribute( attribute.name, attribute.value );
+			}
+		} );
+		script.nonce = held.nonce;
+		if ( held.dataset.sgsType ) {
+			script.type = held.dataset.sgsType;
+		}
+		script.setAttribute( 'data-sgs-released', '' );
+		if ( ! held.dataset.sgsSrc ) {
+			script.textContent = held.textContent;
+			held.replaceWith( script );
+			return Promise.resolve();
+		}
+		return new Promise( ( done ) => {
+			script.onload = done;
+			script.onerror = done;
+			script.src = held.dataset.sgsSrc;
+			held.replaceWith( script );
+		} );
+	}
+
+	/* A new frame, not a change of address, so the visitor's Back button does not step back into the placeholder. */
+	function openFrame( held ) {
+		const frame = held.cloneNode( false );
+		const inside = held === focused();
+		[ 'sandbox', 'loading' ].forEach( ( name ) => {
+			if ( frame.hasAttribute( 'data-sgs-' + name ) ) {
+				frame.setAttribute( name, frame.getAttribute( 'data-sgs-' + name ) );
+				frame.removeAttribute( 'data-sgs-' + name );
+			}
+		} );
+		frame.removeAttribute( 'srcdoc' );
+		frame.setAttribute( 'src', frame.getAttribute( 'data-sgs-src' ) );
+		[ 'data-sgs-src', 'data-sgs-hold', 'data-sgs-category' ].forEach( ( name ) =>
+			frame.removeAttribute( name )
+		);
+		frame.setAttribute( 'data-sgs-released', '' );
+		held.replaceWith( frame );
+		if ( inside ) {
+			frame.focus();
+		}
+	}
+
+	function putBack( held ) {
+		[ 'srcset', 'src', 'poster', 'data' ].forEach( ( name ) => {
+			const value = held.getAttribute( 'data-sgs-' + name );
+			if ( value !== null ) {
+				held.setAttribute( name, value );
+				held.removeAttribute( 'data-sgs-' + name );
+			}
+		} );
+		held.removeAttribute( 'data-sgs-hold' );
+		const media = held.closest( 'video, audio' );
+		if ( media ) {
+			media.load();
+		}
+	}
+
+	/* Puts back everything the visitor has agreed to. */
+	function release() {
+		document.querySelectorAll( '[data-sgs-hold]' ).forEach( ( held ) => {
+			const key = held.getAttribute( 'data-sgs-hold' );
+			const category = held.getAttribute( 'data-sgs-category' );
+			if ( held.sgsQueued || ! allowed( key, category ) ) {
+				return;
+			}
+			held.sgsQueued = true;
+			released.push( { key, category } );
+			if ( held.tagName === 'SCRIPT' ) {
+				queue = queue.then( () => revive( held ) );
+			} else if ( held.tagName === 'IFRAME' ) {
+				openFrame( held );
+			} else if ( held.tagName === 'LINK' ) {
+				held.setAttribute( 'rel', held.dataset.sgsRel );
+				held.setAttribute( 'href', held.dataset.sgsHref );
+				held.removeAttribute( 'data-sgs-hold' );
+			} else {
+				putBack( held );
+			}
+		} );
+	}
+
+	const withdrawn = () =>
+		released.some( ( one ) => ! allowed( one.key, one.category ) );
+
+	/* Connects the button inside each placeholder, now and whenever the frame loads it again. */
+	function connect() {
+		document.querySelectorAll( 'iframe[data-sgs-hold][srcdoc]' ).forEach( ( frame ) => {
+			const wire = () => {
+				const page = frame.contentDocument;
+				const load = page && page.querySelector( 'button' );
+				if ( ! load || load.sgsWired ) {
+					return;
+				}
+				load.sgsWired = true;
+				load.addEventListener( 'click', () => {
+					const all = loaded();
+					all[ frame.getAttribute( 'data-sgs-hold' ) ] = {
+						at: Date.now(),
+						category: frame.getAttribute( 'data-sgs-category' ),
+					};
+					keepLoaded( all );
+					// The button goes with the placeholder, so the focus moves to the frame that replaces it.
+					frame.focus();
+					release();
+				} );
+			};
+			frame.addEventListener( 'load', wire );
+			wire();
+		} );
+	}
+
 	/* Tell the shared consent system, which is what other plugins listen to. */
 	function tellPlugins( choice ) {
-		if ( typeof window.wp_set_consent !== 'function' ) {
+		if ( ! config.tracking || typeof window.wp_set_consent !== 'function' ) {
 			return;
 		}
 		const set = ( category, on ) =>
@@ -50,7 +200,7 @@
 		if ( choice ) {
 			set( 'functional', true );
 		}
-		CATEGORIES.forEach( ( category ) => {
+		[ 'statistics', 'marketing' ].forEach( ( category ) => {
 			// With no choice nothing is stored, unless a choice that has run out left an old yes behind.
 			if ( choice || window.wp_has_consent( category ) ) {
 				set( category, choice && choice[ category ] );
@@ -141,6 +291,7 @@
 					wording: config.wording,
 					statistics: choice.statistics,
 					marketing: choice.marketing,
+					embedded: choice.embedded,
 				} ),
 			} )
 			.catch( () => {} );
@@ -154,7 +305,7 @@
 				config.ask.includes( category ) &&
 				accepted.includes( category );
 		} );
-		const anyYes = choice.statistics || choice.marketing;
+		const anyYes = CATEGORIES.some( ( category ) => choice[ category ] );
 		const reference =
 			( before && before.ref ) || ( anyYes ? newReference() : '' );
 		if ( anyYes ) {
@@ -165,17 +316,29 @@
 			window.localStorage.setItem( config.key, JSON.stringify( choice ) );
 		} catch ( e ) {} // `memory` still holds it for this page.
 
-		window.gtag( 'consent', 'update', config.google( choice ) );
-		tellPlugins( choice );
+		if ( config.tracking ) {
+			window.gtag( 'consent', 'update', config.google( choice ) );
+			tellPlugins( choice );
+		}
 		const recorded = reference ? record( reference, choice ) : null;
 		close();
 
-		// Every refused category is cleared, because a yes that ran out can have left its cookies behind.
+		// Every refused category is cleared, because a yes that ran out can have left its cookies behind. A site that
+		// does no tracking of its own asks leaves the tracking cookies to whoever set them.
 		const refused = CATEGORIES.filter(
-			( category ) => ! choice[ category ]
+			( category ) =>
+				! choice[ category ] && ( config.tracking || category === 'embedded' )
 		);
 		refused.forEach( clearCookies );
-		if ( refused.some( ( category ) => running[ category ] ) ) {
+		// An answer to the banner also covers what was loaded by its own button.
+		const kept = loaded();
+		Object.keys( kept ).forEach( ( key ) => {
+			if ( ! choice[ kept[ key ].category ] ) {
+				delete kept[ key ];
+			}
+		} );
+		keepLoaded( kept );
+		if ( refused.some( ( category ) => running[ category ] ) || withdrawn() ) {
 			// Scripts already running cannot be stopped, so the page starts again without them.
 			Promise.race( [
 				recorded,
@@ -186,6 +349,7 @@
 			} );
 		} else {
 			run( choice );
+			release();
 		}
 	}
 
@@ -284,15 +448,18 @@
 	/* The choice was changed in another tab, or before the Back button brought this page back: follow it here. */
 	function follow() {
 		const choice = current();
+		loadedMemory = {};
 		if (
 			CATEGORIES.some(
 				( category ) =>
 					running[ category ] && ! ( choice && choice[ category ] )
-			)
+			) ||
+			withdrawn()
 		) {
 			window.location.reload();
 			return;
 		}
+		release();
 		if ( ! choice ) {
 			return;
 		}
@@ -301,12 +468,14 @@
 				( category ) => choice[ category ] && ! running[ category ]
 			)
 		) {
-			window.gtag( 'consent', 'update', config.google( choice ) );
-			tellPlugins( choice );
-			// The tabs share cookies, so the shared consent system sees no change here: this has listeners read it again.
-			document.dispatchEvent(
-				new CustomEvent( 'wp_consent_type_defined' )
-			);
+			if ( config.tracking ) {
+				window.gtag( 'consent', 'update', config.google( choice ) );
+				tellPlugins( choice );
+				// The tabs share cookies, so the shared consent system sees no change here: this has listeners read it again.
+				document.dispatchEvent(
+					new CustomEvent( 'wp_consent_type_defined' )
+				);
+			}
 			run( choice );
 		}
 		if ( ! banner.hidden ) {
@@ -341,12 +510,16 @@
 			// WooCommerce files its order source under marketing, which this site may not ask about.
 			window.wc_order_attribution.params.consentCategory = config.order;
 		}
-		tellPlugins( choice );
-		window.wp_consent_type = 'optin';
-		document.dispatchEvent( new CustomEvent( 'wp_consent_type_defined' ) );
+		if ( config.tracking ) {
+			tellPlugins( choice );
+			window.wp_consent_type = 'optin';
+			document.dispatchEvent( new CustomEvent( 'wp_consent_type_defined' ) );
+		}
 		if ( choice ) {
 			run( choice );
 		}
+		connect();
+		release();
 		if ( ! choice || window.location.hash === '#cookie-settings' ) {
 			open( !! choice );
 		}
@@ -354,7 +527,7 @@
 
 	window.addEventListener( 'resize', measure );
 	window.addEventListener( 'storage', ( event ) => {
-		if ( event.key === config.key || event.key === null ) {
+		if ( event.key === config.key || event.key === loadedKey || event.key === null ) {
 			follow();
 		}
 	} );
