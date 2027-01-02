@@ -488,7 +488,7 @@ export function outsideChosen( { db, block, cls, sel, property, attributes = {} 
 
 // looks: [ { surface, block, part, selector (the named live selector or null), property, draft: { width: value }, conflicts, beyond } ]
 // (lib/fill-part-look-modes.mjs `cssLooks`). layouts: [ { surface, block, rules: [ { sel, css: { width: { property: value } } } ] } ] (`layouts`, from
-// lib/fill-part-layout.mjs), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
+// lib/fill-part-layout.mjs; `only` the copies a loop-card read's rules are for), written after the looks and under the same cap. Returns { writes, unmapped, answered, gaps, rules, notes, bytes }.
 export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts = [], statuses = {}, nodes, flat, refOf, reads, db, snapshot = null, settled = [], unmapped, cap = Infinity, draws = () => true, sheet = sheetOf, markup = ( block ) => markupOf( REPO, block.split( '/' ).pop() ) } ) {
 	const out = { writes: [], unmapped, answered: [], gaps: [], rules: [], notes: [], bytes: 0 };
 	const byBlock = new Map();
@@ -694,7 +694,7 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			into.set( key, at );
 			rows.push( { look, sel } );
 		}
-		const arranged = layouts.filter( ( l ) => l.block === block ).flatMap( ( l ) => l.rules ).map( ( r ) => ( { sel: r.sel, props: layoutProps( r ) } ) );
+		const arranged = layouts.filter( ( l ) => l.block === block && ( ! l.only || l.only.includes( rec.index ) ) ).flatMap( ( l ) => l.rules ).map( ( r ) => ( { sel: r.sel, props: layoutProps( r ) } ) );
 		arranged.filter( ( r ) => ! r.props.length ).forEach( ( r ) => out.notes.push( `${ refOf( node ) } ${ block }: the arrangement of ${ r.sel } is not written, because it cannot be stated as safe CSS` ) );
 		const placing = arranged.filter( ( r ) => r.props.length );
 		if ( ! decls.size && ! narrower.size && ! hovers.size && ! presses.size && ! icons.length && ! placing.length ) {

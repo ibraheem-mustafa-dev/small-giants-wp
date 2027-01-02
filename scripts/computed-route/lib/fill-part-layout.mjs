@@ -418,7 +418,27 @@ function bleedsOf( { layout, reads } ) {
 	const changed = Object.values( by ).some( ( d ) => sides.some( ( p ) => '0' !== d[ p ] ) );
 	return { changed, css: new Map( changed ? [ [ layout.root, by ] ] : [] ), why: null };
 }
-const KINDS = { bleeds: bleedsOf, repeat: rowsOfEqual, stack: stackOf, abreast: abreastOf, wide: wideOf, shows: shownOf };
+// A part the block's stylesheet gives its holder's gap (`gap: inherit`): `gapFrom` is [ part, holder ], `parts` the part's live element. Where
+// the draft's part has a gap of its own at any width, its gap is stated at every width the draft draws both as flex or grid boxes. The rule is
+// about one copy of the block, so it holds for a loop card too (`perCard`).
+function gapFromOf( { layout, reads } ) {
+	const [ part, holder ] = layout.gapFrom;
+	const gaps = ( i ) => ( /flex|grid/.test( i?.styles?.display ?? '' ) ? [ num( i.styles[ 'row-gap' ] ), num( i.styles[ 'column-gap' ] ) ] : null );
+	const by = {};
+	let differs = false;
+	for ( const w of WIDE ) {
+		// The holder is the innermost box of its part round the one read (one and the same element where the draft draws no row of its own).
+		const holding = ( i ) => at( reads, holder, w ).filter( ( h ) => inside( h, i ) ).sort( ( a, b ) => String( b.key ).length - String( a.key ).length )[ 0 ];
+		const pair = at( reads, part, w ).map( ( i ) => [ gaps( i ), gaps( holding( i ) ) ] ).find( ( [ own, held ] ) => own && held );
+		if ( pair ) {
+			const [ [ row, column ], held ] = pair;
+			by[ w ] = { gap: row === column ? px( column ) : `${ px( row ) } ${ px( column ) }` };
+			differs ||= row !== held[ 0 ] || column !== held[ 1 ];
+		}
+	}
+	return { changed: differs, css: new Map( differs ? [ [ layout.parts[ part ], by ] ] : [] ), why: null, perCard: true };
+}
+const KINDS = { bleeds: bleedsOf, repeat: rowsOfEqual, stack: stackOf, abreast: abreastOf, wide: wideOf, shows: shownOf, gapFrom: gapFromOf };
 
 // The reads as the draft draws them with no `extra` (a part it draws for some items only): what stands under it in its own box moves up to where it
 // began.
@@ -466,7 +486,7 @@ export function partLayouts( { layouts = [], reads = {}, known = [], held: margi
 		got.split && ( out.settings[ layout.columns.setting ] = true );
 		got.why && out.notes.push( got.why );
 		if ( got.changed ) {
-			got.css.forEach( ( css, sel ) => out.rules.push( { layout: layout.id, sel, css } ) );
+			got.css.forEach( ( css, sel ) => out.rules.push( { layout: layout.id, sel, css, ...( got.perCard ? { perCard: true } : {} ) } ) );
 			out.notes.push( `${ layout.id }: the draft places the parts differently from the block, so its arrangement is written` );
 		}
 		const held = extra ? oneLayout( { layout, reads, known, held: margins } ) : null;

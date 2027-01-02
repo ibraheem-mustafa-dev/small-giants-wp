@@ -535,7 +535,10 @@ export async function partLookModeWrites( o ) {
 	const statuses = {};
 	ok.filter( ( w ) => ! w.cross ).forEach( ( w ) => Object.entries( report.surfaces?.[ w.surface ]?.build?.settings || {} ).forEach( ( [ attr, s ] ) => ( ( statuses[ w.block ] ??= {} )[ attr ] ??= s.code ) ) );
 	// The arrangements a block's own parts take from the draft (lib/fill-part-layout.mjs), for the same writer.
-	const layouts = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.partLayout?.rules?.length ).map( ( w ) => ( { surface: w.surface, block: report.surfaces[ w.surface ].block, rules: report.surfaces[ w.surface ].partLayout.rules } ) );
+	const layouts = ok.flatMap( ( w ) => {
+		const rules = ( report.surfaces?.[ w.surface ]?.partLayout?.rules || [] ).filter( ( r ) => ! w.cross || r.perCard );
+		return rules.length ? [ { surface: w.surface, block: report.surfaces[ w.surface ].block, rules, ...( w.cross ? { only: readFor( w ) } : {} ) } ] : [];
+	} );
 	// The draft elements a block's motion parts were read from (lib/part-look-entrance.mjs), for the entrances Fill's motion step writes.
 	const holds = readData( 'part-entrances.json' );
 	const entrances = ok.filter( ( w ) => ! w.cross && report.surfaces?.[ w.surface ]?.entranceHomes ).map( ( w ) => ( { surface: w.surface, block: w.block, holds: holds[ w.block ], homes: report.surfaces[ w.surface ].entranceHomes } ) );

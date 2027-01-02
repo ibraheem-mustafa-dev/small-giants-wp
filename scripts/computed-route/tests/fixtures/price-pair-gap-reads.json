@@ -1,0 +1,201 @@
+{
+ "_source": "part-look read of the Eye Care draft, product surface loop cards (2 of 6 cards), styles trimmed to what the rule reads",
+ "reads": {
+  "price-group": {
+   "375": [
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:0>div:0>div:0>div:2>div:2>div:0",
+     "box": {
+      "w": 37.4,
+      "h": 54.5,
+      "x": 37,
+      "y": 4442
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "8px",
+      "row-gap": "8px",
+      "flex-wrap": "wrap"
+     }
+    },
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:1>div:0>div:0>div:2>div:2>div:0",
+     "box": {
+      "w": 55.5,
+      "h": 54.5,
+      "x": 210,
+      "y": 4442
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "8px",
+      "row-gap": "8px",
+      "flex-wrap": "wrap"
+     }
+    }
+   ],
+   "768": [
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:0>div:0>div:0>div:2>div:2>div:0",
+     "box": {
+      "w": 72.4,
+      "h": 27,
+      "x": 69,
+      "y": 4558
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "8px",
+      "row-gap": "8px",
+      "flex-wrap": "wrap"
+     }
+    },
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:1>div:0>div:0>div:2>div:2>div:0",
+     "box": {
+      "w": 72.8,
+      "h": 27,
+      "x": 410,
+      "y": 4558
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "8px",
+      "row-gap": "8px",
+      "flex-wrap": "wrap"
+     }
+    }
+   ],
+   "1440": [
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:0>div:0>div:0>div:2>div:2>div:0",
+     "box": {
+      "w": 72.4,
+      "h": 27,
+      "x": 69,
+      "y": 2961
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "8px",
+      "row-gap": "8px",
+      "flex-wrap": "wrap"
+     }
+    },
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:1>div:0>div:0>div:2>div:2>div:0",
+     "box": {
+      "w": 72.8,
+      "h": 27,
+      "x": 340,
+      "y": 2961
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "8px",
+      "row-gap": "8px",
+      "flex-wrap": "wrap"
+     }
+    }
+   ]
+  },
+  "price-row": {
+   "375": [
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:0>div:0>div:0>div:2>div:2",
+     "box": {
+      "w": 128.5,
+      "h": 60.5,
+      "x": 37,
+      "y": 4436
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "12px",
+      "row-gap": "12px",
+      "flex-wrap": "nowrap"
+     }
+    },
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:1>div:0>div:0>div:2>div:2",
+     "box": {
+      "w": 128.5,
+      "h": 60.5,
+      "x": 210,
+      "y": 4436
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "12px",
+      "row-gap": "12px",
+      "flex-wrap": "nowrap"
+     }
+    }
+   ],
+   "768": [
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:0>div:0>div:0>div:2>div:2",
+     "box": {
+      "w": 289,
+      "h": 33,
+      "x": 69,
+      "y": 4552
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "12px",
+      "row-gap": "12px",
+      "flex-wrap": "nowrap"
+     }
+    },
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:1>div:0>div:0>div:2>div:2",
+     "box": {
+      "w": 289,
+      "h": 33,
+      "x": 410,
+      "y": 4552
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "12px",
+      "row-gap": "12px",
+      "flex-wrap": "nowrap"
+     }
+    }
+   ],
+   "1440": [
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:0>div:0>div:0>div:2>div:2",
+     "box": {
+      "w": 218.8,
+      "h": 33,
+      "x": 69,
+      "y": 2955
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "12px",
+      "row-gap": "12px",
+      "flex-wrap": "nowrap"
+     }
+    },
+    {
+     "key": "div:0>div:0>div:0>div:0>main:2>section:4>div:1>div:1>div:0>div:0>div:2>div:2",
+     "box": {
+      "w": 218.8,
+      "h": 33,
+      "x": 340,
+      "y": 2955
+     },
+     "styles": {
+      "display": "flex",
+      "column-gap": "12px",
+      "row-gap": "12px",
+      "flex-wrap": "nowrap"
+     }
+    }
+   ]
+  }
+ }
+}

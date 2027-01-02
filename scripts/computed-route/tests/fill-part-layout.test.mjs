@@ -170,7 +170,7 @@ test( 'every stated layout names its parts once and holds only parts it states',
 		for ( const name of [ ...names.flatMap( ( p ) => layout.unions?.[ p ] || [ p ] ), layout.rootPart, layout.contentPart, layout.drawn, layout.row, layout.repeat, ...Object.keys( layout.hide || {} ), ...Object.keys( layout.quiet || {} ) ].filter( Boolean ) ) {
 			assert.ok( known.has( name ), `${ layout.id }: ${ name } has a locator` );
 		}
-		const kind = [ 'repeat', 'stack', 'abreast', 'bleeds', 'wide', 'shows' ].find( ( k ) => layout[ k ] );
+		const kind = [ 'repeat', 'stack', 'abreast', 'bleeds', 'wide', 'shows', 'gapFrom' ].find( ( k ) => layout[ k ] );
 		[ kind && 'repeat' !== kind ? layout[ kind ] : [], layout.beside ?? [] ].flat().forEach( ( name ) => assert.ok( known.has( name ), `${ layout.id }: ${ name } has a locator` ) );
 		if ( ! kind ) {
 			Object.values( layout.own ).forEach( ( t ) => assert.deepEqual( flat( t ).sort(), [ ...names ].sort(), `${ layout.id }: each width places every part once` ) );
@@ -339,4 +339,43 @@ test( 'MUST FAIL: the panel a folding order summary opens stands the draft\'s sp
 	assert.deepEqual( got.rules.map( ( r ) => [ r.sel, r.css ] ), [ [ '.wc-block-components-checkout-order-summary__content.is-open', { 375: { 'margin-top': '16px' } } ] ] );
 	assert.deepEqual( partLayouts( { layouts, reads: folded( 56 ) } ).rules, [], 'a panel drawn flush under its bar takes no margin' );
 	assert.deepEqual( partLayouts( { layouts, reads: { 'summary-panel': { 1440: [ inst( 'p>1', 0, 0, 340, 300 ) ] } } } ).rules, [], 'a layout with no bar takes none' );
+} );
+
+// A part the block's stylesheet gives its holder's gap (`gapFrom`): the product card's price pair inside its price row.
+const CARD_LAYOUTS = JSON.parse( fs.readFileSync( new URL( '../data/part-layouts.json', import.meta.url ), 'utf8' ) ).blocks[ 'sgs/product-card' ];
+const PAIR = JSON.parse( fs.readFileSync( new URL( './fixtures/price-pair-gap-reads.json', import.meta.url ), 'utf8' ) ).reads;
+const PAIR_SEL = '.sgs-product-card__price-group';
+// The price pair and the row it stands in, each a flex box with its own gap, at every width.
+const box = ( key, row, column = row, display = 'flex' ) => inst( key, 0, 0, 100, 30, { display, 'row-gap': row, 'column-gap': column } );
+const pairIn = ( part, holder ) => ( { 'price-group': everyWidth( [ part ] ), 'price-row': everyWidth( [ holder ] ) } );
+const pairRules = ( read ) => partLayouts( { layouts: CARD_LAYOUTS, reads: read } ).rules;
+
+test( 'a price pair the draft spaces apart from its row takes its own gap at every width, as the reader recorded it', () => {
+	const rules = pairRules( PAIR );
+	assert.equal( rules.length, 1 );
+	assert.equal( rules[ 0 ].sel, PAIR_SEL );
+	assert.deepEqual( rules[ 0 ].css, { 1440: { gap: '8px' }, 768: { gap: '8px' }, 375: { gap: '8px' } } );
+	assert.equal( rules[ 0 ].perCard, true );
+	assert.equal( layoutProps( rules[ 0 ] ).length, 1, 'the Custom CSS writer takes it' );
+} );
+
+test( 'a pair with its row\'s gap, or drawn as the row itself, gets no rule', () => {
+	assert.deepEqual( pairRules( pairIn( box( 'r>g', '12px' ), box( 'r', '12px' ) ) ), [] );
+	assert.deepEqual( pairRules( pairIn( box( 'r', '12px' ), box( 'r', '12px' ) ) ), [] );
+} );
+
+test( 'a row and a column gap of the pair\'s own are both stated, and a box that is not flex or grid states none', () => {
+	assert.deepEqual( pairRules( pairIn( box( 'r>w>g', '4px', '10px', 'inline-flex' ), box( 'r', 'normal', '20px' ) ) )[ 0 ].css[ 375 ], { gap: '4px 10px' } );
+	assert.deepEqual( pairRules( pairIn( box( 'r>g', 'normal', 'normal', 'block' ), box( 'r', '12px' ) ) ), [] );
+} );
+
+test( 'the gap rule of a loop-card read lands on the cards it was read for and on no other copy of the block', () => {
+	const rules = pairRules( pairIn( box( 'r>g', '8px' ), box( 'r', '12px' ) ) );
+	const nodes = [ { index: 0, name: 'sgs/product-card', parent: null, targets: [] }, { index: 1, name: 'sgs/product-card', parent: null, targets: [] } ];
+	const flat = [ { name: 'sgs/product-card', attributes: {} }, { name: 'sgs/product-card', attributes: {} } ];
+	const db = { prepare: () => ( { get: () => ( { 1: 1 } ), all: () => [] } ) };
+	const got = partCssWrites( { looks: [], layouts: [ { surface: 's', block: 'sgs/product-card', rules, only: [ 1 ] } ], nodes, flat, refOf: () => 'r', reads: { widths: {} }, db, unmapped: [], sheet: () => [] } );
+	assert.equal( flat[ 0 ].attributes.sgsCustomCss, undefined );
+	assert.match( flat[ 1 ].attributes.sgsCustomCss, /\.sgs-product-card__price-group\s*\{[^}]*gap:\s*8px/ );
+	assert.ok( got.writes.every( ( w ) => 1 === w.index ) );
 } );
