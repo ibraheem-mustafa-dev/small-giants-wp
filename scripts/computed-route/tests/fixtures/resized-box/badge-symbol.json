@@ -1,0 +1,62 @@
+{
+ "from": "a real Fill run report: the write that resizes the circle, and the two symbol rows it held as the block default",
+ "writes": [
+  {
+   "node": "cr-ref-home-30",
+   "index": 30,
+   "block": "sgs/trust-bar",
+   "slot": ".sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__circle",
+   "answers": [
+    375,
+    768,
+    1440
+   ],
+   "prop": "width",
+   "attr": "iconCircleSize",
+   "before": null,
+   "after": 40,
+   "widths": [
+    1440
+   ],
+   "how": "single"
+  }
+ ],
+ "rows": [
+  {
+   "property": "width",
+   "value": "20px",
+   "node": "cr-ref-home-30",
+   "reason": "no-setting: no width setting on sgs/trust-bar paints \".sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__circle > svg\" (candidates: iconCircleSize, iconBareSize); held (default): the block's calibrated default paint of this element is already width 20px; ancestor: not asked: a size is judged against the rendered box by the dimension pass (lib/fill-dimensions.mjs), after this one; dimension: the content is of unknown width at 375, of unknown width at 768, of unknown width at 1440 against a declared width of 20px / 20px / 20px, so a minimum would grow the box the draft overflows; not written",
+   "block": "sgs/trust-bar",
+   "slot": ".sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__circle > svg",
+   "state": null,
+   "code": "held:default",
+   "checks": [
+    "own-slot",
+    "calibrated-slots",
+    "equivalence"
+   ],
+   "unchecked": [
+    "ancestor"
+   ]
+  },
+  {
+   "property": "height",
+   "value": "20px",
+   "node": "cr-ref-home-30",
+   "reason": "no-setting: no height setting on sgs/trust-bar paints \".sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__circle > svg\" (candidates: iconCircleSize, iconBareSize); held (default): the block's calibrated default paint of this element is already height 20px; ancestor: not asked: a size is judged against the rendered box by the dimension pass (lib/fill-dimensions.mjs), after this one; dimension: the content is of unknown height at 375, of unknown height at 768, of unknown height at 1440 against a declared height of 20px / 20px / 20px, so a minimum would grow the box the draft overflows; not written",
+   "block": "sgs/trust-bar",
+   "slot": ".sgs-trust-bar__badge:nth-of-type(1) > .sgs-trust-bar__circle > svg",
+   "state": null,
+   "code": "held:default",
+   "checks": [
+    "own-slot",
+    "calibrated-slots",
+    "equivalence"
+   ],
+   "unchecked": [
+    "ancestor"
+   ]
+  }
+ ]
+}

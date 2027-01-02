@@ -53,6 +53,7 @@ import { mediaRule, scopedCssPuts, snapEntry, tplKey } from './fill-width-gate.m
 import { setAttr } from './tree.mjs';
 import { rowWidthValues } from './fill-row-widths.mjs';
 import { alikeSlot, copyClassSlot } from './fill-loop-copy.mjs';
+import { variantOf, variantSpec } from './fill-item-variant.mjs';
 import { loopKeyOf } from './loop-body.mjs';
 import { placementHost } from './fill-placement-host.mjs';
 import { bleedMargin } from './fill-bleed.mjs';
@@ -397,10 +398,11 @@ const partsOutsideRow = ( { rec, target, reads, prop } ) => {
 };
 
 // The class of one UNMAPPED row: { cls: 'residual' | 'route' | 'unneeded' | 'outside', cause }. ctx: { calFor, db, positionAt(width)?
-// (the draft element's position there), ownsText(property)? (the element read holds words of its own to show that text look) }.
+// (the draft element's position there), ownsText(property)? (the element read holds words of its own to show that text look),
+// boxResized? (this run sizes a box holding the row's element) }.
 // A value refused because its setting paints another part (`unpaired-part`) is judged like one with no setting: no setting paints it
 // where it was read.
-export function classifyRow( row, { calFor, db, positionAt = () => null, declaredAt = () => null, ownsText = () => true, partsOutside = () => false } ) {
+export function classifyRow( row, { calFor, db, positionAt = () => null, declaredAt = () => null, ownsText = () => true, partsOutside = () => false, boxResized = false } ) {
 	const reason = String( row.reason ?? '' );
 	const prop = String( row.property ?? '' );
 	if ( ! isCssProperty( prop ) ) {
@@ -409,7 +411,9 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 	if ( MOTION.test( prop ) || /^timing-/.test( reason ) ) {
 		return { cls: 'outside', cause: 'timing: the motion pass owns it' };
 	}
-	if ( /^held:/.test( row.code ?? '' ) ) {
+	// A size held as the block's own was measured in the block's own box: where this run sizes that box, the block's size moves with it, so the draft's is written.
+	const moved = boxResized && 'held:default' === row.code;
+	if ( /^held:/.test( row.code ?? '' ) && ! moved ) {
 		return { cls: 'unneeded', cause: `held as ${ row.code.slice( 5 ) } by the equivalence engine` };
 	}
 	if ( /^default-state:/.test( reason ) ) {
@@ -424,7 +428,7 @@ export function classifyRow( row, { calFor, db, positionAt = () => null, declare
 		const word = ( /^([a-z-]+):/.exec( reason )?.[ 1 ] ) ?? ( / is not one of /.test( reason ) ? 'enum' : 'other' );
 		return { cls: 'route', cause: `${ word }: a setting of the block is named for it (${ reason.slice( 0, 120 ) })` };
 	}
-	if ( / held \((default|inert)\)/.test( reason ) ) {
+	if ( / held \((default|inert)\)/.test( reason ) && ! moved ) {
 		return { cls: 'unneeded', cause: 'held by the equivalence engine' };
 	}
 	if ( unpaired && /^(color|font-(?:weight|family|size|style)|letter-spacing|text-transform)$/.test( canonicalName( prop ) ) && ! ownsText( canonicalName( prop ) ) ) {
@@ -836,6 +840,17 @@ function ratioHeld( { rows, rec, node, cal, db, reads } ) {
 // gaps (one per written rule, the customCssGaps shape), backlog (one per distinct block, part, property and state: the
 // framework's gap rows), classes ({ residual, route, unneeded, outside } counts, and causes), bytes }. opened: the surface was
 // read through its state opener (lib/fill-open.mjs::stateOpener), so its one top-level node's root is the element the state opens.
+// A size of this element that a width or height written in this run on a part holding it can change.
+const SIZE = /^(width|height)$/;
+const inside = ( slot, box ) => '' !== box && slot.startsWith( box ) && /^(\s*>|\s+(?![\s+~>]))/.test( slot.slice( box.length ) );
+const sizesBox = ( writes, index, row ) => SIZE.test( row.property ) && writes.some( ( w ) => w.index === index && SIZE.test( w.prop ) && inside( String( row.slot ?? '' ), String( w.slot ?? '' ) ) );
+// The settings of the block's other forms (variantSpec): they size no part of the form this node draws.
+function otherForms( db, rec, flat, nodes ) {
+	const spec = variantSpec( db, rec.name );
+	const own = spec?.variants[ variantOf( db, rec, flat, nodes ) ] || [];
+	return spec ? Object.values( spec.variants ).flat().filter( ( a ) => ! own.includes( a ) ) : [];
+}
+
 export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, writes = [], calFor = () => null, snapshot = null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ), cap = PAGE_CAP_BYTES, facts = null, rootComponent = null, opened = false } ) {
 	const tops = nodes.filter( ( n ) => null === n.parent );
 	const out = { writes: [], unmapped: [], answered: [], notes: [], ledger: [], rules: [], refused: [], gaps: [], backlog: [], classes: { residual: 0, route: 0, unneeded: 0, outside: 0 }, causes: {}, bytes: 0 };
@@ -847,7 +862,9 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// the block's merged look holds parts only some nodes print (a layer's own picture), and a part this node never prints
 		// is no same-box home for the row (lib/fill-same-box.mjs::calSameBox).
 		const at = rowTarget( { nodes, flat, refOf }, row );
-		const classed = classifyRow( row, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null, declaredAt: ( w ) => reads.declared?.[ w ]?.[ at?.target.id ]?.transform ?? null,
+		const resized = null !== at && sizesBox( writes, at.rec.index, row );
+		const judged = resized ? { ...row, notInForce: [ ...( row.notInForce || [] ), ...otherForms( db, at.rec, flat, nodes ) ] } : row;
+		const classed = classifyRow( judged, { calFor: ( block ) => calFor( block, at?.rec ?? null ), db, boxResized: resized, positionAt: ( w ) => reads.widths?.[ w ]?.[ at?.target.id ]?.position ?? null, declaredAt: ( w ) => reads.declared?.[ w ]?.[ at?.target.id ]?.transform ?? null,
 			ownsText: ( prop ) => ! WIDTHS.map( ( w ) => reads.widths?.[ w ]?.[ at?.target.id ] ).filter( ( r ) => r && ! r.missing ).every( ( r ) => r.notOwnText?.includes( prop ) ),
 			partsOutside: ( prop ) => null !== at && partsOutsideRow( { rec: at.rec, target: at.target, reads, prop } ) } );
 		// An inherited text property read on the root, refused only because the setting that paints it sits on a part below the root,
@@ -913,7 +930,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			continue;
 		}
 		byNode.has( hit.rec.index ) || byNode.set( hit.rec.index, { rec: hit.rec, rows: [] } );
-		byNode.get( hit.rec.index ).rows.push( { row, target: hit.target } );
+		byNode.get( hit.rec.index ).rows.push( { row, target: hit.target, resized } );
 	}
 	const refuse = ( { row, pin }, reason ) => {
 		out.refused.push( { node: row.node, block: row.block, slot: row.slot ?? '', property: row.property, state: row.state ?? null, value: row.value, reason } );
@@ -1071,7 +1088,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		}
 		const decls = [];
 		for ( const r of kept ) {
-			const { row, target } = r;
+			const { row, target, resized } = r;
 			const prop = canonicalName( row.property );
 			const state = row.state ?? null;
 			const pseudo = state ? STATE_PSEUDO[ state ] : '';
@@ -1165,7 +1182,10 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 			// Copies the draft draws alike take one rule on the part's class: a position counts the site look's sample rows, not the site's.
 			const drawnAt = WIDTHS.filter( ( w ) => reads.widths?.[ w ]?.[ target.id ] && ! reads.widths[ w ][ target.id ].missing );
 			const control = controlPartSlot( { block: rec.name, target, reads, prop } );
-			const copySlot = control ?? ( loopBody || state ? loopSlot : alikeSlot( { slot: loopSlot, prop, targets: rec.targets, reads, widths: drawnAt } ) );
+			// A box the run sizes with a setting is sized on every copy the block draws, so where one copy of the part inside it is read,
+			// that copy's size is written on every copy.
+			const sizedOnEvery = resized && 1 === rec.targets.filter( ( t ) => LOOSE( t.slot ) === LOOSE( target.slot ) ).length;
+			const copySlot = control ?? ( sizedOnEvery ? LOOSE( loopSlot ) : loopBody || state ? loopSlot : alikeSlot( { slot: loopSlot, prop, targets: rec.targets, reads, widths: drawnAt } ) );
 			const cssSlot = state ? copySlot : wrapperMarginSlot( { cal, slot: copySlot, prop, targets: rec.targets } );
 			const staticSet = /:nth-of-type\(/.test( cssSlot ) && ! loopBody && ! state && rec.targets.some( ( t ) => t.id !== target.id && LOOSE( t.slot ) === LOOSE( target.slot ) && t.slot !== target.slot );
 			if ( /:nth-of-type\(/.test( cssSlot ) && ! staticSet ) {
@@ -1173,7 +1193,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 				continue;
 			}
 			// Said by the write itself: a row refused below, or dropped with a refused copy, writes no rule.
-			const everyCopy = ! control && copySlot !== target.slot ? `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of a part the draft draws alike in every copy; written as a rule on every copy (${ copySlot })` : undefined;
+			const everyCopy = ! control && copySlot !== target.slot ? `${ row.node } ${ rec.name } ${ row.property }: ${ target.slot } is one copy of ${ sizedOnEvery ? 'a part inside a box this run sizes on every copy' : 'a part the draft draws alike in every copy' }; written as a rule on every copy (${ copySlot })` : undefined;
 			const unprinted = partNotPrinted( { block: rec.name, attributes: node.attributes, slot: cssSlot, db } );
 			if ( unprinted ) {
 				refuse( r, unprinted );
