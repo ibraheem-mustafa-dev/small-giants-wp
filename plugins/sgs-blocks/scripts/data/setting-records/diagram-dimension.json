@@ -439,12 +439,12 @@
  ],
  "proofCache": [
   {
-   "fp": "fc297c15ed0d2350",
+   "fp": "3acbd6f331744e10",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "e51a93389bcc984b",
+   "fp": "c10553d3c5070ea8",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -455,31 +455,31 @@
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "424bc29f6201652c",
+   "fp": "3544e3dee3bed5b9",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "70f4e4223fb8ad33",
+   "fp": "24a7842cb920cd2d",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "a8e8a95825eab23f",
+   "fp": "48728040997ee302",
    "v": "removed"
   },
   {
-   "fp": "668295fdb563a3ae",
+   "fp": "28cdc475e14ee536",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "4287c065807760cf",
+   "fp": "dabc19826dcb270e",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "198bd1639d2ae43b",
+   "fp": "38ffba9b4c26f69f",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -511,22 +511,22 @@
    "kind": "switched-on"
   },
   {
-   "fp": "732254bdfb4d051a",
+   "fp": "123d8ea0d084f723",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "f712169ac8bd17cf",
+   "fp": "d2615f4edbe635a0",
    "v": "proved",
    "kind": "switched-on"
   },
   {
-   "fp": "019b151f19d0e2c4",
+   "fp": "fe52eed539dc89e1",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "100ef2198639df02",
+   "fp": "8127f100a8b66617",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -856,7 +856,7 @@
    "fixture-shared": "61d9f70d4bb7e36a"
   },
   "outputs": "3873c73ac6fb186a",
-  "theme": "74d18eab73b32e51",
+  "theme": "d56c04e103fe0e58",
   "classes": [
    "sgs-diagram-dimension",
    "sgs-diagram-dimension--align-center",

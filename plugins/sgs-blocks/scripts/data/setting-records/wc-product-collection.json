@@ -532,15 +532,15 @@
    "kind": "value"
   },
   {
-   "fp": "fb11914cf4fceb78",
+   "fp": "5e94fd1028cfe916",
    "v": "removed"
   },
   {
-   "fp": "f538c2bfbe538261",
+   "fp": "06b2fe910ccbdf23",
    "v": "removed"
   },
   {
-   "fp": "e55d738b835927f9",
+   "fp": "a9dbd18ea7fcbe75",
    "v": "removed"
   },
   {
@@ -951,7 +951,7 @@
    "fixture-shared": "61d9f70d4bb7e36a"
   },
   "outputs": "5e96f4fadc7ad768",
-  "theme": "e48845641b3f8c89",
+  "theme": "69dcd3ffd8a7b512",
   "classes": [
    "alignwide",
    "amount",

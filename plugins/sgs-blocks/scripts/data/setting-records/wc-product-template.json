@@ -1719,23 +1719,23 @@
    "kind": "switched-on"
   },
   {
-   "fp": "2557596a23be7e5a",
+   "fp": "220b2338f3e15897",
    "v": "removed"
   },
   {
-   "fp": "78a49daa346be07a",
+   "fp": "5423f9a9252c08ea",
    "v": "removed"
   },
   {
-   "fp": "e6ad60bad9486fdd",
+   "fp": "020364202c7275cb",
    "v": "removed"
   },
   {
-   "fp": "352cabda003ceee8",
+   "fp": "0817fc473a0ce835",
    "v": "removed"
   },
   {
-   "fp": "4fe717e99fde1700",
+   "fp": "896957b54336f5d8",
    "v": "removed"
   },
   {
@@ -1810,23 +1810,23 @@
    "kind": "value"
   },
   {
-   "fp": "d00419ab9f04ca88",
+   "fp": "91d457492aae7949",
    "v": "removed"
   },
   {
-   "fp": "a162fe1862902ab6",
+   "fp": "18381a8e68d949ee",
    "v": "removed"
   },
   {
-   "fp": "577097e1b5b375b7",
+   "fp": "70c9d58f7286101b",
    "v": "removed"
   },
   {
-   "fp": "f68083c7b1ddf160",
+   "fp": "d09b4018176d5dd3",
    "v": "removed"
   },
   {
-   "fp": "b38549d79c275191",
+   "fp": "a766dd670ed46f58",
    "v": "removed"
   },
   {
@@ -1886,23 +1886,23 @@
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "315202d322310336",
+   "fp": "31b0510a397f5290",
    "v": "removed"
   },
   {
-   "fp": "cc5f71cd2f1c10fb",
+   "fp": "1608f370ecea8640",
    "v": "removed"
   },
   {
-   "fp": "9a35f6486adc981b",
+   "fp": "13b391e8172bb339",
    "v": "removed"
   },
   {
-   "fp": "79ef08c335d619dc",
+   "fp": "637bcf41b648d656",
    "v": "removed"
   },
   {
-   "fp": "56662e87e7933cd9",
+   "fp": "085d23e4eab220ff",
    "v": "removed"
   },
   {
@@ -1972,23 +1972,23 @@
    "kind": "value"
   },
   {
-   "fp": "3ac0877910934447",
+   "fp": "4dd0d7f9d2098bb1",
    "v": "removed"
   },
   {
-   "fp": "35d11a51c2bb548e",
+   "fp": "ee7f30f85b35add7",
    "v": "removed"
   },
   {
-   "fp": "61145023cc05aadd",
+   "fp": "d2c405cd2b52b941",
    "v": "removed"
   },
   {
-   "fp": "de8ce23d92095a1e",
+   "fp": "2c77ef754cfdf95d",
    "v": "removed"
   },
   {
-   "fp": "942fb2ba900cccf6",
+   "fp": "366c3025b4b432f9",
    "v": "removed"
   },
   {
@@ -2436,7 +2436,7 @@
    "fixture-shared": "61d9f70d4bb7e36a"
   },
   "outputs": "f9cabcfbf9250cd1",
-  "theme": "7b8e02f6daec8de7",
+  "theme": "4c323374e05715e7",
   "classes": [
    "amount",
    "columns-3",
