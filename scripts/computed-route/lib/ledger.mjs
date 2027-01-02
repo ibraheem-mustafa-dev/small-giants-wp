@@ -2,6 +2,7 @@
 // walker accepts, and building a new entry from a report row. Entries live in sites/<client>/build/qa/divergences.json.
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 import { blockClass as slugClass, partCovers } from '../../parity/lib/divergences.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
@@ -60,6 +61,31 @@ export function validate( entries ) {
 		throw new Error( `divergences invalid:\n- ${ problems.join( '\n- ' ) }` );
 	}
 	return true;
+}
+
+// data/agreed-everywhere.json: the rulings that stand for every site. Each says what it is `for`. A 'writing' one is a ledger entry that
+// every step writing a clone obeys, and the after-clone check with it; it holds on every page, so it names its block and a CSS property
+// and no surface. A 'comparing' one is the after-clone check's alone (lib/after-clone-agreed.mjs).
+const EVERY_SITE = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', 'data', 'agreed-everywhere.json' );
+const USES = [ 'writing', 'comparing' ];
+
+export function everySite( use, file = EVERY_SITE ) {
+	const all = JSON.parse( fs.readFileSync( file, 'utf8' ) );
+	const unsaid = all.filter( ( e ) => ! USES.includes( e.for ) );
+	if ( unsaid.length ) {
+		throw new Error( `${ file }: say what each of these is for (${ USES.join( ' or ' ) }): ${ unsaid.map( ( e ) => e.id ).join( ', ' ) }` );
+	}
+	const mine = all.filter( ( e ) => e.for === use );
+	if ( 'writing' !== use ) {
+		return mine;
+	}
+	const entries = mine.map( ( e ) => ( { scope: 'every page', ...e } ) );
+	validate( entries );
+	const unmatched = entries.filter( ( e ) => e.surfaces || ! /^[a-z]+\/[a-z0-9-]+$/.test( e.block ?? '' ) || ! /^(\*|-?[a-z]+(-[a-z]+)*)$/.test( e.property ) );
+	if ( unmatched.length ) {
+		throw new Error( `${ file }: no writing step can match ${ unmatched.map( ( e ) => e.id ).join( ', ' ) }: a ruling for writing names its \`block\` and one CSS property, and no \`surfaces\`` );
+	}
+	return entries;
 }
 
 // An entry Fill wrote under a rule RULES does not hold decides nothing and is left out: Fill works its own entries out again on every
@@ -276,7 +302,7 @@ export function fillLedger( file, scope ) {
 	const earlier = load( file ).filter( ( e ) => e.scope === scope && fillWrote( e ) );
 	const waiting = new Set( earlier.map( ( e ) => e.id ) );
 	return {
-		entries: () => load( file ).filter( ( e ) => ! waiting.has( e.id ) ),
+		entries: () => [ ...everySite( 'writing' ), ...load( file ).filter( ( e ) => ! waiting.has( e.id ) ) ],
 		add( entries ) {
 			const again = ( e ) => earlier.find( ( x ) => sameEntry( x, e ) );
 			supersede( file, entries, ( x ) => x.scope === scope && fillWrote( x ) && ! waiting.has( x.id ), ( e ) => {

@@ -20,6 +20,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { everySite } from './ledger.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 const list = ( file ) => {
@@ -32,7 +33,7 @@ const list = ( file ) => {
 		throw new Error( `${ file } cannot be read: ${ e.message }` );
 	}
 };
-export const everywhere = () => list( path.join( HERE, '..', 'data', 'agreed-everywhere.json' ) );
+export const everywhere = () => everySite( 'comparing' );
 export const ofSite = ( siteDir ) => list( path.join( siteDir, 'qa', 'after-clone-agreed.json' ) );
 
 const hit = ( pattern, text ) => ! pattern || new RegExp( pattern, 'iu' ).test( text ?? '' );

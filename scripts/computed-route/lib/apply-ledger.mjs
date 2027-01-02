@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { writableProps } from './apply-writable.mjs';
-import { addEntries, load, nextId, OWN_BOX, partCovers } from './ledger.mjs';
+import { addEntries, everySite, load, nextId, OWN_BOX, partCovers } from './ledger.mjs';
 import { blockClass } from '../../parity/lib/divergences.mjs';
 
 const words = ( s ) => String( s ?? '' ).toLowerCase().split( /[^a-z0-9*-]+/ ).filter( Boolean );
@@ -74,7 +74,7 @@ export function clientLedger( build ) {
 
 function readLedger( build ) {
 	const file = path.join( build, 'qa', 'divergences.json' );
-	return ledgerIndex( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [], { surfaces: surfaceNames( build ) } );
+	return ledgerIndex( [ ...everySite( 'writing' ), ...( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [] ) ], { surfaces: surfaceNames( build ) } );
 }
 
 // The indexes this process holds, each with the build folder it was read from.

@@ -25,6 +25,7 @@ import { reloadsPage } from './lib/swap-safe.mjs';
 import { readView, saveView, siteSurfaces } from './lib/after-clone-site.mjs';
 import { jobsOf, ownWidths, runJob, WIDTHS } from './lib/after-clone-surface.mjs';
 import { agreedOn, everywhere, leftOut, ofSite, partsOut } from './lib/after-clone-agreed.mjs';
+import { everySite } from './lib/ledger.mjs';
 import { againIfLost, browserSet } from './lib/after-clone-browsers.mjs';
 import { agreed, drifts, noteGrowth, oneEach, viewFaults } from './lib/after-clone-judge.mjs';
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
@@ -355,7 +356,7 @@ const movedSaid = ( m ) => ( m ? `movement (movement): ${ m.lost.length } the dr
 
 export async function judge( args, log = console.log ) {
 	const site = path.join( args.repo, 'sites', args.client, 'build' );
-	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
+	const entries = [ ...everySite( 'writing' ), ...( readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [] ) ];
 	const rulings = [ ...everywhere(), ...ofSite( path.join( REPO, 'sites', args.client, 'build' ) ) ];
 	const last = [ args.was, args.reference ].map( ( f ) => ( f ? judged( f, entries, null, rulings ) : null ) );
 	const { index, things, ruled, blank, sizes, rules, counted, ...result } = judged( args.out, entries, new Map( last.flatMap( ( w ) => [ ...( w?.sizes ?? [] ) ] ) ), rulings );

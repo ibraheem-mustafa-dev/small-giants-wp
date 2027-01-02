@@ -14,13 +14,15 @@ const fileWith = ( entries ) => {
 	return file;
 };
 const ids = ( entries ) => entries.map( ( e ) => e.id );
+// A run reads the rulings for every site too; these tests are about the client's own file.
+const own = ( entries ) => entries.filter( ( e ) => 'every page' !== e.scope );
 
 test( 'MUST FAIL: an earlier run\'s own entries are not read until this run writes them again, under the number they had', () => {
 	const file = fileWith( [ entry( 'D-1' ), entry( 'D-2', { decided: '2026-12-01 Bean', reason: 'chosen' } ), entry( 'D-3', { scope: 'shop' } ) ] );
 	const run = fillLedger( file, 'help' );
-	assert.deepEqual( ids( run.entries() ), [ 'D-2', 'D-3' ], 'the person\'s and the other surface\'s are read' );
+	assert.deepEqual( ids( own( run.entries() ) ), [ 'D-2', 'D-3' ], 'the person\'s and the other surface\'s are read' );
 	run.add( [ entry( 'D-4', { decided: '2026-12-23 FR-48-8' } ) ] );
-	assert.deepEqual( ids( run.entries() ), [ 'D-1', 'D-2', 'D-3' ] );
+	assert.deepEqual( ids( own( run.entries() ) ), [ 'D-1', 'D-2', 'D-3' ] );
 	assert.equal( run.finish(), 0 );
 	assert.deepEqual( ids( load( file ) ), [ 'D-1', 'D-2', 'D-3' ] );
 } );
@@ -35,7 +37,7 @@ test( 'MUST FAIL: an entry this run does not reach is dropped, and one whose val
 } );
 
 test( 'MUST FAIL: an entry Fill marks as its own is worked out again and needs no known date line', () => {
-	assert.deepEqual( fillLedger( fileWith( [ entry( 'D-2', { decided: '2026-12-01 other', by: 'fill', node: 'n2' } ) ] ), 'help' ).entries(), [] );
+	assert.deepEqual( fillLedger( fileWith( [ entry( 'D-2', { decided: '2026-12-01 other', by: 'fill', node: 'n2' } ) ] ), 'help' ).entries().filter( ( e ) => 'every page' !== e.scope ), [] );
 } );
 
 test( 'MUST FAIL: an entry Fill wrote under a rule the ledger does not hold is left out on reading; a person\'s entry under one fails the run', () => {

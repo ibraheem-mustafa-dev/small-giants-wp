@@ -1,0 +1,6 @@
+[
+	{"node": "cr-ref-home-18", "block": "sgs/product-card", "slot": ".sgs-product-card__media-wrap > a > .sgs-media-el", "property": "filter", "state": null, "css": "& .sgs-product-card__media-wrap > a > .sgs-media-el { filter: brightness(1.14) saturate(0.7); }"},
+	{"node": "cr-ref-home-19", "block": "sgs/product-card", "slot": ".sgs-product-card__media-wrap > a > .sgs-media-el", "property": "filter", "state": null, "css": "& .sgs-product-card__media-wrap > a > .sgs-media-el { filter: saturate(0.35) brightness(0.85); }"},
+	{"node": "cr-ref-home-21", "block": "sgs/product-card", "slot": ".sgs-product-card__media-wrap > a > .sgs-media-el", "property": "filter", "state": null, "css": "& .sgs-product-card__media-wrap > a > .sgs-media-el { filter: saturate(0.35) brightness(0.85); }"},
+	{"node": "cr-ref-home-22", "block": "sgs/product-card", "slot": ".sgs-product-card__media-wrap > a > .sgs-media-el", "property": "filter", "state": null, "css": "& .sgs-product-card__media-wrap > a > .sgs-media-el { filter: sepia(0.42) saturate(1.5) brightness(1.08); }"}
+]
