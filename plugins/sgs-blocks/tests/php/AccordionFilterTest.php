@@ -319,8 +319,9 @@ final class AccordionFilterTest extends TestCase {
 			'filterChipHoverLiftDistance' => '0px',
 		);
 		$still  = $this->render_fixture( $root, 'indus', $lifted, array( 'category' => 'Trade' ) );
-		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip:not\(\[aria-pressed="true"\]\):hover[^{}]*\{transform:none;translate:none;\}#', $still );
-		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip:not\(\[aria-pressed="true"\]\)\.sgs-pressed[^{}]*\{transform:none;translate:none;\}#', $still, 'the touch half' );
+		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip:not\(\[aria-pressed="true"\]\):hover[^{}]*\{transform:none;\}#', $still );
+		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip:not\(\[aria-pressed="true"\]\)\.sgs-pressed[^{}]*\{transform:none;\}#', $still, 'the touch half' );
+		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip:not\(\[aria-pressed="true"\]\):where\([^{}]*:hover\{translate:none;\}#', $still, 'a chip has no movement effect, so it stays still' );
 		$this->assertMatchesRegularExpression( '#\.sgs-accordion__chip\[aria-pressed="true"\]:hover[^{}]*\{transform:none;?\}#', $still, 'the selected chip keeps its translate offset' );
 		$unset = $this->render_fixture( $root, 'indus', array( 'filterEnabled' => true ), array( 'category' => 'Trade' ) );
 		$this->assertStringNotContainsString( '[aria-pressed="true"]:hover', $unset );

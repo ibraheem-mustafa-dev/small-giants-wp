@@ -118,18 +118,19 @@ function normalise_uid( string $text ): string {
 }
 
 // =====================================================================
-// 1. The shared lift is byte-identical to the pre-move sgs/button code.
+// 1. The shared lift prints what sgs/button prints.
 // =====================================================================
 
-/** The original button/render.php lift (clamp, declaration, rule), inside the reduced-motion gate. */
+/** The button's lift (clamp, share, the rule for a button no movement effect draws), inside the reduced-motion gate. */
 function reference_button_lift( $raw, string $uid, float $hover_scale, string $target ): string {
 	$hover_lift = null !== $raw ? min( 24, max( 0, (int) $raw ) ) : 0;
 	if ( $hover_lift > 0 ) {
-		$lift_decls = "translate:0 -{$hover_lift}px";
+		$lift_decls = "--sgs-lift-y:-{$hover_lift}px";
 		if ( abs( $hover_scale - 1.0 ) <= 0.001 || 'face' === $target ) {
 			$lift_decls .= ';transform:none';
 		}
-		return '@media (prefers-reduced-motion:no-preference){' . sgs_hover_state_rules( ".{$uid}.sgs-button", $lift_decls ) . '}';
+		$still = ".{$uid}.sgs-button" . ':where(:not([data-sgs-mc~="translate"]):not([data-sgs-fx~="magnet"]):not([data-sgs-mag-part]))';
+		return '@media (prefers-reduced-motion:no-preference){' . sgs_hover_state_rules( ".{$uid}.sgs-button", $lift_decls ) . sgs_hover_state_rules( $still, 'translate:0 var(--sgs-lift-y)' ) . '}';
 	}
 	return '';
 }
@@ -154,10 +155,10 @@ foreach ( array( null, 0, -3, 1, 6, 24, 25, 99, '7', '7.9', 'abc', 3.9, true ) a
 		}
 	}
 }
-ok( $cases === $identical, "1. lift output is the original button rules inside the reduced-motion gate ($identical of $cases input combinations)" );
+ok( $cases === $identical, "1. lift output is the button rules inside the reduced-motion gate ($identical of $cases input combinations)" );
 
 /**
- * Every lift declaration (`translate:0 -Npx`) that a visitor asking for reduced motion would still
+ * Every lift declaration (the `--sgs-lift-y` share or the `translate` that reads it) that a visitor asking for reduced motion would still
  * get: one with no enclosing `@media (prefers-reduced-motion:no-preference)` block.
  *
  * @param string $css Stylesheet text.
@@ -174,7 +175,7 @@ function lifts_outside_motion_gate( string $css ): array {
 			$stack[] = trim( $segment );
 			$segment = '';
 		} elseif ( '}' === $c ) {
-			if ( 1 === preg_match( '/translate:\s*0(px)?\s+-\d/', $segment ) ) {
+			if ( 1 === preg_match( '/translate:\s*0(px)?\s+(-\d|var\(--sgs-lift-y\))|--sgs-lift-y:\s*-\d/', $segment ) ) {
 				$gated = false;
 				foreach ( $stack as $prelude ) {
 					if ( false !== strpos( str_replace( ' ', '', $prelude ), '(prefers-reduced-motion:no-preference)' ) ) {
@@ -200,7 +201,7 @@ ok( array() === lifts_outside_motion_gate( sgs_hover_lift_rule( '.x', 6 ) ), '1.
 unset( $GLOBALS['sgs_hover_group_active'] );
 ok( array( '.x:focus-visible' ) === lifts_outside_motion_gate( '.x:focus-visible{translate:0 -4px}' ), '1. NEGATIVE CONTROL: the gate check flags an ungated focus lift' );
 ok( '' === sgs_hover_lift_rule( '.x', 0 ) && '' === sgs_hover_lift_rule( '.x', -4 ), '1. a lift of 0 or less prints nothing' );
-ok( false !== strpos( sgs_hover_lift_rule( '.x', 99 ), 'translate:0 -24px' ), '1. a lift is clamped to 24px' );
+ok( false !== strpos( sgs_hover_lift_rule( '.x', 99 ), '--sgs-lift-y:-24px' ), '1. a lift is clamped to 24px' );
 
 // =====================================================================
 // 2. The lift-attribute prefix.
@@ -244,7 +245,7 @@ $draft = render_block_child(
 );
 ok( 1 === preg_match( '/\.sgs-form-[0-9a-f]+ \.sgs-form__button--submit\{box-shadow:0px 4px 14px -6px #0a7ea880;/', $draft['css'] ), '3. the resting submit shadow paints' );
 ok( 1 === preg_match( '/\.sgs-form__button--submit:hover\{box-shadow:0px 12px 26px -8px #0a7ea899;--sgs-focus-under:0px 12px 26px -8px #0a7ea899\}/', $draft['css'] ), '3. the hover submit shadow paints' );
-ok( 1 === preg_match( '/\.sgs-form__button--submit:hover\{translate:0 -2px;transform:none\}/', $draft['css'] ), '3. the hover lift paints translate:0 -2px' );
+ok( 1 === preg_match( '/\.sgs-form__button--submit:hover\{--sgs-lift-y:-2px;transform:none\}/', $draft['css'] ), '3. the hover lift paints a 2px share' );
 ok( false !== strpos( $draft['css'], 'translate .2s,transform .2s,box-shadow .2s' ), '3. the lift and shadow animate' );
 
 $auto = render_block_child( 'sgs/form', $form_default_attrs + array( 'submitShadow' => '0 4px 14px -6px', 'submitShadowColour' => '#0a7ea880' ) );
@@ -252,9 +253,9 @@ ok( 1 === preg_match( '/\.sgs-form__button--submit:hover\{box-shadow:0px 5px 18p
 $auto_off = render_block_child( 'sgs/form', $form_default_attrs + array( 'submitShadow' => '0 4px 14px -6px', 'submitShadowColour' => '#0a7ea880', 'submitShadowLiftOnHover' => false ) );
 ok( false === strpos( $auto_off['css'], '.sgs-form__button--submit:hover{box-shadow' ), '3. submitShadowLiftOnHover:false prints no automatic hover shadow' );
 $lift_only = render_block_child( 'sgs/form', $form_default_attrs + array( 'submitLiftHover' => 99 ) );
-ok( false !== strpos( $lift_only['css'], 'translate:0 -24px' ), '3. a lift alone paints, clamped to 24px' );
+ok( false !== strpos( $lift_only['css'], '--sgs-lift-y:-24px' ), '3. a lift alone paints, clamped to 24px' );
 $lift_four = render_block_child( 'sgs/form', $form_default_attrs + array( 'submitLiftHover' => 4 ) );
-ok( false !== strpos( $lift_four['css'], 'translate:0 -4px' ) && array() === lifts_outside_motion_gate( $lift_four['css'] ), '3. reduced motion: the submit lift (4px) prints no hover or focus-visible lift outside the motion gate' );
+ok( false !== strpos( $lift_four['css'], '--sgs-lift-y:-4px' ) && array() === lifts_outside_motion_gate( $lift_four['css'] ), '3. reduced motion: the submit lift (4px) prints no hover or focus-visible lift outside the motion gate' );
 
 // =====================================================================
 // 4. sgs/button label from Site Info.

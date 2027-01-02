@@ -21,6 +21,7 @@
 /* Same definitions as motion.css, so the return can animate where this file is loaded alone. */
 @property --sgs-mag-x { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --sgs-mag-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --sgs-lift-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
 
 [data-sgs-fx~="magnet"] {
 	transition:
@@ -30,13 +31,13 @@
 
 /*
  * An element the renderer gave no translate channel still moves: the magnet's
- * slot alone. Where the channel exists (`data-sgs-mc~="translate"`), motion.css
+ * pull and its hover lift. Where the channel exists (`data-sgs-mc~="translate"`), motion.css
  * composes the magnet with every other owner and this rule steps aside.
  * (`translate` is a no-op on a non-replaced inline box, so an inline host is
  * promoted to inline-block.)
  */
 [data-sgs-fx~="magnet"]:not([data-sgs-mc~="translate"]) {
-	translate: var(--sgs-mag-x, 0px) var(--sgs-mag-y, 0px);
+	translate: var(--sgs-mag-x, 0px) calc(var(--sgs-mag-y, 0px) + var(--sgs-lift-y, 0px));
 }
 
 /* Zero specificity throughout: only an otherwise-unstyled inline host is promoted; any block's own `display` (for example `.sgs-button`'s inline-flex) wins. */
@@ -90,5 +91,5 @@
 	transition:
 		--sgs-mag-x var(--sgs-mag-dur, 0ms) var(--sgs-mag-ease, ease-out),
 		--sgs-mag-y var(--sgs-mag-dur, 0ms) var(--sgs-mag-ease, ease-out);
-	translate: var(--sgs-mag-x, 0px) var(--sgs-mag-y, 0px);
+	translate: var(--sgs-mag-x, 0px) calc(var(--sgs-mag-y, 0px) + var(--sgs-lift-y, 0px));
 }

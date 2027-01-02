@@ -1,7 +1,8 @@
 /**
  * The hover lift: raise an element by N px on hover. The JS twin of
  * `includes/helpers-hover-lift.php`, used by the editor previews of sgs/button and the sgs/form
- * submit button.
+ * submit button. A preview states the whole movement as one `translate`; the front end prints the
+ * lift as one share of the movement.
  *
  * Logic only, no React and no WordPress imports, so plain Node can load it.
  *

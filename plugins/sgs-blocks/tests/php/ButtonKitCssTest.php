@@ -493,10 +493,11 @@ final class ButtonKitCssTest extends TestCase {
 
 	public function test_hover_lift_distance_makes_the_total_hover_movement_the_setting(): void {
 		$css = $this->kit( array( 'xHoverLiftDistance' => '2px' ), self::SEL, null, array( 'state_guard' => ':not([disabled])' ) );
-		$this->assertStringContainsString( '@media (prefers-reduced-motion:no-preference){.u .btn:not([disabled]).sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:not([disabled]):hover{translate:0 -2px}.u .btn:not([disabled]):focus-visible{translate:0 -2px}}', $css, 'MUST FAIL: the movement is `translate`, inside the no-preference media query, behind the touch guard and the state guard, with its keyboard-focus twin' );
+		$still = '.u .btn:not([disabled])' . ':where(:not([data-sgs-mc~="translate"]):not([data-sgs-fx~="magnet"]):not([data-sgs-mag-part]))';
+		$this->assertStringContainsString( '@media (prefers-reduced-motion:no-preference){.u .btn:not([disabled]).sgs-pressed,:where(:root:not(.sgs-touch-input)) .u .btn:not([disabled]):hover{--sgs-lift-y:-2px}.u .btn:not([disabled]):focus-visible{--sgs-lift-y:-2px}' . $still . '.sgs-pressed,:where(:root:not(.sgs-touch-input)) ' . $still . ':hover{translate:0 var(--sgs-lift-y)}' . $still . ':focus-visible{translate:0 var(--sgs-lift-y)}}', $css, 'MUST FAIL: the lift is a share of `translate`, inside the no-preference media query, behind the touch guard and the state guard, with its keyboard-focus twin; a button no movement effect draws moves by it' );
 		$this->assertStringContainsString( ':where(:root:not(.sgs-touch-input)) .u .btn:not([disabled]):hover{transform:none;}.u .btn:not([disabled]):focus-visible{transform:none;}', $css, 'MUST FAIL: an unconditional rule cancels the stylesheet own `transform`, so the total movement is the setting (and none under reduced motion)' );
-		$this->assertStringContainsString( 'translate:0 -24px}', $this->kit( array( 'xHoverLiftDistance' => '99px' ) ), 'the distance is clamped to the shared 24px ceiling' );
-		$this->assertStringContainsString( 'translate:0 -3px}', $this->kit( array( 'xHoverLiftDistance' => '3' ) ), 'a bare number reads as px' );
+		$this->assertStringContainsString( '--sgs-lift-y:-24px}', $this->kit( array( 'xHoverLiftDistance' => '99px' ) ), 'the distance is clamped to the shared 24px ceiling' );
+		$this->assertStringContainsString( '--sgs-lift-y:-3px}', $this->kit( array( 'xHoverLiftDistance' => '3' ) ), 'a bare number reads as px' );
 		// Negative controls: unset prints nothing; a value the kit does not understand prints nothing, so the site's own lift stands.
 		$this->assertSame( '', $this->kit( array( 'xHoverLiftDistance' => '' ) ), 'unset prints nothing' );
 		$this->assertSame( '', $this->kit( array() ), 'absent prints nothing' );
@@ -508,10 +509,11 @@ final class ButtonKitCssTest extends TestCase {
 
 	public function test_a_zero_lift_stops_the_movement_a_site_token_adds(): void {
 		$css = $this->kit( array( 'xHoverLiftDistance' => '0px' ), self::SEL, null, array( 'state_guard' => ':not([disabled])' ) );
-		$this->assertStringContainsString( ':where(:root:not(.sgs-touch-input)) .u .btn:not([disabled]):hover{transform:none;translate:none;}', $css, 'MUST FAIL: 0 prints a hover rule that cancels the site\'s transform, behind the touch guard' );
-		$this->assertStringContainsString( '.u .btn:not([disabled]):focus-visible{transform:none;translate:none;}', $css, 'MUST FAIL: and its focus twin' );
+		$this->assertStringContainsString( ':where(:root:not(.sgs-touch-input)) .u .btn:not([disabled]):hover{transform:none;}', $css, 'MUST FAIL: 0 prints a hover rule that cancels the site\'s transform, behind the touch guard' );
+		$this->assertStringContainsString( '.u .btn:not([disabled]):focus-visible{transform:none;}', $css, 'MUST FAIL: and its focus twin' );
+		$this->assertStringContainsString( '.u .btn:not([disabled])' . ':where(:not([data-sgs-mc~="translate"]):not([data-sgs-fx~="magnet"]):not([data-sgs-mag-part]))' . ':focus-visible{translate:none;}', $css, 'a button no movement effect draws stays still' );
 		$this->assertStringNotContainsString( 'prefers-reduced-motion', $css, 'stopping a movement is not itself motion' );
 		$this->assertSame( $css, $this->kit( array( 'xHoverLiftDistance' => '0' ), self::SEL, null, array( 'state_guard' => ':not([disabled])' ) ), 'a bare 0 reads the same' );
-		$this->assertStringNotContainsString( 'translate:0 -', $css, 'no lift prints' );
+		$this->assertStringNotContainsString( '--sgs-lift-y', $css, 'no lift prints' );
 	}
 }

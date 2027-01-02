@@ -191,7 +191,7 @@ final class CommerceLookFieldExtrasTest extends TestCase {
 	}
 
 	public function test_the_pay_button_keeps_the_preset_lift_until_a_distance_is_set(): void {
-		$still = '{transform:none;translate:none;}';
+		$still = ':hover{translate:none;}';
 		$this->assertStringNotContainsString( $still, $this->css( array() ) );
 		$this->assertStringContainsString( $still, $this->css( array( 'sgsButtonHoverLiftDistance' => '0px' ) ) );
 		$this->assertStringContainsString( '-2px', $this->css( array( 'sgsButtonHoverLiftDistance' => '2px' ) ) );

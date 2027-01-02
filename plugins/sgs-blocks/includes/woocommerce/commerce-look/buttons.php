@@ -41,7 +41,7 @@ function sgs_commerce_look_button_css( array $attrs, string $block, string $root
 	} else {
 		$preset_css = sgs_button_preset_css( $button, 'primary', false, false );
 	}
-	// An unset lift distance prints nothing, so the preset's lift stays; 0 holds the button still.
+	// An unset lift distance prints nothing, so the preset's lift stays; 0 stops the lift.
 	$lift = sgs_hover_lift_distance_rule( $button, $attrs['sgsButtonHoverLiftDistance'] ?? null );
 	return $preset_css . $lift . sgs_commerce_look_button_edge_css( $attrs, $button ) . sgs_emit_responsive_css(
 		$button,

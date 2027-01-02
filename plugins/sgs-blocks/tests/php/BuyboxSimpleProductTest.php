@@ -102,7 +102,7 @@ final class BuyboxSimpleProductTest extends TestCase {
 		$css = self::css( $html );
 		$this->assertStringContainsString( $sel . '{background-color:var(--wp--preset--color--accent', $css, 'the colour setting' );
 		$this->assertStringContainsString( $sel . '{justify-content:center;}', $css, 'the content alignment setting' );
-		$this->assertStringContainsString( $sel . ':not([disabled]):hover{translate:0 -4px}', $css, 'the hover lift distance setting' );
+		$this->assertStringContainsString( $sel . ':not([disabled]):hover{--sgs-lift-y:-4px}', $css, 'the hover lift distance setting' );
 	}
 
 	public function test_keep_both_prints_the_opener_and_add_to_cart_in_the_order_openerBeforeAddToCart_sets(): void {

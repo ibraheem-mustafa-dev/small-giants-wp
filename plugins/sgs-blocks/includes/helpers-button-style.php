@@ -572,9 +572,9 @@ if ( ! function_exists( 'sgs_button_kit_css' ) ) {
 	 *      sits at its edges in the nearest positioned ancestor.
 	 *   5. Shadow: `sgs_shadow_decls()` resting, handed to the focus ring as `--sgs-focus-under` (the focus ring replaces
 	 *      `box-shadow`), and the hover shadow behind the touch guard with its keyboard-focus twin (`sgs_hover_state_rules()`).
-	 *   5b. Hover lift distance: `sgs_hover_lift_distance_rule()` on `{p}HoverLiftDistance` (px): the hovered button moves up by exactly that
-	 *      distance, cancelling the site's own hover transform; 0 stops the movement; unset prints nothing. Behind the touch guard, off
-	 *      under reduced motion, with the same `state_guard` as the colour rules.
+	 *   5b. Hover lift distance: `sgs_hover_lift_distance_rule()` on `{p}HoverLiftDistance` (px): the hovered button lifts by exactly that
+	 *      distance, cancelling the site's own hover transform; 0 stops the lift; unset prints nothing. A movement effect on the button
+	 *      keeps its own share. Behind the touch guard, off under reduced motion, with the same `state_guard` as the colour rules.
 	 *   6. The preset's pressed look, last, so it wins the tie with the hover shadow rule while the button is held.
 	 * Every attribute is unset by default and prints nothing, so a block that calls this with the kit unset renders as before.
 	 *
@@ -839,8 +839,8 @@ if ( ! function_exists( 'sgs_button_kit_css' ) ) {
 			$css .= sgs_hover_state_rules( implode( ',', array_map( static fn( string $part ): string => $part . $guard, $parts ) ), implode( ';', $hover ) . ';' );
 		}
 
-		// 5b. Hover lift distance: the total hover movement is the setting (see sgs_hover_lift_distance_rule()), so it also cancels the
-		// site's own lift; unset prints nothing, 0 stops the movement.
+		// 5b. Hover lift distance: the lift is the setting (see sgs_hover_lift_distance_rule()), so it also cancels the site's own
+		// lift; unset prints nothing, 0 stops the lift.
 		$css .= sgs_hover_lift_distance_rule( implode( ',', array_map( static fn( string $part ): string => $part . $guard, $parts ) ), $attrs[ $prefix . 'HoverLiftDistance' ] ?? null );
 
 		// 6. The pressed look, last: it ties in weight with the hover shadow rule above and must win while the button is held.

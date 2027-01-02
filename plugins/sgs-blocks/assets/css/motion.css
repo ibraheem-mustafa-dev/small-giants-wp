@@ -53,6 +53,7 @@
 @property --sgs-plx-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --sgs-float-x { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --sgs-float-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --sgs-lift-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --sgs-kb-x { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --sgs-kb-y { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --sgs-rot-rest { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
@@ -197,7 +198,7 @@
 /* ── Persistent channels (§10): declared only where a non-entrance owner writes that channel, so an element
    with nothing but an entrance never holds a transform, a filter or a containing block. ── */
 [data-sgs-mc~="translate"] {
-	translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y));
+	translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y) + var(--sgs-lift-y));
 }
 [data-sgs-mc~="rotate"] {
 	rotate: calc(var(--sgs-rot-rest) + var(--sgs-me-rot) + var(--sgs-mh-rot) + var(--sgs-svl-rot));
@@ -237,7 +238,7 @@ img[data-sgs-mc~="background-position"] {
 	translate: var(--sgs-plx-bg-x) var(--sgs-plx-bg-y);
 }
 img[data-sgs-mc~="background-position"][data-sgs-mc~="translate"] {
-	translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x) + var(--sgs-plx-bg-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y) + var(--sgs-plx-bg-y));
+	translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x) + var(--sgs-plx-bg-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y) + var(--sgs-lift-y) + var(--sgs-plx-bg-y));
 }
 
 /* ── Hover state (§9, FR-38A-17): the hover values are the to-values times an engagement flag. The flag is set by
@@ -304,12 +305,12 @@ img[data-sgs-mc~="background-position"][data-sgs-mc~="translate"] {
 	from {
 		--sgs-me-tx: var(--sgs-me-from-tx, 0px);
 		--sgs-me-ty: var(--sgs-me-from-ty, 0px);
-		translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y));
+		translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y) + var(--sgs-lift-y));
 	}
 	to {
 		--sgs-me-tx: var(--sgs-me-to-tx, 0px);
 		--sgs-me-ty: var(--sgs-me-to-ty, 0px);
-		translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y));
+		translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y) + var(--sgs-lift-y));
 	}
 }
 @keyframes sgs-me-rotate {
@@ -445,7 +446,7 @@ img[data-sgs-mc~="background-position"][data-sgs-mc~="translate"] {
 	.sgs-motion-ready [data-sgs-me~="scroll"]:not([data-sgs-in])[data-sgs-me~="translate"] {
 		--sgs-me-tx: var(--sgs-me-from-tx, 0px);
 		--sgs-me-ty: var(--sgs-me-from-ty, 0px);
-		translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y));
+		translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y) + var(--sgs-lift-y));
 	}
 	.sgs-motion-ready [data-sgs-me~="scroll"]:not([data-sgs-in])[data-sgs-me~="rotate"] {
 		--sgs-me-rot: var(--sgs-me-from-rot, 0deg);
