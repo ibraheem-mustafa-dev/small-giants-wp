@@ -540,21 +540,9 @@ export function spaceDiffs( from, to ) {
 		if ( 'x' === axis && 'x' === beside( near[ 1 ], c ) ) {
 			sizes[ `level${ near[ 0 ].no }>${ d.no }` ] = Math.abs( d.y - near[ 0 ].y - c.y + near[ 1 ].y );
 		}
-		// A part stands over another only where they share a column. Where the one drawn last above does not (a mark in a corner), the space
-		// runs from the lowest edge of everything above, on each side by its own lowest.
-		let pair = near;
-		let from = near;
-		if ( 'y' === axis && ( d.x >= near[ 0 ].x + near[ 0 ].w - 1.5 || near[ 0 ].x >= d.x + d.w - 1.5 ) ) {
-			const over = inside.filter( ( [ e, a ] ) => 'y' === beside( e, d ) && 'y' === beside( a, c ) );
-			const lowest = ( side ) => [ ...over ].sort( ( p, q ) => q[ side ].y + q[ side ].h - p[ side ].y - p[ side ].h )[ 0 ];
-			if ( over.length ) {
-				pair = lowest( 1 );
-				from = [ lowest( 0 )[ 0 ], pair[ 1 ] ];
-			}
-		}
-		if ( axis && beside( pair[ 1 ], c ) === axis ) {
+		if ( axis && beside( near[ 1 ], c ) === axis ) {
 			const gap = ( a, b ) => ( 'y' === axis ? b.y - a.y - a.h : b.x - a.x - a.w );
-			spaces.push( { a: pair, b: B, axis, mode: 'gap', draft: gap( from[ 0 ], d ), clone: gap( from[ 1 ], c ), guard: ( 'y' === axis ? lined( pair ) && lined( B ) : sized( pair, axis ) && sized( B, axis ) ) && ( 'x' === axis || clear( [ from[ 0 ].y + from[ 0 ].h, from[ 1 ].y + from[ 1 ].h ], [ d.y, c.y ] ) ) } );
+			spaces.push( { a: near, b: B, axis, mode: 'gap', draft: gap( near[ 0 ], d ), clone: gap( near[ 1 ], c ), guard: ( 'y' === axis ? lined( near ) && lined( B ) : sized( near, axis ) && sized( B, axis ) ) && ( 'x' === axis || clear( [ near[ 0 ].y + near[ 0 ].h, near[ 1 ].y + near[ 1 ].h ], [ d.y, c.y ] ) ) } );
 		}
 	} );
 	const list = spaces.map( ( s ) => ( { id: `${ s.mode }${ s.axis }${ s.a[ 0 ].no }>${ s.b[ 0 ].no }`, a: s.a[ 1 ].i, b: s.b[ 1 ].i, of: [ s.a[ 1 ].no, s.b[ 1 ].no ], axis: s.axis, place: s.place, mode: s.mode, delta: s.draft - s.clone, guard: s.guard, art: [ s.a, s.b ].some( ( [ , c ] ) => /^(box|picture):$/.test( c.name ) ), said: `${ s.a[ 0 ].name ?? 'top' } > ${ s.b[ 0 ].name }` } ) );
