@@ -1008,7 +1008,7 @@ Method lesson to put to Bean as wording for root `CLAUDE.md` "Finding a cause": 
 - `site-settings` writes toast and scrollbar tokens to the snapshot after Fill and does not sync the site's `theme.json`, so a page redone later is refused and the site runs the old value until the next sync (Eye Care's thin scrollbar, 10px for 8px).
 - Site check: "Every Custom CSS rule matches" counts rules for states not open at rest; the menu check refuses brand archive links the page map does not hold; the WooCommerce check stops on the selector `.sgs-commerce-look :has(> input[value=""])) label`; Mama's `/gifts/` redirect to its first filter is the finished site's behaviour too.
 
-**State of the results list (2 January, 02:00):**
+**State of the results list (2 January, 02:10):**
 
 - Records: `A:/sgs-tmp/b30/cause2/{lead,in,mm,mm2,ec}.record.json`, joined by `join.py <out.json>`; the lead's is written by `lead/write.py`, never by hand. Checkers' answers: `ver1/` to `ver4/` `verdicts.json`. 43 faults: LEAD 10, IN 8, MM 17, EC 8. Every correction asked for by `ver3` is written.
 - New since 01:40. IN-10: the home review card keeps the longest review's height on every slide. MM-21: on the Gifts page at desktop three of four buttons stand 22px high, because the draft's `margin-top: auto` on a part inside a block is dropped as centring (`lib/fill-auto-centre.mjs` handles block roots only) while our card's own stretch is switched off as Custom CSS (since `f542aceb5`, 10 December; tried in a tab: cured). EC-9: the filter heading's count stands 4px too near its arrow, because the theme's drawn arrow has room on its right and none on its left (EC-253). LEAD-7 also covers the plus mark's weight: 300 in the draft, 400 on the clone.
