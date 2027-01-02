@@ -1848,7 +1848,7 @@ if ( $buybox_side_cart ) {
 			type="submit"
 			class="<?php echo esc_attr( $add_to_cart_button_classes ); ?>"
 			data-wp-bind--disabled="context.pending"
-			data-wp-bind--aria-busy="context.pending"<?php echo $buybox_added_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside sgs_added_words_attr(). ?>
+			data-wp-bind--aria-busy="context.pending"<?php echo $buybox_added_attr . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside sgs_added_words_attr(); the newline stands for the one PHP drops after the closing tag. ?>
 		>
 			<?php if ( $add_to_cart_show_price ) : ?>
 			<span class="buybox__add-to-cart-content">
