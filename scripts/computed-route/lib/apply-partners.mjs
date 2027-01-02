@@ -27,8 +27,23 @@ const placedBy = ( words, pairs, others, blocks ) => ( part ) => {
 	return row.reduce( ( best, by ) => ( miss( by ) < miss( best ) ? by : best ), around ? moved( around ) : 0 );
 };
 
+const unpaired = ( lists, pairs ) => lists.map( ( list, side ) => list.filter( ( p ) => ! pairs.some( ( pair ) => p === pair[ side ] ) ) );
+
+// The parts of each side that answer `key` alike, paired in page order where both sides have as many (every card's Black). `uneven` says
+// what an uneven count is paired by.
+const inOrder = ( [ draft, clone ], key, uneven = () => [] ) => [ ...new Set( draft.map( key ) ) ].flatMap( ( k ) => {
+	const [ x, y ] = [ draft, clone ].map( ( list ) => list.filter( ( p ) => k === key( p ) ) );
+	return x.length === y.length ? x.map( ( p, i ) => [ p, y[ i ] ] ) : uneven( x, y );
+} );
+
+// A typed field with a hint or a label asks for something; with neither, its cue is its type alone (apply-space.mjs spaceRead).
+const asks = ( part ) => 'field' === part.kind && part.cue && ! part.cue.startsWith( 'type=' );
+
 export function partners( draft, clone, blocks ) {
-	const worded = [ draft, clone ].map( ( list ) => list.filter( ( p ) => ! mute( p ) ) );
+	// Typed fields are first paired by what they ask for, shown or not: one side may write it inside the box and the other over it.
+	const asked = inOrder( [ draft, clone ].map( ( list ) => list.filter( asks ) ), ( p ) => p.cue.toLowerCase() );
+	const open = unpaired( [ draft, clone ], asked );
+	const worded = open.map( ( list ) => list.filter( ( p ) => ! mute( p ) ) );
 	const words = pairWords( ...worded ).pairs.filter( ( [ d ] ) => 'words' === d.kind );
 	const drift = driftAt( words );
 	// An icon read by its drawing (apply-ink.mjs) stands where its box does.
@@ -38,22 +53,16 @@ export function partners( draft, clone, blocks ) {
 	} ) ), by ).pairs.map( ( pair ) => pair.map( ( p ) => p.of ) );
 	// The parts of each side that answer `key` alike, paired by where they stand.
 	const alike = ( [ a, b ], key, ...how ) => [ ...new Set( a.map( key ) ) ].flatMap( ( k ) => placed( a.filter( ( p ) => k === key( p ) ), b.filter( ( p ) => k === key( p ) ), ...how ) );
-	const unpaired = ( lists, pairs ) => lists.map( ( list, side ) => list.filter( ( p ) => ! pairs.some( ( pair ) => p === pair[ side ] ) ) );
 	const here = alike( worded, ( p ) => p.name );
 	const said = pairWords( ...unpaired( worded, here ) );
-	const wordless = [ draft, clone ].map( ( list ) => list.filter( mute ) );
+	const wordless = open.map( ( list ) => list.filter( mute ) );
 	// A part that carries a name (a swatch's colour) is its namesake's partner, however far the row it sits in has moved.
-	// As many of one name on each side are paired in page order (every card's Black); an uneven count is left to place.
-	const namesake = ( p ) => `${ p.kind }|${ p.label.toLowerCase() }`;
-	const [ d, c ] = wordless.map( ( list ) => list.filter( ( p ) => p.label ) );
-	const named = [ ...new Set( d.map( namesake ) ) ].flatMap( ( key ) => {
-		const [ x, y ] = [ d, c ].map( ( list ) => list.filter( ( p ) => key === namesake( p ) ) );
-		return x.length === y.length ? x.map( ( p, i ) => [ p, y[ i ] ] ) : placed( x, y );
-	} );
+	// As many of one name on each side are paired in page order; an uneven count is left to place.
+	const named = inOrder( wordless.map( ( list ) => list.filter( ( p ) => p.label ) ), ( p ) => `${ p.kind }|${ p.label.toLowerCase() }`, ( x, y ) => placed( x, y ) );
 	const shown = [ ...named, ...alike( unpaired( wordless, named ), ( p ) => p.kind ) ];
 	const rest = unpaired( wordless, shown );
 	// Boxes first, so that a box placed here is the block of what stands in it.
-	const known = [ ...here, ...said.pairs, ...shown ];
+	const known = [ ...asked, ...here, ...said.pairs, ...shown ];
 	for ( const kind of blocks ? [ ...new Set( rest[ 0 ].map( ( p ) => p.kind ) ) ].sort( ( a, b ) => ( 'box' === b ) - ( 'box' === a ) ) : [] ) {
 		const of = rest.map( ( list ) => list.filter( ( p ) => kind === p.kind ) );
 		known.push( ...placed( ...of, blocks, placedBy( words, [ ...known ], of[ 1 ], blocks ) ) );
