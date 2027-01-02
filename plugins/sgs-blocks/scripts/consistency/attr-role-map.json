@@ -2,7 +2,7 @@
   "_meta": {
     "generated_from": "sgs-framework.db",
     "regenerate_with": "python plugins/sgs-blocks/scripts/generate-attr-role-map.py",
-    "row_count": 17269,
+    "row_count": 17273,
     "source_table": "block_attributes (role) joined to blocks (block_slug)"
   },
   "roles": {
@@ -2680,6 +2680,7 @@
     "sgs/buybox::addToCartTextDecoration": "typography",
     "sgs/buybox::addToCartTextTransform": "typography",
     "sgs/buybox::addToCartWidthType": "select-from-enum",
+    "sgs/buybox::addedLabel": "text-content",
     "sgs/buybox::backgroundColour": "color",
     "sgs/buybox::backgroundColourGradient": "colour-gradient",
     "sgs/buybox::backgroundColourHover": "color",
@@ -3375,6 +3376,7 @@
     "sgs/buybox::soldOutLabel": "text-content",
     "sgs/buybox::stackBelow": "enum-mode",
     "sgs/buybox::stickyBar": "behaviour",
+    "sgs/buybox::stickyBarAddedLabel": null,
     "sgs/buybox::stickyBarBackground": "color",
     "sgs/buybox::stickyBarBorderColour": "color",
     "sgs/buybox::stickyBarBorderColourHover": "color",
@@ -11660,6 +11662,8 @@
     "sgs/process-steps::titleWritingMode": "select-from-enum",
     "sgs/process-steps::transitionDuration": "motion",
     "sgs/process-steps::transitionEasing": "motion",
+    "sgs/product-card::addedLabel": "text-content",
+    "sgs/product-card::addedLabelDuration": "motion",
     "sgs/product-card::attributeTagBackgroundColour": "color",
     "sgs/product-card::attributeTagBorderColour": "color",
     "sgs/product-card::attributeTagBorderColourHover": "color",

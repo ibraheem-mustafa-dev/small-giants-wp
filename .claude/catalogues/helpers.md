@@ -499,15 +499,16 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_grid_item_border_css` | `function sgs_grid_item_border_css( array $attributes, string $uid ): string` | The grid-item border and corner radius at both cell depths, assembled by sgs_border_element_decls(). | no markup |
 | `sgs_grid_item_state_css` | `function sgs_grid_item_state_css( array $s, string $uid, array $attributes = array(), string $block_name = ''…` | The scoped grid-item state rules at both cell depths: the border (sgs_grid_item_border_css()), background hover, text-colour gradient and… | no markup |
 
-#### `includes/helpers-hover-lift.php` — 5 function(s)
+#### `includes/helpers-hover-lift.php` — 6 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
+| `sgs_hover_lift_alone` | `function sgs_hover_lift_alone( string $selector ): string` | A selector list narrowed to the parts that no movement effect draws. | no markup |
 | `sgs_hover_lift_px` | `function sgs_hover_lift_px( $raw ): int` | The lift distance as a whole number of pixels, clamped to 0..SGS_HOVER_LIFT_MAX_PX. | no markup |
 | `sgs_hover_lift_decls` | `function sgs_hover_lift_decls( int $px, bool $reset_transform = false ): string` | The declarations a lift paints on hover and focus. | no markup |
-| `sgs_hover_lift_rule` | `function sgs_hover_lift_rule( string $selector, $raw, bool $reset_transform = false ): string` | The complete touch-safe hover and focus rule pair for a lift, gated on motion being allowed. | no markup |
+| `sgs_hover_lift_rule` | `function sgs_hover_lift_rule( string $selector, $raw, bool $reset_transform = false ): string` | The complete touch-safe hover and focus rules for a lift, gated on motion being allowed: every part takes the share, and a part with no… | no markup |
 | `sgs_hover_lift_distance_px` | `function sgs_hover_lift_distance_px( $raw ): ?int` | A built-in button's lift distance setting (`{prefix}HoverLiftDistance`) as whole pixels. | no markup |
-| `sgs_hover_lift_distance_rule` | `function sgs_hover_lift_distance_rule( string $selector, $raw ): string` | The hover and keyboard-focus rule that makes a button's total movement exactly the setting, whatever lift the site's button token adds. | no markup |
+| `sgs_hover_lift_distance_rule` | `function sgs_hover_lift_distance_rule( string $selector, $raw ): string` | The hover and keyboard-focus rules that make a button's lift exactly the setting, whatever lift the site's button token adds. | no markup |
 
 #### `includes/helpers-hover-links.php` — 1 function(s)
 
@@ -618,7 +619,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 |---|---|---|---|
 | `sgs_render_info_toggle` | `function sgs_render_info_toggle( string $panel_text, string $aria_label = '', string $extra_class = '' )…` | Render an info-toggle button + its (initially hidden) panel. | tags button, div; aria aria-controls, aria-expanded, aria-label |
 
-#### `includes/helpers-inline-formats.php` — 10 function(s)
+#### `includes/helpers-inline-formats.php` — 11 function(s)
 
 | Function | Signature | Purpose | Prints |
 |---|---|---|---|
@@ -632,6 +633,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_basket_count_print` | `function sgs_basket_count_print( string $html ): string` | Empty each basket-count span, or fill it with the basket's item count on cart and checkout. | no markup |
 | `sgs_inline_formats_maybe_enqueue` | `function sgs_inline_formats_maybe_enqueue( $block_content, $block = array() )` | `render_block` filter: load the inline-format assets the block's markup needs. A highlight or a photo loads the stylesheet; a basket count… | no markup |
 | `sgs_inline_photo_img_tag` | `function sgs_inline_photo_img_tag( $filtered_image )` | `wp_content_img_tag` filter: an inline photo (the `sgs-inline-photo` format, sized in `em` beside the words) loads lazily with… | tags img |
+| `sgs_added_words_attr` | `function sgs_added_words_attr( $words, int $milliseconds = 0 ): string` | The attributes of a button that says something after a good add (shared/cart-live/added-words.js). | no markup |
 
 #### `includes/helpers-instance-scope-hash.php` — 1 function(s)
 
@@ -1316,7 +1318,7 @@ Every top-level `function sgs_xxx(...)` across every `helpers-*.php` file, group
 | `sgs_value_ladder` | `function sgs_value_ladder( array $combos, ?int $base_pence, string $framing_mode, bool $decoy_enabled, string…` | Build a sorted, deduplicated comparative value ladder for a product's combos (Spec 27 Part 2 P1). | calls wc_price |
 | `sgs_value_ladder_markup` | `function sgs_value_ladder_markup( string $wrapper_class, array $rows, int $default_pack, bool $decoy_enabled…` | Markup for the comparative value ladder: one <ul> of pack rows (Spec 27 Part 2 P1). | tags li, span, ul; aria aria-current, aria-label |
 
-**128 files, 661 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
+**128 files, 663 functions.** Regenerate with `python plugins/sgs-blocks/scripts/generate-helper-catalogue.py`.
 
 ### JS shared editor components — `src/components/*.js`
 
