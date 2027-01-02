@@ -32,6 +32,7 @@ export const READ_ROOTS = Object.freeze( {
 	'form steps': [ [ 'lib/fill-form-steps-read.mjs', [ 'discoverFormSteps' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
 	'form sent view': [ [ 'lib/fill-form-sent.mjs', [ 'discoverFormSent' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
 	'slider step': [ [ 'lib/fill-slider-step.mjs', [ 'sliderStepWrites' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
+	'slider arrow edges': [ [ 'lib/fill-slider-arrow-row.mjs', [ 'arrowRowEdges' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
 	'slider card heights': [ [ 'lib/fill-slider-card-heights.mjs', [ 'sliderCardHeightWrites' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],
 	'menu backdrop': [ [ 'lib/fill-scrim-menu.mjs', [ 'menuShowsBackdrop' ] ] ],
 	'type form view': [ [ 'lib/fill-type-form.mjs', [ 'readTypeView' ] ], [ 'lib/fill-read.mjs', [ 'withDraftPage' ] ] ],

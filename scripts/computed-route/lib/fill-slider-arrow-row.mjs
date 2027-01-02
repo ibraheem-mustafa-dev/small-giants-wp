@@ -24,6 +24,12 @@
 // they and their gap had there, so the content keeps its place and the arrows do not land on it (roomLeft). Where the arrows were
 // the tallest thing in that row, the row keeps their height as its minimum height.
 //
+// A device alignment and inset hold over the device's whole width range, which the three device reads do not show: a row that keeps
+// its distance from one edge sits elsewhere at another width when that distance is read from the other edge. So the draft is also
+// read at each range's narrowest and widest width, and the edge whose distance is the same at both is saved. Where neither is, the
+// row drops somewhere inside the range: the width is searched for, the widest width's edge is saved, and the part below it takes its
+// own Custom CSS rule up to the width found.
+//
 // A block whose dots declaration names a row setting (`supports.sgs.carouselDots.rowGapAttr`) prints it as the space between its
 // cards and the dots row under them: the draft's distance is written there, less the half of the dot's press box above the dot.
 import fs from 'node:fs';
@@ -33,6 +39,11 @@ import { TIER_OF } from './fill-held.mjs';
 import { lucideNearest } from './fill-icon.mjs';
 import { inkShare, lucideSvg } from './apply-chrome-closeicon.mjs';
 import { fileURLToPath } from 'node:url';
+import { settleAnimations } from '../../parity/lib/devtools.mjs';
+import { resolveFinder } from '../../parity/lib/collect.mjs';
+import { pageInputs } from './fill-read-cache.mjs';
+import { mediaRule } from './fill-width-gate.mjs';
+import { scopedCssPuts } from './scoped-css-puts.mjs';
 
 export const ARROW_PLACEMENT = 'arrowPlacement';
 export const ARROW_GAP = 'arrowHeaderGap';
@@ -42,6 +53,8 @@ const TIERS = [ 'desktop', 'tablet', 'mobile' ];
 // Start and end distances this close are a centred row.
 const CENTRE_TOL = 4;
 const TOL = 0.5;
+// Each device's width range: its narrowest and widest draft width.
+const RANGES = { mobile: [ 320, 767 ], tablet: [ 768, 1023 ], desktop: [ 1024, 1440 ] };
 const BLOCKS_DIR = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../../plugins/sgs-blocks/src/blocks' );
 // The kit's sibling pause control is declared among the arrow entry's `elements` and is not an arrow.
 const PAUSE = 'pause';
@@ -107,6 +120,7 @@ export function rowAt( { arrows, track } ) {
 	const align = Math.abs( fromStart - fromEnd ) <= CENTRE_TOL ? 'center' : fromStart < fromEnd ? 'start' : 'end';
 	const offset = 'center' === align ? 0 : Math.round( 'start' === align ? fromStart : fromEnd );
 	const out = { above, gap: Math.max( 0, Math.round( ( track.rect.y - bottom ) * 100 ) / 100 ), align, offset };
+	Object.defineProperty( out, 'from', { value: { start: fromStart, end: fromEnd, center: fromStart - fromEnd } } );
 	const [ first, second ] = [ ...seen ].sort( ( a, b ) => a.rect.x - b.rect.x );
 	if ( second ) {
 		out.spacing = Math.max( 0, Math.round( second.rect.x - first.rect.x - first.rect.w ) );
@@ -146,6 +160,63 @@ export function rowPlace( verdicts ) {
 		}
 	}
 	return out;
+}
+
+// The edge a device range keeps, from `at( width )`'s rowAt verdicts: { align, offset, lower: null | { below, align, offset } }, or
+// null where the row is not in the header at an end of the range. `lower` is the place under the width `below`, where the row drops.
+export async function rangeEdge( [ lo, hi ], at ) {
+	const [ low, high ] = [ await at( lo ), await at( hi ) ];
+	if ( ! low?.above || ! high?.above ) {
+		return null;
+	}
+	const same = ( edge, v ) => Math.abs( v.from[ edge ] - high.from[ edge ] ) <= CENTRE_TOL;
+	const placed = ( align, v ) => ( { align, offset: 'center' === align ? 0 : Math.max( 0, Math.round( v.from[ align ] ) ) } );
+	const held = [ high.align, 'start', 'end' ].find( ( edge ) => same( edge, low ) );
+	if ( held ) {
+		return { ...placed( held, high ), lower: null };
+	}
+	// `from` holds the widest width's distance, `to` does not: halve the gap until they are neighbours.
+	let [ to, from ] = [ lo, hi ];
+	while ( from - to > 1 ) {
+		const mid = Math.floor( ( from + to ) / 2 );
+		const v = await at( mid );
+		[ to, from ] = v?.above && same( high.align, v ) ? [ to, mid ] : [ mid, from ];
+	}
+	return { ...placed( high.align, high ), lower: { below: from, align: low.align, offset: low.offset } };
+}
+
+// In the draft page: the boxes of the arrows and the track, as the width reads record them.
+function boxesOf( { arrows, track, resolveSrc } ) {
+	const resolve = new Function( `return (${ resolveSrc })` )();
+	const box = ( finder ) => {
+		const r = resolve( finder )?.getBoundingClientRect();
+		return r ? { rect: { x: r.x, y: r.y, w: r.width, h: r.height } } : { missing: true };
+	};
+	return { arrows: arrows.map( box ), track: box( track ) };
+}
+
+async function edgesInDraft( read, { arrows, track } ) {
+	const { withDraftPage } = await import( './fill-read.mjs' );
+	return withDraftPage( read, async ( page ) => {
+		const height = page.viewportSize()?.height || 900;
+		const at = async ( width ) => {
+			await page.setViewportSize( { width, height } );
+			await settleAnimations( page, { floor: 300, cap: 3000 } );
+			return rowAt( await page.evaluate( boxesOf, { arrows, track, resolveSrc: resolveFinder.toString() } ) );
+		};
+		const out = {};
+		for ( const tier of TIERS ) {
+			out[ tier ] = await rangeEdge( RANGES[ tier ], at );
+		}
+		return out;
+	} );
+}
+
+// The place below a width inside a device range, as the block's Custom CSS: the row's own three place properties and the arrows' inset.
+function lowerRule( { align, offset }, inset ) {
+	const row = { start: [ '0', 'auto', 'none' ], center: [ '50%', 'auto', '-50% 0' ], end: [ 'auto', '0', 'none' ] }[ align ];
+	const arrows = ! inset ? '' : ` & .sgs-carousel-arrows > button { left: ${ 'start' === align ? `${ offset }px` : 'auto' }; right: ${ 'end' === align ? `${ offset }px` : 'auto' }; }`;
+	return `& .sgs-carousel-arrows { inset-inline-start: ${ row[ 0 ] }; inset-inline-end: ${ row[ 1 ] }; translate: ${ row[ 2 ] }; }${ arrows }`;
 }
 
 const inside = ( a, box ) => a.x >= box.x - TOL && a.y >= box.y - TOL && a.x + a.w <= box.x + box.w + TOL && a.y + a.h <= box.y + box.h + TOL;
@@ -323,45 +394,74 @@ function dotsGapWrites( { out, nodes, flat, refOf, reads, declares, defaultOf, d
 	}
 }
 
+// The arrows row a record's block can put in its header: { kit, arrows, track, where, verdicts } (verdicts: [ width, rowAt ],
+// widest first, every one above the track), { note } where the draft draws it there and the block cannot, else null.
+function headerRowOf( { rec, node, ref, reads, declares, defaultOf, arrowRowOf } ) {
+	const kit = declares( rec.name, ARROW_PLACEMENT ) ? arrowRowOf( rec.name ) : null;
+	if ( ! kit || undefined !== node.attributes?.[ ARROW_PLACEMENT ] || false === ( node.attributes?.[ kit.showAttr ] ?? defaultOf( rec.name, kit.showAttr ) ) ) {
+		return null;
+	}
+	const arrows = rec.targets.filter( ( t ) => kit.parts.some( ( part ) => atPart( t.slot, rec.name, part ) ) );
+	const root = rec.targets.find( ( t ) => ! t.slot );
+	const track = kit.host ? rec.targets.find( ( t ) => atPart( t.slot, rec.name, kit.host ) ) : root;
+	if ( ! arrows.length || ! root ) {
+		return null;
+	}
+	if ( ! track ) {
+		return { note: `${ ref } ${ rec.name }: the block prints its arrows row above its ${ kit.host } part and the draft read no element for the ${ kit.host } part, so ${ ARROW_PLACEMENT } is not written` };
+	}
+	const where = kit.host ? `the ${ kit.host } part` : 'the track';
+	const verdicts = Object.keys( reads?.widths || {} ).map( Number ).sort( ( a, b ) => b - a ).map( ( w ) => [ w, rowAt( { arrows: arrows.map( ( t ) => reads.widths[ w ]?.[ t.id ] ), track: reads.widths[ w ]?.[ track.id ] } ) ] ).filter( ( [ , v ] ) => v );
+	if ( ! verdicts.length ) {
+		return null;
+	}
+	// A block that prints its row above a part inside it cannot put the row above its own top edge: arrows drawn above the whole block are the draft's own row outside it.
+	const outside = kit.host ? verdicts.filter( ( [ w ] ) => { const r = reads.widths[ w ]?.[ root.id ]; return drawn( r ) && arrows.every( ( t ) => { const a = reads.widths[ w ]?.[ t.id ]; return ! drawn( a ) || a.rect.y + a.rect.h <= r.rect.y + TOL; } ); } ) : [];
+	if ( outside.length ) {
+		return { note: `${ ref } ${ rec.name }: the draft's arrows are above the whole block at ${ outside.map( ( [ w ] ) => w ).join( ', ' ) }, and the block prints its row above its ${ kit.host } part inside it, so ${ ARROW_PLACEMENT } is not written` };
+	}
+	const beside = verdicts.filter( ( [ , v ] ) => ! v.above );
+	if ( beside.length ) {
+		return verdicts.some( ( [ , v ] ) => v.above ) ? { note: `${ ref } ${ rec.name }: the draft's arrows are in the header row at ${ verdicts.filter( ( [ , v ] ) => v.above ).map( ( [ w ] ) => w ).join( ', ' ) } but not at ${ beside.map( ( [ w ] ) => w ).join( ', ' ) }, and ${ ARROW_PLACEMENT } is one value for every width, so the arrows stay beside ${ where }` } : null;
+	}
+	return { kit, arrows, track, where, verdicts };
+}
+
+// The edge each device range keeps for each slider whose arrows go in the header row, read from the draft at the ranges' ends:
+// { [ record index ]: { desktop, tablet, mobile } } (rangeEdge). `read`: the draft page to drive; `cache`: Fill's read cache.
+export async function arrowRowEdges( { nodes, flat, reads, declares, defaultOf = () => undefined, arrowRowOf = declaredArrowRow, read, cache = null, edgesOf = edgesInDraft } ) {
+	const out = {};
+	for ( const rec of nodes ) {
+		const node = flat[ rec.index ];
+		const row = headerRowOf( { rec, node, ref: '', reads, declares, defaultOf, arrowRowOf } );
+		if ( ! row?.arrows || ! declares( rec.name, ARROW_ALIGN ) || undefined !== node.attributes?.[ ARROW_ALIGN ] ) {
+			continue;
+		}
+		const finders = { arrows: row.arrows.map( ( t ) => t.finder ), track: row.track.finder };
+		if ( ! finders.track || finders.arrows.some( ( f ) => ! f ) ) {
+			continue;
+		}
+		const readIt = () => edgesOf( read, finders );
+		out[ rec.index ] = cache ? await cache.run( 'slider arrow edges', { inputs: { ...pageInputs( read ), ...finders, ranges: RANGES, read: 1 }, read: readIt } ) : await readIt();
+	}
+	return out;
+}
+
 // nodes: Fill's records ({ index, name, targets }); flat: the tree's nodes by index; refOf( node ): its ref; reads: Fill's draft reads;
 // declares( block, attr ): whether the block has that setting; defaultOf( block, attr ): its default or undefined; arrowRowOf( block ):
-// the block's kit declaration (arrowRowFacts); dotsRowOf( block ): its dots declaration (dotsRowFacts). Returns { writes, notes }.
-export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, defaultOf = () => undefined, arrowRowOf = declaredArrowRow, dotsRowOf = declaredDotsRow } ) {
+// the block's kit declaration (arrowRowFacts); dotsRowOf( block ): its dots declaration (dotsRowFacts); edges: what arrowRowEdges read. Returns { writes, notes }.
+export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, defaultOf = () => undefined, arrowRowOf = declaredArrowRow, dotsRowOf = declaredDotsRow, edges = {} } ) {
 	const out = { writes: [], notes: [] };
 	dotsGapWrites( { out, nodes, flat, refOf, reads, declares, defaultOf, dotsRowOf } );
 	for ( const rec of nodes ) {
 		const node = flat[ rec.index ];
-		const kit = declares( rec.name, ARROW_PLACEMENT ) ? arrowRowOf( rec.name ) : null;
-		if ( ! kit || undefined !== node.attributes?.[ ARROW_PLACEMENT ] || false === ( node.attributes?.[ kit.showAttr ] ?? defaultOf( rec.name, kit.showAttr ) ) ) {
-			continue;
-		}
-		const arrows = rec.targets.filter( ( t ) => kit.parts.some( ( part ) => atPart( t.slot, rec.name, part ) ) );
-		const root = rec.targets.find( ( t ) => ! t.slot );
-		const track = kit.host ? rec.targets.find( ( t ) => atPart( t.slot, rec.name, kit.host ) ) : root;
 		const ref = refOf( node );
-		if ( ! arrows.length || ! root ) {
+		const row = headerRowOf( { rec, node, ref, reads, declares, defaultOf, arrowRowOf } );
+		row?.note && out.notes.push( row.note );
+		if ( ! row?.arrows ) {
 			continue;
 		}
-		if ( ! track ) {
-			out.notes.push( `${ ref } ${ rec.name }: the block prints its arrows row above its ${ kit.host } part and the draft read no element for the ${ kit.host } part, so ${ ARROW_PLACEMENT } is not written` );
-			continue;
-		}
-		const where = kit.host ? `the ${ kit.host } part` : 'the track';
-		const verdicts = Object.keys( reads?.widths || {} ).map( Number ).sort( ( a, b ) => b - a ).map( ( w ) => [ w, rowAt( { arrows: arrows.map( ( t ) => reads.widths[ w ]?.[ t.id ] ), track: reads.widths[ w ]?.[ track.id ] } ) ] ).filter( ( [ , v ] ) => v );
-		if ( ! verdicts.length ) {
-			continue;
-		}
-		// A block that prints its row above a part inside it cannot put the row above its own top edge: arrows drawn above the whole block are the draft's own row outside it.
-		const outside = kit.host ? verdicts.filter( ( [ w ] ) => { const r = reads.widths[ w ]?.[ root.id ]; return drawn( r ) && arrows.every( ( t ) => { const a = reads.widths[ w ]?.[ t.id ]; return ! drawn( a ) || a.rect.y + a.rect.h <= r.rect.y + TOL; } ); } ) : [];
-		if ( outside.length ) {
-			out.notes.push( `${ ref } ${ rec.name }: the draft's arrows are above the whole block at ${ outside.map( ( [ w ] ) => w ).join( ', ' ) }, and the block prints its row above its ${ kit.host } part inside it, so ${ ARROW_PLACEMENT } is not written` );
-			continue;
-		}
-		const beside = verdicts.filter( ( [ , v ] ) => ! v.above );
-		if ( beside.length ) {
-			verdicts.some( ( [ , v ] ) => v.above ) && out.notes.push( `${ ref } ${ rec.name }: the draft's arrows are in the header row at ${ verdicts.filter( ( [ , v ] ) => v.above ).map( ( [ w ] ) => w ).join( ', ' ) } but not at ${ beside.map( ( [ w ] ) => w ).join( ', ' ) }, and ${ ARROW_PLACEMENT } is one value for every width, so the arrows stay beside ${ where }` );
-			continue;
-		}
+		const { arrows, where, verdicts } = row;
 		const placed = setAttr( node, { attr: ARROW_PLACEMENT, value: 'header', merge: 'replace' } );
 		out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'position', attr: ARROW_PLACEMENT, before: placed.before, after: placed.after, widths: verdicts.map( ( [ w ] ) => w ), how: 'slider-arrow-row' } );
 		const gap = verdicts[ 0 ][ 1 ].gap;
@@ -375,7 +475,11 @@ export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, def
 			const set = setAttr( node, { attr: ARROW_SPACING, value: `${ spacing }px`, merge: 'replace' } );
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop: 'column-gap', attr: ARROW_SPACING, before: set.before, after: set.after, widths: [ verdicts[ 0 ][ 0 ] ], how: 'slider-arrow-row' } );
 		}
-		const place = rowPlace( verdicts );
+		const ranges = edges[ rec.index ] ?? {};
+		const place = rowPlace( verdicts.map( ( [ w, v ] ) => {
+			const edge = ranges[ TIER_OF[ w ] ];
+			return [ w, edge ? { ...v, align: edge.align, offset: edge.offset } : v ];
+		} ) );
 		// The kit's arrow position also moves a pause button that wears the arrows' look, so a slider that draws one takes no offset.
 		const held = node.attributes?.pauseButton || [ 'arrowPosition', 'arrowInsetLeft', 'arrowInsetRight' ].some( ( attr ) => undefined !== node.attributes?.[ attr ] );
 		const offsets = held ? [] : [ [ 'arrowPosition', 'position', place.position ], [ 'arrowInsetLeft', 'left', place.left ], [ 'arrowInsetRight', 'right', place.right ] ];
@@ -385,6 +489,14 @@ export function sliderArrowRowWrites( { nodes, flat, refOf, reads, declares, def
 			}
 			const set = setAttr( node, { attr, value: tiers, merge: 'replace' } );
 			out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before: set.before, after: set.after, widths: verdicts.map( ( [ w ] ) => w ), how: 'slider-arrow-row' } );
+		}
+		const lower = TIERS.filter( ( tier ) => ranges[ tier ]?.lower );
+		if ( lower.length && declares( rec.name, 'sgsCustomCss' ) ) {
+			const css = lower.map( ( tier ) => mediaRule( [ 'mobile' === tier ? 0 : RANGES[ tier ][ 0 ], ranges[ tier ].lower.below ], lowerRule( ranges[ tier ].lower, ! held && !! place.position.desktop ) ) ).join( ' ' );
+			for ( const { attr, value: put, prop } of scopedCssPuts( node, { css, index: rec.index, why: 'slider arrow row', label: 'The arrows row below the width where the draft moves it' } ) ) {
+				const set = setAttr( node, { attr, value: put, merge: 'replace' } );
+				out.writes.push( { node: ref, index: rec.index, block: rec.name, slot: '', prop, attr, before: set.before, after: set.after, widths: lower.map( ( tier ) => RANGES[ tier ][ 0 ] ), how: 'slider-arrow-row' } );
+			}
 		}
 		roomWrite( { out, rec, nodes, flat, refOf, reads, arrows, widths: verdicts.map( ( [ w ] ) => w ), declares } );
 		out.notes.push( `${ ref } ${ rec.name }: the draft draws its arrows in the header row, ${ verdicts[ 0 ][ 1 ].gap }px above ${ where } at ${ verdicts[ 0 ][ 0 ] }, so ${ ARROW_PLACEMENT } is header and ${ ARROW_GAP } is ${ value }` );

@@ -3,7 +3,8 @@
 // where the draft does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrowIconWrites, sliderArrowRowWrites, rowAt, roomLeft, arrowRowFacts, declaredArrowRow } from '../lib/fill-slider-arrow-row.mjs';
+import fs from 'node:fs';
+import { arrowIconWrites, sliderArrowRowWrites, rowAt, roomLeft, arrowRowFacts, declaredArrowRow, rangeEdge, arrowRowEdges } from '../lib/fill-slider-arrow-row.mjs';
 
 const R = ( x, y, w, h ) => ( { rect: { x, y, w, h } } );
 const NAME = 'sgs/testimonial-slider';
@@ -17,11 +18,11 @@ const FACTS = {
 };
 const slug = ( name ) => name.replace( /^sgs\//, '' );
 const nth = ( name, cls, n ) => `.sgs-${ slug( name ) }__${ cls }:nth-of-type(${ n })`;
-function run( { widths, set = {}, name = NAME, declared = [ 'arrowPlacement', 'arrowHeaderGap' ], gapDefault, targets, showDefault = true } = {} ) {
+function run( { widths, set = {}, name = NAME, declared = [ 'arrowPlacement', 'arrowHeaderGap' ], gapDefault, targets, showDefault = true, edges } = {} ) {
 	const nodes = [ { index: 0, name, targets: targets ?? [ { id: 'track', slot: '' }, { id: 'a1', slot: nth( name, 'arrow', 1 ) }, { id: 'a2', slot: nth( name, 'arrow', 2 ) } ] } ];
 	const flat = [ { ref: 's', attributes: { ...set } } ];
 	const reads = { widths };
-	const out = sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, declares: ( b, a ) => name === b && declared.includes( a ), defaultOf: ( b, a ) => ( FACTS[ b ]?.showAttr === a ? showDefault : 'arrowHeaderGap' === a ? gapDefault ?? DEFAULTS[ a ] : DEFAULTS[ a ] ), arrowRowOf: ( b ) => FACTS[ b ] ?? null } );
+	const out = sliderArrowRowWrites( { nodes, flat, refOf: ( n ) => n.ref, reads, edges, declares: ( b, a ) => name === b && declared.includes( a ), defaultOf: ( b, a ) => ( FACTS[ b ]?.showAttr === a ? showDefault : 'arrowHeaderGap' === a ? gapDefault ?? DEFAULTS[ a ] : DEFAULTS[ a ] ), arrowRowOf: ( b ) => FACTS[ b ] ?? null } );
 	return { out, attrs: flat[ 0 ].attributes };
 }
 // Track at y 400, x 100 to 1300; the arrows in the header row, their bottom at y 362 (38px above the track), at the track's end edge.
@@ -337,4 +338,61 @@ test( 'MUST FAIL: the dots gap is measured from the cards\' laid-out foot, and t
 	assert.deepEqual( at( { dotY: 610 } )[ 1 ], { desktop: { top: '14px', bottom: '24px' } } );
 	// A narrower width whose dots stand inside the row keeps its padding.
 	assert.deepEqual( at( { narrow: { dotY: 610, rowBottom: 24 } } )[ 1 ], { desktop: { top: '14px', bottom: '0px' }, mobile: { bottom: '24px' } } );
+} );
+
+// A device range's place is judged at its two ends, not at the one width read for it. The boxes are the real draft's product-review
+// slider (fixtures/arrow-row-edges): 205px from the left across phones down to 336px, where the row drops to the right; 205px from
+// the left on tablets; 225px from the left up to 1051px and at the right from 1052px.
+const DRAWN = JSON.parse( fs.readFileSync( new URL( './fixtures/arrow-row-edges/reviews-slider.json', import.meta.url ), 'utf8' ) );
+const RANGE = { mobile: [ 320, 767 ], tablet: [ 768, 1023 ], desktop: [ 1024, 1440 ] };
+const edgesFrom = async ( at ) => Object.fromEntries( await Promise.all( Object.entries( RANGE ).map( async ( [ tier, range ] ) => [ tier, await rangeEdge( range, at ) ] ) ) );
+const drawnEdges = () => edgesFrom( ( w ) => rowAt( DRAWN.boxes[ w ] ) );
+const asRead = ( w ) => ( { track: DRAWN.boxes[ w ].track, a1: DRAWN.boxes[ w ].arrows[ 0 ], a2: DRAWN.boxes[ w ].arrows[ 1 ] } );
+const FLOAT = [ 'arrowPlacement', 'arrowHeaderAlign', 'arrowPosition', 'arrowInsetLeft', 'arrowInsetRight', 'sgsCustomCss' ];
+
+test( 'MUST FAIL: each range keeps the edge that holds at its narrowest and widest width, and the width the row drops at is found', async () => {
+	assert.deepEqual( await drawnEdges(), {
+		mobile: { align: 'start', offset: 205, lower: { below: 336, align: 'end', offset: 20 } },
+		tablet: { align: 'start', offset: 205, lower: null },
+		desktop: { align: 'end', offset: 20, lower: { below: 1052, align: 'start', offset: 205 } },
+	} );
+} );
+
+test( 'MUST FAIL: the saved edge is the range\'s own, not the one width\'s nearer edge, and the part below the drop takes its own rule', async () => {
+	const widths = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, asRead( w ) ] ) );
+	const { out, attrs } = run( { widths, declared: FLOAT, edges: { 0: await drawnEdges() } } );
+	assert.equal( attrs.arrowInsetRight.mobile, undefined, 'at 375 the row is nearer the right, but it keeps its distance from the left' );
+	assert.deepEqual( attrs.arrowInsetLeft, { tablet: '205px', mobile: '205px' } );
+	assert.deepEqual( attrs.arrowHeaderAlign, { tablet: 'start' } );
+	assert.match( attrs.sgsCustomCss, /@media \(max-width: 335px\) \{[^@]*inset-inline-end: 0;[^@]*\.sgs-carousel-arrows > button \{ left: auto; right: 20px; \}/ );
+	assert.match( attrs.sgsCustomCss, /@media \(min-width: 1024px\) and \(max-width: 1051px\) \{[^@]*inset-inline-start: 0;[^@]*\.sgs-carousel-arrows > button \{ left: 205px; right: auto; \}/ );
+	assert.ok( out.writes.some( ( w ) => 'sgsCustomCssId' === w.attr ) );
+} );
+
+test( 'opposite: a row that keeps one edge across every range is saved as read, with no rule of its own', async () => {
+	const row = ( w ) => ( { arrows: [ R( w - 130, 310, 52, 52 ), R( w - 68, 310, 52, 52 ) ], track: R( 0, 400, w, 500 ) } );
+	const edges = await edgesFrom( ( w ) => rowAt( row( w ) ) );
+	assert.deepEqual( edges, Object.fromEntries( Object.keys( RANGE ).map( ( tier ) => [ tier, { align: 'end', offset: 16, lower: null } ] ) ) );
+	const widths = Object.fromEntries( [ 1440, 768, 375 ].map( ( w ) => [ w, { track: row( w ).track, a1: row( w ).arrows[ 0 ], a2: row( w ).arrows[ 1 ] } ] ) );
+	const attributes = ( more ) => run( { widths, declared: FLOAT, ...more } ).attrs;
+	assert.deepEqual( attributes( { edges: { 0: edges } } ), attributes( {} ) );
+	assert.equal( attributes( {} ).sgsCustomCss, undefined );
+} );
+
+test( 'invented: one arrow beside a wide row that centres under 613px and stops being above the track under 400px', async () => {
+	const at = ( w ) => rowAt( { arrows: [ w >= 613 ? R( 40, 310, 40, 40 ) : R( w / 2 - 20, w < 400 ? 600 : 310, 40, 40 ) ], track: R( 0, 400, w, 500 ) } );
+	assert.equal( await rangeEdge( [ 320, 767 ], at ), null, 'not above the track at the narrow end: the widths read stand' );
+	assert.deepEqual( await rangeEdge( [ 480, 900 ], at ), { align: 'start', offset: 40, lower: { below: 613, align: 'center', offset: 0 } } );
+} );
+
+test( 'arrowRowEdges reads only a slider whose arrows go in the header row and whose alignment is unset', async () => {
+	const targets = [ { id: 'track', slot: '', finder: { tpl: 'Root/3#0' } }, { id: 'a1', slot: nth( NAME, 'arrow', 1 ), finder: { tpl: 'Root/1#0' } }, { id: 'a2', slot: nth( NAME, 'arrow', 2 ), finder: { tpl: 'Root/2#0' } } ];
+	const asked = [];
+	const ask = ( { set = {}, boxes = header } ) => arrowRowEdges( { nodes: [ { index: 0, name: NAME, targets } ], flat: [ { ref: 's', attributes: set } ], reads: { widths: { 1440: boxes } }, declares: () => true, arrowRowOf: ( b ) => FACTS[ b ], read: {}, edgesOf: async ( read, finders ) => ( asked.push( finders ), {} ) } );
+	await ask( { boxes: beside } );
+	await ask( { set: { arrowHeaderAlign: { desktop: 'end' } } } );
+	await ask( { set: { arrowPlacement: 'beside' } } );
+	assert.equal( asked.length, 0 );
+	assert.deepEqual( await ask( {} ), { 0: {} } );
+	assert.deepEqual( asked, [ { arrows: [ { tpl: 'Root/1#0' }, { tpl: 'Root/2#0' } ], track: { tpl: 'Root/3#0' } } ] );
 } );
