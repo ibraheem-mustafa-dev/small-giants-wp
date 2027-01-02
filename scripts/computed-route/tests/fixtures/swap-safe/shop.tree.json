@@ -1,0 +1,224 @@
+[
+	{
+		"name": "sgs/container",
+		"innerBlocks": [
+			{
+				"name": "sgs/container",
+				"innerBlocks": [
+					{
+						"name": "sgs/container",
+						"innerBlocks": [
+							{
+								"name": "sgs/label"
+							},
+							{
+								"name": "sgs/heading"
+							}
+						]
+					},
+					{
+						"name": "sgs/container",
+						"innerBlocks": [
+							{
+								"name": "woocommerce/product-results-count"
+							},
+							{
+								"name": "woocommerce/catalog-sorting"
+							}
+						]
+					}
+				]
+			},
+			{
+				"name": "sgs/container",
+				"innerBlocks": [
+					{
+						"name": "sgs/container",
+						"innerBlocks": [
+							{
+								"name": "woocommerce/product-filters",
+								"innerBlocks": [
+									{
+										"name": "woocommerce/product-filter-active",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-removable-chips"
+											},
+											{
+												"name": "woocommerce/product-filter-clear-button",
+												"innerBlocks": [
+													{
+														"name": "sgs/button"
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-attribute",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-chips"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-attribute",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-chips"
+											},
+											{
+												"name": "sgs/text"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-attribute",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-chips"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-price",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-price-slider"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-taxonomy",
+										"innerBlocks": [
+											{
+												"name": "sgs/filter-search"
+											},
+											{
+												"name": "woocommerce/product-filter-checkbox-list"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-attribute",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-chips"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-attribute",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-chips"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-attribute",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-chips"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-attribute",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-chips"
+											}
+										]
+									},
+									{
+										"name": "sgs/heading"
+									},
+									{
+										"name": "woocommerce/product-filter-attribute",
+										"innerBlocks": [
+											{
+												"name": "woocommerce/product-filter-chips"
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"name": "sgs/container",
+						"innerBlocks": [
+							{
+								"name": "woocommerce/product-collection",
+								"innerBlocks": [
+									{
+										"name": "woocommerce/product-template",
+										"innerBlocks": [
+											{
+												"name": "sgs/product-card"
+											}
+										]
+									},
+									{
+										"name": "core/query-pagination",
+										"innerBlocks": [
+											{
+												"name": "core/query-pagination-previous"
+											},
+											{
+												"name": "core/query-pagination-numbers"
+											},
+											{
+												"name": "core/query-pagination-next"
+											}
+										]
+									},
+									{
+										"name": "woocommerce/product-collection-no-results",
+										"innerBlocks": [
+											{
+												"name": "sgs/text"
+											}
+										]
+									}
+								]
+							},
+							{
+								"name": "sgs/text"
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+]

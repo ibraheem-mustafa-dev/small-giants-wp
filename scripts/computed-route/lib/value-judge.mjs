@@ -44,6 +44,11 @@ export function judge( { before, after, intents = [], agreed = {}, readers = [],
 			}
 			continue;
 		}
+		// A page with filters that would reload whole: a block inside its list cannot be swapped in (lib/swap-safe.mjs).
+		if ( a.swapOff?.length ) {
+			failed.push( { key, side: 'after', error: `every filter press would reload the page: ${ a.swapOff.join( ', ' ) } inside its product list cannot be swapped in (supports.interactivity in block.json)` } );
+			continue;
+		}
 		const faults = [ [ 'before', b ], [ 'after', a ] ].filter( ( [ , r ] ) => ! r.refused ).map( ( [ side, r ] ) => ( { key, side, error: r.planted ?? recordFault( r.values ) ?? readFault( r ) ?? ( 'before' === side || b.refused ? lastFault( r, last[ key ] ) : null ) } ) ).filter( ( f ) => f.error );
 		if ( faults.length ) {
 			failed.push( ...faults );

@@ -15,6 +15,7 @@
 	],
 	"textdomain": "sgs-blocks",
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"anchor": true,
 		"customClassName": true,
 		"html": false,

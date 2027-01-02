@@ -25,6 +25,7 @@
 		"sgs/measuredDiagramTickLength": "tickLength"
 	},
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"anchor": true,
 		"html": false,
 		"align": false,

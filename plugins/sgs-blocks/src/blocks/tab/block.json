@@ -18,6 +18,7 @@
 		"sgs/tabs"
 	],
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"html": false,
 		"reusable": false,
 		"color": {

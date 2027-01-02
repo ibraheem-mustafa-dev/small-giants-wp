@@ -18,6 +18,7 @@
 	"textdomain": "sgs-blocks",
 	"icon": "editor-paragraph",
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"anchor": true,
 		"html": false,
 		"sgs": {

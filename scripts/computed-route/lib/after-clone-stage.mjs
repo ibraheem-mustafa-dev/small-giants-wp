@@ -70,6 +70,9 @@ export async function checkStage( { repo, client, build, stamp, base, keys, jobs
 	if ( own?.broken ) {
 		return { ok: false, detail: `the check after the clone did not work: ${ own.broken }. ${ file }` };
 	}
+	if ( own?.stopped ) {
+		return { ok: false, detail: `${ own.stopped }. ${ file }` };
+	}
 	// 3: it worked, and names what it could not answer for.
 	const result = [ 0, 3 ].includes( r.code ) ? own : null;
 	if ( ! result ) {

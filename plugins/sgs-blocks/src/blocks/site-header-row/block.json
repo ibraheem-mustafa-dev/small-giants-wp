@@ -18,6 +18,7 @@
 		"sgs/site-header"
 	],
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"anchor": true,
 		"customClassName": true,
 		"html": false,

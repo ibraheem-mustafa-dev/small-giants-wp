@@ -12,6 +12,7 @@
 	"parent": [ "sgs/mega-panel" ],
 	"inserter": false,
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"html": false,
 		"reusable": false,
 		"anchor": false,

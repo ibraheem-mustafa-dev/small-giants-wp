@@ -17,6 +17,7 @@
 	"textdomain": "sgs-blocks",
 	"icon": "megaphone",
 	"supports": {
+		"interactivity": { "clientNavigation": false, "why": "Keeps a visitor's dismissal in its own state, which a swapped-in copy would start without. Not tried in a swapped-in list." },
 		"align": [
 			"wide",
 			"full"

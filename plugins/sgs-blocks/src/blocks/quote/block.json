@@ -17,6 +17,7 @@
 	"icon": "format-quote",
 	"render": "file:./render.php",
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"sgs": {
 			"enabledExtensions": [ "childSizing" ],
 			"motion": true,

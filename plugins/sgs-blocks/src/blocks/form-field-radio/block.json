@@ -20,6 +20,7 @@
         "sgs/form-step"
     ],
     "supports": {
+        "interactivity": { "clientNavigation": true },
         "html": false,
         "anchor": false,
         "sgs": {

@@ -17,6 +17,7 @@
 	"textdomain": "sgs-blocks",
 	"icon": "info-outline",
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"align": false,
 		"anchor": true,
 		"html": false,

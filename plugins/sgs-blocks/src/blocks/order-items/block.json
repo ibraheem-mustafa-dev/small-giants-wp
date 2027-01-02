@@ -17,6 +17,7 @@
 	"textdomain": "sgs-blocks",
 	"icon": "list-view",
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"anchor": true,
 		"html": false,
 		"color": {

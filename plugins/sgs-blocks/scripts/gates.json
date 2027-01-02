@@ -3592,5 +3592,22 @@
     "added_commit": null,
     "budget_ms": 10000,
     "order": 409
+  },
+  {
+    "id": "client-navigation",
+    "cmd": "python scripts/check-client-navigation.py --check",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 4000,
+    "order": 410
+  },
+  {
+    "id": "client-navigation-selftest",
+    "cmd": "python scripts/check-client-navigation.py --self-test",
+    "tier": "fast",
+    "tier_reason": "Proves the check can fail.",
+    "added_commit": null,
+    "budget_ms": 4000,
+    "order": 411
   }
 ]

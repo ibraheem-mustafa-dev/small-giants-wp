@@ -19,6 +19,7 @@
 		"sgs/notice-banner"
 	],
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"html": false,
 		"reusable": false,
 		"color": {

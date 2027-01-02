@@ -19,6 +19,7 @@
 	"textdomain": "sgs-blocks",
 	"icon": "search",
 	"supports": {
+		"interactivity": { "clientNavigation": false, "why": "Sits in the filter column, beside the product list and not inside it; its script binds the search box the page loaded with. Not tried in a swapped-in list." },
 		"html": false,
 		"reusable": false,
 		"sgs": {

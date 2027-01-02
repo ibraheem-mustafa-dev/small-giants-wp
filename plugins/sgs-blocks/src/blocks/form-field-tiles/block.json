@@ -20,6 +20,7 @@
 		"sgs/form-step"
 	],
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"sgs": {
 			"enabledExtensions": [ "childSizing" ],
 			"mediaElements": [

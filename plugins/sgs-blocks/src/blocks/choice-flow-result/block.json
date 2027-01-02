@@ -21,6 +21,7 @@
         "sgs/choiceFlowId"
     ],
     "supports": {
+        "interactivity": { "clientNavigation": true },
         "html": false,
         "anchor": false,
         "sgs": {

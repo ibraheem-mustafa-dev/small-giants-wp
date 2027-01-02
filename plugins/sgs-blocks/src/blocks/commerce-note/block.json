@@ -23,6 +23,7 @@
 		"woocommerce/checkout-order-summary-block"
 	],
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"html": false,
 		"reusable": false,
 		"inserter": true,

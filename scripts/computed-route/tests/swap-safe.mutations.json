@@ -1,0 +1,7 @@
+[
+	{"file": "lib/swap-safe.mjs", "find": "return filters ? [ ...found ].sort() : [];", "replace": "return [ ...found ].sort();", "why": "a list with no filters is refused for blocks nothing swaps"},
+	{"file": "lib/swap-safe.mjs", "find": "walk( n.innerBlocks ?? [], inList || LIST === n.name );", "replace": "walk( n.innerBlocks ?? [], LIST === n.name );", "why": "a block deeper than the list's own children is never judged"},
+	{"file": "lib/swap-safe.mjs", "find": "true === s || true === s?.clientNavigation", "replace": "undefined !== s", "why": "a block that states no is taken as safe"},
+	{"file": "lib/value-judge.mjs", "find": "if ( a.swapOff?.length ) {", "replace": "if ( a.swapOff?.length > 99 ) {", "why": "the check before a clone lets the surface through"},
+	{"file": "lib/after-clone-stage.mjs", "find": "if ( own?.stopped ) {", "replace": "if ( own?.never ) {", "why": "the run does not say the page reloads on every press"}
+]

@@ -20,6 +20,7 @@
 	],
 	"usesContext": [ "sgs/choice-flow/productId" ],
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"html": false,
 		"sgs": {
 			"boxFamilies": {

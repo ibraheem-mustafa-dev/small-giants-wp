@@ -18,6 +18,7 @@
 		"sgs/choice-flow"
 	],
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"html": false,
 		"color": {
 			"background": false,

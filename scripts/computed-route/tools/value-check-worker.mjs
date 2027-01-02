@@ -11,6 +11,7 @@ import { partLookRefusals } from '../lib/fill-part-look-modes.mjs';
 import { importFrom, routeOf, valuesOf } from '../lib/value-run.mjs';
 import { savedCount } from '../lib/value-count.mjs';
 import { steadyRoute } from '../lib/value-steady.mjs';
+import { statementsOf, unsafeInLists } from '../lib/swap-safe.mjs';
 
 const readJson = ( file, fallback = null ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : fallback );
 const [ mode, dir, client, surface, outFile ] = process.argv.slice( 2 );
@@ -122,7 +123,7 @@ async function fill() {
 	// Beside a Fill of the very same readings, a moving part's place is compared too.
 	const { run, values } = valuesOf( { out, src: path.join( dir, 'sites', client ), surface, reads: process.env.SGS_VALUE_SAME_READS ? null : process.env.SGS_DRAFT_READS_DIR && path.join( process.env.SGS_DRAFT_READS_DIR, client, surface ), agreed: readJson( path.join( build, 'qa', 'divergences.json' ), [] ), stopped } );
 	problems.forEach( ( line ) => values.problems.push( [ 'propose', '', '', String( line ) ] ) );
-	save( { allowed: allow, planted: plantedFault( run ), agreed: run.agreed, unread: partLookRefusals( run.report.notes ), counted: savedCount( readJson( path.join( out, 'filled.tree.json' ) ) ), values } );
+	save( { allowed: allow, planted: plantedFault( run ), agreed: run.agreed, unread: partLookRefusals( run.report.notes ), counted: savedCount( readJson( path.join( out, 'filled.tree.json' ) ) ), swapOff: unsafeInLists( readJson( path.join( out, 'filled.tree.json' ) ), statementsOf( dir ) ), values } );
 }
 
 try {

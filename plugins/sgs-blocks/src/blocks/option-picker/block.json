@@ -20,6 +20,7 @@
 	"icon": "admin-generic",
 	"render": "file:./render.php",
 	"supports": {
+		"interactivity": { "clientNavigation": false, "why": "Its script sets up what the page holds when it loads, so a copy arriving with a filter press would not work. Not tried in a swapped-in list." },
 		"align": false,
 		"html": false,
 		"anchor": true,

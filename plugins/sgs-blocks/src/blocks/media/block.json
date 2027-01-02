@@ -17,6 +17,7 @@
 	"textdomain": "sgs-blocks",
 	"icon": "format-image",
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"sgs": {
 			"enabledExtensions": [ "childSizing" ],
 			"motion": true,

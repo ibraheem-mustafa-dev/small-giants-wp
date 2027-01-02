@@ -13,13 +13,15 @@
 // newest whole run and every run since. --rejudge judges the saved views again, without a browser. --moves reads only what moves
 // on each page (moves.json) and leaves the rest of the result as it is: for a result made before movements were read. Exit 0: the check
 // worked and answers for the whole run, whatever it found. Exit 3: it worked, and part of the run or of the pages has no answer (`partly`: a stage
-// that crashed, was refused or never ran, a view that was not compared). Exit 2: it could compare too little to say anything (`broken`).
+// that crashed, was refused or never ran, a view that was not compared). Exit 2: it could compare too little to say anything (`broken`), or a page with product filters
+// reloads whole on every filter press (`stopped`).
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { playwrightIndex } from '../parity/lib/playwright-path.mjs';
 import { jobsFlag, liveList, workerCeiling, workerPool } from './lib/worker-pool.mjs';
+import { reloadsPage } from './lib/swap-safe.mjs';
 import { readView, saveView, siteSurfaces } from './lib/after-clone-site.mjs';
 import { jobsOf, ownWidths, runJob, WIDTHS } from './lib/after-clone-surface.mjs';
 import { agreedOn, everywhere, leftOut, ofSite, partsOut } from './lib/after-clone-agreed.mjs';
@@ -175,7 +177,9 @@ export async function read( args, log = console.log ) {
 		missing.filter( ( m ) => 'moving' === m.state ).forEach( ( m ) => log( `${ m.surface } at ${ m.width }: ${ m.why }` ) );
 		return log( `what moves, read in ${ seconds } s on ${ moves.length } openings` );
 	}
-	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, reader: READER, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), baskets: site.surfaces.filter( ( s ) => s.basket ).map( ( s ) => s.key ), index, rows, alone, missing: [ ...new Map( missing.map( ( m ) => [ JSON.stringify( m ), m ] ) ).values() ], openings, times } );
+	// The pages with product filters that reload whole on every press, as the server sends them.
+	const swapOff = ( await Promise.all( site.surfaces.map( async ( s ) => reloadsPage( await fetch( s.liveUrl ).then( ( r ) => r.text(), () => '' ) ) && s.key ) ) ).filter( Boolean );
+	writeJson( path.join( args.out, 'read.json' ), { swapOff, rules: PRESS_RULES, reader: READER, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), baskets: site.surfaces.filter( ( s ) => s.basket ).map( ( s ) => s.key ), index, rows, alone, missing: [ ...new Map( missing.map( ( m ) => [ JSON.stringify( m ), m ] ) ).values() ], openings, times } );
 	log( `read in ${ seconds } s, ${ index.length } views, at most ${ most || 3 } pages at once` );
 }
 
@@ -301,7 +305,7 @@ export function judged( folder, entries, sizesWas = null, rulings = [] ) {
 	const byPage = ( u ) => [ ...u.taken ].map( ( [ surface, page ] ) => ( { surface, ...placesOf( page ) } ) );
 	const waiting = [ ...used.values() ].filter( ( u ) => u.unchecked );
 	waiting.forEach( ( u ) => byPage( u ).forEach( ( { surface, widths, text } ) => got.missing.push( { surface, state: u.id, width: null, widths, why: `content the clone does not hold yet, so its look is unchecked: ${ u.reason }: ${ text }` } ) ) );
-	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, baskets: got.baskets ?? [], index: kept, sizes, things, ruled, stretched: [ ...stretched.values() ], blank: lostViews, notCompared: lostViews.map( ( { holds, ...u } ) => u ), counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: lostViews.length }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
+	return { rules: got.rules, client: got.client, site: got.site, when: got.when, seconds: got.seconds, workers: got.workers, surfaces: got.surfaces, swapOff: got.swapOff ?? [], baskets: got.baskets ?? [], index: kept, sizes, things, ruled, stretched: [ ...stretched.values() ], blank: lostViews, notCompared: lostViews.map( ( { holds, ...u } ) => u ), counted, counts: { faults: faults.length, seenRows: all.length, knockOn, agreed: all.length - open.length, notChecked: got.missing.length, views: kept.length, viewsUnread: lostViews.length }, faults, agreed: [ ...used.values() ].filter( ( u ) => ! u.unchecked ).sort( ( a, b ) => b.rows - a.rows ).map( ( u ) => ( { ...u, taken: byPage( u ) } ) ), notChecked: got.missing, readAs: elsewhereRead };
 }
 
 // Why the check itself did not work, or null: a result that read nothing, or little of what it opened, says nothing about the clone.
@@ -309,6 +313,9 @@ export function brokenBy( { counts, surfaces }, index ) {
 	const none = surfaces.filter( ( s ) => ! index.some( ( v ) => v.surface === s ) );
 	return ! surfaces.length ? 'no page was found to read' : ! counts.views ? `none of the ${ counts.viewsUnread } readings of ${ surfaces.length } pages could be compared` : counts.viewsUnread > counts.views ? `only ${ counts.views } of ${ counts.views + counts.viewsUnread } readings could be compared` : none.length * 2 > surfaces.length ? `nothing could be compared on ${ none.length } of ${ surfaces.length } pages: ${ none.join( ', ' ) }` : null;
 }
+
+// Why the clone cannot be passed on whatever else it holds, or null.
+export const stoppedBy = ( { swapOff = [] } ) => ( swapOff.length ? `every filter press reloads the whole page on ${ swapOff.join( ', ' ) }: a block inside its product list does not state it can be swapped in (supports.interactivity in block.json)` : null );
 
 // What a result that worked still has no answer for, a line each: a clean exit says every stage ran and every view was compared.
 export function partBy( { stages, counts, notCompared: gone } ) {
@@ -366,6 +373,7 @@ export async function judge( args, log = console.log ) {
 	result.unseen = walk.unseen;
 	result.stages = runs.length ? stages : { runs: [], rows: [ { surface: 'the whole run', stage: 'run', kind: 'never ran', why: `no run of this client is on record${ args.run ? ` under ${ args.run }` : '' }, so no stage can be answered for` } ], leftovers: [], done: {} };
 	result.partly = partBy( result );
+	result.stopped = stoppedBy( result );
 	result.toCheck = toCheck( [ ...result.notChecked.filter( ( m ) => ! m.agreed ), ...leftBy( result ), ...limitsOf( counted ) ] );
 	result.counts.toCheck = result.toCheck.length;
 	for ( const [ name, folder, was ] of [ [ 'worse', args.was, last[ 0 ] ], [ 'worseThanReference', args.reference, last[ 1 ] ] ] ) {
@@ -374,6 +382,7 @@ export async function judge( args, log = console.log ) {
 	result.movement = moved( args );
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
+	result.stopped && log( `STOPPED: ${ result.stopped }` );
 	result.broken && log( `THE CHECK DID NOT WORK: ${ result.broken }. Nothing below says how the clone looks` );
 	! result.broken && result.partly.length && log( `PARTLY CHECKED: ${ result.partly.join( '; ' ) }. These have no answer below` );
 	log( `${ c.list } things that look wrong, holding ${ c.faults } values (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.toCheck } things for a person to check (toCheck)` );
@@ -398,7 +407,7 @@ if ( run ) {
 		console.log( movedSaid( moved( args ) ) );
 		process.exit( 0 );
 	}
-	// Differences on the clone never fail it; a check that did not work does.
-	const { broken, partly } = await judge( args );
-	process.exit( broken ? 2 : partly.length ? 3 : 0 );
+	// Differences on the clone never fail it; a check that did not work, or a page that reloads on every filter press, does.
+	const { broken, partly, stopped } = await judge( args );
+	process.exit( broken || stopped ? 2 : partly.length ? 3 : 0 );
 }

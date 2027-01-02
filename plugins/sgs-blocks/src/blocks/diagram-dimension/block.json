@@ -24,6 +24,7 @@
 		"postType"
 	],
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"anchor": false,
 		"html": false,
 		"reusable": false,

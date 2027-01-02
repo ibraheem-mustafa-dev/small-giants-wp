@@ -17,6 +17,7 @@
 	"textdomain": "sgs-blocks",
 	"icon": "images-alt2",
 	"supports": {
+		"interactivity": { "clientNavigation": true },
 		"anchor": false,
 		"html": false,
 		"align": [
