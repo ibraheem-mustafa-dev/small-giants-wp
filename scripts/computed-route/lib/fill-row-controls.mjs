@@ -26,9 +26,6 @@ const DOT_SLOT = /__scroll-nav\b.*__dot(?::nth-of-type\(\d+\))?(?:::before)?$/;
 const EASED = { width: [ 'width', 'min-width' ], background: [ 'background-color' ], 'background-color': [ 'background-color' ] };
 const SYMBOL = /^[^\p{L}\p{N}\s]{1,2}$/u;
 const MOVES = [ 'transform', 'translate', 'scale' ];
-// The block padding a sideways row takes back with an equal negative margin, to hold a focus ring
-// (includes/container-scroll-row-css.php::sgs_container_scroll_row_css).
-const ROW_CLEARANCE = 8;
 const px = ( n ) => `${ Math.round( n * 100 ) / 100 }px`;
 
 // The draft's elements at the row's control parts: its arrows in their order, the box holding its dots, and one dot that
@@ -80,7 +77,8 @@ export function barCss( row, arrows, dots ) {
 	const decls = [];
 	const rules = [];
 	const above = Math.min( ...boxes.map( ( b ) => b.y ) ) - ( row.rect.y + row.rect.h );
-	above >= 0 && decls.push( `margin-block-start: ${ px( above + ROW_CLEARANCE ) }` );
+	// The row's own negative block margin takes back its focus-ring padding (includes/container-scroll-row-css.php), so the margin is the draft's space.
+	above >= 0 && decls.push( `margin-block-start: ${ px( above ) }` );
 	// The bar spans the row, edge to edge: the draft's space at each end of it is the bar's own padding.
 	for ( const [ side, space ] of [ [ 'start', Math.min( ...boxes.map( ( b ) => b.x ) ) - row.rect.x ], [ 'end', row.rect.x + row.rect.w - Math.max( ...boxes.map( ( b ) => b.x + b.w ) ) ] ] ) {
 		space >= 1 && decls.push( `padding-inline-${ side }: ${ px( space ) }` );

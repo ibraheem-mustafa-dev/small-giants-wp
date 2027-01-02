@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scrollRow } from '../lib/fill-scroll-row.mjs';
+import { barCss } from '../lib/fill-row-controls.mjs';
 import { openDb } from '../lib/db.mjs';
 
 const db = openDb();
@@ -35,7 +36,7 @@ test( 'MUST FAIL: typed arrows, the bar\'s layout and a still hover are written 
 	assert.match( css, /@media \(max-width: 767px\)/ );
 	assert.match( css, /arrow:nth-of-type\(1\)::before \{ content: "←"; font-family: Karla; font-size: 20px;/ );
 	assert.match( css, /arrow:nth-of-type\(2\)::before \{ content: "→";/ );
-	assert.match( css, /margin-block-start: 14px; padding-inline-start: 20px; padding-inline-end: 20px; gap: 10px;/ );
+	assert.match( css, /margin-block-start: 6px; padding-inline-start: 20px; padding-inline-end: 20px; gap: 10px;/ );
 	assert.match( css, /__dots \{ order: -1; margin-inline-end: auto; \}/ );
 	assert.match( css, /arrow:nth-of-type\(2\):hover:not\(:disabled\) \{ transform: none; \}/ );
 	assert.match( css, /__dot:hover::before \{ transform: none; \}/ );
@@ -73,4 +74,19 @@ test( 'MUST FAIL: the current dot changes at the draft\'s pace, and at once wher
 test( 'dots the draft changes at once are left to change at once', () => {
 	const { css } = run( { pace: {} } );
 	assert.doesNotMatch( css, /transition|reduced-motion|dot--active/ );
+} );
+
+// A gift row's cards, two arrows and dots as the reader drew them on a phone: the bar starts 6px under the row.
+const GIFT = { row: { rect: box( 0, 4022.9, 375, 395.3 ) }, arrows: [ { rect: box( 249, 4424.2, 48, 48 ) }, { rect: box( 307, 4424.2, 48, 48 ) } ], dots: { rect: box( 20, 4442.2, 94, 12 ) } };
+const moved = ( by ) => ( { ...GIFT, arrows: GIFT.arrows.map( ( a ) => ( { rect: { ...a.rect, y: a.rect.y + by } } ) ), dots: { rect: { ...GIFT.dots.rect, y: GIFT.dots.rect.y + by } } } );
+const written = ( { row, arrows, dots } ) => barCss( row, arrows, dots ).match( /margin-block-start: ([^;]+);/ )?.[ 1 ] ?? null;
+
+test( 'MUST FAIL: the bar\'s margin is the draft\'s space under the row, with nothing added', () => {
+	assert.equal( written( GIFT ), '6px' );
+} );
+
+test( 'the margin follows the space drawn, touching included, and a bar drawn above its row takes none', () => {
+	assert.equal( written( moved( 18 ) ), '24px' );
+	assert.equal( written( moved( -6 ) ), '0px' );
+	assert.equal( written( moved( -500 ) ), null );
 } );
