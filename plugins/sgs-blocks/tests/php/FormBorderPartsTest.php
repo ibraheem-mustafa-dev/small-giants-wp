@@ -25,7 +25,7 @@ require_once __DIR__ . '/BlockHarnessRenderTrait.php';
 final class FormBorderPartsTest extends TestCase {
 
 	// The focused field: the class repeated, so the look outranks a field's own (field-focus-css.php).
-	private const FOCUSED = '.UID .sgs-form-field__input.sgs-form-field__input.sgs-form-field__input.sgs-form-field__input:focus';
+	private const FOCUSED = '.UID .sgs-form-field__input.sgs-form-field__input.sgs-form-field__input.sgs-form-field__input:not([type=file]):focus';
 
 	use BlockHarnessRenderTrait;
 

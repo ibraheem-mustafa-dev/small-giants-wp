@@ -4,7 +4,7 @@
  *
  * Focus look (fieldFocusBackground, fieldFocusBorderColour, fieldFocusBorderWidth, fieldFocusRingColour,
  * fieldFocusRingWidth, fieldFocusRingStyle): the ground, border colour and border width paint on `:focus` of
- * `.sgs-form-field__input` (input, select, textarea). The ring goes through the focus system's override contract
+ * `.sgs-form-field__input` (input, select, textarea; a file chooser keeps its resting look). The ring goes through the focus system's override contract
  * (theme assets/css/focus.css): `--sgs-focus-under` carries the ring as a box-shadow, with the field's own resting shadow (`--sgs-field-shadow`, set by
  * field-own-style.php) layered beneath it (the one shadow layer the site's ring-only switch keeps), `--sgs-focus-halo` drops the default hairline and glow, and `--sgs-focus-ring` is made
  * transparent so the site outline stays only as a forced-colours indicator. Both are set on `:focus-visible`, the
@@ -43,7 +43,8 @@ function field_focus_css( array $attributes, string $uid, array $floated_colour 
 	// does not set a style (the field's own border style stays), so the style the assembler adds for a partial box is dropped.
 	// The class is repeated so the focused look outranks a field's own ground and hover (field-own-style.php::field_fill_only_style,
 	// up to five classes): a focused field shows the form's focused look whatever the field holds at rest.
-	$focus_sel = $field . str_repeat( '.sgs-form-field__input', 3 ) . ':focus';
+	// A file chooser wears the field class for its size and edge but is not typed in or picked from, so it has no focused look.
+	$focus_sel = $field . str_repeat( '.sgs-form-field__input', 3 ) . ':not([type=file]):focus';
 	$width     = sgs_border_element_decls( $attributes, 'fieldFocus', $focus_sel, array( 'radius' => false ) );
 	$width_set = array_values( array_filter( $width['base'], static fn( $decl ) => ! str_starts_with( (string) $decl, 'border-style:' ) ) );
 	$ring_px  = is_numeric( $attributes['fieldFocusRingWidth'] ?? null ) && (float) $attributes['fieldFocusRingWidth'] > 0 ? (float) $attributes['fieldFocusRingWidth'] : 2.0;
