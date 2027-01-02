@@ -1,0 +1,2986 @@
+{
+ "title": "What the movement check and two unseen designs found, and two approved fixes that need changing (2 January 2027)",
+ "bean": [
+  "don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "you're supposed to present the root cause and universal solutions to me",
+  "Why are you adding settings that already exist???",
+  "animation numbers from the handoff",
+  "we don't want a patch work pipeline that just has a million fixes bolted on with fixes fixing issues caused by other fixes. We want one tool with a clean code that is easy to understand",
+  "What does the hard stop actually help us with, when our goal is perfecting the cloning pipeline's logic, mechanisms and versatility so it can be used reliably for most claude design sites i make to convert them into wp sites excluding the obvious bits that need custom building?",
+  "Sure, also you can use one of the recent drafts we built in the lead session"
+ ],
+ "points": {
+  "MP1": "Indus hero photo drift",
+  "MP2": "Indus call-to-action panel",
+  "MP3": "Indus form pages",
+  "MP4": "Indus terms, about and our-story",
+  "MP5": "Eye Care entrances and logo",
+  "MP6": "Mama's movements and other rows",
+  "GP1": "entrances and scroll reveals are not written",
+  "GP2": "body text is black instead of the brand navy",
+  "GP3": "no page gets its own draft (page_key)",
+  "GP4": "the scroll-to-the-form buttons do nothing",
+  "GP5": "the form's sent message: wrong word, dropped sentence, designer's note kept",
+  "GP6": "a range slider becomes a text field; a script-drawn canvas an empty picture",
+  "GP7": "Windows line endings stop the census mapping script logic",
+  "GP8": "the table caption tag fails the census, and a failed census still exits 0",
+  "GP9": "the smaller findings: which are faults and which are noise",
+  "GP10": "the one-off widgets and art",
+  "IP1": "What does the hard stop actually help us with, when our goal is perfecting the cloning pipeline's logic, mechanisms and versatility so it can be used reliably for most claude design sites",
+  "IP2": "also you can use one of the recent drafts we built in the lead session",
+  "C1": "two approved fixes stopped before they were built: the Eye Care review card (EC-1) and the quantity on the phone checkout (MM-11)"
+ },
+ "found": [
+  {
+   "what": "inner hero photo drift lost",
+   "where": "Indus, 22 pages, all widths",
+   "to": "MOVE-1",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "CTA glow entrance lost",
+   "where": "Indus, 24 pages",
+   "to": "MOVE-2",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "form tiles and button row rise twice",
+   "where": "Indus apply and trade application",
+   "to": "MOVE-3",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "timeline ends centred",
+   "where": "Indus about, our-story, 1440",
+   "to": "not a fault",
+   "proof": "Bean's Indus review of 8 November (f579fdb33, Spec 02 FR-2-19): the timeline slides until its last card is centred, 130px past the draft.",
+   "rows": []
+  },
+  {
+   "what": "checkout section and bag entrances lost",
+   "where": "Eye Care checkout",
+   "to": "MOVE-5",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "opened answer fade lost",
+   "where": "Eye Care help",
+   "to": "MOVE-6",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "product description tab fade 200ms against 300ms; no fade at page load (below the first screen)",
+   "where": "Eye Care product",
+   "to": "MOVE-6",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "filter column fade lost",
+   "where": "Eye Care shop 1440",
+   "to": "MOVE-7",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "dot stretch lost",
+   "where": "Indus and Mama's home",
+   "to": "MOVE-8",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "home hero photo reads differently (y 162 against 54 at 375)",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Same drift -12, -27, -36 on both; the clone moves the photo that carries the border, the draft its frame.",
+   "rows": []
+  },
+  {
+   "what": "About hero SVG scene",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Plays on the clone (Mountain Block 1100ms, snow 700ms); the detector does not read SVG elements.",
+   "rows": []
+  },
+  {
+   "what": "contact and enquiry form entrances \"added\"",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "The draft reached by the menu plays the same (23 animations); the reading opens the draft directly, where it plays 3.",
+   "rows": []
+  },
+  {
+   "what": "timeline articles, progress line, picture uncovering, pinned row \"added\"",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Card opacity and scale match within .06 at 4 scroll points (.89/.986 against .89/.985); 5 of 5 pictures uncover at the same points; built by another means.",
+   "rows": []
+  },
+  {
+   "what": "terms contents box",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Both rise. The clone box sits 133px higher because the draft's \"placeholders\" note is absent (no ruling for it read).",
+   "rows": []
+  },
+  {
+   "what": "Eye Care product and shop columns, shop cards",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Same 18px and 26px rises on both; different part names.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care logo height on 26 pages",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Both shrink 48x22 to 40x18 and 110x32 to 92x26.8; the clone eases width and height follows.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care thank-you tick, heading, words, button",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Saved with the draft's values (pop .6/1.15/1, 600ms; rises 600 to 800ms); the clone page draws nothing without an order, so not seen on screen.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care main product photo \"added\" entrance",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "The draft's own zoomIn: opacity 0, scale .985.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care hero \"added\" movement",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Both drift 72px and 144px at scroll 400 and 800.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care product reviews section rise lost",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Not a movement fault: the local clone draws no reviews section at all, so nothing can rise. Parent to check whether that is intended.",
+   "rows": []
+  },
+  {
+   "what": "Mama's thank-you tick",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Saved -32/12/0 degrees over a resting -8, which is the draft's -40/4/-8, scale 0/1.15/1; not seen on screen without an order.",
+   "rows": []
+  },
+  {
+   "what": "Mama's review cards and footer question list in both lost and added",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "One movement each: y28 and y32 on both; only their height on the page differs (166px and 537px).",
+   "rows": []
+  },
+  {
+   "what": "Mama's free delivery bar width \"added\"",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "61.4% from first paint (33ms); the only change is the column narrowing 796 to 676px as the basket loads.",
+   "rows": []
+  },
+  {
+   "what": "Mama's discount code label \"top\"",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "WooCommerce's own floating label.",
+   "rows": []
+  },
+  {
+   "what": "Indus testimonial card slide",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Identical waapi 26px and fade, 520ms, at 375, 768 and 1440; the timer caught one side only.",
+   "rows": []
+  },
+  {
+   "what": "Indus clone-only timeline line drawing at 375 and 768",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Screenshot at 375 shows no visible line on either side.",
+   "rows": []
+  },
+  {
+   "what": "Indus marquee, connector line, open-status dot, home 52px loop in lost and added",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Same thing at another height or under another name; image-slot and 12px loop rows are LEAD-1, already listed.",
+   "rows": []
+  },
+  {
+   "what": "Headings, cards and labels that tip, slide or drop into place as the page loads or as you scroll simply sit still on the built site. Securate declares 13 page-load movements and 78 scroll movements; none is set up.",
+   "where": "Securate: every page; workshop test draft: home and workshops",
+   "to": "not a fault",
+   "proof": "The stage after Fill already builds entrances from the calls a draft really makes (lib/apply-family-motion.mjs, lib/apply-motion-entrance.mjs::draftEntrance, lib/pairs-page.mjs::playEntrances). The saved plans show it gives Mama's blog 7 of 7 and Indus's home 10 of the 12 that Fill leaves out, and its own scrolling pass run on Securate meets 52 of 56 marked elements at 1440 and 47 of 54 at 375. Securate was run only as far as Fill. What is still missing is measured when Securate is built on a private copy with this round.",
+   "rows": []
+  },
+  {
+   "what": "Cards the draft wipes into view, letting their shadow show past the edge, would not be wiped on the built site.",
+   "where": "Securate: cards revealed from their top edge (7 on home)",
+   "to": "NEW-2",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "All the body text is black instead of the brand navy.",
+   "where": "Securate: all 14 pages",
+   "to": "NEW-3",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "None of the pages is read from its own draft file: every page falls back to About, so a clone run stops each one with 'no intake surface'.",
+   "where": "Securate: all 14 pages",
+   "to": "NEW-4",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "The five 'Ask about ...' buttons do nothing. On the draft each one scrolls to the booking form and writes the sentence for that subject into its question box.",
+   "where": "Securate home: five 'Ask about ...' buttons",
+   "to": "NEW-5",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "After sending, the message drops the sentences that quote what the visitor chose (Securate: the booked day and time), and on the test draft would print the wrong thing: the visitor's name where the chosen day belongs, and '2' instead of '2 places'.",
+   "where": "Securate booking form and test draft workshop form: the message after sending",
+   "to": "NEW-6",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "The designer's note 'Design preview: nothing was sent' is printed to real visitors under the confirmation.",
+   "where": "Securate booking form: the message after sending",
+   "to": "NEW-7",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "The 'Change something' (test draft: 'Send another') button is missing from the card shown after sending. Securate's 'Add to your calendar' button is missing too.",
+   "where": "Securate booking form and test draft workshop form: the card after sending",
+   "to": "NEW-8",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "The wind slider in the home page's top section comes out as an empty text box with a form label, not attached to any form.",
+   "where": "test draft home page: 'How windy is it where you are?' slider",
+   "to": "NEW-9",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "Nothing on the page: the reading step reports hundreds of 'its logic never reached a compiled script' problems (613 on Securate, about 200 on the test draft) and cannot say which of the draft's scripts ran, which buries the real problems and leaves later steps guessing.",
+   "where": "any draft saved with Windows line endings: Securate (16 of 21 files) and the test draft (8 of 8)",
+   "to": "NEW-10",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "Nothing on the page: the reading step reports the captioned table as something it does not know and marks its check as failed.",
+   "where": "any draft with a captioned table: Securate (2 pages) and Mamas' blog post",
+   "to": "NEW-11",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "Buttons that lean towards the mouse pointer and spring back do not lean on the clone. The tilting cards beside them are read.",
+   "where": "test draft: the magnetic buttons (motion.js)",
+   "to": "NEW-12",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the Submit button of a form is drawn by a shared button component and the whole page stops before Fill",
+   "where": "12 pages of the two new drafts, all widths",
+   "to": "NEW-13",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the header's call-to-action button sits inside the draft's <nav> and is swallowed by the menu block: it becomes a plain menu item and its look lands on the menu button",
+   "where": "header, every page of both new drafts, wide widths",
+   "to": "NEW-14",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the header's menu button and the drawer's close button are not recognised, so the header keeps a dead icon button and the drawer keeps a copy of its own top row (logo and close cross) under the block's own",
+   "where": "header and mobile menu, every page of both new drafts",
+   "to": "NEW-15",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the booking times are one question in the draft and become four, one per day",
+   "where": "booking form on 12 pages of the consulting draft",
+   "to": "NEW-16",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the three day buttons of the workshop page become three separate pickers with one choice each",
+   "where": "workshops page of the test draft",
+   "to": "NEW-16",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "a legal paragraph that mentions the company's postal address is replaced whole by the site's address block",
+   "where": "privacy page of the consulting draft",
+   "to": "NEW-17",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "a link round a picture, with no words or one short label, becomes a plain box that goes nowhere",
+   "where": "About, Training, Supplier risk checks and Cyber Essentials pages of the consulting draft",
+   "to": "NEW-18",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "a page's breadcrumb trail is built as plain boxes, text and text buttons instead of the breadcrumbs block",
+   "where": "12 pages of the consulting draft; Mamas blog, author archive and blog search pages (real)",
+   "to": "NEW-19",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "a column of links written as a list becomes a stack of separate boxes, each holding one button",
+   "where": "footer of the consulting draft (2 columns) and of the workshop test draft (1 column)",
+   "to": "NEW-19",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "a data table is built as a pile of boxes and pieces of text",
+   "where": "Audit preparation and Supplier check pages of the consulting draft; Mamas blog post (real)",
+   "to": "NEW-20",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the draft's own skip link becomes a header button parked off screen, beside the theme's skip link",
+   "where": "headers of the consulting draft and the workshop test draft",
+   "to": "NEW-21",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the shapes along the edges of sections (torn paper, rolling hills, a long kite string) are not in the clone at all",
+   "where": "home, workshops, not found page and footer of the workshop test draft, 9 drawings",
+   "to": "NEW-22",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the logo (a drawn kite beside the business name) is a yellow-button-style 'Fernhollow Kites' button; the kite is gone",
+   "where": "header and footer of the workshop test draft",
+   "to": "NEW-23",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the board of seven hanging keys with supplier names is an empty grid: no names, nothing shows",
+   "where": "Home of the second draft",
+   "to": "NEW-24",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "the key-on-a-peg picture with its label comes apart: the key is moved to the side of the banner, the peg and the label sit apart in the text column",
+   "where": "Not found and Privacy pages of the second draft (the component is used in 7 files)",
+   "to": "NEW-25",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "Eye Care home, phones: in the Google review card the date line sits 2.5px under the '6 reviews' line (draft 12px), so the reviewer's two lines and stars crowd together.",
+   "where": "approved list of 2 January",
+   "to": "EC-1B",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "Phone checkout summary shows the quantity as a round badge on the picture; the draft writes it before the name.",
+   "where": "approved list of 2 January",
+   "to": "MM-11B",
+   "proof": "",
+   "rows": []
+  }
+ ],
+ "compared": "none: nothing new was cloned; the movement rows come from the 1 January clones read by scripts/computed-route/after-clone.mjs --moves, the unseen drafts have no clone yet and were read on the draft and in the Fill output",
+ "notFaults": [
+  {
+   "points": [
+    "MP1"
+   ],
+   "what": "home hero photo reads differently (y 162 against 54 at 375)",
+   "why": "Same drift -12, -27, -36 on both; the clone moves the photo that carries the border, the draft its frame."
+  },
+  {
+   "points": [
+    "MP1"
+   ],
+   "what": "About hero SVG scene",
+   "why": "Plays on the clone (Mountain Block 1100ms, snow 700ms); the detector does not read SVG elements."
+  },
+  {
+   "points": [
+    "MP3"
+   ],
+   "what": "contact and enquiry form entrances \"added\"",
+   "why": "The draft reached by the menu plays the same (23 animations); the reading opens the draft directly, where it plays 3."
+  },
+  {
+   "points": [
+    "MP4"
+   ],
+   "what": "timeline articles, progress line, picture uncovering, pinned row \"added\"",
+   "why": "Card opacity and scale match within .06 at 4 scroll points (.89/.986 against .89/.985); 5 of 5 pictures uncover at the same points; built by another means."
+  },
+  {
+   "points": [
+    "MP4"
+   ],
+   "what": "terms contents box",
+   "why": "Both rise. The clone box sits 133px higher because the draft's \"placeholders\" note is absent (no ruling for it read)."
+  },
+  {
+   "points": [
+    "MP5"
+   ],
+   "what": "Eye Care product and shop columns, shop cards",
+   "why": "Same 18px and 26px rises on both; different part names."
+  },
+  {
+   "points": [
+    "MP5"
+   ],
+   "what": "Eye Care logo height on 26 pages",
+   "why": "Both shrink 48x22 to 40x18 and 110x32 to 92x26.8; the clone eases width and height follows."
+  },
+  {
+   "points": [
+    "MP5"
+   ],
+   "what": "Eye Care thank-you tick, heading, words, button",
+   "why": "Saved with the draft's values (pop .6/1.15/1, 600ms; rises 600 to 800ms); the clone page draws nothing without an order, so not seen on screen."
+  },
+  {
+   "points": [
+    "MP5"
+   ],
+   "what": "Eye Care main product photo \"added\" entrance",
+   "why": "The draft's own zoomIn: opacity 0, scale .985."
+  },
+  {
+   "points": [
+    "MP5"
+   ],
+   "what": "Eye Care hero \"added\" movement",
+   "why": "Both drift 72px and 144px at scroll 400 and 800."
+  },
+  {
+   "points": [
+    "MP5"
+   ],
+   "what": "Eye Care product reviews section rise lost",
+   "why": "Not a movement fault: the local clone draws no reviews section at all, so nothing can rise. Parent to check whether that is intended."
+  },
+  {
+   "points": [
+    "MP6"
+   ],
+   "what": "Mama's thank-you tick",
+   "why": "Saved -32/12/0 degrees over a resting -8, which is the draft's -40/4/-8, scale 0/1.15/1; not seen on screen without an order."
+  },
+  {
+   "points": [
+    "MP6"
+   ],
+   "what": "Mama's review cards and footer question list in both lost and added",
+   "why": "One movement each: y28 and y32 on both; only their height on the page differs (166px and 537px)."
+  },
+  {
+   "points": [
+    "MP6"
+   ],
+   "what": "Mama's free delivery bar width \"added\"",
+   "why": "61.4% from first paint (33ms); the only change is the column narrowing 796 to 676px as the basket loads."
+  },
+  {
+   "points": [
+    "MP6"
+   ],
+   "what": "Mama's discount code label \"top\"",
+   "why": "WooCommerce's own floating label."
+  },
+  {
+   "points": [
+    "MP6"
+   ],
+   "what": "Indus testimonial card slide",
+   "why": "Identical waapi 26px and fade, 520ms, at 375, 768 and 1440; the timer caught one side only."
+  },
+  {
+   "points": [
+    "MP6"
+   ],
+   "what": "Indus clone-only timeline line drawing at 375 and 768",
+   "why": "Screenshot at 375 shows no visible line on either side."
+  },
+  {
+   "points": [
+    "MP6"
+   ],
+   "what": "Indus marquee, connector line, open-status dot, home 52px loop in lost and added",
+   "why": "Same thing at another height or under another name; image-slot and 12px loop rows are LEAD-1, already listed."
+  },
+  {
+   "points": [
+    "GP8"
+   ],
+   "what": "a census that fails still lets the reading step finish with exit 0",
+   "why": "Designed so (R-48-3, nothing silent): each census problem is written to intake.json as a named gap row (checked: both caption problems are there) and the last line prints 'census FAIL'. Nothing downstream reads the pass flag, and review.md does not list these rows. Stopping the run on a failed census would be a change for you to ask for, not a fault."
+  },
+  {
+   "points": [
+    "GP9"
+   ],
+   "what": "card tilt has no home (earlier report)",
+   "why": "Wrong in our earlier report: the motion panel's Follow pointer covers it and the code read already recognises it (motion.js:104); only its maximum angle needs a look in review."
+  },
+  {
+   "points": [
+    "GP9"
+   ],
+   "what": "9 'renderVals errors yields no string literal' notes on the form's error messages",
+   "why": "Report noise about listing a value's possible texts: Mamas, which came out right, carries 5 of the same kind. Whether the draft's own error wording reaches the clone's form was not checked."
+  },
+  {
+   "points": [
+    "GP9"
+   ],
+   "what": "loop item names reported 'not a key of renderVals()'",
+   "why": "Report noise: a loop item has no fixed list of values. Indus carries 39 and Mamas 35 of the same note."
+  },
+  {
+   "points": [
+    "GP9"
+   ],
+   "what": "canvas size and script-set input types reported as missing features",
+   "why": "Values the script sets while running (2 rows); they are not page features. The canvas itself is custom work, below."
+  },
+  {
+   "points": [
+    "GP9"
+   ],
+   "what": "'METHOD.md regex count disagrees with the census' (4 rows)",
+   "why": "A cross-check warning of our own tool; Indus and Eye Care carry the same kind (1 and 2 rows). It changes nothing that is written."
+  },
+  {
+   "points": [
+    "GP9"
+   ],
+   "what": "'sgsTimeText' unmapped, 'changes transform on focus by itself', default button icon 'presence hidden'",
+   "why": "Our tool's own report lines, present on the real client drafts too; no visitor-visible difference found from them."
+  },
+  {
+   "points": [
+    "GP9"
+   ],
+   "what": "pictures 'no media map', and Fill needing --allow-external",
+   "why": "Expected when no site exists: pictures are uploaded by the step that needs a site, and the flag is the deliberate guard for running without one."
+  },
+  {
+   "points": [
+    "GP6"
+   ],
+   "what": "a picture drawn by script on a canvas comes out empty",
+   "why": "Custom work: the drawing exists only while the draft's own code runs; no block draws it."
+  },
+  {
+   "points": [
+    "GP10"
+   ],
+   "what": "the supplier board, AI sorter, certificate questions, spot-the-fault email and visit switch are frozen (S14)",
+   "why": "Custom work: one-off scripted tools, each with its own logic; no block does these."
+  },
+  {
+   "points": [
+    "GP10"
+   ],
+   "what": "the board of 7 hanging keys (S12), the art itself",
+   "why": "Custom work: a drawn object unique to this client. That its words are dropped is general and belongs to the block-choice list (folder I)."
+  },
+  {
+   "points": [
+    "GP10"
+   ],
+   "what": "the key-on-a-peg drawing with its label (S13), the art itself",
+   "why": "Custom work: a layered drawing unique to this client. The general layering rule belongs to the block-choice list (folder I)."
+  },
+  {
+   "points": [
+    "IP2"
+   ],
+   "what": "an instruction, not a fault",
+   "why": "done: both drafts were run up to Fill and read in A:/sgs-tmp/b30/next/G/report.md"
+  },
+  {
+   "points": [
+    "GP1"
+   ],
+   "what": "entrance movements of an unseen design are not written by Fill",
+   "why": "The stage after Fill already builds entrances from the calls a draft really makes (lib/apply-family-motion.mjs, lib/apply-motion-entrance.mjs::draftEntrance, lib/pairs-page.mjs::playEntrances). The saved plans show it gives Mama's blog 7 of 7 and Indus's home 10 of the 12 that Fill leaves out, and its own scrolling pass run on Securate meets 52 of 56 marked elements at 1440 and 47 of 54 at 375. Securate was run only as far as Fill. What is still missing is measured when Securate is built on a private copy with this round."
+  }
+ ],
+ "faults": [
+  {
+   "id": "MOVE-1",
+   "points": [
+    "MP1"
+   ],
+   "seen": "Indus: on 21 inner pages the top photo no longer drifts slowly as the page scrolls (draft 18px at 300 and 36px at 600, clone 0). Seventeen have the photo beside the words (careers, retail, our story and others); on the four brand pages (green-leaf, lemon-tree, sanam, shan) it is the picture behind them.",
+   "measured": {
+    "draft": "photo frame translate 0, -18, -36px at scroll 0, 300, 600 (updateHeader, scrollY * -0.06, J-03)",
+    "clone": "no translate",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "82bc238bf",
+    "how": "Same in both kept clones. The parallax is written by Fill, then the whole block document is refused, so the wrong value was there in every run.",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "no drift",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "no drift",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "af695bc99 (2026-12-26) added partNotPrinted to leave unprinted SVG ids to the block setting: it matches only \"#id\" and is asked only for loop records, so it did not act here.",
+   "layer": "filling",
+   "faultPoint": "qa/fill/<page>/<run>/fill-report.json, unmapped row 'motion', block sgs/hero: 'custom:1, custom:2, custom:3, split-media' (brand pages: '..., background'), reason 'sgsMotion refused: /elements/custom:3/.../scale: must be <= 4'; written by fill-motion-parts.mjs::rehomeParts and refused whole by fill-motion.mjs::writeNode",
+   "cause": "The moving parts of the drawn scene on the About page (mountain, snow, sun rays; template element 321, drawn on About alone) are moved by rehomeParts onto the nearest block of every other page. It was written for a holder whose block took the drawing in, and never asks whether this page draws that holder at all, although the sibling rule for whole elements (adoptDrawnBehaviours, d4cdce078) does ask. One of the strays grows to 4.2 times its size, more than the motion settings allow, and writeNode keeps all of a block's movement or none, so the photo's own valid drift is thrown away with it.",
+   "twin": {
+    "where": "Indus home: the hero photo drifts on both sides (12, 27 and 36px at 200, 450 and 600)",
+    "difference": "There the same three strays land on the section around the hero (cr-ref-home-0 sgs/container) and are refused on it, not on the hero, so the hero's own movement is saved."
+   },
+   "reach": {
+    "how": "causes/reach.py over the 1 January fill reports",
+    "places": 30,
+    "right": 0,
+    "wrong": 30,
+    "rollback": "Without the validator a bad value would reach the editor; without all-or-nothing only the refused target is lost."
+   },
+   "fix": {
+    "rule": "(a) The moving parts of a holder this page does not draw are not moved to another block of the page. (b) Each movement target of a block is checked on its own: a refused one is left out and named, the rest are saved. (c) On the page that does draw the scene, its one-time parts are left to the hero's own moving-drawing setting, as its endless ones already are.",
+    "reuses": "partNotPrinted, writePartMotion, validateMotionWrite",
+    "home": {
+     "kind": "step",
+     "name": "Fill motion writer (fill-scoped-selector.mjs, fill-motion-parts.mjs, fill-motion.mjs::writeNode)",
+     "tried": "backgroundSvgParts already holds the three parts (apply writes them, scale 4.2 included); the parallax effect already exists on split-media.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Careers and lemon-tree read in the saved run: the photo's own target is in the refused set beside the three strays, and only the third stray is refused. Element 321 is in About's page reading and in none of the others looked at.",
+    "second": "The validator accepts the saved home movement and refuses it, word for word as in the run, once a part growing 4.2 times is added.",
+    "opposite": "Indus home hero, no strays on it: saved and drifts.",
+    "invented": "A part growing 4 times is accepted beside the photo's drift. A page rebuilt with the rule: not tried, it needs the Fill change."
+   },
+   "check": {
+    "run": "after-clone movement.json lost rows, part \"div.\", move y",
+    "today": "22 pages lost"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The first cause was wrong (it blamed how the parts are named). The strays come from rehomeParts, which never checks that the page draws them; 21 pages, not 22 (careers was read twice). Checked again in the code and the saved run."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-2",
+   "points": [
+    "MP2"
+   ],
+   "seen": "Indus: the faint glow in the corner of the dark call-to-action panel stands still instead of rising 40px and fading in, on 24 pages. It is very hard to see: at most 7% brighter than the panel, with no edge. The panel itself does not move in the draft or on the clone.",
+   "measured": {
+    "draft": "glow span (white .12 radial gradient, Root/518) 40px rise, scale .96, opacity 0 to 1, 800ms, delay 160ms",
+    "clone": "no movement; circles, words and buttons beside it do rise",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "884d616b2",
+    "how": "Same in both kept clones: the glow has never had a node of its own. The commit named is the one that wrote the rule (the motion writer writes on nodes).",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "glow still",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "glow still",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no commit or record of a fix for this layer found in the fill report",
+   "layer": "filling",
+   "faultPoint": "skeleton inventory: no node holds Root/518; the glow is folded into sgs/container's background overlay setting (.sgs-bg-overlay, e.g. cr-ref-wholesale-86), and no fill row names A-09 for it.",
+   "cause": "The draft's glow is a layer of its own; Fill folds it into the panel's overlay setting and, from then on, the glow is no target any movement can be written on. The check that names movements nobody received asks only about targets, so it expects no row for the glow and the drop goes unsaid.",
+   "twin": {
+    "where": "the two circles in the same panel",
+    "difference": "They are nodes (decorative images), so the same record is written on them."
+   },
+   "reach": {
+    "how": "lost rows \"span.\" with opacity in the movement reading",
+    "places": 24,
+    "right": 0,
+    "wrong": 24,
+    "rollback": "None: folding the glow into the overlay stays right for its paint."
+   },
+   "fix": {
+    "rule": "A glow that Fill draws as a block's overlay keeps its one-time entrance: it is written as a movement of that block's overlay and ends at the strength saved for it. No other folded layer is included.",
+    "reuses": "elementMotion, custom motion targets, accountedAt",
+    "home": {
+     "kind": "motion",
+     "name": "custom target .sgs-bg-overlay on sgs/container (motion panel)",
+     "tried": "sgs/container declares no overlay part (background, background-video, content-band, inner, root, svg-bg, wrapper); the overlay element exists at 1240x344 with the draft's gradient.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "custom-target entrance on .sgs-bg-overlay passes the validator; the overlay is on the page",
+    "second": "not tried: animation not injected",
+    "opposite": "circles already rise",
+    "invented": "not tried: needs the fill change"
+   },
+   "check": {
+    "run": "movement.json lost rows \"span.\"",
+    "today": "24 pages lost"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The 24 pages are confirmed. The glow is barely visible (at most 18 of 255 brighter). The fix was narrowed from every folded layer to the overlay glow alone."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-3",
+   "points": [
+    "MP3"
+   ],
+   "seen": "Indus apply and trade application forms: the choice tiles and the note-and-button row come in a second time, one by one, after the card holding them has already risen; until then the card shows nearly empty.",
+   "measured": {
+    "draft": "4 entrances on arriving (heading, text, step card, side panel); tiles and buttons ride the card",
+    "clone": "card rises and each tile and the button row rise again (40px, scale .96)",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7922b9d14",
+    "how": "Both kept clones have it (2026-12-28 commit predates both).",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "tiles rise twice",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "tiles rise twice",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "7922b9d14 added tiles and submit row to the site reveal default; it checks only the block's own root.",
+   "layer": "theme",
+   "faultPoint": "clone CSS .sgs-m-<hash> .sgs-form-tile{--sgs-me-from-ty:40px} from class-sgs-motion-reveal-default.php::with_rows; ancestor cr-ref-form-trade-application-0 has data-sgs-me=\"scroll\".",
+   "cause": "rows_rise_alone asks whether the form itself already has an entrance and never whether a block above it does, so rows are animated inside a rising parent. The draft skips anything inside an item it has already claimed.",
+   "twin": {
+    "where": "contact and enquiry forms",
+    "difference": "No rising block above them; the draft reached by the menu plays their tiles too (23 animations)."
+   },
+   "reach": {
+    "how": "movement \"added\" rows and DOM ancestors",
+    "places": 4,
+    "right": 2,
+    "wrong": 2,
+    "rollback": "Removing with_rows would lose the correct tile entrances on contact."
+   },
+   "fix": {
+    "rule": "Rows inside a grid that already takes part in the site's own rise are not given a rise of their own: the site default already knows that (its claimed flag) and now asks it before letting rows rise alone. Headings still rise, as in the draft.",
+    "reuses": "Sgs_Motion_Reveal_Default, its existing $claimed flag beside rows_rise_alone",
+    "home": {
+     "kind": "existing",
+     "name": "site reveal default (Sgs_Motion_Reveal_Default)",
+     "tried": "No setting is needed: the default itself double-applies.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "in the reading and DOM only: the tiles carry the default under a rising card",
+    "second": "Read only: the trade application form stands under the same claiming grid. A page with the rule: not tried, it needs the PHP change.",
+    "opposite": "contact tiles must keep rising (no rising block above them, read on the page)",
+    "invented": "not tried: needs the PHP change"
+   },
+   "check": {
+    "run": "movement.json added rows label.sgs-form-tile on apply and form-trade-application",
+    "today": "present"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "It is a late second entrance, not one at the same time. The first rule ('any block above') would have stopped movements that are right: 145 Indus entrances stand inside a rising parent. Narrowed to the existing claimed flag."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-5",
+   "points": [
+    "MP5"
+   ],
+   "seen": "Eye Care checkout: the contact, delivery, payment and express sections no longer rise and fade in as the page opens, and the order note and bag no longer fade in.",
+   "measured": {
+    "draft": "sections 18px rise and fade .5 to .9s; note fade .3s; bag fade .6s",
+    "clone": "no animation at all",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "884d616b2",
+    "how": "Both kept clones. The commit named is the one that wrote the rule (the writer writes sgsMotion only).",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "no movement",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "no movement",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the record is listed unplaced (\"nothing recognised it\")",
+   "layer": "filling",
+   "faultPoint": "qa/fill/template-checkout/<run>/fill-report.json: K-31 and K-39 (css-animation) \"nothing recognised it\".",
+   "cause": "Fill has one home for an entrance, the motion setting, and only our own blocks carry it. These sections are drawn by WooCommerce, so the six entrances fall on our box around the whole checkout, which is none of them, and nothing is written.",
+   "twin": {
+    "where": "thank-you page (saved, not viewable without an order)",
+    "difference": "Its parts are SGS blocks, so their pop and rise were written."
+   },
+   "reach": {
+    "how": "causes/reach.py: Eye Care \"nothing recognised it (css-animation, load)\" rows",
+    "places": 8,
+    "right": 0,
+    "wrong": 8,
+    "rollback": "Nothing would break: there is no rule today, only a missing one."
+   },
+   "fix": {
+    "rule": "A one-time entrance of a part WooCommerce draws is written as an animation in the Custom CSS of the WooCommerce block that holds it (the checkout), where Fill already writes those parts' looks, with the draft's own distances and times. It plays as the page opens, and not for a visitor who asks for less movement.",
+    "reuses": "Fill's Custom CSS writer; the scoper keeps and renames @keyframes",
+    "home": {
+     "kind": "custom-css",
+     "name": "Custom CSS of woocommerce/checkout",
+     "tried": "No motion setting exists on WooCommerce blocks (0 rows in motion_targets).",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "keyframes injected on the clone checkout play on contact, delivery and payment",
+    "second": "not tried: express (no gateway locally) and bag",
+    "opposite": "not tried: no draft case of a section that must stay still",
+    "invented": "not tried: Fill step not built"
+   },
+   "check": {
+    "run": "document.getAnimations() on the clone checkout with a basket",
+    "today": "only the basket badge"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Six checkout rows, not eight. The rule is written on the checkout block. Tried in the browser: typing and clicking do not replay contact, delivery or payment; billing fields and the order summary do play when WooCommerce draws them anew."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-6",
+   "points": [
+    "MP5"
+   ],
+   "seen": "Eye Care help (and the product page accordion on phones): an opened answer no longer fades in; the clone slides it open instead.",
+   "measured": {
+    "draft": "answer opacity 0 to 1, 300ms (K-29)",
+    "clone": "no fade; the panel grows in height over 300ms",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "082aa6d8c",
+    "how": "Both kept clones.",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "no fade",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "no fade",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "082aa6d8c (2026-12-25) stopped the fade being saved as a load entrance and assumed the disclosure plays it.",
+   "layer": "filling",
+   "faultPoint": "fill-report.json: \"K-29: plays when the answer's panel opens, which the disclosure does itself\" (fill-motion.mjs, disclosurePanel branch).",
+   "cause": "The branch absorbs every on-insert record on a disclosure panel without asking whether the block plays that kind of movement; the accordion animates height only.",
+   "twin": {
+    "where": "product tabs, Eye Care",
+    "difference": "The tabs block fades its panel itself (0.25s on the clone, 0.3s in the draft), so the absorbed movement is still seen there."
+   },
+   "reach": {
+    "how": "causes/reach.py: disclosure_note rows (2 surfaces, Eye Care)",
+    "places": 14,
+    "right": 0,
+    "wrong": 14,
+    "rollback": "Removing the branch would bring back a load-time fade on a closed answer."
+   },
+   "fix": {
+    "rule": "An answer's own fade or rise is written on the accordion's answer part, played on opening; only a change of height counts as the slide the block already makes. Where the draft has no slide, the block's slide is switched off. A tab panel's fade time, which no setting holds, is written in the tabs block's Custom CSS.",
+    "reuses": "sgs/accordion \"answer\" part, entrance trigger \"open\" (FR-38A-53), sgs/tabs transitionDuration",
+    "home": {
+     "kind": "motion",
+     "name": "sgs/accordion answer entrance, open",
+     "tried": "The answer part and the opening trigger exist. The slide is switched off with panelDuration 1, because 0 means the theme's 0.3s. The tabs' transitionDuration sets the tab buttons' ease, not the panel's.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "open-trigger entrance on \"answer\" passes the validator",
+    "second": "not tried: product phone accordion not opened",
+    "opposite": "not tried: needs the fill change",
+    "invented": "not tried: needs the fill change"
+   },
+   "check": {
+    "run": "opening an answer lists no opacity animation",
+    "today": "none"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The accordion half is confirmed (14 places). The tabs half was wrong: transitionDuration is the buttons' ease; the panel uses the site's fast time. panelDuration 0 keeps the slide."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-7",
+   "points": [
+    "MP5"
+   ],
+   "seen": "Eye Care shop at desktop: the filter column no longer fades in when the shop opens.",
+   "measured": {
+    "draft": "filter column opacity 0 to 1, 300ms (K-10)",
+    "clone": "no fade",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7c5434cb1",
+    "how": "Both kept clones.",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "no fade",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "no fade",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no commit or record of an earlier fix found",
+   "layer": "filling",
+   "faultPoint": "fill-report.json (shop): K-10 \"a one-shot animation the draft's state starts: the block publishes no open or named state\" (motion-layers.mjs).",
+   "cause": "The census records the trigger as the phone's \"filters opened\" state although the same element is also there at page load on a wide screen, and a state trigger on a block with no such state is dropped whole.",
+   "twin": {
+    "where": "thank-you and checkout-less entrances written on load",
+    "difference": "Their records say load, so they are written."
+   },
+   "reach": {
+    "how": "grep of \"publishes no open or named state\" in 1 January fill reports",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "Keep the skip for a state the visitor starts; the Indus contact card row is one."
+   },
+   "fix": {
+    "rule": "A one-time movement on a part that is already drawn when the page opens, at any width, is written as played on load. A part that is hidden at a width plays it each time it is shown there, as the draft does; no rule per width is needed.",
+    "reuses": "the container root entrance and its device overrides",
+    "home": {
+     "kind": "motion",
+     "name": "sgs/container root entrance, load",
+     "tried": "Setting exists.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "load entrance on the container root passes the validator",
+    "second": "not tried: one case only",
+    "opposite": "contact card stays unwritten",
+    "invented": "not tried: needs the fill change"
+   },
+   "check": {
+    "run": "movement.json lost \"aside.\" on shop",
+    "today": "present"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Confirmed; the rule is simpler than written: a load movement replays by itself when a hidden part is shown, so the phone drawer fades as in the draft."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-8",
+   "points": [
+    "MP6"
+   ],
+   "seen": "Mama's and Indus home: the testimonial dot jumps to its wide shape instead of stretching (caught at 768 and 1440 by the autoplay timer; the rule is the same at every width).",
+   "measured": {
+    "draft": "dot width transition .3s (Indus and Mama's drafts)",
+    "clone": "width snaps; only colour eases",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e827e7ab5",
+    "how": "Both kept clones.",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "snaps",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "snaps",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no commit or record of an earlier fix found",
+   "layer": "block",
+   "faultPoint": "testimonial-slider/style.css and helpers-carousel-dots.php: ActiveWidth sets width and min-width; neither the dot nor its circle transitions them.",
+   "cause": "The dot kit added a wider current dot without an ease for it: the stylesheet transitions colour and transform only, from when every dot was one size.",
+   "twin": {
+    "where": "testimonial slide change in the same slider",
+    "difference": "Same draft, same movement on both (26px, 520ms)."
+   },
+   "reach": {
+    "how": "causes/reach.py: sliders with dotActiveWidth (Indus 1, Mama's 2 saved)",
+    "places": 3,
+    "right": 0,
+    "wrong": 3,
+    "rollback": "None: a dot whose width never changes shows nothing."
+   },
+   "fix": {
+    "rule": "Where the draft eases its current dot's width, that ease (its own time, 0.3s on both sites) is written with the dot's width, added to the colour and movement eases the dot already has. A draft whose dot snaps gets nothing.",
+    "reuses": "helpers-carousel-dots.php, every block using the kit",
+    "home": {
+     "kind": "custom-css",
+     "name": "Custom CSS of the slider block, beside the dot's width",
+     "tried": "No setting holds a dot's ease; the slider's transitionDuration is the slide's own 0.52s. A change in the dot stylesheet would also ease dots that should snap.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "injected on Mama's clone: dot 23px/circle 27px 120ms after choosing it (34px at once without)",
+    "second": "not tried: Indus dot not clicked with the ease injected",
+    "opposite": "a dot with no active width is unchanged",
+    "invented": "not tried: needs the kit change"
+   },
+   "check": {
+    "run": "width of the chosen dot 120ms after a click",
+    "today": "34px already"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Confirmed on Mama's. The ease is 0.3s and joins the circle's existing ones. Moved from the shared stylesheet to the block's Custom CSS, so other drafts' dots are not changed."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "NEW-2",
+   "points": [
+    "GP1"
+   ],
+   "seen": "Cards the draft wipes into view, letting their shadow show past the edge, would not be wiped on the built site.",
+   "measured": {
+    "draft": "clip-path from inset(0 0 100% 0) to inset(0 0 -40px 0), 340ms",
+    "clone": "refused: 'clip-path has no entrance channel' (7 elements on home)",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "3431a98e6",
+    "how": "The clip reader has only ever accepted zero as a length; no earlier draft ends a wipe past the box. Hidden behind NEW-1 until the calls could be read. No clone exists.",
+    "verdict": "none: no divergence or register entry, the draft is new",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "refused",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/motion-clip.mjs::clipChannels returns unsupported for 'inset(0 0 -40px 0)'",
+   "cause": "The clip reader takes for granted that an edge is a percentage or zero. A negative length means the edge sits outside the box (nothing is clipped, and room is left for the shadow), which is how a draft with shadows ends a wipe.",
+   "twin": {
+    "where": "the same draft's start frame inset(0 0 100% 0), read as 100 from the bottom",
+    "difference": "only the sign and unit: -40px is an edge outside the box"
+   },
+   "reach": {
+    "how": "searched every .dc.html and .js of the three real drafts for inset() with a negative length: none there. The 7 places are all on Securate home, where today's refusal is wrong every time; the shadow room itself is not kept, so a shadow appears as the wipe ends.",
+    "places": 7,
+    "right": 0,
+    "wrong": 7,
+    "rollback": "the wipe is dropped again"
+   },
+   "fix": {
+    "rule": "An inset edge with a negative length clips nothing: read it as 0. A positive length stays refused.",
+    "reuses": "lib/motion-clip.mjs::clipChannels",
+    "home": {
+     "kind": "motion",
+     "name": "the existing clip entrance channel",
+     "tried": "with the rule all 38 recorded elements on Securate home convert",
+     "whyNew": "no new setting"
+    }
+   },
+   "tried": {
+    "reported": "Securate home recorded calls: 31 of 38 to 38 of 38 (unseen-G-NEW-2-clip-open.diff)",
+    "second": "inset(-8px 0 0 0) reads as 0",
+    "opposite": "inset(20px 0 0 0) and a polygon() stay refused",
+    "invented": "covered by the two above, which are invented values"
+   },
+   "check": {
+    "run": "a unit case in the motion channel tests for a negative inset",
+    "today": "fails: returns unsupported"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "motion-clip refuses a negative edge; 31 of 38 rerun; no negative inset in the real drafts; Apply uses the same reader."
+   }
+  },
+  {
+   "id": "NEW-3",
+   "points": [
+    "GP2"
+   ],
+   "seen": "All the body text is black instead of the brand navy.",
+   "measured": {
+    "draft": "body text rgb(7,7,63) (#07073F, token --ink), declared on the page's outer wrapper; body itself computes black",
+    "clone": "theme snapshot styles.color.text #000000",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "0d710200e",
+    "how": "The page text colour is the body tag's colour, else the most used text colour if it is near grey (SATURATED_C 20, 24 October). The three drafts we have declare a text token by name, which wins before either. No clone exists.",
+    "verdict": "none: no divergence or register entry, the draft is new and no clone of it exists (1 and 2 January 2027)",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "#000000",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/intake-palette-grounds.mjs::readGrounds page.text is body's computed colour (rgb 0,0,0), and no token is then given the text role",
+   "cause": "The palette reader takes for granted that a draft declares its text colour on the body tag, and that a strongly coloured text cannot be the page colour. Securate declares it on the wrapper around the whole page, and its ink is a saturated navy (chroma 40), so neither path finds it and WordPress falls back to black.",
+   "twin": {
+    "where": "the workshop test draft, whose body{color:var(--ink)} gives 'the body colour on 3 pages'; Indus and Eye Care declare --text-body and Mama's --mm-text",
+    "difference": "the colour is on body, or a token is named for the role; Securate has it on the page wrapper and names the token --ink"
+   },
+   "reach": {
+    "how": "body colour against outermost page-high element colour, read in a browser on the five drafts (scratch/sec/root.mjs). Same on Mama's, Eye Care and the test draft. Indus: body black, wrapper rgb(30,42,60), but its declared text token still wins, so nothing changes. The old reading is wrong on Securate (and on Indus's body reading, hidden by the token).",
+    "places": 5,
+    "right": 3,
+    "wrong": 2,
+    "rollback": "black text again on a draft that declares colour on a wrapper and names no text token"
+   },
+   "fix": {
+    "rule": "The page text colour is what the outermost page-high element computes (that covers a colour declared on body or on a wrapper). A token named for the text role still wins; the most-used near-grey stays the last resort.",
+    "reuses": "lib/intake-palette-grounds.mjs::readGrounds, lib/intake-palette-usage.mjs::usageRoles",
+    "home": {
+     "kind": "step",
+     "name": "lib/intake-palette-grounds.mjs::readGrounds",
+     "tried": "with the edit, a fresh intake of Securate gives the text role #07073F (--ink) on 14 pages",
+     "whyNew": "no new setting: the theme's text colour already exists"
+    }
+   },
+   "tried": {
+    "reported": "Securate full intake with the throwaway edit: text role #07073F token --ink (unseen-G-NEW-3-page-text.diff)",
+    "second": "test draft: body and wrapper colours are the same, unchanged",
+    "opposite": "invented page with white off-canvas panel first and body colour: body colour kept",
+    "invented": "navy on a wrapper: navy. Limit: two bands and no wrapper with the colour on each band still reads the body's black, as today"
+   },
+   "check": {
+    "run": "a case in the palette tests: colour on a page wrapper, black body",
+    "today": "fails: text is black"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "readGrounds takes the body colour. Declared colour names still set the text role on Indus; its intake is run before and after the build."
+   }
+  },
+  {
+   "id": "NEW-4",
+   "points": [
+    "GP3"
+   ],
+   "seen": "None of the pages is read from its own draft file: every page falls back to About, so a clone run stops each one with 'no intake surface'.",
+   "measured": {
+    "draft": "14 page records in handoff/surfaces.json, each naming its component (dc) and none a page_key",
+    "clone": "page map matched to records: 1 of 15 rows (the form)",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "8802dd22b",
+    "how": "Page matching was written to page_key on 21 October. page_key is optional in handoff-schema/surfaces.schema.json and neither PROMPT.txt, claude-design-handoff/CLAUDE.md nor METHOD.md asks for it. The three drafts we have happen to carry it. No clone exists.",
+    "verdict": "none: no divergence or register entry, the draft is new and no clone of it exists (1 and 2 January 2027)",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "no page matched",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/manifest-build.mjs::matchRecord returns 'no page record matches' for 14 page rows",
+   "cause": "The matcher takes for granted that every page record states page_key. The export is free to leave it out, and for a one-file-per-page draft the record already names the page: dc is the file's own name.",
+   "twin": {
+    "where": "sites/mamas-munches-redesign: 14 of 14 page rows match",
+    "difference": "its records carry page_key (equal to dc on all 14); Securate's carry dc only"
+   },
+   "reach": {
+    "how": "matchRecord run on every page-map row of the three real drafts and Securate, before and after the rule (scratch/sec/reach4.mjs). Real drafts unchanged: Indus 33 of 33, Mamas 14 of 14, Eye Care 9 of 10 with the same ids.",
+    "places": 71,
+    "right": 57,
+    "wrong": 14,
+    "rollback": "a draft without page_key reads every page from one file again"
+   },
+   "fix": {
+    "rule": "A page (or inline form) record with no page_key is matched by the component it names (dc), only when the page's route is itself a draft file. A stated page_key still wins; two records naming one file stay refused. The instructions also gain one line asking for page_key where one file holds several pages, which is the only case dc cannot answer.",
+    "reuses": "lib/manifest-build.mjs::matchRecord and pageKeyOf",
+    "home": {
+     "kind": "step",
+     "name": "lib/manifest-build.mjs::matchRecord",
+     "tried": "with the rule Securate matches 15 of 15 rows",
+     "whyNew": "no setting involved: a reading step"
+    }
+   },
+   "tried": {
+    "reported": "Securate: 1 of 15 to 15 of 15 (unseen-G-NEW-4-page-by-component.diff); 70 of 70 manifest tests pass",
+    "second": "Eye Care has one page record with no page_key: its result is unchanged (a route that is not a file)",
+    "opposite": "one file with three routes and no page_key: still 'no page record matches'",
+    "invented": "two records naming one file stay refused; a stated page_key beats dc"
+   },
+   "check": {
+    "run": "a case in scripts/computed-route/tests/manifest-build.test.mjs: a file route and a record with dc only",
+    "today": "fails: no page record matches"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "manifest-build matchRecord: saved reruns take Securate from 1 to 15 of 15 pages and leave the real drafts unchanged; no export instruction asks for page_key."
+   }
+  },
+  {
+   "id": "NEW-5",
+   "points": [
+    "GP4"
+   ],
+   "seen": "The five 'Ask about ...' buttons do nothing. On the draft each one scrolls to the booking form and writes the sentence for that subject into its question box.",
+   "measured": {
+    "draft": "pressed in a browser: all five scroll to the form (its top at 140px) and put 'I would like to talk about <subject>. ' in the field 'topic'",
+    "clone": "five sgs/button blocks with no url in Fill's tree",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "325c711da",
+    "how": "The reader that writes a button's link, written on 21 October, takes it from a link in the draft. No draft we had has a button that moves to a form and fills it, so the press was never read. No clone exists.",
+    "verdict": "none: no divergence or register entry, the draft is new and no clone of it exists (1 and 2 January 2027)",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "no address",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "The rule for this exists: data/skeleton-decisions.json rules.formPrefillOpener, read by lib/skeleton-form-prefill.mjs::formOpenerOf, was built for Indus's job buttons and has written 7 such links on the Indus clone. It was made from that one way of writing it and never tried on another.",
+   "layer": "reading",
+   "faultPoint": "filled.tree.json: the five buttons carry no url; the behaviour is handed over as a script",
+   "cause": "The tool already turns a 'scroll to the form and fill it in' button into a link that does both, but it knows only one way of writing it: a method that itself finds the form and scrolls to it. Securate's button only hands the subject to the booking component, which scrolls and fills when the subject arrives, so the rule sees nothing that opens a form.",
+   "twin": {
+    "where": "Indus's job buttons (toForm({role, team})): 7 links on the saved clone",
+    "difference": "there one method holds both halves, finding the form and scrolling; here the press sets a value and the component that holds the form does the rest when the value changes"
+   },
+   "reach": {
+    "how": "saved Indus clone (7 links written by the rule) and Securate's five buttons, read by the checker",
+    "places": 12,
+    "right": 7,
+    "wrong": 5,
+    "rollback": "the five buttons do nothing again; Indus is untouched"
+   },
+   "fix": {
+    "rule": "The rule that recognises such a button also follows the values a press sets into the component that holds the form, where that component scrolls to it or fills a field when they change. It then writes the same link and 'value from link' setting it writes today. A press that changes anything else stays script behaviour.",
+    "reuses": "lib/skeleton-form-prefill.mjs::formOpenerOf, prefillHref and prefillParams; lib/fill-form.mjs; src/blocks/form/field-from-link.js",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/button url + sgs/form-field-textarea valueFromParam",
+     "tried": "field-from-link.js run on the five addresses writes all five sentences",
+     "whyNew": "no new setting"
+    }
+   },
+   "tried": {
+    "reported": "the draft pressed in a browser: 5 of 5 scroll and fill; our own function run on the five addresses: 5 of 5 sentences; the wider rule itself is not written yet",
+    "second": "Indus's 7 buttons, which the rule handles today, are its regression case",
+    "opposite": "an address with no parameter leaves the field empty",
+    "invented": "not tried: a press that sets a value nothing scrolls for must stay script behaviour"
+   },
+   "check": {
+    "run": "a skeleton test: a button that sets a value, and a form component that scrolls when it changes, gives the button a link with the value",
+    "today": "fails: no link"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The feature exists and misses this way of writing it; no new press step is needed. Cause, twin, reach and fix replaced."
+   }
+  },
+  {
+   "id": "NEW-6",
+   "points": [
+    "GP5"
+   ],
+   "seen": "After sending, the message drops the sentences that quote what the visitor chose (Securate: the booked day and time), and on the test draft would print the wrong thing: the visitor's name where the chosen day belongs, and '2' instead of '2 places'.",
+   "measured": {
+    "draft": "Securate: '<day> at <time>, UK time, for 30 minutes with Amatullah.' and a 'Helpful to have in front of you' sentence. Test draft: 'You asked for 2 places on <day>.'",
+    "clone": "Fill writes neither Securate sentence; for the test draft the reader takes `sentDay` from the field 'name' and `sentPlaces` as the bare number",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "83f121f93",
+    "how": "The sent view reader was written on 25 December around Indus's forms, whose holes each hold one typed value. No clone of these two drafts exists.",
+    "verdict": "none: no divergence or register entry, the draft is new and no clone of it exists (1 and 2 January 2027)",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "sentences dropped or wrong",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/fill-form-sent.mjs::holeValue returns every name in the script's expression (chosen, name); lib/fill-form.mjs::fieldToken takes the first that matches a field",
+   "cause": "A hole's value is read as a bag of names, not as the sentence the script builds. That takes for granted that a value is one field, so a property of some other object (chosen.name) counts as the name field, fixed words around a value are lost, and a value built from a looked-up option is dropped.",
+   "twin": {
+    "where": "sites/indus-foods: 'Thanks, {{ name }}. Your {{ topicLower }} enquiry' and TradeApplication's firstName come out right",
+    "difference": "each of those expressions is one field with a fallback; these join a looked-up record or fixed words"
+   },
+   "reach": {
+    "how": "every sent view hole of the real drafts and the two new ones run through holeValue and through the new rule (unseen-G-NEW-6-sent-words-prototype.cjs). 10 holes: old rule right on Indus's 4 (name, topicLower, firstName, email), right too on Indus's made-up reference; wrong on 5 (sentDay, sentPlaces, sentWhen, sentReady, and the test draft's firstName, which prints the whole name: not cured by the rule).",
+    "places": 10,
+    "right": 5,
+    "wrong": 5,
+    "rollback": "the sentences are dropped or wrong again"
+   },
+   "fix": {
+    "rule": "Read the hole's expression as the text it builds: fixed words stay; a field (or an option looked up by a field's value) becomes that field's token; of two branches the one that holds a value is used; a branch of fixed words stands when the other depends on data we do not hold. Anything else drops the sentence, as now.",
+    "reuses": "lib/fill-form-sent.mjs::holeValue and sentText, lib/intake-ast.mjs, the {field:name} token",
+    "home": {
+     "kind": "step",
+     "name": "lib/fill-form-sent.mjs::holeValue",
+     "tried": "the prototype gives '{field:day} at {field:time}, UK time, ...', '{field:day} (sample)', '{field:places} places' and Indus's tokens as today (topicLower loses its lower-case flag in the prototype; the build keeps it)",
+     "whyNew": "no new setting: successMessage already takes tokens"
+    }
+   },
+   "tried": {
+    "reported": "the prototype on the Securate and test draft expressions: all four sentences right (a function run on the drafts' scripts, not a Fill edit)",
+    "second": "Indus's enquiry and trade forms: same tokens",
+    "opposite": "a made-up reference hole is left to the reference path. Run on Indus's two forms, the prototype reads name, topic and email but not TradeApplication's firstName (the first word of the name), which today's reader gets right: the build must extend today's reader, never replace it",
+    "invented": "not tried: a value from order or account data, which the rule drops"
+   },
+   "check": {
+    "run": "a case in the sent view tests with a looked-up option and fixed words",
+    "today": "fails: the name field is written for the day"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "holeValue collects every name in the expression. The first word of a name also needs a form the sent view does not have, as the record says."
+   }
+  },
+  {
+   "id": "NEW-7",
+   "points": [
+    "GP5"
+   ],
+   "seen": "The designer's note 'Design preview: nothing was sent' is printed to real visitors under the confirmation.",
+   "measured": {
+    "draft": "the line is marked data-sample in BookBand.dc.html and quoted in the handoff README under 'Samples and placeholders' (line 112), not under 'Open items'",
+    "clone": "successMessage ends '<br>Design preview: nothing was sent'",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "83f121f93",
+    "how": "Bean ruled on 15 December that designer's notes are not copied (FR-48-137). The ruling was carried out in two places: the skeleton writer holds back words the README lists under 'Open items', and the after-clone check accepts a known list of note wordings as a difference. The sent view reader, written on 25 December, uses neither.",
+    "verdict": "FR-48-137: designer's notes and draft notices are not copied",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "note written",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/fill-form-sent.mjs::sentViewWrites writes every paragraph of the sent view",
+   "cause": "Deciding what is a designer's note lives inside the skeleton writer. The sent view is read separately in the browser, and that reader takes for granted that every line shown after sending is site copy. It also would not have been caught by the skeleton's test here, because the export listed the line under its own 'Samples' heading.",
+   "twin": {
+    "where": "page text: lib/skeleton-classify.mjs holds back words the README names under 'Open items' (lib/handoff-open-items.mjs)",
+    "difference": "the sent view never calls it; and this README names the line outside that section"
+   },
+   "reach": {
+    "how": "searched the three real drafts for preview, prototype, demo and 'nothing is sent' wording: Eye Care's 'Prototype only: open the reset link' and Mama's button 'Open the reset link (prototype)', both on controls that only the preview has, neither in a sent view",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "the note is printed again"
+   },
+   "fix": {
+    "rule": "One note test for every reader that writes words, used by the sent view reader too: words the README quotes under 'Open items', plus the register's list of note wordings, widened to preview and prototype notices. The export instructions gain one line: quote under 'Open items', word for word, every line on the page that is about the draft itself. What the wider wording does to the two real lines is checked before it is widened.",
+    "reuses": "lib/handoff-open-items.mjs::openItemOf, data/agreed-everywhere.json designer-notes, handoff-schema/README.template.md 'Open items'",
+    "home": {
+     "kind": "step",
+     "name": "lib/fill-form-sent.mjs::sentViewWrites",
+     "tried": "with a preview-note test on the sent view's paragraphs, Securate's About page writes the message without the note",
+     "whyNew": "no new setting"
+    }
+   },
+   "tried": {
+    "reported": "Securate About page Fill with the throwaway edit: the note is gone and the two real sentences stay (unseen-G-F78-sent-note-reset.diff)",
+    "second": "not tried: no second sent view holds a note",
+    "opposite": "real copy ('Nothing is charged until we send it') is not matched; none of the three real drafts has a line that matches",
+    "invented": "made-up lines: 'This is a demo. Nothing has been sent' is missed because the two phrases sit in two sentences, so the build must test the whole paragraph"
+   },
+   "check": {
+    "run": "a sent view test with a preview notice line",
+    "today": "fails: the line is written"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Cause confirmed; the two real lines are on Eye Care and Mama's, not both on Mama's, and neither is in a sent view."
+   }
+  },
+  {
+   "id": "NEW-8",
+   "points": [
+    "GP5"
+   ],
+   "seen": "The 'Change something' (test draft: 'Send another') button is missing from the card shown after sending. Securate's 'Add to your calendar' button is missing too.",
+   "measured": {
+    "draft": "both buttons are drawn by the shared Button file mounted inside the sent view",
+    "clone": "no successResetLabel written",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "83f121f93",
+    "how": "The reader lists the sent view's elements by the form file's own numbers. Indus's reset is a plain button in that file, so it was found.",
+    "verdict": "none: no divergence or register entry, the draft is new and no clone of it exists (1 and 2 January 2027)",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "no button",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/fill-form-sent.mjs: the in-page read finds no BUTTON among the listed elements, so at.reset is empty",
+   "cause": "The reader takes for granted that everything in the sent view is written in the form's own file. A button mounted from a shared component carries that component's numbers, so it is not in the list.",
+   "twin": {
+    "where": "sites/indus-foods EnquiryForm: a <button> written in the form file",
+    "difference": "these two mount <dc-import name=\"Button\">"
+   },
+   "reach": {
+    "how": "sent views of the real drafts and the two new ones: Indus writes its button in the file; Securate and the test draft mount it",
+    "places": 3,
+    "right": 1,
+    "wrong": 2,
+    "rollback": "the button is missed again"
+   },
+   "fix": {
+    "rule": "Read everything drawn inside the sent view's elements, including what mounted components draw. The reset button is the one whose press puts the form back, never simply the first. A second button (a calendar download) has no setting and is listed as missing.",
+    "reuses": "sgs/form successResetLabel and the reset writes that already exist",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/form successResetLabel",
+     "tried": "searching inside the mounted components finds buttons; taking the first one picks the calendar button, so the press has to decide",
+     "whyNew": "no new setting; the calendar download would be a new feature and is not proposed"
+    }
+   },
+   "tried": {
+    "reported": "Securate About page Fill with a throwaway 'first button inside' edit: a reset label is now written, but it is 'Add to your calendar', the wrong button (unseen-G-F78-sent-note-reset.diff); choosing by the press is not tried, that step does not exist",
+    "second": "not tried: the test draft's Fill stops on its submit button (a fault on folder I's list) before reaching the sent view",
+    "opposite": "Indus's plain button is found today",
+    "invented": "not tried: it needs the press test, which does not exist yet"
+   },
+   "check": {
+    "run": "a sent view test with the button mounted from a second file",
+    "today": "fails: no button read"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "The reader looks only at the form file's own elements; both buttons are mounted from Button in BookBand. The choose-by-press step is untried, as stated."
+   }
+  },
+  {
+   "id": "NEW-9",
+   "points": [
+    "GP6"
+   ],
+   "seen": "The wind slider in the home page's top section comes out as an empty text box with a form label, not attached to any form.",
+   "measured": {
+    "draft": "<input type=range min=1 max=6> outside any form; moving it changes the drawing beside it",
+    "clone": "Fill writes sgs/form-field-text, label 'How windy is it where you are?', defaultValue '3', inside sgs/hero",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "c203213d1",
+    "how": "The field rule gives any input type without its own field block a text field, written for password, url and search. Range and colour are not typed text. No clone of this draft exists.",
+    "verdict": "none: no divergence or register entry, the draft is new and no clone of it exists (1 and 2 January 2027)",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "a text field",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/skeleton-rules.mjs::controlBlock returns data/skeleton-decisions.json rules.formControl.fallback for type range",
+   "cause": "The rule takes for granted that every control without a field block of its own holds typed words, so 'fallback: text field' covers it. A slider or a colour picker holds no words: as a text box it neither looks nor works like the draft's control.",
+   "twin": {
+    "where": "Eye Care's price slider (type range)",
+    "difference": "a shop part rule (lib/shop-parts.mjs range) claims it before the form rule; the test draft's slider is no shop part, so it falls to the text fallback"
+   },
+   "reach": {
+    "how": "every range or colour control in the five drafts' templates: two, Eye Care's price slider (claimed by the shop rule, unchanged) and this one. Many real text, choice and file controls sit outside a form, so 'outside a form' decides for range and colour only.",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "a slider becomes a text box again"
+   },
+   "fix": {
+    "rule": "A colour box is never written as a text field. A range inside a form is the number field, with the draft's lowest, highest and step values, so the form still receives it. A range or colour box outside any form is a knob of a scripted widget: nothing is written and it is listed for a person.",
+    "reuses": "rules.formControl.notFields, the handover list (action remove with a handover), sgs/form-field-number min, max, step",
+    "home": {
+     "kind": "step",
+     "name": "lib/skeleton-rules.mjs::controlBlock",
+     "tried": "with range and colour added to notFields the text field is no longer written; the element then shows as 'no block fits this element', so the build must add the handover row",
+     "whyNew": "no new setting: a reading rule"
+    }
+   },
+   "tried": {
+    "reported": "test draft home with the throwaway edit: no text field for the slider (unseen-G-NEW-9-range-not-text.diff)",
+    "second": "not tried: no second slider outside a shop exists in the five drafts",
+    "opposite": "Eye Care's price slider is claimed by the shop rule before this one (code read, not run)",
+    "invented": "not tried: a range inside a form, no draft has one"
+   },
+   "check": {
+    "run": "a skeleton test: a range input outside a form writes no field and a handover row",
+    "today": "fails: a text field is written"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Confirmed; the rule and the reach contradicted each other and now agree. The half about a range inside a form is untried: no draft has one."
+   }
+  },
+  {
+   "id": "NEW-10",
+   "points": [
+    "GP7"
+   ],
+   "seen": "Nothing on the page: the reading step reports hundreds of 'its logic never reached a compiled script' problems (613 on Securate, about 200 on the test draft) and cannot say which of the draft's scripts ran, which buries the real problems and leaves later steps guessing.",
+   "measured": {
+    "draft": "the same draft text, CRLF line endings",
+    "clone": "census of the test draft home page: 113 problems; Indus home page saved with CRLF: 138 problems",
+    "finished": "with the logic read as LF: 3 problems (test draft), 17 (Indus)"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "4cdbbecdf",
+    "how": "The running-script match was written on 12 October and proven on Indus, whose files are LF in git (.gitattributes eol=lf). A draft fresh from elsewhere can be CRLF.",
+    "verdict": "none: no divergence or register entry, the draft is new and no clone of it exists (1 and 2 January 2027)",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "613 false problems",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/intake-census-template.mjs::cutDraft keeps CRLF in the logic text; lib/intake-census-runtime.mjs::mapScript then finds no compiled script that contains it",
+   "cause": "The reading step takes for granted that the logic text read off disk is letter for letter what the browser runs. The browser's runtime runs it with LF line endings, so a CRLF file never matches. Every draft the step was built on is LF because git stores them so.",
+   "twin": {
+    "where": "Indus, Mamas and Eye Care (25 of 25 files LF)",
+    "difference": "line endings only: the same Indus page saved with CRLF fails the same way"
+   },
+   "reach": {
+    "how": "line endings of every .dc.html in the five drafts (scratch/sec/eol.py). The rule changes nothing on an LF file, so the three real drafts read exactly as before.",
+    "places": 54,
+    "right": 30,
+    "wrong": 24,
+    "rollback": "hundreds of false problems again on a CRLF draft"
+   },
+   "fix": {
+    "rule": "The logic text is read with LF line endings, as the browser runs it; line and column numbers stay the same.",
+    "reuses": "lib/intake-census-template.mjs::cutDraft, the one place the logic is cut from a draft",
+    "home": {
+     "kind": "step",
+     "name": "lib/intake-census-template.mjs::cutDraft",
+     "tried": "with the one-line change the census of four CRLF pages matches the running scripts",
+     "whyNew": "no new setting: a reading step"
+    }
+   },
+   "tried": {
+    "reported": "test draft home 113 to 3, workshops to 6 (unseen-G-NEW-10-line-endings.diff)",
+    "second": "Securate home: 19 problems, none of them 'never reached a compiled script'",
+    "opposite": "LF files are not touched by the change; normalising the whole file instead was tried and breaks the template match for CRLF drafts, so only the logic is normalised",
+    "invented": "Indus home page re-saved with CRLF: 138 problems before, 17 after"
+   },
+   "check": {
+    "run": "a census test: the same draft with CRLF line endings gives the same rows and gaps as with LF",
+    "today": "fails: every component's logic is unmatched"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "intake-census-template cutDraft; 54 files counted again, 30 with Unix and 24 with Windows line endings."
+   }
+  },
+  {
+   "id": "NEW-11",
+   "points": [
+    "GP8"
+   ],
+   "seen": "Nothing on the page: the reading step reports the captioned table as something it does not know and marks its check as failed.",
+   "measured": {
+    "draft": "<table><caption> on two Securate pages",
+    "clone": "census: 2 'unknown sc-* element <sc-raw-caption>' problems, result FAIL",
+    "finished": "Mamas' saved intake record holds the same false problem for its blog post's table caption"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "9a4de8996",
+    "how": "The list of the runtime's renamed tags was written on 12 October with the table, row and cell tags but not the caption and column tags. It has failed on Mamas' blog post all along, unnoticed.",
+    "verdict": "none: no divergence or register entry covers a census warning",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "Mamas' intake record carries the false problem",
+      "right": false
+     },
+     {
+      "on": "2027-01-02",
+      "value": "Securate's carries two",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/intake-census-template.mjs::KNOWN_SC_TAGS",
+   "cause": "The reading step keeps a hand-written list of the tags the draft's runtime renames, and takes for granted that tables only use rows and cells. The runtime also renames caption, colgroup and col.",
+   "twin": {
+    "where": "table, row, cell and select tags in the same drafts",
+    "difference": "their renamed names are in the list; caption's is not"
+   },
+   "reach": {
+    "how": "every table, caption and select tag in the five drafts' templates (Indus 2, Mamas 3, Eye Care 3, test 1, Securate 5): the three captions are wrong, the rest read right. Only Mamas changes among the real drafts: its false problem goes.",
+    "places": 14,
+    "right": 11,
+    "wrong": 3,
+    "rollback": "a false problem on every captioned table"
+   },
+   "fix": {
+    "rule": "Every tag the runtime renames is known: add caption, colgroup and col to the list. A tag it does not rename stays a problem.",
+    "reuses": "lib/intake-census-template.mjs::realTag, which already turns any sc-raw- tag back into its real name",
+    "home": {
+     "kind": "step",
+     "name": "lib/intake-census-template.mjs::KNOWN_SC_TAGS",
+     "tried": "with the three names added the Securate caption page has no problem",
+     "whyNew": "no new setting: a reading list"
+    }
+   },
+   "tried": {
+    "reported": "Securate audit preparation page: problem gone (unseen-G-NEW-11-table-caption.diff)",
+    "second": "not tried: Mamas' blog post census not re-run, its record shows the same message",
+    "opposite": "a made-up sc-raw-widget tag is still reported",
+    "invented": "the made-up tag case above is the invented one; no draft has a colgroup"
+   },
+   "check": {
+    "run": "a census test: a template with caption, colgroup and col reports nothing unknown",
+    "today": "fails: caption is unknown"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "The runtime's own tag table adds caption, colgroup and col; the counts reproduce."
+   }
+  },
+  {
+   "id": "NEW-12",
+   "points": [
+    "GP9"
+   ],
+   "seen": "Buttons that lean towards the mouse pointer and spring back do not lean on the built site (the test design; the tilting cards beside them are read).",
+   "measured": {
+    "draft": "motion.js magnetic(): a handler named 'move' passed to addEventListener('pointermove', move), pull 0.22",
+    "clone": "its four style writes are recorded as running on page load, so no magnet setting is proposed",
+    "finished": "none: never built"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "67fa3d26c",
+    "how": "The trigger reader, written on 23 October, follows a handler written inside the addEventListener call, or kept as this.name, but not one declared under a plain name first. No clone of this draft exists.",
+    "verdict": "none: no divergence or register entry, the draft is new and no clone of it exists (1 and 2 January 2027)",
+    "kept": [
+     {
+      "on": "2027-01-01",
+      "value": "not measured: no clone of this draft exists",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "read as a page-load write",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: never reported before",
+   "layer": "reading",
+   "faultPoint": "lib/intake-inventory-trigger.mjs::triggerWalk falls through to 'load' for the function held in const move",
+   "cause": "The trigger reader takes for granted that a listener's handler is written inside the call or stored on the component. A script file that names its handlers first, so it can remove them later, is read as running when the page loads.",
+   "twin": {
+    "where": "the card tilt in the same file, and Indus' and Mamas' handlers",
+    "difference": "the tilt's handler is written inside the addEventListener call, so it reads as pointer movement and gets the Follow pointer setting"
+   },
+   "reach": {
+    "how": "handlers passed by name to addEventListener in the five drafts' scripts (scratch/sec/named.py): Indus 3, Mamas 0, Eye Care 0, test draft 2, Securate 4; then every motion record compared before and after on Indus (426), Securate home (84) and the test draft (54). Only the test draft's 4 magnet records change. The downward lean and the missing limit were found by the checker in the test draft's motion.js.",
+    "places": 9,
+    "right": 7,
+    "wrong": 2,
+    "rollback": "magnetic buttons stop being read"
+   },
+   "fix": {
+    "rule": "Two parts. A function passed by name to addEventListener takes that event as its trigger. And the reader of this movement carries everything the draft states: both directions, each with its own travel (the setting holds one travel for each, so the draft's 0.22 sideways and 0.31 downwards become the travel measured at the button's own size), and only while the pointer is over the button. Where the strength is a named value it comes from the handoff's declared record, else from the value the script gives that name.",
+    "reuses": "lib/intake-inventory-trigger.mjs event reading; the motion panel's existing Magnet setting (lib/motion-behaviours.mjs::magnetOf), which already takes the declared record's 0.22",
+    "home": {
+     "kind": "motion",
+     "name": "Magnet",
+     "tried": "the draft's declared record run through the recogniser gives the Magnet setting with factor 0.22",
+     "whyNew": "no new setting: the panel has it"
+    }
+   },
+   "tried": {
+    "reported": "test draft: the four records change from page load to pointer move and leave. The declared record alone gives a sideways-only lean, held to 8px and starting before the pointer reaches the button, which does not match the draft: that is why the second part is needed. The second part is not tried.",
+    "second": "not tried: no second magnetic button script in the five drafts",
+    "opposite": "Indus (426 records) and Securate home (84) are unchanged",
+    "invented": "not tried: a handler declared as a plain function and passed by name is covered by the code edit but no draft has one and none was made up"
+   },
+   "check": {
+    "run": "a trigger test: const move = ...; el.addEventListener('pointermove', move) gives pointer-move",
+    "today": "fails: load"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The trigger fix is right but alone does not produce the draft's lean: direction, limit and 'only over the button' were added to the rule."
+   }
+  },
+  {
+   "id": "NEW-13",
+   "points": [
+    "IP1"
+   ],
+   "seen": "Nothing at all: a page whose form button comes from the draft's shared button component is not built. 12 pages (11 on the consulting draft, 1 on the workshop test draft).",
+   "measured": {
+    "draft": "1 form button, drawn as a real submit button",
+    "clone": "0: Fill stops the whole page on 'not absorbed as the form's Submit'",
+    "finished": "none: neither draft has a finished site"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "65e45312c",
+    "how": "The commit added the submit test that reads the button's type from the draft's template text. The three real drafts write type=\"submit\" literally, so no run of theirs ever reached the bound case.",
+    "verdict": "none: no clone of these drafts exists, so no divergences.json and no register item names them",
+    "kept": [
+     {
+      "on": "2026-12-13",
+      "value": "no clone of either draft existed: they had not been written",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "first run of both drafts: the page stops before Fill",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "65e45312c made an unabsorbed submit button a named problem and added the rendered-button fallback for pages with no template row; it never looked at a type written as a {{ }} binding.",
+   "layer": "filling",
+   "faultPoint": "skeleton problems on the page: 'a submit button is not absorbed as the form's Submit', written from lib/skeleton-form-steps.mjs::draftOf",
+   "cause": "The submit test takes the template's type attribute as the button's type because the three drafts it was written against write it literally. A shared button component writes type=\"{{ type }}\", so the text compared with 'submit' is the placeholder; because it is not empty, the drawn element (which says submit) is never asked, and the button is left as an ordinary button in a form with no Submit.",
+   "twin": {
+    "where": "every form on the three real sites, for example the contact form on the live shop's draft",
+    "difference": "their template says <button type=\"submit\">; the new drafts say <button type=\"{{ type }}\"> inside Button.dc.html and pass type=\"submit\" from the page"
+   },
+   "reach": {
+    "how": "grep of button type attributes in the three real handoffs (18 literal submit buttons, 0 bound) and in the new drafts; skeleton of all 79 real-site surfaces proposed before and after the trial edit and compared",
+    "places": 30,
+    "right": 18,
+    "wrong": 12,
+    "rollback": "the old test returns: any draft whose submit button comes from a component stops again"
+   },
+   "fix": {
+    "rule": "When the template's type attribute is a {{ }} binding it says nothing: read the type from the drawn element, as the test already does for a page with no template row.",
+    "reuses": "the rendered-attribute path of the same test (e.attrs.type, used by renderedSubmit)",
+    "home": {
+     "kind": "none",
+     "name": "",
+     "tried": "no block or setting is involved: the change is in how the draft is read",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "skeleton of the 12 stopped pages after the trial edit: the problem is gone on all 13 skeleton files and the form's submit words are 'Book this call' and 'Ask for a place'",
+    "second": "the workshop test draft, a second shared component written independently: submit words read, problem gone",
+    "opposite": "invented case with a bound type drawn as type=button with a click handler: not taken as Submit; all 79 real-site skeletons unchanged",
+    "invented": "literal submit, no type with and without a handler, bound type drawn submit with a handler: all five came out as intended (scratch/inv1.mjs)"
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose on a page with the booking form, then lib/fill-skeleton.mjs::skeletonProblems",
+    "today": "13 of 13 skeleton files carry the problem 'not absorbed as the form's Submit'"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "The cause and rule hold, and the joined code does not already cure it."
+   }
+  },
+  {
+   "id": "NEW-14",
+   "points": [
+    "IP1"
+   ],
+   "seen": "The yellow 'Book a free call' button (consulting draft) and the 'Book a workshop' button (test draft) are gone from the header on wide screens. On the consulting draft the words come back as a sixth plain menu link.",
+   "measured": {
+    "draft": "5 menu links and 1 filled button in the header's nav (test draft: a list of 2 links and 1 button)",
+    "clone": "0 buttons; the WordPress menu holds 6 items with 'Book a free call' last, and the button's own element is read as the menu button's look",
+    "finished": "none: neither draft has a finished site"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e44b4490e",
+    "how": "The navigation rule has always taken the whole <nav> into the menu block. No real draft puts a button or logo inside its header or drawer <nav>, so nothing ever showed it.",
+    "verdict": "none: no clone of these drafts exists, so no divergences.json and no register item names them",
+    "kept": [
+     {
+      "on": "2026-10-13",
+      "value": "no clone of either draft existed: they had not been written",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "first run of both drafts: the button is not in the skeleton and is listed as a menu item",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "6a873a97c joined header links outside the nav that look like menu links into the menu; it did not look at the opposite case, a control inside the nav that is not a menu item.",
+   "layer": "reading",
+   "faultPoint": "build/page-map.json, menus header-main: the sixth item is the button (lib/intake-pagemap-surfaces.mjs, menu scopes); then the header skeleton has one sgs/nav-bar-menu and no button for it (lib/skeleton-rules.mjs rule navigation, absorb)",
+   "cause": "Both stages take it that a <nav> element is the menu and everything in it is a menu item, because the three real drafts put only links in theirs. A designer may just as well wrap the whole header bar in the <nav> (logo, list of links, button), so the menu is the list and the nav is only the row around it. The menu block draws its items from a WordPress menu and has no place for a button, so what is swallowed is lost.",
+   "twin": {
+    "where": "the eye care header and drawers and the live shop's header and drawer menu",
+    "difference": "their navs hold nothing but menu entries, written as direct links; the new drafts write the links as a <ul> and put a button in the same nav, outside the list"
+   },
+   "reach": {
+    "how": "a parser over every <nav> in the five drafts (navlist.py), the page map proposed before and after (pm.mjs) and every surface's skeleton before and after",
+    "places": 9,
+    "right": 7,
+    "wrong": 2,
+    "rollback": "a nav holding a list plus a button loses the button again; no real site changes either way"
+   },
+   "fix": {
+    "rule": "In a <nav> that holds a list of links and also something beside the list, the list is the menu and the nav is an ordinary row only when the list is not a dropdown inside a menu item and every link or button outside the list is a painted button (its own background or border) or a logo link. Otherwise the whole nav is the menu, as before. Both the page map's menu items and the skeleton's menu block follow it.",
+    "reuses": "the existing navigation rule, collapse-point read and burger lookup, now asked of the menu box instead of the nav tag; the container rules for the nav itself. What was searched: sgs/nav-bar-menu and sgs/site-header have no call-to-action setting (sgs-framework.db)",
+    "home": {
+     "kind": "none",
+     "name": "",
+     "tried": "sgs/nav-bar-menu, sgs/site-header and sgs/site-header-row hold no button or slot setting, and none is needed: a button block beside the menu holds it",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "consulting draft header: container (nav, flex) holding sgs/nav-bar-menu and the 'Book a free call' button; menu has 5 items",
+    "second": "test draft header: same, with the component button 'Book a workshop'",
+    "opposite": "the consulting drawer's nav (two lists and a heading, nothing else) and both real sites' flat navs: unchanged; all 79 real-site skeletons and page maps unchanged",
+    "invented": "a copy of the test draft with a logo link before the list and a text link after it: neither is a menu item (pm-inv.mjs). Skeleton of the invented case not tried: needs a browser inventory of a new draft",
+    "result": "The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --surface header, and the page map's header menu",
+    "today": "one menu block, no button; header-main lists 'Book a free call' as item 6"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The first rule would have made a dropdown the whole menu when the top links are written flat beside it; the painted-button and not-a-dropdown conditions were added, using the existing own-paint reading."
+   }
+  },
+  {
+   "id": "NEW-15",
+   "points": [
+    "IP1"
+   ],
+   "seen": "On phones and tablets the menu button and the close cross built from the draft do nothing when pressed, and the open menu shows a second logo and cross inside it.",
+   "measured": {
+    "draft": "one menu button that opens the drawer and one cross that shuts it (the draft keeps the drawer as 'open', 'closing' or 'closed')",
+    "clone": "header skeleton has a plain sgs/icon where the menu button was; drawer skeleton has a container with sgs/responsive-logo and sgs/icon above the menu",
+    "finished": "none: neither draft has a finished site"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "87e2b8502",
+    "how": "The rule that tells which surface a button opens was written to match a state held as true. All three real drafts hold their drawers that way, so nothing showed it.",
+    "verdict": "none: no clone of these drafts exists, so no divergences.json and no register item names them",
+    "kept": [
+     {
+      "on": "2026-10-27",
+      "value": "no clone of either draft existed: they had not been written",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "first run of both drafts: both menu buttons and both close crosses are left as plain icons",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "87e2b8502 added opensOn with the test true === value; a state held as a word was never tried.",
+   "layer": "reading",
+   "faultPoint": "build/skeleton/header.proposal.json and drawer-menu.proposal.json: the buttons carry no drawerOpener or drawerClose rule (lib/skeleton-handler-opens.mjs::opensOn returns false for every key)",
+   "cause": "The rule takes it that a draft remembers whether its menu is open as yes or no. A designer may just as well remember it as a word, for example 'open', 'closing' and 'closed', so a closing animation can be played. The handlers and the surface's states then never match, and the buttons are read as ordinary icons.",
+   "twin": {
+    "where": "the drawers of Indus, the live shop and Eye Care",
+    "difference": "their state is mobileOpen, nav or menuOpen holding true or false; the new drafts hold menu: 'open' / 'closing' / 'closed'. Both ways on an invented draft: the true/false copy is matched before and after, the word copy only after"
+   },
+   "reach": {
+    "how": "opens and closes counted in every surface's proposal on the five drafts (cnt.py) and the drawer states in facts.json",
+    "places": 5,
+    "right": 3,
+    "wrong": 2,
+    "rollback": "dropping the word reading leaves the two new drafts' buttons dead again; nothing changes on a real site Eye Care and Mama's drawer states also hold words, which now count as open values; no proposal of any real site changed."
+   },
+   "fix": {
+    "rule": "A drawer's open state may be a word as well as true or false. A handler opens the drawer when it writes the drawer's state key to a word the open markup asks for, and closes it when it writes any word none of its open states holds.",
+    "reuses": "lib/skeleton-handler-opens.mjs, which the drawer, modal, basket and scroll-top rules already call; the same words are already treated as shut by lib/state-openers.mjs. The modal reader's list of empty values (lib/skeleton-openers.mjs) gains 'closed' and 'closing'",
+    "home": {
+     "kind": "none",
+     "name": "",
+     "tried": "no setting is involved: the drawer block already draws its own button and cross",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "consulting draft: the header's icon button is absorbed into the menu block and the drawer's top row (logo and cross) into the drawer block",
+    "second": "test draft header and drawer: the same two absorptions",
+    "opposite": "invented component: a handler writing a tab name, and one writing an unrelated word ('compact'), open and shut nothing; a true/false drawer answers as before",
+    "invented": "inv3.mjs, eight handlers against a word drawer and a true/false drawer: all as expected",
+    "result": "104 saved surfaces proposed before and after: only the two new drafts' header and drawer change; no skeleton or proposal on the three real sites changes The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "A draft that closes with a word such as hidden kept a dead cross under the first rule, which knew three closing words only; the rule now asks for any word that is not an open one."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-securate-b --surface drawer-menu",
+    "today": "no button is marked as opening or closing the drawer"
+   }
+  },
+  {
+   "id": "NEW-16",
+   "points": [
+    "IP1"
+   ],
+   "seen": "The booking form asks for a time four times over, once under each day, and a visitor can pick one time on every day. On the test draft's workshop page each day is its own picker, so all three can be selected at once.",
+   "measured": {
+    "draft": "consulting draft: 12 radio buttons all named 'time', one pick in all. Test draft: 3 day buttons, one pick in all",
+    "clone": "4 sgs/form-field-radio fields labelled Monday to Thursday, each with options '9.00 am', '11.30 am', '2.00 pm'; 3 sgs/option-picker blocks of one chip each",
+    "finished": "none: neither draft has a finished site"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "9a03e5a83",
+    "how": "The rule that joins radio buttons into one question asks for their shared name, but the page reading it works from never records the name, so it always falls back to 'whatever sits in the same box'. The chip rule was written for buttons sitting side by side.",
+    "verdict": "none: no clone of these drafts exists, so no divergences.json and no register item names them",
+    "kept": [
+     {
+      "on": "2026-10-27",
+      "value": "no clone of either draft existed: they had not been written",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "first run of both drafts: four radio questions; three one-chip pickers",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "9a03e5a83 added the name test. It only ever passed on hand-made test records that carried a name; no real reading does (the same gap e9b7cc5c5 fixed for 'autocomplete').",
+   "layer": "reading",
+   "faultPoint": "build/skeleton/<page>.inventory.json: a radio input carries only type and aria-label, no name (lib/skeleton-inventory.mjs::ATTRS); then lib/skeleton-field-groups.mjs::choiceGroups groups by grandparent. For the chips: lib/skeleton-rules.mjs::chipSet looks only at direct children",
+   "cause": "The rule that groups single-choice fields asks only the page as drawn for the field's name, and that reading does not record it, because the real drafts' chips are buttons with no name. The template record does hold name=\"time\" and is handed to the same function, which never asks it. It also takes only chips that are direct neighbours, so a chip wrapped alone in a label row starts a group of its own.",
+   "twin": {
+    "where": "the checkbox groups of Indus, the live shop and Eye Care, and chip rows written as neighbouring buttons",
+    "difference": "their boxes hold one box per group and have no name to read; their chips are direct children of the row. Both ways on the test record: with the name present the 12 times are one field, without it they are four"
+   },
+   "reach": {
+    "how": "radio and checkbox inputs counted in every saved inventory of the five drafts, with the name in the draft's own markup; skeletons of all 104 surfaces proposed before and after",
+    "places": 55,
+    "right": 53,
+    "wrong": 2,
+    "rollback": "radios go back to grouping by box and wrapped chips to one picker each. One risk of the name reading: two named groups sharing one box with no box of their own would not be joined; no draft does this"
+   },
+   "fix": {
+    "rule": "Single-choice fields that share a name are one question. The name is read from the template record first and from the drawn page where the template holds only a binding. A chip wrapped alone still joins its row, a repeated short label takes its full name (day and time), and any words inside the group that are not a choice, such as a help line, stay as text.",
+    "reuses": "lib/skeleton-field-groups.mjs::choiceGroups and lib/skeleton-rules.mjs::chipSet as they are; the ATTRS list of lib/skeleton-inventory.mjs. sgs/form-field-radio and form-field-tiles have no sub-heading setting, so the day goes into the option's words",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/form-field-radio options; sgs/option-picker",
+     "tried": "the radio block's own options list holds all twelve",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "consulting draft booking form (name added to the saved reading by hand, as the reading would record it): one radio field 'UK time, 30 minutes, online' with twelve dated options",
+    "second": "the same form embedded on ten other pages: one field on each; test draft workshop: one picker of three days",
+    "opposite": "a group whose words differ keeps its words; two names in one box are not joined; Indus, live shop and Eye Care skeletons unchanged",
+    "invented": "inv4.mjs, four made-up groups: all as expected",
+    "result": "104 saved surfaces before and after: only the booking form pages and the workshop page change. Fill not re-run; the inventory must be re-taken in Chromium for the real fix The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The name is already in the template record the function receives; the trial also dropped help lines inside a group, so the rule now keeps them."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-securate-b on the booking page",
+    "today": "the single choices come out as several pickers, one per group"
+   }
+  },
+  {
+   "id": "NEW-17",
+   "points": [
+    "IP1"
+   ],
+   "seen": "On the privacy page the sentence naming the company, its registration number and who looks after your details is gone; an address block stands in its place. The run does mention it, in the hand-over list, but the page is wrong.",
+   "measured": {
+    "draft": "'Campbell and Co Consulting Limited, company number 17357695, 71-75 Shelton Street, Covent Garden, London, WC2H 9JQ. Amatullah Campbell looks after your details personally.'",
+    "clone": "one sgs/business-info block (the stored address), the paragraph's words not kept anywhere",
+    "finished": "none: neither draft has a finished site"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "13a68fb5f",
+    "how": "The address pattern asks only whether a UK postcode appears anywhere in the words. Every postcode in the three real drafts is the end of a plain address.",
+    "verdict": "none: no clone of this draft exists, so no divergences.json and no register item names it",
+    "kept": [
+     {
+      "on": "2026-10-13",
+      "value": "no clone of this draft existed: it had not been written",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "first run: the paragraph is replaced by the address block",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the pattern has not been changed since it was written",
+   "layer": "reading",
+   "faultPoint": "build/skeleton/privacy.proposal.json: the paragraph's block is sgs/business-info (data/skeleton-decisions.json siteInfoPatterns.address)",
+   "cause": "A paragraph is swapped for the stored address when it holds a postcode anywhere, because on the three drafts it was written against an address always stood alone. The address block has settings for words before and after it, but they are filled only when the draft's address is a data binding, so the rest of a typed sentence has nowhere to go.",
+   "twin": {
+    "where": "the footers and contact pages of Indus and Eye Care",
+    "difference": "their postcode words are the address itself, ending in the postcode (with a country at most); the consulting draft's is a statement with a company number and a sentence after it. The phone and email patterns in the same file already require the words to stand alone"
+   },
+   "reach": {
+    "how": "every element whose words hold a postcode, in every saved inventory of the five drafts (pc.py), and all 104 skeletons before and after",
+    "places": 5,
+    "right": 4,
+    "wrong": 1,
+    "rollback": "a paragraph with a postcode in it is swapped for the stored address again"
+   },
+   "fix": {
+    "rule": "Only the address itself is swapped. A paragraph that is more than an address keeps its words: as the address block's own before and after words when they are a short label, otherwise the paragraph stays as text.",
+    "reuses": "sgs/business-info textBefore and textAfter and the function that already fills them for a data-bound address (skeleton-write-content.mjs::wordsRound)",
+    "home": {
+     "kind": "none",
+     "name": "",
+     "tried": "no setting is involved: an ordinary text block holds the paragraph",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "the privacy paragraph is an ordinary text block with all its words",
+    "second": "the four real address strings (Indus three, Eye Care one) still read as the address",
+    "opposite": "an address with 'St.' in it still reads as the address",
+    "invented": "inv5.mjs: a registration line ending in its postcode, a charity number, a postcode followed by a second sentence and one in mid-sentence are all kept as words",
+    "result": "104 saved surfaces before and after: only the consulting draft's privacy page changes; nothing on the three real sites A first narrower pattern was tried and still swapped two invented sentences (a delivery promise naming a postcode, a registered office line), so it was replaced by this rule. The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Run on invented sentences, the first pattern still swapped two of them; the existing before and after settings are the home for the other words."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-securate-b --surface privacy",
+    "today": "the privacy paragraph is proposed as sgs/business-info (stored address)"
+   }
+  },
+  {
+   "id": "NEW-18",
+   "points": [
+    "IP1"
+   ],
+   "seen": "The interview picture on About no longer opens YouTube, and the small key pictures on three pages no longer open the supplier check. Pressing them does nothing.",
+   "measured": {
+    "draft": "4 links round pictures: About (YouTube interview, named 'Watch the interview on YouTube, 14 minutes'), Training, Supplier risk checks, Cyber Essentials (to the supplier check page)",
+    "clone": "4 plain containers holding the picture, no address saved, no note that one was dropped",
+    "finished": "none: neither draft has a finished site"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "c698aeef9",
+    "how": "The link is only carried by rules written for particular contents (cards with two pieces of text, a button, a picture painted as a background, the draft's picture placeholder, logo walls). An ordinary picture was never one of them, so it has never worked.",
+    "verdict": "none: no clone of these drafts exists, so no divergences.json and no register item names them",
+    "kept": [
+     {
+      "on": "2026-12-21",
+      "value": "last change to this rule: it added the picture placeholder and not an ordinary picture; no clone of these drafts existed",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "first run: 4 picture links have no destination",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "c698aeef9 added the draft's picture placeholder to the linked-tile case because a drawer card lost its picture; it did not cover an ordinary <img>, because none of the three drafts then needed it",
+   "layer": "reading",
+   "faultPoint": "build/skeleton/about.proposal.json Root/63#0 and training.proposal.json Root/118#0: rule none, block sgs/container, no sgsBlockLink",
+   "cause": "The rules take it that a link is always one of a few shapes, and give the destination only to those. Anything else falls through to a plain wrapper, and the destination is dropped without a note, because nothing checks that every link on the draft ended up somewhere.",
+   "twin": {
+    "where": "the Indus menu card and the Mama's product card pictures; the logo links on all three drafts",
+    "difference": "their picture is the draft's picture placeholder or a background picture (named in the rule) or a logo (whose own block links home); the consulting draft writes an ordinary <img>"
+   },
+   "reach": {
+    "how": "every link holding a picture in every saved inventory of the five drafts, with the rule and block it got (pic.py), and all 104 skeletons before and after. 22 Indus certification cards take their address from the page script and their skeleton holds none; not counted as right, not checked further, and this rule does not touch them",
+    "places": 136,
+    "right": 110,
+    "wrong": 4,
+    "rollback": "picture links go back to being plain boxes with no destination"
+   },
+   "fix": {
+    "rule": "A link holding a picture that no other rule has claimed is a wrapper whose whole box is the link, with the link's own spoken name saved as the link's label. Links round a logo, and icons in a row of brand icons, are left to the blocks that already draw those links.",
+    "reuses": "the wholeCardLink verdict, linkAttrs (site address, page route or Site Info link) and the wrapper's existing block link settings sgsBlockLink, sgsBlockLinkLabel and sgsBlockLinkSource",
+    "home": {
+     "kind": "existing",
+     "name": "sgs/container sgsBlockLink",
+     "tried": "the block link setting every card link already uses",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "About and Training keep their links; the About link also keeps its spoken name",
+    "second": "Supplier risk checks and Cyber Essentials keep theirs",
+    "opposite": "the header and footer logo boxes and Eye Care's row of three social icons are unchanged",
+    "invented": "the About link re-pointed at another draft page (Cost.dc.html) saves /cost/",
+    "result": "104 saved surfaces before and after (the 18 real surfaces whose saved reading was out of date were re-read with today's export hashes): only the 4 pages change; nothing on the three real sites. The first trial also claimed the social icons; the brand-row exception fixes that"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "The video address is missing from the filled page; no later stage puts it back."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-securate-b --surface about and training",
+    "today": "the linked pictures are plain containers with no link"
+   }
+  },
+  {
+   "id": "NEW-19",
+   "points": [
+    "IP1"
+   ],
+   "seen": "The trail at the top of inner pages looks about right but is loose pieces: search engines and screen readers are not told it is a breadcrumb, and it does not follow the page if it moves. Footer link columns are not lists, and a client cannot edit them as one menu of links.",
+   "measured": {
+    "draft": "trail: nav/ol of Home link, divider, optional middle link, divider, current page in plain words; footer: ul of li, each li holding one link (5 and 6 rows)",
+    "clone": "trail: containers, text dividers, buttons; footer: 11 containers each holding one sgs/button",
+    "finished": "Indus (real): all 24 trails are sgs/breadcrumbs, set by your intake review decision, not by a rule"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "13a68fb5f",
+    "how": "no rule was ever written to choose the breadcrumbs block from a page's shape, and the link-list rule only sees links that sit side by side as siblings",
+    "verdict": "none for these drafts; for Indus you marked the trail as breadcrumbs in the intake review on 2026-10-19",
+    "kept": [
+     {
+      "on": "2026-10-10",
+      "value": "no rule chooses the breadcrumbs block from the shape of a page",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "boxes and buttons",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "Trails: 2026-11-22 the product template learnt to turn its trail into sgs/breadcrumbs (lib/template-piece-breadcrumbs.mjs, product trails ending in a record field only); 2026-12-09 breadcrumbs blocks learnt to read crumb looks. Neither covers a typed trail on an ordinary page. Lists: none.",
+   "layer": "reading",
+   "faultPoint": "skeleton proposal: the nav/ol row is classified sgs/container (no rule claims it); each li in the footer list is sgs/container and its link sgs/button",
+   "cause": "The skeleton rules assume a trail only ever needs the breadcrumbs block on a product template or when you say so, and that links in a list are written as bare neighbours. A list element wraps each link in its own row, so no two links are neighbours, and each is treated as a lone button.",
+   "twin": {
+    "where": "Indus: footer link columns are bare <a> neighbours and become one list; its trails are sgs/breadcrumbs (client decision). Mamas product trail becomes sgs/breadcrumbs (product template path).",
+    "difference": "Markup only: <ul><li><a> instead of neighbouring <a>; a typed last crumb on an ordinary page instead of a record field on a product page."
+   },
+   "reach": {
+    "how": "Trial rules run over all 104 saved surfaces (before/after skeleton compare)",
+    "places": 30,
+    "right": 18,
+    "wrong": 3,
+    "rollback": "wrong = Mamas blog, author and search: the trail becomes the breadcrumbs block but the trial does not read its link, divider and current-crumb colours there (today's buttons carry them) A trail repeated on other pages is then lifted into the one site-wide breadcrumbs part by the existing step (Spec 48 FR-48-123, lib/site-trail.mjs); the build proves that on Mama's blog, author and search, with today's colours kept."
+   },
+   "fix": {
+    "rule": "(1) A trail at the top of a page's first section, never in a header or footer, that goes link, divider, link, divider, plain words, with the first link to the home page and one divider mark, is sgs/breadcrumbs, unless the last crumb is filled from a record. It names the link, divider and current parts so their looks are read. (2) A ul or ol whose every li holds only one link is the same run of links as neighbouring links and goes through the existing link-list rule.",
+    "reuses": "skeleton-child-slots.mjs::trailOf and trailSlots (exist), sgs/breadcrumbs middleCrumbLabel/Url/currentCrumbLabel (exist), the existing link-list unit in skeleton-write-units.mjs",
+    "home": {
+     "kind": "step",
+     "name": "skeleton rules and list units",
+     "tried": "throwaway edit, NEW-19-trails-lists.diff",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "consulting draft trail -> sgs/breadcrumbs on 12 pages; 2 footer columns -> 2 sgs/icon-list with all 11 addresses",
+    "second": "workshop test draft footer -> 1 sgs/icon-list of 3; Mamas blog trio -> breadcrumbs",
+    "opposite": "Mamas product trail and Indus footer credit line (same shape, first link not home) unchanged; a trail whose first link goes elsewhere is not claimed",
+    "invented": "dividers changed to a chevron: still breadcrumbs with that divider",
+    "result": "yes, except the Mamas blog part looks (see reach) The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "A footer line of Home, Privacy and a copyright would have passed the first rule; the place condition was added, and the existing site-wide trail step named."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-securate-b on an inner page and the footer",
+    "today": "the trail is containers, text and buttons; each footer link is a lone button"
+   }
+  },
+  {
+   "id": "NEW-20",
+   "points": [
+    "IP1"
+   ],
+   "seen": "A table in the draft arrives as loose boxes of text. On screen it may look roughly right, but a screen reader cannot tell rows from columns, and a client cannot edit it as a table.",
+   "measured": {
+    "draft": "a table element with a caption, a heading row and 5 rows (Audit preparation, Mamas blog post) or 8 rows (Supplier check)",
+    "clone": "containers and text blocks, one per cell (Mamas running clone: same)",
+    "finished": "no finished site holds a table block; the hand-built Mamas post was not checked"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "950fa4b3a",
+    "how": "our writer was told never to propose a WordPress core block (10 October 2026), and we have no table block of our own, so no rule could ever claim a table",
+    "verdict": "no verdict from Bean on any table",
+    "kept": [
+     {
+      "on": "2026-10-10",
+      "value": "the writer never proposes a core block",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "tables read as boxes",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "None for tables. The ban on core blocks (950fa4b3a, then rules.coreExceptions e44b4490e) was built for core blocks that have an SGS replacement; the table has none and was never listed.",
+   "layer": "reading",
+   "faultPoint": "the skeleton (lib/skeleton-rules.mjs has no rule for a table element; lib/skeleton-classify.mjs::sgsOnly drops core/table even when proposed)",
+   "cause": "The writer assumed every element has an SGS block or is a box holding blocks. A table of words is neither: no SGS block holds rows and columns (sgs/pricing-table is pricing plans), Spec 48 has no table rule, and the tool's filter drops any core block that is not on its allowed list, though the project bans only core blocks that have an SGS replacement and the table block has none.",
+   "twin": {
+    "where": "the shop template's page links",
+    "difference": "those also have no SGS block and come out right, because core/query-pagination is listed in data/skeleton-decisions.json rules.coreExceptions with a rule that claims it; core/table has neither the entry nor a rule. No real draft table comes out right today."
+   },
+   "reach": {
+    "how": "grep for <table in every draft's handoff/*.dc.html, then the trial proposed all three pages",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "Only Mamas BlogPost (real) changes: its boxes and text become one core/table. Wrong: Supplier check turns into rows of cards on a phone with a 'What is at stake:' label; the table block keeps one form, so that phone look needs Custom CSS. Bold words or links inside a cell would become plain text (none on these three)."
+   },
+   "fix": {
+    "rule": "A table whose cells hold only words and inline marks becomes WordPress's own table block: heading, body and foot rows, caption, header cells, joined cells (column and row spans), and bold words and links kept. Its looks are read like any block's and written as its Custom CSS. It gets no copy per width. A table with buttons, pictures or boxes in a cell stays boxes. The table block joins the allowed list.",
+    "reuses": "core/table (WordPress), rules.coreExceptions, wp-build-page.js createBlock (accepts it), per-block Custom CSS (Spec 48 FR-48-109) for its looks",
+    "home": {
+     "kind": "existing",
+     "name": "core/table",
+     "tried": "no SGS block holds rows and columns (sgs-framework.db block list; sgs/pricing-table is pricing plans)",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "yes: audit-preparation gives one core/table with caption, heading row and 5 rows; supplier-check one with 8 rows",
+    "second": "yes: Mamas blog post (real draft) gives one core/table, caption and 5 rows",
+    "opposite": "yes (function run alone): a cell holding a button or picture, a grid of boxes and an empty table are not claimed",
+    "invented": "yes (function run alone): no heading row, a foot row and a phone-only label read correctly",
+    "result": "Skeleton only; Fill and the looks were not run. The first trial made 8 phone-only copies of the Supplier check table, each with the phone label as its caption; fixed in the trial by giving the table no width copies. The trial also added sc-raw-caption to the census's known tags. Its looks are not proved: the theme has no table style, so Mama's blog table is compared with the draft before this is joined, and stays as it is today if it comes out worse."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The ban is the tool's own filter, not the project rule; joined cells were dropped by the trial and are now in the rule; looks were never run."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-securate-b --surface audit-preparation",
+    "today": "the table is a stack of containers and text"
+   }
+  },
+  {
+   "id": "NEW-21",
+   "points": [
+    "IP1"
+   ],
+   "seen": "Keyboard users meet two skip links, and the header holds a stray button that a client would find in the editor and not understand.",
+   "measured": {
+    "draft": "a link to #main, positioned 80 to 90px above the screen until it has focus, reading 'Skip to the page'",
+    "clone": "a header button reading 'Skip to the page'",
+    "finished": "the finished sites use the theme's own skip link"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "13a68fb5f",
+    "how": "the writer removes a skip link only when it reads exactly 'skip to content' or 'skip to main content' (10 October 2026); these drafts were first read on 2 January 2027",
+    "verdict": "no verdict; no clone of these drafts exists",
+    "kept": [
+     {
+      "on": "2026-10-10",
+      "value": "only those two wordings are removed",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "'Skip to the page' becomes a button",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none since the rule was written",
+   "layer": "reading",
+   "faultPoint": "data/skeleton-decisions.json elements 'skip-link' (wordsPattern), read by lib/skeleton-classify.mjs::makeClassifier",
+   "cause": "The rule knows a skip link by its words. A designer may word it any way ('Skip to the page', 'Jump to content'); what makes it a skip link is that it points inside the page and is hidden off screen until it has focus.",
+   "twin": {
+    "where": "a draft whose link reads 'Skip to content' (no real draft has a skip link at all, so none shows the fault)",
+    "difference": "only the wording: those words match the pattern and the link is removed"
+   },
+   "reach": {
+    "how": "grep for skip links in every draft's handoff, then the trial proposed all five headers",
+    "places": 3,
+    "right": 0,
+    "wrong": 3,
+    "rollback": "The three headers of the two new drafts lose the button (two propose header surfaces differ); the three real headers are unchanged. Without the existing word rule 'Skip to content' links would come back as buttons, so it stays."
+   },
+   "fix": {
+    "rule": "A link to a place in the same page whose box, measured at rest, lies wholly off the page and which its own focus style brings back is a skip link and is removed; the theme prints its own. The existing rule by its words stays.",
+    "reuses": "data/skeleton-decisions.json elements and its matcher (one new match key)",
+    "home": {
+     "kind": "step",
+     "name": "skeleton element decisions",
+     "tried": "the existing words rule; the theme already prints a skip link",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "yes: 'Skip to the page' gone from the consulting header",
+    "second": "yes: gone from the workshop test header",
+    "opposite": "yes (function run alone): a visible in-page link, a link nudged by 12px and an off-screen link to another page are kept",
+    "invented": "yes (function run alone): 'Jump to content' parked 9999px left is caught",
+    "result": "The three real headers propose the same as before. The first trial also caught a badge-like link nudged 12px; fixed with the 40px floor. The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The first rule would have removed a slider arrow hung 48px off the side and missed a skip link styled by a class; the rule now uses the measured box and the focus style."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-securate-b --surface header",
+    "today": "\"Skip to the page\" is proposed as a header button"
+   }
+  },
+  {
+   "id": "NEW-22",
+   "points": [
+    "IP1"
+   ],
+   "seen": "The wavy and torn edges between sections are gone: sections meet in straight lines and the pages lose their character. Nothing in the run says a shape was dropped.",
+   "measured": {
+    "draft": "8 drawings lifted out of the flow and stretched across their section (120px and 220px tall on desktop) and 1 stretched band in the footer (116px)",
+    "clone": "none of the 9; the footer band became an empty footer row",
+    "finished": "no finished site uses such a drawing"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "4c5411518",
+    "how": "every drawing not named as a picture is treated as part of its parent (25 December 2026); this draft was first read on 2 January 2027",
+    "verdict": "no verdict; no clone of this draft exists",
+    "kept": [
+     {
+      "on": "2026-12-25",
+      "value": "only drawings named as pictures are content",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "section edges vanish",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "4c5411518 kept drawings that the draft names as pictures; an unnamed decorative drawing was left as part of its parent on the assumption that it is an icon or a glyph.",
+   "layer": "reading",
+   "faultPoint": "lib/skeleton-model.mjs::isPart",
+   "cause": "The reader takes a drawing with no picture name as part of the box around it, as an icon is, so a drawing stretched across a whole section is never offered to the place our sections already have for one: the section's own drawing layer (bgSvgContent on the container, header, footer and hero). The ready-made section edges hold preset shapes only.",
+   "twin": {
+    "where": "the same edges drawn as a box with a CSS fill (the skeleton keeps those as decorative images or edge strips), and drawings the draft names as pictures (kept as media)",
+    "difference": "those are elements of their own; an unnamed drawing is not"
+   },
+   "reach": {
+    "how": "every drawing in every saved inventory of the five drafts that is stretched across its parent and either lifted out of the flow or drawn with preserveAspectRatio none, at least 24px tall",
+    "places": 9,
+    "right": 0,
+    "wrong": 9,
+    "rollback": "All 9 are on the workshop test draft; the three real sites have none. The trial reads 8 back; the footer band still lands in an empty footer row (the footer's top-level children are taken as rows before the drawing is looked at)."
+   },
+   "fix": {
+    "rule": "A drawing measured as stretched across at least 90% of its section, at least 24px tall, is that section's edge. It goes into the section's own drawing layer, sized to a strip at the edge the draft puts it on. Where a section has two, the second is a decorative picture holding the drawing. Its colours go to the site's colour tokens and it is hidden from screen readers.",
+    "reuses": "bgSvgContent on sgs/container, the header, the footer and the hero; sgs/decorative-image's svg source for a second edge; the cleaner that already keeps drawings",
+    "home": {
+     "kind": "existing",
+     "name": "bgSvgContent (section drawing layer); sgs/decorative-image layerSource svg for a second edge",
+     "tried": "the ready-made section edges (preset shapes, no custom path)",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "yes (skeleton only): home, workshops and not found read 8 drawings as decorative images with their markup",
+    "second": "yes: the same on the workshops and not found pages",
+    "opposite": "yes (function run alone): an ordinary drawing in the flow, a small corner flourish and a 2px rule are not claimed",
+    "invented": "yes (function run alone): a fixed 40px full-width wavy line is claimed",
+    "result": "Fill and placement were not tried: the drawing's position, size and colour tokens are unproven, and the footer band is not yet read. The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests. The trial used decorative pictures; the footer band is expected to be cured by the footer's own layer and is proved in the build."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Sections, headers and footers already have a layer that takes a custom drawing, so a loose picture is not the first choice; position is measured, not read from the inline style."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-handoff-test --surface home",
+    "today": "the edge shapes are not in the proposal at all"
+   }
+  },
+  {
+   "id": "NEW-23",
+   "points": [
+    "IP1"
+   ],
+   "seen": "Where the draft has its logo (a little kite drawing next to the name), the clone has a plain button with the name on it and no kite, in the header and the footer.",
+   "measured": {
+    "draft": "a link to the home page holding a 34x42px drawing and the words",
+    "clone": "a sgs/button labelled 'Fernhollow<br>Kites' linking to '/', no drawing",
+    "finished": "no finished site of this draft exists"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e44b4490e",
+    "how": "the button rule (13 October 2026) takes any link with one label and a drawing as a button whose drawing is its icon; this draft was first read on 2 January 2027",
+    "verdict": "no verdict; no clone of this draft exists",
+    "kept": [
+     {
+      "on": "2026-10-13",
+      "value": "a link with one label and a glyph is a button",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "a drawn logo becomes a button",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none; no logo of this kind has been read before",
+   "layer": "reading",
+   "faultPoint": "skeleton.mjs propose: Root>SiteHeader@9#0/11#0 is decided by rule pillButton",
+   "cause": "The rule that turns a drawing beside words into an icon button asks first, and it does not look at where the link goes. The existing rule for a typed brand name never ran, because the site name was not read on this draft.",
+   "twin": {
+    "where": "the three real sites: their logo is an image file, recognised by its name or alt text, and becomes the site logo block inside or instead of the link",
+    "difference": "the test draft draws its logo in code (svg) with the name as live words, so no logo rule claims it and the button rule does"
+   },
+   "reach": {
+    "how": "every link to the home page in every saved inventory of six sites, counted when it holds a drawing of 28px or more beside words",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Both are on the workshop test draft. The three real sites have none (their logos are images, or the home link is words only), so nothing changes there."
+   },
+   "fix": {
+    "rule": "A link to the home page in the header or footer whose words are the site's name and which holds a drawing is the brand, and that rule asks before the button rule. It becomes a linked box holding the logo block, with the drawing as its picture, and the name read from Site Info. The site's name is read from the draft's own title and brand link when the hand-over does not state it.",
+    "reuses": "sgs/responsive-logo logoSource (takes a drawing), the typed brand name rule and Site Info (Spec 48 skeleton rule 6)",
+    "home": {
+     "kind": "step",
+     "name": "skeleton rules (brand lockup before the button rule; lib/skeleton-model.mjs::isDrawing)",
+     "tried": true,
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "header of the workshop draft: linked box, media, text",
+    "second": "footer of the same draft: same",
+    "opposite": "a 16px arrow beside words on a home link, and a 48px icon on a link to another page: not a brand (unit check)",
+    "invented": "a 64px mark on a './Home.html' link: brand (unit check)",
+    "result": "both logos come out as linked boxes; Fill not run, so that the media block receives the drawing's markup and paints it at 34x42 is not yet proved The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "A typed brand name must read Site Info, never a saved value; the logo block already takes a drawing; a home icon with Back home would have counted without the name condition."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-handoff-test --surface header",
+    "today": "the logo link is one sgs/button"
+   }
+  },
+  {
+   "id": "NEW-24",
+   "points": [
+    "IP1"
+   ],
+   "seen": "On the Home page the board of seven keys, each labelled with a supplier (Accountant, IT support and so on), is simply blank.",
+   "measured": {
+    "draft": "7 buttons, each showing a key picture and a name",
+    "clone": "a card grid with no items (the run's own note: the 7 items carry no words, link or picture the grid can show)",
+    "finished": "no finished site of this draft exists"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "a01003a80",
+    "how": "the list reader only reads words that the page's own repeating block prints; words printed by a shared component inside it are not looked for. First read on this draft on 2 January 2027",
+    "verdict": "no verdict; no clone of this draft exists",
+    "kept": [
+     {
+      "on": "2026-10-27",
+      "value": "list items are read from the repeating block's own text",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "seven names dropped",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no earlier change has tried to read words printed by a component inside a list",
+   "layer": "reading",
+   "faultPoint": "lib/fill-list-items.mjs::loopItems: items come out as {say} only; the name printed by the imported Key component is never read",
+   "cause": "The list reader assumes the words of each item are printed by the repeating block itself. Here the block hands the name to a shared component (label=\"{{ k.label }}\") which prints it, so the reader sees no name and the grid is left with nothing to show.",
+   "twin": {
+    "where": "every list on the three real sites whose repeating block prints its own words",
+    "difference": "here the words are printed by an imported component inside the repeating block. The real sites do use components inside lists (product cards), but those lists become shop product grids, which read the shop, not this reader"
+   },
+   "reach": {
+    "how": "the list reader run before and after on every repeating block of the three real sites' saved records (154 lists), and every loop that imports a component counted",
+    "places": 1,
+    "right": 0,
+    "wrong": 1,
+    "rollback": "Of 154 real lists, 2 read more words after the change (Mamas shop and gifts product grids); both are shop product grids that never write these items, so nothing changes on a page."
+   },
+   "fix": {
+    "rule": "When an item of a list has no words of its own, take the words the imported component inside it prints, each under the name the component gives it (label, title, name). Items that already have words are left alone.",
+    "reuses": "the component's saved template reading and the existing field-name to title matching",
+    "home": {
+     "kind": "step",
+     "name": "lib/fill-list-items.mjs::loopItems",
+     "tried": true,
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "the seven items gain label Accountant, IT support, Payroll and so on, and label matches the card's title",
+    "second": "the second draft is the only one that passes a name into a component inside a list",
+    "opposite": "154 real lists: items with their own words are untouched",
+    "invented": "not tried: the comparison over 154 real lists already covers lists that must not change, and an invented component would only repeat the reported case",
+    "result": "the item reader now finds the names; Fill was not re-run, so the cards with titles on the page are not yet proved. The key pictures, the overlapping board layout and the press-to-hang behaviour still need custom building"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "The joined change to repeated items does not cure it."
+   },
+   "check": {
+    "run": "lib/fill-list-items.mjs::loopItems on the Home key board saved records",
+    "today": "7 items with only the spoken button name; no name sgs/card-grid can show"
+   }
+  },
+  {
+   "id": "NEW-25",
+   "points": [
+    "IP1"
+   ],
+   "seen": "The drawing of a key hanging on a peg with '404' written on it arrives in pieces: a large key on one side, a small peg and the word 404 somewhere else.",
+   "measured": {
+    "draft": "one box holding a key picture with its label on top and a peg picture above it, all overlapping",
+    "clone": "the banner takes the key as its side picture; peg and label become separate items in the other column",
+    "finished": "no finished site of this draft exists"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "356ca79e7",
+    "how": "the layered-picture rule counts only layers that contain a picture inside them; a layer that is itself a picture is not counted. First read on this draft on 2 January 2027",
+    "verdict": "no verdict; no clone of this draft exists",
+    "kept": [
+     {
+      "on": "2026-11-19",
+      "value": "a banner takes one picture as its side",
+      "right": null
+     },
+     {
+      "on": "2027-01-02",
+      "value": "layered picture split apart",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "the layered-picture (collage) rule was built for piles of photo frames, where each layer is a box with a photo inside; it was never run here because one layer is a bare picture",
+   "layer": "reading",
+   "faultPoint": "skeleton.mjs propose: heroInner absorbs Root>Key@32#0/10#0 as the banner's picture",
+   "cause": "The rule that keeps overlapping layers together only counts a layer when a picture sits inside it. A layer that is the picture itself (the peg) is skipped, so this box counts one picture, not two, and the banner takes the biggest one for itself.",
+   "twin": {
+    "where": "a pile of photo frames in a banner on the real sites, which stays one box",
+    "difference": "there every layer is a frame with a photo inside; here one layer is a bare picture"
+   },
+   "reach": {
+    "how": "all 104 saved pages of six drafts proposed before and after",
+    "places": 2,
+    "right": 0,
+    "wrong": 2,
+    "rollback": "Only Not found and Privacy on the second draft change. No page of the three real sites changes. Without the second condition a banner photo with an award sticker would stop being the banner's picture."
+   },
+   "fix": {
+    "rule": "A layer that is itself a picture counts as a picture layer, so a group of layers that are all pictures and words placed on one shared drawing frame stays together as one picture with its words. A photo that fills its frame with a small sticker on top is not such a group: there the photo stays the section's picture, as today.",
+    "reuses": "the existing collage rule and its decorative-image layers",
+    "home": {
+     "kind": "step",
+     "name": "lib/skeleton-hero-collage.mjs::heroCollage",
+     "tried": true,
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Not found: key with its 404 label and the peg are two layers of one box",
+    "second": "Privacy: same",
+    "opposite": "a photo with only a text badge over it is still one picture (unit check)",
+    "invented": "two overlapping photos are kept together (unit check)",
+    "result": "the layers stay together in the page plan; Fill not run, so the layers' positions on screen are not yet proved (they may need Custom CSS) The corrected rule itself is not tried yet: the trial ran the earlier wording, and the counter-case named here is added to the build's tests."
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The first rule acted wrongly on a full-frame photo with a sticker; a second condition was added."
+   },
+   "check": {
+    "run": "node scripts/computed-route/skeleton.mjs propose --client zz-securate-b --surface not-found",
+    "today": "the banner takes the key as its side picture; peg and label sit apart"
+   }
+  },
+  {
+   "id": "EC-1B",
+   "points": [
+    "C1"
+   ],
+   "seen": "Eye Care home, phones: in the Google review card the date line sits 2.5px under the '6 reviews' line (draft 12px), so the reviewer's two lines and stars crowd together.",
+   "measured": {
+    "draft": "375: date text top 75.9px from the card top, '6 reviews' 43.1 to 58.1, card text at 109.5",
+    "clone": "375, tonight: date text top about 67.2px from the card top (draft 75.9, 8.7px up; its block box starts at 65.3), row-gap 2.5px, card text at 99",
+    "finished": "not measured: the finished site's review card is a different saved build; the draft decides"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7d2253696",
+    "how": "Our own work. The step that measures spaces inside a block took the wrong neighbour from its first day (8f4a2e38f, 28 December). On 29 December it wrote nothing at all on the home page. 7d2253696, 30 December, made it judge each of its rules alone instead of all together: in this run one rule on this block was dropped for making things worse, and the wrong one beside it stayed.",
+    "verdict": "none: searched the words and the class in .claude/causes/*.json; no ruling by Bean on this part found in the sorted list's rulings",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "row-gap 12px, date top 75.8px (draft 75.9)",
+      "right": true
+     },
+     {
+      "on": "2027-01-01",
+      "value": "row-gap 2.5px, date top 65.3px",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "EC-1 on the list of 2 January, approved: measure from the lowest edge of everything above where the part drawn last shares no column. Built as written (980c5a1e8) and taken out again (a7aab3a62) before anything was cloned: on Mama's checkout at 1440 it measured the order summary from the left-hand column and would have written -20px where nothing is wrong. It missed because 'everything above' takes in parts of another column; the approval was never tried on a page laid out in two columns.",
+   "layer": "solving",
+   "faultPoint": "qa/apply/kept/*-home.json, ref cr-ref-home-61: space 'gapy104>121 picture: > words:2 years ago' writes .sgs-google-reviews__review row-gap:2.5px at max-width 767 (lib/apply-space.mjs::spaceDiffs and ::beside)",
+   "cause": "The space pass takes as the part 'above' whichever part drawn last ends higher than the next one starts, even when the two share no column. The Google mark in the card's top right corner is read as standing over the date on the left, and the difference between that false space on the two sides (-9.4px) is written onto the card's row gap.",
+   "twin": {
+    "where": "the same card at 768 and 1440 (date 76.8 and 74 to 75)",
+    "difference": "there the pair chosen as the date's neighbour is the text line in the same column; at 375 the corner logo is the nearest part above, and it shares no horizontal range with the date"
+   },
+   "reach": {
+    "how": "the 231 saved readings of the three sites measured with today's rule and with the changed one: 27 space rules go (11 of them the false -9.4px) and 29 come. Eye Care 102 to 103 rules, Mama's 68 to 69, Indus 16 to 16; Mama's checkout unchanged. Counted here as places: the 11 false ones wrong today, the other 175 rules right",
+    "places": 186,
+    "right": 175,
+    "wrong": 11,
+    "rollback": "The false -9.4px comes back on the review card. Differences found over the three sites: Eye Care 102 to 103, Indus 16 to 16, Mama's 68 to 69."
+   },
+   "fix": {
+    "rule": "Where the part drawn last above shares no column with a part, the nearest part above that does share its column on both sides is taken instead, but only where that one reaches as low or lower on the draft and on the clone. Otherwise the neighbour stays as it is today.",
+    "reuses": "lib/apply-space.mjs::spaceDiffs, the existing neighbour choice (next/A/EC-1-proposed.diff)",
+    "home": {
+     "kind": "step",
+     "name": "Apply space pass",
+     "tried": "draft markup, the card's settings and the existing space pass read first; no setting is involved",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "On the saved readings of the 1 January clone the review card at 375, 768 and 1440 no longer takes the corner logo as its neighbour: the false -9.4px is gone at every width (11 places) and the true one, 2px from '6 reviews' to the date, is measured.",
+    "second": "Mama's home, flavour pills at 375: each pill is measured from the pill over it instead of the last one of the row; the values are the same (8, 10 and 12px). Three other gaps are measured from a different neighbour, each now the one directly above: Eye Care's 'Scroll for more' from the review text in its own column instead of another card's date (3px, was 4.9), Mama's home review mark from the heading above it instead of stars in the next column, and 2.3px on a button inside Mama's gifts card at 768.",
+    "opposite": "Mama's checkout at 1440, two columns: nothing changes (the fix approved before wrote -20px here). The review section's 'See all reviews' button, whose row above ends lower in another column: keeps its neighbour, as today.",
+    "invented": "A wider form of the rule (always the same column) was tried and dropped: it would have written -25px over the 'See all reviews' button."
+   },
+   "check": {
+    "run": "run lib/apply-space.mjs::spaceDiffs on the saved readings of a card with a corner logo and assert no space pairs two parts with disjoint horizontal ranges",
+    "today": "fails: picture and date are paired, -9.4px"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Confirmed by a second run of the saved readings; the counts were replaced and the three other changed gaps were looked at."
+   }
+  },
+  {
+   "id": "MM-11B",
+   "points": [
+    "C1"
+   ],
+   "seen": "Phone checkout summary shows the quantity as a round badge on the picture; the draft writes it before the name.",
+   "measured": {
+    "draft": "phones: '1 x Zookies - 20 pack', no badge; tablet and desktop: a badge",
+    "clone": "round badge on the picture at every width (375: x74 y179; name at x102 y184)",
+    "finished": "none: not measured on the finished site"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "35f28c2b7",
+    "how": "Our own work, 25 December: the setting that hides the badge has one value for every width, and the route reads the quantity as a badge only. Badge on the clone of 29 December and on 1 January.",
+    "verdict": "none: looked in sites/mamas-munches-redesign/build/qa/divergences.json of the run checkout for this part; no verdict on it",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "badge at 375",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "badge at 375",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "The approved fix of 2 January (MM-11: a Custom CSS rule that moves the badge's number in front of the name) was stopped before it was built. It was chosen because the line read right for the one product it was tried on. What was never tried was a name that wraps: the badge hangs on the picture and the name is centred in the row, so with a three-line name the number lands 18px from the first line. No Custom CSS rule can tie the two together without breaking the picture's own size settings.",
+   "layer": "block",
+   "faultPoint": "sgs commerce-look item_quantity_badge (sgsItemQuantity: size, top, right, fill, text) on woocommerce/checkout",
+   "cause": "WooCommerce draws the quantity once, as a badge hung on the picture. A draft may write it as the first words of the line on phones, and words in the line have to be printed in the name, not moved there from the picture. Our checkout has no place that prints them: the one setting about it only hides the badge, at every width at once, so the cloning tool had nothing to write and no rule looks for a quantity written in the line.",
+   "twin": {
+    "where": "tablet and desktop, where the draft also draws a badge",
+    "difference": "the draft's phone layout has its own inline form"
+   },
+   "reach": {
+    "how": "the order summaries of the three drafts: only Mama's draws a quantity there, in the line on phones (wrong) and as a badge on tablet and desktop (right). Eye Care's prints none and Indus has no checkout. The order confirmation and the account write it in the line too, and our own order items block already does",
+    "places": 3,
+    "right": 2,
+    "wrong": 1,
+    "rollback": "the badge stays at every width"
+   },
+   "fix": {
+    "rule": "The checkout gets one setting, per device: show the quantity in the line. Where it is on, '1 x ' is printed as the first words of the product's name, in the name's own look, and the badge is taken away altogether, so a screen reader hears the count once. The cloning tool sets it at each width where the draft's item line starts with a number and a times sign and draws no badge; where the draft draws a badge nothing changes.",
+    "reuses": "WooCommerce's own itemName checkout filter, and the script that already prints the brand under each line's name (sgs_commerce_look_summary_extras)",
+    "home": {
+     "kind": "new",
+     "name": "woocommerce/checkout: quantity in the line (per device)",
+     "tried": "sgsItemHideQuantityBadge hides the number at every width; the sixteen badge settings move, size and colour it but cannot put it in the words; Custom CSS cannot follow a name that wraps",
+     "whyNew": "an exception to the two-places rule, and Bean's choice: the draft writes it so in three places, two of which already print it through our own block, so only the checkout lacks it. Other ways: leave the badge on phones as an agreed difference, or a Custom CSS placement that older iPhones ignore"
+    }
+   },
+   "tried": {
+    "reported": "8141 at 375 in a browser: number moved by CSS sits on the name's line for a one-line name (starts 1px above the picture's top)",
+    "second": "8141, a three-line name: the same CSS is 18px out, which is why the approved rule was stopped",
+    "opposite": "768 and 1440: the draft draws the badge and the clone matches it; nothing is set there",
+    "invented": "not tried: the printed words themselves, because they need the block changed first; a two-figure quantity grows the line as ordinary words do"
+   },
+   "check": {
+    "run": "the order summary at 375 with a one-line and a three-line name: the line's text starts with the count, and no badge is seen",
+    "today": "fails: a badge, and the line starts with the name"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Symptom and cause confirmed. The setting would serve one place, so it goes to Bean as an exception; WooCommerce's itemName filter added; the count must be heard once."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  }
+ ],
+ "proposed": "2027-01-02T07:25:08.000Z"
+}
