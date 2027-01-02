@@ -15,7 +15,7 @@ export const { chromium } = createRequire( path.join( PLUGIN, 'package.json' ) )
 export const read = ( rel ) => fs.readFileSync( path.join( PLUGIN, rel ), 'utf8' );
 
 /** `{html, css}` from a block's own render.php (`css` is what it prints into its scoped style tags). */
-export function render( slug, attrs = {}, { content = '', context = {} } = {} ) {
+export function render( slug, attrs = {}, { content = '', context = {}, innerBlocks = null } = {} ) {
 	const dir = fs.mkdtempSync( path.join( os.tmpdir(), 'look-' ) );
 	const file = ( name, value ) => {
 		const p = path.join( dir, name );
@@ -30,6 +30,9 @@ export function render( slug, attrs = {}, { content = '', context = {} } = {} ) 
 			'--context-file', file( 'context.json', context ),
 			'--global-settings-file', file( 'global.json', {} ),
 		];
+		if ( innerBlocks ) {
+			args.push( '--inner-blocks-file', file( 'inner.json', innerBlocks ) );
+		}
 		if ( content ) {
 			args.push( '--content', content );
 		}
