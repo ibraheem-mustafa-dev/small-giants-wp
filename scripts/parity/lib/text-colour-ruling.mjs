@@ -6,12 +6,12 @@
 // later passes, Solve, the walk and the page comparison) meets the written colour and no reader holds a rule of its own.
 //   lib/draft.mjs::serveDraft serves a draft through ruleDraftText, for everything read in a browser.
 //   readDraftText() is how draft source is read off disk, for everything read as text.
-// The register's ruled words (lib/words-ruling.mjs) are written at the same point.
+// The register's ruled words, and the notes to the builder the draft holds (lib/words-ruling.mjs), are written at the same point.
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { parseColour } from '../../computed-route/lib/normalise.mjs';
-import { ruleWords, wordingRules } from './words-ruling.mjs';
+import { noteRules, ruleWords, wordingRules } from './words-ruling.mjs';
 
 // The `property` of a register entry holding `textColour`.
 const TEXT_COLOUR = 'text-colour';
@@ -70,7 +70,8 @@ export function draftRuling( folder ) {
 	const file = registerOf( folder );
 	const entries = fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [];
 	const ruling = textColourRuling( entries ) ?? new Map();
-	const words = wordingRules( entries );
+	const pages = listed( folder ).filter( ( f ) => /\.html?$/i.test( f ) );
+	const words = [ ...wordingRules( entries ), ...pages.flatMap( ( f ) => noteRules( fs.readFileSync( f, 'utf8' ) ) ) ];
 	if ( ! ruling.size && ! words.length ) {
 		return null;
 	}
