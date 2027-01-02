@@ -281,7 +281,8 @@ function place( { layout, parts, tree, frame, joined, w, put } ) {
 	joined && closedWithout( { layout, joined } ).forEach( ( { sel, decl } ) => put( sel, w, decl ) );
 }
 
-// Equal boxes in rows: how many stand side by side and the space between.
+// Equal boxes in rows: how many stand side by side and the space between. Where every copy stands side by side, no number of columns is stated, only
+// that they stand side by side in equal shares, so the row divides itself among however many copies a page holds. A number is written where they wrap.
 function rowsOfEqual( { layout, reads } ) {
 	const css = new Map();
 	let changed = false;
@@ -293,7 +294,13 @@ function rowsOfEqual( { layout, reads } ) {
 		}
 		const own = stated( layout.own, w );
 		changed ||= ( 'all' === own.columns ? list.length : own.columns ) !== got.columns || Math.abs( own.gap - got.gap ) > TOL;
-		css.set( layout.root, { ...( css.get( layout.root ) || {} ), [ w ]: { display: 'grid', 'grid-auto-flow': 'row', 'grid-template-columns': `repeat(${ got.columns }, minmax(0, 1fr))`, gap: got.rowGap === got.gap ? px( got.gap ) : `${ px( got.rowGap ) } ${ px( got.gap ) }` } } );
+		const by = css.get( layout.root ) || {};
+		// A number a wider screen states is taken back, or it would hold here too.
+		const counted = Object.values( by ).some( ( d ) => d[ 'grid-template-columns' ]?.startsWith( 'repeat' ) );
+		const columns = got.columns === list.length
+			? { 'grid-auto-flow': 'column', 'grid-auto-columns': 'minmax(0, 1fr)', ...( counted ? { 'grid-template-columns': 'none' } : {} ) }
+			: { 'grid-auto-flow': 'row', 'grid-template-columns': `repeat(${ got.columns }, minmax(0, 1fr))` };
+		css.set( layout.root, { ...by, [ w ]: { display: 'grid', ...columns, gap: got.rowGap === got.gap ? px( got.gap ) : `${ px( got.rowGap ) } ${ px( got.gap ) }` } } );
 	}
 	return { changed, css, why: null };
 }

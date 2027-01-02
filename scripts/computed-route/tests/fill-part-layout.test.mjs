@@ -139,7 +139,8 @@ test( 'equal boxes in rows take the draft\'s columns only where they differ', ()
 	const row = [ inst( 'a', 0, 0, 100, 20 ), inst( 'b', 112, 0, 100, 20 ) ];
 	const col = [ inst( 'a', 0, 0, 100, 20 ), inst( 'b', 0, 26, 100, 20 ) ];
 	assert.deepEqual( partLayouts( { layouts: [ layout ], reads: { step: { 1440: row, 768: col, 375: col } } } ).rules, [] );
-	assert.equal( partLayouts( { layouts: [ layout ], reads: { step: { 1440: row, 768: row, 375: col } } } ).rules[ 0 ].css[ 768 ][ 'grid-template-columns' ], 'repeat(2, minmax(0, 1fr))' );
+	const kept = partLayouts( { layouts: [ layout ], reads: { step: { 1440: row, 768: row, 375: col } } } ).rules[ 0 ].css[ 768 ];
+	assert.deepEqual( [ kept[ 'grid-auto-flow' ], kept[ 'grid-template-columns' ] ], [ 'column', undefined ], 'every copy side by side: no number of columns' );
 	const even = { ...layout, own: { 1440: { columns: 2, gap: 12 }, 375: { columns: 1, gap: 12 } } };
 	assert.equal( partLayouts( { layouts: [ even ], reads: { step: { 375: row } } } ).rules.length, 1, 'the same space in other columns' );
 } );
