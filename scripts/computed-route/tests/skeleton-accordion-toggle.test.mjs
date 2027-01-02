@@ -86,7 +86,7 @@ test( 'MUST FAIL: a drawing the glyph list has no icon for leaves the toggle ico
 } );
 
 // A mark the draft TYPES in its toggle ring is printed as that character by Custom CSS, the library drawing hidden.
-const typedFaqs = ( mark, ringStyle = 'width:36px;height:36px;border-radius:50%;font-size:22px' ) => {
+const typedFaqs = ( mark, ringStyle = 'width:36px;height:36px;border-radius:50%;font-size:22px', markOptions = {} ) => {
 	const logic = `class Component {
 	state = { faq: null };
 	renderVals() {
@@ -95,7 +95,7 @@ const typedFaqs = ( mark, ringStyle = 'width:36px;height:36px;border-radius:50%;
 	}
 }`;
 	const unit = N( 'div', { loop: { list: 'faqs', as: 'f', copies: 3 } }, [
-		N( 'button', { click: 'f.toggle' }, [ N( 'span', { words: ( c ) => [ 'a', 'b', 'c' ][ c ], text: 'f.q' } ), N( 'span', { words: mark, style: ringStyle, box: [ 36, 36 ] } ) ] ),
+		N( 'button', { click: 'f.toggle' }, [ N( 'span', { words: ( c ) => [ 'a', 'b', 'c' ][ c ], text: 'f.q' } ), N( 'span', { words: mark, style: ringStyle, box: [ 36, 36 ], ...markOptions } ) ] ),
 		N( 'p', { ifOn: '{{ f.open }}', shownIn: [], words: 'Answer a', text: 'f.a' } ),
 	] );
 	const r = run( N( 'section', {}, [ N( 'div', { style: 'display:flex;flex-direction:column' }, [ unit ] ) ] ), logic );
@@ -113,6 +113,24 @@ test( 'a typed mark no icon is named for is printed too, with no size when none 
 	const a = typedFaqs( '~', 'width:36px;height:36px;border-radius:50%' ).attributes;
 	assert.equal( a.openIcon, undefined );
 	assert.equal( a.sgsCustomCss, '& .sgs-accordion-item__icon-open svg{display:none}& .sgs-accordion-item__icon-open::before{content:"~";line-height:1}' );
+} );
+
+// A closed question's plus as the reader recorded it on a draft: its style attribute and computed values at each width.
+const RECORDED = {'style': 'font-size: 24px; font-weight: 300; transition: transform 0.3s; transform: rotate(45deg); flex-shrink: 0;', 'resolved': {'375': {'font-size': '24px', 'font-weight': '300', 'line-height': 'normal'}, '768': {'font-size': '24px', 'font-weight': '300', 'line-height': 'normal'}, '1440': {'font-size': '24px', 'font-weight': '300', 'line-height': 'normal'}}};
+
+test( 'a typed mark takes the weight the draft draws it at with its size', () => {
+	const a = typedFaqs( '+', RECORDED.style, { resolved: RECORDED.resolved } ).attributes;
+	assert.equal( a.sgsCustomCss, '& .sgs-accordion-item__icon-open svg{display:none}& .sgs-accordion-item__icon-open::before{content:"+";font-size:24px;font-weight:300;line-height:1}' );
+} );
+
+test( 'an inherited weight is copied from the computed value, and a declared typeface with it', () => {
+	const a = typedFaqs( '~', "font-size:18px;font-family:'Courier Prime', monospace", { resolved: { 375: { 'font-weight': '600' }, 1440: { 'font-weight': '200' } } } ).attributes;
+	assert.equal( a.sgsCustomCss, '& .sgs-accordion-item__icon-open svg{display:none}& .sgs-accordion-item__icon-open::before{content:"~";font-size:18px;font-weight:200;font-family:\'Courier Prime\', monospace;line-height:1}' );
+} );
+
+test( 'negative control: a mark that states no type of its own is printed with none', () => {
+	const a = typedFaqs( '+', 'width:36px;height:36px;border-radius:50%;font-family:inherit', { resolved: { 1440: { 'font-size': '16px' } } } ).attributes;
+	assert.equal( a.sgsCustomCss, '& .sgs-accordion-item__icon-open svg{display:none}& .sgs-accordion-item__icon-open::before{content:"+";line-height:1}' );
 } );
 
 test( 'MUST FAIL: a mark the draft draws as a picture keeps the icon settings and no Custom CSS', () => {

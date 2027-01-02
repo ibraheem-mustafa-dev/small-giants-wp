@@ -101,6 +101,8 @@
  */
 .sgs-accordion-item__icons {
 	display: grid;
+	/* The row is the box's own height, so a mark taller than the box is centred on it and spills evenly. */
+	grid-template-rows: 100%;
 	place-items: center;
 	flex-shrink: 0;
 	width: var(--sgs-accordion-icon-size, 24px);

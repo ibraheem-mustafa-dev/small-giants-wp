@@ -834,22 +834,29 @@ export function widgetModel( { m, view, facts, R, surface = {}, declared = () =>
 		};
 		const shut = ringOf( model.units.find( ( u, i ) => ! model.open.includes( i ) ) );
 		const shown = ringOf( model.units.find( ( u, i ) => model.open.includes( i ) ) );
-		// A typed mark: words that hold no letter or digit. Its size is the nearest declared one in px or rem, from the mark up to
-		// the control; none declared is left to inherit.
+		// A typed mark: words that hold no letter or digit. Its size is the nearest declared one in px or rem, up the tree from the
+		// mark; its weight is the one it is computed at (declared, where no computed value was read) and its typeface the nearest
+		// declared one. What the draft states none of is left to inherit.
 		const typedOf = ( r ) => ( glyphOf( r ) && ! /[\p{L}\p{N}]/u.test( glyphOf( r ) ) ? glyphOf( r ) : null );
-		const typeSizeOf = ( r ) => {
+		const nearest = ( r, prop ) => {
 			for ( let x = r; x; x = m.byKey[ x.parentKey ] ) {
-				const size = String( declared( x )[ 'font-size' ] ?? '' ).trim();
-				if ( size ) {
-					return /^[\d.]+(px|rem)$/.test( size ) ? size : null;
+				const value = String( declared( x )[ prop ] ?? '' ).trim();
+				if ( value && 'inherit' !== value ) {
+					return value;
 				}
 			}
-			return null;
+			return '';
 		};
+		// `resolved` is keyed by width, which enumerates narrowest first: the last one is the widest.
+		const weightOf = ( r ) => String( Object.values( r.resolved ?? {} ).at( -1 )?.[ 'font-weight' ] || nearest( r, 'font-weight' ) );
+		const typeOf = ( r ) => [
+			[ 'font-size', nearest( r, 'font-size' ), /^[\d.]+(px|rem)$/ ],
+			[ 'font-weight', weightOf( r ), /^([1-9]00|normal|bold)$/ ],
+			[ 'font-family', nearest( r, 'font-family' ), /^[^{};<>]+$/ ],
+		].filter( ( [ , value, ok ] ) => ok.test( value ) ).map( ( [ prop, value ] ) => `${ prop }:${ value };` ).join( '' );
 		const printed = ( part, r ) => {
-			const size = typeSizeOf( r );
 			const content = typedOf( r ).replace( /["\\]/g, '\\$&' );
-			return `${ part } svg{display:none}${ part }::before{content:"${ content }";${ size ? `font-size:${ size };` : '' }line-height:1}`;
+			return `${ part } svg{display:none}${ part }::before{content:"${ content }";${ typeOf( r ) }line-height:1}`;
 		};
 		const turned = shut && shown && glyphOf( shown ) === glyphOf( shut ) && turnOf( shown ) !== turnOf( shut );
 		const css = T.typed && shut && typedOf( shut ) ? [ printed( T.typed.open, shut ), ...( shown && typedOf( shown ) && ! turned ? [ printed( T.typed.close, shown ) ] : [] ) ].join( '' ) : '';
