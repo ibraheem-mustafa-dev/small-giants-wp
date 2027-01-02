@@ -4686,5 +4686,10 @@
    }
   }
  ],
- "proposed": "2027-01-02T03:16:45.000Z"
+ "proposed": "2027-01-02T03:16:45.000Z",
+ "approval": {
+  "quote": "Sure, also you can use one of the recent drafts we built in the lead session",
+  "at": "2027-01-02T03:25:28.111Z",
+  "covers": "f2c398a0a1466451"
+ }
 }
