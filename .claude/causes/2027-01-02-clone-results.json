@@ -51,7 +51,8 @@
   "P38": "related photo hover zoom (6)",
   "P39": "Send it later, tab underline, back to sign in, checkout phones, option and summary pictures (84, worse 8, 7, 23)",
   "P40": "contact hint, +2 bubble, no matching options (1, 88-90, 164)",
-  "P41": "The count and arrow on the filter headings (EC-253)"
+  "P41": "The count and arrow on the filter headings (EC-253)",
+  "P42": "My account, an order opened: the item's name"
  },
  "found": [
   {
@@ -533,6 +534,11 @@
    "what": "EC-253: count to arrow on the filter headings: draft 13px, clone 9px",
    "where": "shop, desktop and tablet",
    "to": "EC-9"
+  },
+  {
+   "what": "Order detail: the item's name carries its colour and size, which the line under it says again",
+   "where": "My account, one order, every width",
+   "to": "EC-10"
   }
  ],
  "compared": "none: the three sites' after-clone checks (A:/sgs-tmp/b30/res/<in|mm|ec>-new/after-clone.json) were sorted row by row in A:/sgs-tmp/b30/res/<in|mm|ec>-sort/report.md",
@@ -610,6 +616,20 @@
    ],
    "what": "'+2' bubble, monospace message box, hint grey, empty-search message",
    "why": "draft slips, browser default or accessibility message; see found"
+  },
+  {
+   "points": [
+    "P42"
+   ],
+   "what": "The fifth star of the Google rating is part filled; the draft fills all five",
+   "why": "the rating is 4.7, and the draft writes the same 4.7 beside five typed stars; ours shows the real rating, as Google does"
+  },
+  {
+   "points": [
+    "P42"
+   ],
+   "what": "'Write a review' does not tint on hover (one hand check)",
+   "why": "it does: the painted colour is 241,246,254 on the draft and on the clones of 29 December and 1 January (lead2/wr3.mjs reads the picture); the colour is drawn on a layer the hand check did not read"
   }
  ],
  "faults": [
@@ -1158,7 +1178,7 @@
    },
    "verifier": {
     "verdict": "confirmed",
-    "said": "Reran the trial: Eye Care Help 40.75 to 36.75 in a 71px row, product page 36.5 to 32.5, Mama's ringed and Indus drawn marks unchanged, a 40px character stays near centre. On 8189 the icon box is 16px holding a 24px line; 8182 (29 Dec) drew the svg. 862dd6ee5 (30 Dec) is the change that prints the typed mark. I did not remeasure the draft's 36.9."
+    "said": "Added part holds: draft mark weight 300 (inline, Help and product), clone 400; lib/skeleton-widgets.mjs 'printed' writes content, font-size and line-height only. Outfit 300-600 is loaded on the clone; weight 300 injected on 8189 Help takes the mark's ink 32.8 to 24.5 against the draft's 25.0. 862dd6ee5 (30 Dec) is the step. Small gap: 'wherever the draft states them' misses an inherited weight; copy the computed weight."
    },
    "after": {
     "onPage": "",
@@ -1434,13 +1454,13 @@
      }
     ]
    },
-   "lastFix": "3cf53b0fa, 8 November, gave these buttons their hover look when reached by keyboard. It did not look at the ring.",
+   "lastFix": "46b10ff2d, 17 October, moved every hidden control onto the site's way of handing its ring to the part that is seen, and left these choice buttons out. 3cf53b0fa, 8 November, gave them their hover look when reached by keyboard and did not look at the ring.",
    "layer": "block",
    "faultPoint": "form/tiles-sheet/style.css, .sgs-form-tile__input: opacity 0, and the site-wide ring is drawn on it",
-   "cause": "Each choice is a real radio button or tick box hidden inside a button-shaped label. The site-wide rule draws the ring on whatever the keyboard has reached, which is the hidden one, and a hidden thing's ring is hidden with it. Nothing passes the ring on to the label that is seen.",
+   "cause": "Each choice is a real radio button or tick box hidden inside a button-shaped label. The site-wide rule draws the ring on whatever the keyboard has reached, which is the hidden one, and a hidden thing's ring is hidden with it. The site has a way to hand the ring to the part that is seen, which five other blocks use; these buttons were left out when the others were moved to it.",
    "twin": {
-    "where": "the text boxes and the Send button in the same forms",
-    "difference": "what the keyboard reaches there is the thing that is seen"
+    "where": "the upload box in the same trade form, whose real control is hidden too",
+    "difference": "it carries the two names that hand the ring over (sgs-focus-source, sgs-focus-proxy); the choice buttons do not"
    },
    "reach": {
     "how": "every radio button and tick box inside a form on the contact and trade pages of the three clones and finished sites (lead2/ring.mjs); Eye Care's forms have none",
@@ -1451,10 +1471,10 @@
    },
    "fix": {
     "rule": "A choice whose real control is hidden shows the site's own ring on the label a visitor sees, while the keyboard is on it. A gate looks for any control hidden this way with no ring handed on.",
-    "reuses": "the site-wide ring's own width, style, colour and distance (the focus tokens), and the focus gate check-focus-system.js",
+    "reuses": "the theme's focus.css, which already hands a ring on (sgs-focus-source with sgs-focus-card): the two names are added to the choice button's label and control, with no new styling; and the focus gate check-focus-system.js",
     "home": {
-     "kind": "stylesheet",
-     "name": "form/tiles-sheet/style.css",
+     "kind": "none",
+     "name": "form-field-tiles/render.php, two class names",
      "tried": "the ring has no per-block setting and should have none: it is the same on every control",
      "whyNew": ""
     }
@@ -1470,8 +1490,8 @@
     "today": "fails: no ring on any of the 25"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "Symptom and count confirmed (ring.mjs: 5 Mama's contact, 9 Indus contact, 11 Indus apply = 25, all opacity 0, no ring; finished the same). effd682ca added .sgs-form-tile__input{opacity:0}; confirmed. CAUSE ONE LAYER SHALLOW AND AN EXISTING HELPER IS MISSED: the theme focus system already hands a hidden control's ring to its stand-in (theme/assets/css/focus.css: .sgs-focus-source with .sgs-focus-card or .sgs-focus-proxy), used by gift-order, option-picker, pricing table, gift-card form, upload box. 46b10ff2d (17 Oct) moved the hidden controls onto it and left form-field-tiles out. Fix: in form-field-tiles/render.php add sgs-focus-card to label.sgs-form-tile and sgs-focus-source to its input; no new CSS in tiles-sheet. Tried in a tab on 8141 (1440, 375) and 8179 contact (768) and apply: the label rings (Mama's 3px, 3px outside, as the draft), the input none, a mouse click none. UPLOAD BOX: does NOT share the fault, keep it out of reach (form-field-file/render.php gives the input sgs-focus-source and its label sgs-focus-proxy; keyboard focus on Indus apply rings the label; the native variant is a visible input)."
    },
    "after": {
     "onPage": "",
@@ -2034,20 +2054,20 @@
    "lastFix": "IN-213's own fix brought the card to the draft's height at 768. It was in this run and holds.",
    "layer": "filling",
    "faultPoint": "src/blocks/testimonial-slider/style.css: .sgs-testimonial-slider__list is a row whose slides all stretch to the tallest; nothing in the fill of home compares the heights of the draft's cards with each other",
-   "cause": "The slider stretches every card to the tallest one. That is right where several stand side by side. This draft shows one at a time and lets each fit its words, and the tool reads one card, sees the heights of that one agree, and so has nothing to write.",
+   "cause": "The slider stretches every card to the tallest one. That is right where several stand side by side. This draft shows one at a time and lets each fit its words. The tool reads the draft's slider as it opens, with one card on it, so it never learns that the others have another height.",
    "twin": {
     "where": "the same slider at 768 and 1440",
     "difference": "there the reviews all run to the same number of lines, so stretching changes nothing"
    },
    "reach": {
-    "how": "Review sliders on the three sites: Indus home and Mama's home; on Mama's the draft shows several side by side at equal height",
-    "places": 2,
-    "right": 1,
+    "how": "review sliders on the three sites: Indus home, Mama's home and Mama's product page; on Mama's every card of the draft is the same height",
+    "places": 3,
+    "right": 2,
     "wrong": 1,
     "rollback": "cards go back to one height"
    },
    "fix": {
-    "rule": "Where the draft's own cards in one slider differ in height at a width, the route writes a Custom CSS rule that lets each card keep its own height. The room the slider takes on the page stays that of the tallest, so the page does not jump when a review changes.",
+    "rule": "The reader presses through every slide of a draft slider that shows one card at a time and compares the cards' own heights. Where they differ at a width, the route writes a Custom CSS rule that lets each card keep its own height. The room the slider takes stays that of the tallest, so the page does not jump when a review changes: the empty strip moves from inside the card to under it, while the draft moves its dots up.",
     "reuses": "the slider block's Custom CSS, which the route already writes",
     "home": {
      "kind": "custom-css",
@@ -2059,7 +2079,7 @@
    "tried": {
     "reported": "browser on 8179: with the rule the cards measure 290, 290, 305.6 and 331.2 at 375 and 258.8 and 284.4 at 1024, the draft's numbers",
     "second": "768 and 1440: unchanged, all equal as the draft",
-    "opposite": "Mama's slider: its draft cards are equal, so nothing would be written",
+    "opposite": "Mama's sliders: their draft cards are equal (387px, and 369px on the product page), so nothing would be written; the rule put on them by hand makes them unequal, so the comparing is what protects them",
     "invented": "not tried: the writing step has to be built first"
    },
    "check": {
@@ -2067,8 +2087,8 @@
     "today": "fails: 331.2 for 290"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "corrected",
+    "said": "Symptom, cause and 9742d9db3 (5 Nov: slide made a column with the card flex:1) confirmed: 8179 cards 331 at 375, 284 at 1024; draft stepped by Next: 331,290,290,306 at 375 and 259,284,259,259 at 1024. FIX INCOMPLETE in two ways. (1) The draft renders ONE card at a time, so 'where the draft's own cards differ' cannot be seen from a read: the route must press through every slide and compare layout heights (offsetHeight), not screen boxes: Mama's cards are tilted, so their boxes differ by up to 5px while layout heights are all 387. (2) With the CSS, cards match (306/290/290; 259/284) but the slider stays as tall as the longest, so the dots sit 48px under a short card against the draft's 22, and the draft's section DOES change height (804/762/778; 630/616). Say so: 'the empty strip moves from inside the card to below it; the draft moves the dots up', do not call it matching the draft. Reach: there are three testimonial sliders (Indus home, Mama's home AND Mama's product page, equal there 369), so 'places 2' is short by one; only Indus differs. Applying the CSS to Mama's would unequal its cards (312-392 at 375), so the condition is what protects it."
    },
    "after": {
     "onPage": "",
@@ -2664,8 +2684,8 @@
     "today": "fails: 18 for 20"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "Symptom is real (draft 20px at 375/768/1440; clone 8141 18/18/20). The cause is wrong: the size WAS read. Fill's report for home (2027-01-01, node cr-ref-home-30) has width and height 20px at all three widths and did not write them, 'held (default): calibrated default paint is already 20px'. That default was measured at a 44px circle; Fill itself wrote iconCircleSize 40, so the block paints 45% of 40 = 18px. The judge is lib/css-equivalence/index.mjs::consult layer 2 (from 46bc03c9f, 23 Oct), which ignores settings this run changes; the apply-space marquee skip only explains why the later pass repaired 1440 alone. The fix belongs in that check (judge the default under the written settings); narrowing apply-space would be a patch over it, and 'since', layer and faultPoint need redoing."
+    "verdict": "confirmed",
+    "said": "since only: 76cf8bced (30 Nov) paired the badge circle and added iconCircleSize to what is read (before it neither circle nor svg was paired, per its message and diff), so it is the change that lets the circle be 40px; 1 Dec clone 8131 is 44px circle/19.8px svg, 29 Dec 40/18, 1 Jan 40/18 (20 at 1440), draft 40/20. 46bc03c9f (23 Oct) is the layer-2 check. The first kept run writing 40 is 22 Dec; none between 1 and 22 Dec is kept."
    },
    "after": {
     "onPage": "",
@@ -2826,7 +2846,7 @@
    "points": [
     "P23"
    ],
-   "seen": "Testimonial arrows jump to the right of their row at 390 to 767 and at 1024 to about 1199; the draft keeps them after the score text.",
+   "seen": "Testimonial arrows jump to the right of their row at 390 to 767 and at 1024 to about 1051; the draft keeps them after the score text there.",
    "measured": {
     "draft": "first arrow x: 205 at 375, 390, 560 and 767; 217 at 768 and 1023; 225 at 1024; 946 at 1100; 1045 at 1199; 1226 at 1440",
     "clone": "205 at 375; 390 at 560; 410 at 580; 597 at 767; 217 at 1023; 870 at 1024; 1226 at 1440",
@@ -2859,15 +2879,15 @@
     "difference": "the edge saved there is the one that stays the same across the whole device range"
    },
    "reach": {
-    "how": "Sliders with arrows in the heading row on the three sites: one (Mama's home), three device ranges: phone wrong, tablet right, desktop wrong from 1024 to about 1099",
+    "how": "Sliders with arrows in the heading row on the three sites: one (Mama's home), three device ranges: phone wrong, tablet right, desktop wrong from 1024 to about 1051",
     "places": 3,
     "right": 1,
     "wrong": 2,
     "rollback": "a range whose arrows keep one edge is saved as now"
    },
    "fix": {
-    "rule": "The step reads each device range at its narrowest and widest width and keeps the edge whose distance is the same at both. Where neither is, the arrows drop inside that range: the edge at the widest width is saved and the lower part gets its own rule in Custom CSS, up to the width where the draft drops them.",
-    "reuses": "arrowHeaderAlign and the arrowInset settings the writer already fills",
+    "rule": "The step reads each device range at its narrowest and widest width and keeps the edge whose distance is the same at both. Where neither is, the arrows drop somewhere inside that range: the step searches for that width as the column-stacking reader does, saves the edge of the widest width, and gives the lower part its own rule in Custom CSS up to the width found.",
+    "reuses": "arrowHeaderAlign and the arrowInset settings the writer already fills; the width search of the column-stacking reader",
     "home": {
      "kind": "existing",
      "name": "arrowHeaderAlign and the arrowInset settings",
@@ -2877,7 +2897,7 @@
    },
    "tried": {
     "reported": "browser: the left offset injected on 8141 takes 560 from 390 to 205 and 767 from 597 to 205; the tablet already saved this way matches at 768 and 1023",
-    "second": "browser read of the draft at eleven widths: left edge constant 375 to 767, right edge constant 1100 to 1199, dropped at 1024",
+    "second": "browser read of draft and clone at fourteen widths: left edge constant 340 to 767; at 1024 to 1051 dropped; from 1052 clone and draft are the same",
     "opposite": "browser read: the tablet range keeps its left edge and would be saved exactly as now",
     "invented": "not tried: the second reading width has to be built first"
    },
@@ -2887,7 +2907,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Arrow x positions confirmed (clone 390 at 560, 597 at 767, 870 at 1024; draft 205/205/225), and the saved tree holds mobile end/right 56px, tablet start/left 205px, desktop right 20px. Wrong blame: the nearer-edge-per-tier placement (arrowHeaderAlign and insets) was introduced by 5a2b96f1c on 25 Dec, not ed047ac76/77a273e67 (13 Dec; those only moved arrows into a header row whose default is the right-hand end). The -28 against -7 vertical offset is NOT a fault: the measurement compared the draft's whole two-line score box (38px) with the clone's second line only (17px); the clone's 38px score box starts 7px below the arrow top, exactly as the draft. The fix also needs a second read width per tier, which the reads do not hold today."
+    "said": "Phone fault and blame confirmed (clone first arrow 390 at 560, 597 at 767 vs draft 205; 5a2b96f1c brought the align/inset code; left:205 injected gives 205 from 375 to 767). DESKTOP RANGE IS WRONG: 'seen' says 1024 to about 1199 and reach 'to about 1099'. Draft arrows are dropped only from 1024 to about 1051; at 1052, 1060, 1099, 1100, 1199, 1280, 1440 clone equals draft. Say 'and at 1024 to 1051'. The fix's reading at the narrowest and widest width cannot find where the draft drops them (a content wrap, no declared breakpoint, around 1052): it needs the same width search stackWidth does, which the rule does not state. At 320 the draft moves the arrows to the right (x186); left 205 would put them at 205-319, so the phone value is proven from 340 up only."
    },
    "after": {
     "onPage": "",
@@ -2927,7 +2947,7 @@
    "lastFix": "none: git log of the named file shows no earlier fix for this case",
    "layer": "filling",
    "faultPoint": "scripts/computed-route/data/part-look-modes.json: the sgsStackBelow rule stands under woocommerce/checkout and not under woocommerce/cart; the saved basket has no sgsStackBelow",
-   "cause": "Basket and checkout share a setting, 'Stack the columns below this screen width'. The tool saves it for the checkout and not for the basket, because the rule was added when the checkout was the page being worked on. Without it WooCommerce switches on the width of its own box, which already fits two columns from about 964px of screen.",
+   "cause": "Basket and checkout share a setting, 'Stack the columns below this screen width'. The tool saves it for the checkout and not for the basket, because the rule was added when the checkout was the page being worked on, and it measures the summary against the checkout's numbered steps, which a basket does not have. Without it WooCommerce switches on the width of its own box, which already fits two columns from about 964px of screen.",
    "twin": {
     "where": "Mama's own checkout, saved with 1024px, which stacks where the draft does",
     "difference": "the checkout has the rule, the basket has not"
@@ -2940,8 +2960,8 @@
     "rollback": "a basket whose draft never stacks gets no value and behaves as now"
    },
    "fix": {
-    "rule": "The rule that reads at which width the order summary drops under the rest is given to the basket as well as the checkout.",
-    "reuses": "the checkout rule and the setting sgsStackBelow, which the basket block already has",
+    "rule": "The basket gets its own entry for the width at which the order summary drops under the rest, measured against the basket's column of items; the checkout keeps measuring against its steps. Where neither is found on a draft, the report says so.",
+    "reuses": "the width reader the checkout uses, which takes any two parts, and the setting sgsStackBelow, which the basket block already has",
     "home": {
      "kind": "existing",
      "name": "sgsStackBelow",
@@ -2953,15 +2973,15 @@
     "reported": "browser: the stacking rule under 1024 on 8141 takes 1000 from 554 beside 358 to one column of 936, and 1023 to 959",
     "second": "Mama's checkout already saved this way stacks at the draft's width",
     "opposite": "browser read: 1024 keeps two columns",
-    "invented": "not tried: the rule has to be added first"
+    "invented": "the reader run on the basket draft: against the checkout's steps it finds nothing, against the column of items it gives 1024, the draft's width"
    },
    "check": {
     "run": "count cart columns at 1000",
     "today": "fails: 2 for 1"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "Flatly wrong that 'no cart setting holds the width'. woocommerce/cart already has sgsStackBelow, 'Stack the columns below this screen width' (acec202b6, 22 Nov; commerce-look panels.js ColumnsPanel, shown on cart and checkout; summary.php::sgs_commerce_look_stack_below_css; selectors.json has the cart selectors), and the route already writes it as 1024px on the checkout for Mama's and Eye Care. The real cause: data/part-look-modes.json gives the stackBelow rule to woocommerce/checkout only (290be06cc, 9 Dec), not woocommerce/cart. Fix: add that rule for the cart; no Custom CSS. The grouping with IN-2 is false: IN-2 is sgs/form, which has no screen-width setting, so they share no rule."
+    "verdict": "wrong",
+    "said": "Symptom, blame (290be06cc) and cause (rule only under woocommerce/checkout) hold: 8141 filled basket is two columns at 999/1000/1023 (553/554/567 + 358/368), stacked at 964 and below; draft stacks up to 1023, side by side at 1024. THE FIX AS WRITTEN WRITES NOTHING: the checkout rule is stackBelow {part: summary, of: step}, and the basket draft draws no 'step'. Ran part-look-run.mjs::readParts on Basket.dc.html: summary|step = null (Checkout.dc.html = 1024). summary|items-column (or item) = 1024. Say: 'The basket gets its own rule, measuring the summary against the items column, not the checkout's steps.' The injected stack under 1024 works (one column 936/959, 1024 unchanged; 375/768 unchanged)."
    },
    "after": {
     "onPage": "",
@@ -3131,7 +3151,7 @@
    "since": {
     "who": "mine",
     "commit": "dd15f3800",
-    "how": "Our own work, 25 September: the row's padding was put outside the link, so the link shrank to its words. 20px on the clone of 29 December and on 1 January.",
+    "how": "Our own work: the row's padding was put outside the link on 25 September, and the cover added later to fill the row (ed43817df) does not work on a link that moves. 20px on the clone of 29 December and on 1 January.",
     "verdict": "none: looked in sites/mamas-munches-redesign/build/qa/divergences.json of the run checkout for this part; no verdict on it",
     "kept": [
      {
@@ -3149,7 +3169,7 @@
    "lastFix": "ed43817df, 31 December: an invisible cover over the whole row so that all of it presses. It was in this run and acts on every list whose links do not move; on this list the move on the link keeps the cover as small as the words.",
    "layer": "filling",
    "faultPoint": "the saved footer lists carry the 4px hover move on 'item-link' (sgsMotion.elements.item-link.hover.translateX); the link then has translate:0px at rest, and its ::after cover is 19.98px tall",
-   "cause": "In the draft the link is the whole row, padding included, and slides 4px on hover. Our list draws the padding on the row and the words in the link inside it. The tool saved the slide on the inner link. A part that can move holds everything inside it, so the cover that should fill the row stays as small as the link.",
+   "cause": "In the draft the link is the whole row, padding included, and slides 4px on hover. Our list draws the padding on the row and the words in the link inside it, and stretches an unseen cover from the link over the row so that all of it presses. The tool saved the slide on the inner link. A part that can move holds everything inside it, so the cover stays as small as the link.",
    "twin": {
     "where": "Indus's footer list, six linked rows with 9px padding and the same cover",
     "difference": "its links do not move, so the cover fills the row"
@@ -3162,7 +3182,7 @@
     "rollback": "lists whose links do not move are saved as now"
    },
    "fix": {
-    "rule": "A hover move the draft gives to a link that is the whole row is saved on the list's row part, which is the box that stands for the draft's link, and not on the words inside it.",
+    "rule": "A hover move the draft gives to a link that is the whole row is saved on the list's row part, which is the box that stands for the draft's link. And the list draws the cover from the row and not from the link, so a move someone sets on the link in the editor no longer takes the press area away.",
     "reuses": "the motion setting for 'Each item row', which the list already has",
     "home": {
      "kind": "motion",
@@ -3183,7 +3203,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Symptom real (2px inside the top or bottom of the row is not the link; draft is), but the cause is wrong. Since ed43817df (31 Dec, in the run) a linked row's link has an empty ::after meant to cover the whole row, padding included. On the clone that cover is only 19.98px tall because the link carries the motion system's translate (data-sgs-mc translate, 0px at rest), which traps the cover inside the link. Proven on 8141: translate:none on the link makes the cover 32px and both edges press. So blame is not dd15f3800's padding, and moving padding to the link is a patch over a defeated mechanism; the fix is where the motion move meets a covering pseudo-element. Reach is linked rows with a hover move, not 32 padded lists."
+    "said": "Symptom, cause and twin confirmed: on 8141 (1440, 375) the link has translate 0px at rest and its ::after is 19.98px tall, top and bottom of the row do not press; finished 8084 and Indus footer (no move) cover the row (32/44px) and press. Move taken off the link and put on the row: cover 32px, both edges press, row shifts 4px. FIX CURES ONLY THE CLONED CASE: the block still traps its own cover (ed43817df) whenever anyone sets a hover move, or another transform motion, on 'Item link' in the editor, which the motion panel offers (motion_targets item-link). Add: the block must keep the cover over the row when the link has a move (or the panel must not offer a move on a linked row's link). Blame: the press area shrank through ed43817df's cover meeting the move, not dd15f3800 alone as 'since' says (the padding is why the link is small; ed43817df's cure is what fails here). The count 'linked lists 11' reads 12 from lead2/shift.py (mm 2, in 1, ec 9); the 2 with a move are confirmed."
    },
    "after": {
     "onPage": "",
@@ -3256,8 +3276,8 @@
     "today": "fails: white"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "confirmed",
+    "said": "Draft Product.dc.html darkens the tick for vanilla, coconut, banana only. fill-buybox-tick.mjs reads flat[rec.index] (cleanTree strips draftRef); rec.node.draftRef={tpl:Root/15#0}. Rerun: as run 0 writes, with rec.node.draftRef 1 write #3A2A22. 1 Jan product fill report has no pickerDotTickPaleColour write. Commit eef5fbddb (26 Dec) introduced it. Say 'rec.node.draftRef' for 'Fill's record': lead2/tick7.mjs reads rec.draftRef, which does not exist, and prints 0 with the 'record' reference, so it does not support 'tried'. Browser 8141 at 1440/768/375: picked Banana and Coconut white now, #3A2A22 with the pale colour on their dots, Mango stays white; only vanilla 1.23, banana 1.47, coconut 1.00 fall under the block's 1.5 rule, matching the draft's three."
    },
    "after": {
     "onPage": "",
@@ -3279,7 +3299,7 @@
    "since": {
     "who": "mine",
     "commit": "f542aceb5",
-    "how": "Our own work, 10 December: the step began to read how much of its row a part takes, and so began to switch our card's own stretch off. The clone of 1 December was right; every kept run of this page from 17 December has the rule.",
+    "how": "Our own work, between 1 and 17 December: the clone of 1 December has no such rule on its cards, the first run kept after it (17 December) has. Which change of those days brought it in is not proved; the one named, of 10 December, is the nearest, as it began to read this part's size along its row.",
     "verdict": "none on the button's height: MM-080 in the reviewed register is about these cards' badges",
     "kept": [
      {
@@ -3299,23 +3319,23 @@
      }
     ]
    },
-   "lastFix": "0237ad894, 26 December, reads a growing part above a link as the block's own pin. It covers blocks whose draft grows the words; this draft pushes with a margin, which it does not look at.",
+   "lastFix": "89ca20636, 13 December (R098), pinned the card's button to the foot in every kind of row, for these same cards. The clone writes the draft's 8px space above the button over that pin, so it does nothing here. 0237ad894, 26 December, reads a growing part above a link as the block's own pin; this draft pushes with a margin, which it does not look at.",
    "layer": "filling",
    "faultPoint": "fill report of gifts, 1 January: the price line's margin-top is settled as 'the code declares margin-top: auto ... the used size that centres the box', and the description is given 'flex-grow: 0; flex-basis: auto' as Custom CSS",
-   "cause": "The draft lines its buttons up with one instruction: the space above the price line is 'automatic', so it takes all the spare height. Our card does the same job another way: its description stretches. The tool saw that the draft's description does not stretch and switched ours off, which is right only if the draft's own way comes with it. It did not. Automatic space is carried only for a whole block (lib/fill-auto-centre.mjs stops at any part inside one); inside a block it is taken for plain centring and left out. So the card lost its way of lining up and was given none.",
+   "cause": "The draft lines its buttons up with one instruction: the space above the price line is 'automatic', so it takes all the spare height. Our card does the same job its own way: its description stretches. The tool saw that the draft's description does not stretch and switched ours off, which is right only if the draft's own way comes with it. It did not: automatic space is carried only for a whole block (lib/fill-auto-centre.mjs stops at any part inside one); inside a block it is taken for plain centring and left out.",
    "twin": {
     "where": "the shop page's cards, the same block from the same draft card",
     "difference": "there no rule switches the description's stretch off. Switching it off in a browser tab puts the longest-worded shop card's neighbour 22px out as well"
    },
    "reach": {
-    "how": "every part inside a block whose draft gives automatic space on one side only, in the 1 January records of all three sites (lead2/autos.py), then measured on the clones at 1440 and 375 (lead2/ec20.cjs): the other 23 stand level because their block has its own push and nothing switched it off",
+    "how": "every part inside a block whose draft gives automatic space on one side only, in the 1 January records of all three sites (lead2/autos.py: 24 rows, some of them the same part read at several widths), then measured on the clones at 1440 and 375 where drawn: the others stand level because their block has its own push and nothing switched it off",
     "places": 24,
     "right": 23,
     "wrong": 1,
     "rollback": "the card keeps the stretch and the draft its margin: nothing else depends on it"
    },
    "fix": {
-    "rule": "A part inside a block that the draft pushes along its row or column with automatic space on one side keeps that push: it is written as the word 'auto' on that part, where the part's parent shares its spare room on our page too. Space that is automatic on both sides, which centres, stays with the rule that handles it now.",
+    "rule": "A part inside a block that the draft pushes along its column with automatic space on one side keeps that push, written as the word 'auto' on the outermost of our boxes that stands for that part and sits directly in the column that shares its height: here the price row, not the price group inside it, with which the tool pairs the draft's box. Where no such box is found, the block's own stretch is left on. Space that is automatic on both sides, which centres, stays with the rule that handles it now.",
     "reuses": "lib/fill-auto-centre.mjs, which already does this for whole blocks, and its test for a parent that shares its room",
     "home": {
      "kind": "custom-css",
@@ -3328,15 +3348,15 @@
     "reported": "browser on 8141 at 1440 and 1100: every button level, 20px above the foot (lead2/pin.mjs)",
     "second": "768 and 375: unchanged, level",
     "opposite": "the shop's cards, whose own stretch is on: nothing moves",
-    "invented": "the stretch switched off on the shop with no automatic space: the same fault appears there"
+    "invented": "written on the price group, which the tool pairs with the draft's box: nothing moves (checked at 1440 and 1100), so the box has to be the one in the column"
    },
    "check": {
     "run": "node A:/sgs-tmp/b30/cause2/lead2/pin.mjs",
     "today": "fails: 40, 18, 40, 40 inside the card at 1440"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "wrong",
+    "said": "Symptom confirmed (inside card body 40/18/40/40 at 1440, 21/22/40/18 at 1100, level 768/375; draft 20; 1 Dec and finished level). THE FIX AS WRITTEN CURES NOTHING: the gifts skeleton pairs the draft's margin-top:auto footer div to '.sgs-product-card__price-row > .sgs-product-card__price-group' (gifts.skeleton.json draftSlots; the used-size note is on that slot), not to price-row. price-group is a child of a flex ROW, so 'auto' there does nothing: injected on 8141 at 1440 and 1100, offsets unchanged (40/18/40/40, 21/22/40/18). Only auto on price-row levels them. Say: write the push on the outermost of our boxes that stands for the draft element and sits in the column that shares its height (here price-row), or repair the pairing. SINCE is also unproven/wrong: flex-grow:0 ALONE switches the stretch off just the same (injected grow 0 with basis 0%: still 40/18/40/40), and f542aceb5 only added flex-basis. Say: began between the 1 Dec clone and the first kept run of 17 Dec, commit not traced. REACH '23 of 24' not reproducible: the 24 rows count three testimonial footer+date pairs twice over and lead2/ec20.cjs never measured the 2 choice-flow parts. Twin confirmed: shop description is unread, so no rule is written there."
    },
    "after": {
     "onPage": "",
@@ -3358,7 +3378,7 @@
    "since": {
     "who": "mine",
     "commit": "e44b4490e",
-    "how": "Our own work, 13 October: the rule that builds a row of picture links as a gallery says 'with a link per image', and nothing carried the address in this case. The same on the clones of 1 and 29 December.",
+    "how": "Our own work, 13 October: the rule that builds a row of picture links as a gallery says 'with a link per image', and no step has ever carried an outside address typed on the item. The same on the clones of 1 and 29 December.",
     "verdict": "none on the links: MM-206 in the reviewed register is about how these photos move",
     "kept": [
      {
@@ -3378,10 +3398,10 @@
      }
     ]
    },
-   "lastFix": "606f74f86, 25 December, taught the same step to carry an address typed into a repeated item, for a link only some items draw. It names one block, Google reviews.",
+   "lastFix": "606f74f86, 25 December, taught the item reader to carry an address typed into a repeated item, for a link only some items draw (one review card). A link that every item is was not looked at.",
    "layer": "filling",
-   "faultPoint": "fill report of footer, 1 January: the gallery's pictures are written with their photo and nothing else; lib/fill-list-content.mjs::literalFields finds no entry for the gallery in skeleton-decisions.json rules.itemLink",
-   "cause": "A list's address reaches the gallery when it comes from the list's own data, one per picture. Here all six pictures go to the same place, so the draft types the address once, straight into the repeated item. The step that reads such typed addresses only does so for the blocks on a short hand-written list, made for one review card, and the gallery is not on it. A gallery picture with no address opens its pop-up, which is its normal behaviour.",
+   "faultPoint": "lib/fill-list-items.mjs::loopItems with lib/draft-link.mjs::elementAddress: the six photos are read with one field, the picture; the address is an outside one and is dropped, and the spoken name typed on the link is not read",
+   "cause": "A list's address reaches the gallery when it comes from the list's own data, one per picture. Here all six pictures go to the same place, so the draft types the address once, on the repeated link itself. The list reader takes such a typed link only when it leads to one of our own pages, because it was written for menus and cards; an address on another site is dropped without a word, and so is the link's spoken name. A gallery picture with no address opens its pop-up, which is its normal behaviour.",
    "twin": {
     "where": "the brand logos in the trade site's menu, the same block in the same run: 19 of 19 linked",
     "difference": "there each address is a field of the list's data"
@@ -3394,8 +3414,8 @@
     "rollback": "the photos open large again"
    },
    "fix": {
-    "rule": "An item that is itself a link gives its address and its spoken name to the item's own address and label fields, wherever the block facts say the block's items have them, whether the draft takes them from data or types them once. An address that goes nowhere ('#') stays a line in the report. The hand-written list keeps only what it is for: a link that some items draw and some do not.",
-    "reuses": "the block facts' item fields (array_item_schema, role url-href) and the address reading the data-bound case already goes through",
+    "rule": "Where the repeated item is itself a link, its address and spoken name are read with the item's other fields, whether the draft takes them from data or types them once, and whether they lead to our own pages or to another site. They go to the item's own address and label fields where the block facts say its items have them. An address that goes nowhere ('#') is a line in the report. An address that is read and finds no field is reported too, never dropped.",
+    "reuses": "lib/fill-list-items.mjs::loopItems and the block facts' item fields (array_item_schema, role url-href), which already carry an address held in data",
     "home": {
      "kind": "existing",
      "name": "the gallery's link per picture (linkUrl, linkLabel), which the finished shop uses",
@@ -3414,8 +3434,8 @@
     "today": "fails: a pop-up opens"
    },
    "verifier": {
-    "verdict": "",
-    "said": ""
+    "verdict": "wrong",
+    "said": "Symptom confirmed (8141 six 'View image in lightbox' buttons; 8084 and draft six links named 'View on Instagram'). CAUSE IS WRONG and rules.itemLink is not the gate. Ran fill-list-items.mjs::listItems on the footer's own inventory: the list has ONE field, src. No address field exists, so literalFields never sees it and adding sgs/gallery to rules.itemLink would change nothing. loopItems carries a typed address only (a) as '(link)' where the <a> sits under an sc-if on the item (itemConditional), or (b) through linkOf = draft-link.mjs::elementAddress, which returns only kind 'address' (our own pages) and drops the 'external' Instagram address; the typed aria-label is not read either (only holes). Say: 'The list reader takes a link that is the repeated item itself only when it leads to one of our own pages; an outside address typed once is dropped.' Fault point: lib/fill-list-items.mjs::loopItems / lib/draft-link.mjs::elementAddress, and the fix goes there (carry href and aria-label). The 'rule' sentence of the fix is fine; 'the address reading the data-bound case already goes through' must not mean elementAddress unchanged. Twin confirmed: Indus brand logos 10+9 linked, fields href -> linkUrl (data field). lastFix 606f74f86 correct. Reach 8 reproduces with lead2/misc.mjs (it only matches href as the first attribute); a looser count also finds blog loops and Indus section links that are not picture-list items. Blame: e44b4490e brought the gallery-with-links choice; no commit ever carried an outside typed address (the linkOf path of 34b789af4, 9 Dec, is own-pages only)."
    },
    "after": {
     "onPage": "",
@@ -3833,8 +3853,8 @@
     "today": "fails: 3 for 2"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "Confirmed on 8189 at 375: tab border 2px plus the stylesheet's 2px bar in the primary fallback (rgb 20,20,20), with the setting saved ''. Saving transparent cannot change the 8 menu settings under the rule as written: they are submenuColourCurrent, a text colour, which it leaves alone; so count them unchecked, not 'wrong' (1 proven wrong of 44, count of 44 reproduced across the three sites). The bar has been on since default-off saved it empty (5eaf87690, 24 Dec); the 29 December copy looked right only because the bar stood in for a border nothing had written yet. 7d2253696 remains unproven. The rule names no mechanism for knowing which settings still paint when empty; without one it becomes a hand-kept list."
+    "verdict": "confirmed",
+    "said": "8189 product page (375, 768, 1440): tab border 2px plus nav::after 2px in rgb(20,20,20) with the setting saved '' (single-product.json); 29 Dec copy has no tab border, bar only. Emptied-to-transparent gives 2 dark rows (375, 1440); a red indicator adds the third. Default is 'primary', so empty and never-set are distinguishable. The fix must cover all the fallbacks in tabs/style.css (the sliding bar, the no-JS box-shadow for horizontal, vertical and the line about 330) and the editor canvas (edit.js sets the variable only when the value is non-empty, so a cleared colour still shows a bar there)."
    }
   },
   {
@@ -3902,8 +3922,8 @@
     "today": "fails: 19.1 for 17.1"
    },
    "verifier": {
-    "verdict": "corrected",
-    "said": "The record's 'tonight logs no comparison of the mobile field with the tick box row' is false: the 1 January checkout log (site-run 2027-01-01T20-33-37) logs 'field:Mobile... > field:checkbox stays -2px from the draft' at 1440 and 768, word for word as the 29 December log does. The only difference on this row is that 29 December also wrote label{padding-top:0} and 1 January did not. So the pair was not lost and the 0820d2d0a suspicion rests on nothing shown; why the 375 view stopped yielding the rule is still not traced, so the cause is unproven. I confirmed the label's 2px top padding on 8189 but did not re-measure the 17.3 against 15.3."
+    "verdict": "wrong",
+    "said": "Symptom confirmed: 19px vs draft 17 on 8189 at 1440/768/375; 29 Dec copy 19/19/17; forced margin-top 14px gives 17 at all three. CAUSE/SINCE DO NOT HOLD. (1) 'stays -2px in both runs' logs' is false: run-ec 29 Dec template-checkout.apply.log has it; the 1 Jan log (r30f-ec site-run 2027-01-01T20-33-37) has no 'stays' line, no 'field:checkbox' line and no 'changes nothing' line at all. The step never measured this space on 1 January, so it never tried 'a margin inside the row', and the proposed forced-value branch would not run either. Why that pair is no longer read is untraced. (2) b29a41c32 (30 Dec) did not bring the fault in: the 29 Dec copy already had 19px at tablet and desktop, before that commit; the commit only adds one more candidate. Say: WooCommerce forces 16px; at tablet and desktop it was never closed; on phones the 29 Dec cure (label padding-top 0) was not written on 1 January because that run did not compare this space; cause of that not yet found."
    }
   },
   {
@@ -3974,6 +3994,80 @@
    "check": {
     "run": "node A:/sgs-tmp/b30/cause2/lead2/fh4.cjs",
     "today": "fails: 9px for 13"
+   },
+   "verifier": {
+    "verdict": "confirmed",
+    "said": "8189 at 1440 and 375: count ink to arrow ink 8.8px (Brand, Style, and Price), draft 12.7, finished 8130 6.9. margin-left .25em gives 12.4, arrow unmoved (311.2-319.6 at 1440, 340.2-348.6 at 375). 08d25b60c (21 Aug) drew the arrow with margin-right only; both rules present (woocommerce.css ::after on group-summary and on group-heading); EC-253 open in the register. Note the Price heading's 'up to £339' also moves 3.6px."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "EC-10",
+   "points": [
+    "P42"
+   ],
+   "seen": "My account, one order opened: the item reads 'Aviator Classic - Gold, S'. The draft gives the name alone, 'Aviator Classic', and the colour and size in the line under it, so ours says them twice.",
+   "measured": {
+    "draft": "the model's name, then 'Frame only · Size M'",
+    "clone": "'Holbrook - Black, M', then 'Colour: Black · Size: M' (order 1526, placed through the checkout)",
+    "finished": "not measured: it runs the same code"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "395512c9b",
+    "how": "Our own work, 10 November, when the order page's item card was built. On 30 December the orders list was put right and this page was not.",
+    "verdict": "EC-BUY-19, approved 30 December, covers the orders list only",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "name with colour and size",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "name with colour and size",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "26f7b3d5c, 30 December (EC-BUY-19): made one function that gives the product's own name, and used it in the orders list and the orders table. Its list of places named those two only; the opened order and the thank-you item list were never looked for.",
+   "layer": "block",
+   "faultPoint": "includes/account/helpers-account-order-detail.php, the item card: prints the line's stored name; includes/order-items/helpers-order-items.php does the same",
+   "cause": "WooCommerce stores a colour-and-size choice's name as 'product - colour, size'. Our summary line repeats the choices under the name, so the name should be the product's. The function that does this exists since 30 December, but each page prints the name itself, and only the two that had been reported were moved to it.",
+   "twin": {
+    "where": "the orders list on the same account: the name alone",
+    "difference": "it asks sgs_account_order_line_name, the opened order prints the stored name"
+   },
+   "reach": {
+    "how": "every place in our plugin that prints an order item's name (get_name on an order line): orders list, orders table, opened order, item list of the thank-you page. On Mama's the shop's own wording already sets the name, so nothing shows there",
+    "places": 4,
+    "right": 2,
+    "wrong": 2,
+    "rollback": "the name carries its colour and size again"
+   },
+   "fix": {
+    "rule": "Every place of ours that shows an order item's name asks the one function: the product's name where the line still carries its variation's own name, and the shop's wording where that set the name. The function moves beside the line summary, which all four places load.",
+    "reuses": "sgs_account_order_line_name, as it is",
+    "home": {
+     "kind": "none",
+     "name": "plugin code, no setting",
+     "tried": "it is no look: one function already holds the rule",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "order 1526 on 8189: the function's rule gives 'Holbrook' (the product's title) for the stored 'Holbrook - Black, M'",
+    "second": "the orders list on 8189 already shows the name alone through the same function",
+    "opposite": "Mama's orders: 'Zookies' is set by the shop's wording and 'Taster Trio' has no choices, so both stay",
+    "invented": "not tried: the two pages have to be changed first"
+   },
+   "check": {
+    "run": "open an order of a frame with a colour and a size in My account",
+    "today": "fails: 'Aviator Classic - Gold, S'"
    },
    "verifier": {
     "verdict": "",
