@@ -1,7 +1,7 @@
 {
  "block": "sgs/timeline",
- "scriptHash": "aa10a38892476069",
- "measured": "2027-01-01, on the local scratch site local-mediatest-words-sr running the plugin build of 5b04ffaa4, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "8aa8420883aa28bf",
+ "measured": "2027-01-02, on the local scratch site local-mediatest-land0201 running the plugin build of d620a3367, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
   {
    "setting": "orientation",
@@ -131,6 +131,38 @@
   },
   {
    "setting": "scrollEffect",
+   "part": "sgs-grid-dots__canvas",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [
+    "@media (max-width: 767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "375": {
+     "plain": {
+      "display": "block"
+     },
+     "changed": null
+    }
+   },
+   "tested": [
+    "scrollEffect-enum-scrub-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-scrub-mobileLayout-carousel-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-scrub-datePosition-own-column-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-journey-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-journey-mobileLayout-carousel-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-journey-datePosition-own-column-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-horizontal-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-horizontal-mobileLayout-carousel-v0@sgs-grid-dots__canvas",
+    "scrollEffect-enum-pinned-horizontal-datePosition-own-column-v0@sgs-grid-dots__canvas"
+   ]
+  },
+  {
+   "setting": "scrollEffect",
    "part": "sgs-lottie-layer svg",
    "props": [
     "display"
@@ -166,6 +198,38 @@
      "changed": {}
     }
    }
+  },
+  {
+   "setting": "scrollEffect",
+   "part": "sgs-particles__canvas",
+   "props": [
+    "display"
+   ],
+   "state": null,
+   "tiers": [
+    "@media (max-width: 767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "switched-on",
+   "values": {
+    "375": {
+     "plain": {
+      "display": "block"
+     },
+     "changed": null
+    }
+   },
+   "tested": [
+    "scrollEffect-enum-scrub-v0@sgs-particles__canvas",
+    "scrollEffect-enum-scrub-mobileLayout-carousel-v0@sgs-particles__canvas",
+    "scrollEffect-enum-scrub-datePosition-own-column-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-journey-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-journey-mobileLayout-carousel-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-journey-datePosition-own-column-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-horizontal-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-horizontal-mobileLayout-carousel-v0@sgs-particles__canvas",
+    "scrollEffect-enum-pinned-horizontal-datePosition-own-column-v0@sgs-particles__canvas"
+   ]
   },
   {
    "setting": "scrollEffect",

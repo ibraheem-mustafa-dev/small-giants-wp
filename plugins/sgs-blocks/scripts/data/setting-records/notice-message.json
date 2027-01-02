@@ -1999,12 +1999,12 @@
  ],
  "proofCache": [
   {
-   "fp": "666cf11b5be7f2b2",
+   "fp": "e68ff609665b490b",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "9e460cc893af4509",
+   "fp": "9f45c55afcd3e328",
    "v": "proved",
    "kind": "value"
   },
@@ -2249,13 +2249,13 @@
    "kind": "switched-on"
   },
   {
-   "fp": "49a69d3b7470b81e",
+   "fp": "8a04193a51d88b1b",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
   },
   {
-   "fp": "59807f0d9ee96f33",
+   "fp": "302c841a8adedd01",
    "v": "blind",
    "kind": "switched-on",
    "cause": "part-not-rendered"
@@ -2276,12 +2276,12 @@
    "kind": "switched-on"
   },
   {
-   "fp": "b2bdda35b039b156",
+   "fp": "0e7df05a5407e4b6",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "c31736c44b896654",
+   "fp": "614d12cea2ef3b6e",
    "v": "proved",
    "kind": "value"
   },
@@ -2291,20 +2291,20 @@
    "kind": "switched-on"
   },
   {
-   "fp": "22a0062cb5fe1be8",
+   "fp": "76710cc86b0b59f9",
    "v": "removed"
   },
   {
-   "fp": "3d6334e32921353b",
+   "fp": "96cdffa702159d01",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "6e109d783b96f020",
+   "fp": "07d643f51ceffacf",
    "v": "removed"
   },
   {
-   "fp": "fa33efcb957ee827",
+   "fp": "64ff76978df19931",
    "v": "proved",
    "kind": "switched-on"
   },
@@ -2314,20 +2314,20 @@
    "kind": "switched-on"
   },
   {
-   "fp": "b5033f4144a580d1",
+   "fp": "02143689eb8a5edd",
    "v": "removed"
   },
   {
-   "fp": "42771bdfc648d2b9",
+   "fp": "59006be4a71dcf3d",
    "v": "proved",
    "kind": "value"
   },
   {
-   "fp": "b87193038632cbe4",
+   "fp": "57a67db6aaa9ee34",
    "v": "removed"
   },
   {
-   "fp": "c2b9d04a660814ba",
+   "fp": "30e1f74f6a8a49b6",
    "v": "proved",
    "kind": "switched-on"
   }
@@ -2402,7 +2402,7 @@
    "includes/device-visibility.php": "92c276fab360041a",
    "includes/drawer-early.php": "d865791879585652",
    "includes/float-position.php": "1892bf13b37d222b",
-   "includes/forms/field-focus-css.php": "f4157e6f80533c5f",
+   "includes/forms/field-focus-css.php": "1e416ab068a34c12",
    "includes/forms/field-name-scope.php": "64aa33a768f4e994",
    "includes/forms/field-render-helpers.php": "ecf4b32ea94b7dc1",
    "includes/fx-cursor-field.php": "e2f568942d507ab5",
@@ -2426,7 +2426,7 @@
    "includes/helpers-button-inner-kses.php": "6529a7214b03915c",
    "includes/helpers-button-note.php": "01156e55aa38ca12",
    "includes/helpers-button-preset-names.php": "ac2946868cbd056a",
-   "includes/helpers-button-style.php": "d6714324ce134299",
+   "includes/helpers-button-style.php": "b4e545931baf8d33",
    "includes/helpers-carousel-dots.php": "8815805d2b166fae",
    "includes/helpers-cart-panel-border.php": "34acfbf9cee3f0c7",
    "includes/helpers-cart-panel-css.php": "37f3f901ef0d9370",
@@ -2457,7 +2457,7 @@
    "includes/helpers-icon.php": "a72176b3f21dd996",
    "includes/helpers-image-dimensions.php": "75c87a39f895bef5",
    "includes/helpers-info-toggle.php": "927353141858acd6",
-   "includes/helpers-inline-formats.php": "a8307a4add35a72a",
+   "includes/helpers-inline-formats.php": "ea9239159f899e36",
    "includes/helpers-instance-scope-hash.php": "9ce0b0d1e59e1be4",
    "includes/helpers-item-effects.php": "f63d30972e96eb25",
    "includes/helpers-link-source.php": "478bfd0ef23ebf39",
@@ -2582,7 +2582,7 @@
    "includes/motion/scroll-ownership.php": "100e01e7fa3971db",
    "includes/motion/support-registration.php": "d5562a4db3e055b4",
    "includes/notice-banner-icon-badge.php": "edbcbc6262a92d56",
-   "includes/price-trim-zeros.php": "3d13e775f7aac631",
+   "includes/price-trim-zeros.php": "ecb0ed3fd1bbb58d",
    "includes/product-card-media.php": "5b8dea8ae1b082d4",
    "includes/product-card-no-photo.php": "3316b296abc3b09d",
    "includes/product-collection-empty-detection.php": "f44b7ae2508d5f63",
@@ -2600,7 +2600,7 @@
    "includes/wp-icons.php": "ef5bf2f450b1a415",
    "src/blocks/notice-banner/helpers.php": "cc5d51a88577d016",
    "src/blocks/notice-banner/render.php": "9476a060dab306db",
-   "src/blocks/notice-message/block.json": "d91fc7189cf1e09b",
+   "src/blocks/notice-message/block.json": "81bd298d3756fba1",
    "src/blocks/notice-message/editor.css": "df4bfcce7153b169",
    "src/blocks/notice-message/helpers.php": "3fb9b2d9468c5412",
    "src/blocks/notice-message/render.php": "53fce373f515d52c",
@@ -2619,7 +2619,7 @@
    "reach:assets/css/fx-grid-dots.css": "6dfd102293ae0235",
    "reach:assets/css/fx-horizontal-panel.css": "6fc7e01fc7e7af91",
    "reach:assets/css/fx-lottie.css": "a9591ac36d48f3d9",
-   "reach:assets/css/fx-magnet.css": "93175d381a07a806",
+   "reach:assets/css/fx-magnet.css": "ddb9d3c7e27a2d03",
    "reach:assets/css/fx-marquee.css": "d244b4ecf59d7e0f",
    "reach:assets/css/fx-morph.css": "a2ad46c4bde5291c",
    "reach:assets/css/fx-motion-path.css": "c1948e0401c569d9",
@@ -2641,8 +2641,8 @@
    "reach:assets/css/media-video.css": "68dd5b7bc8bb6214",
    "reach:assets/css/motion-pause.css": "e6bc2416989916ca",
    "reach:assets/css/motion-thumbnails.css": "326f027419aed8ce",
-   "reach:assets/css/motion-triggers.css": "c7a702b9e21a5ee3",
-   "reach:assets/css/motion.css": "e718ec496fffd3e6",
+   "reach:assets/css/motion-triggers.css": "84378ab80e222f9d",
+   "reach:assets/css/motion.css": "d32548b5e60e844a",
    "reach:assets/css/sitemap-view.css": "6146ae8aa29fbb09",
    "reach:assets/css/slider-nav.css": "6146ae8aa29fbb09",
    "reach:assets/css/smooth-scroll.css": "3d82eae8c5daca70",

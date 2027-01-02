@@ -5490,6 +5490,24 @@
   ],
   "sgs/product-card": [
     {
+      "setting": "ctaHoverLiftDistance",
+      "part": "product-card__add-to-cart",
+      "props": [
+        "translate"
+      ],
+      "state": "focus",
+      "why": "The lift's movement rule is narrowed to parts no movement effect draws, and the proof now files the add-to-cart button's movement under its other class, sgs-product-card__cta (the same element). A rendered card still prints both the share and the movement on .product-card__add-to-cart."
+    },
+    {
+      "setting": "ctaHoverLiftDistance",
+      "part": "product-card__add-to-cart",
+      "props": [
+        "translate"
+      ],
+      "state": "hover",
+      "why": "The lift's movement rule is narrowed to parts no movement effect draws, and the proof now files the add-to-cart button's movement under its other class, sgs-product-card__cta (the same element). A rendered card still prints both the share and the movement on .product-card__add-to-cart."
+    },
+    {
       "setting": "imageHeight",
       "part": "ROOT",
       "props": [

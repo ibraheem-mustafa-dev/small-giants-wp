@@ -1,8 +1,92 @@
 {
  "block": "sgs/testimonial",
- "scriptHash": "f4431875fdcdcca5",
- "measured": "2027-01-01, on the local scratch site local-mediatest-words-sr running the plugin build of 5b04ffaa4, Chromium via Playwright, 1440/768/375 (browser/README.md)",
+ "scriptHash": "e9676d720bcc6189",
+ "measured": "2027-01-02, on the local scratch site local-mediatest-land0201 running the plugin build of d620a3367, Chromium via Playwright, 1440/768/375 (browser/README.md)",
  "entries": [
+  {
+   "setting": "workFit",
+   "part": "sgs-testimonial-work",
+   "props": [
+    "object-fit"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:1023.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "object-fit": "cover"
+     },
+     "changed": {
+      "object-fit": "contain"
+     }
+    }
+   },
+   "tested": [
+    "workFit-tiers-value-v0"
+   ]
+  },
+  {
+   "setting": "workFit",
+   "part": "sgs-testimonial-work",
+   "props": [
+    "object-fit"
+   ],
+   "state": null,
+   "tiers": [
+    "@media(max-width:767.98px)"
+   ],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "375": {
+     "plain": {
+      "object-fit": "cover"
+     },
+     "changed": {
+      "object-fit": "contain"
+     }
+    }
+   },
+   "tested": [
+    "workFit-tiers-value-v0"
+   ]
+  },
+  {
+   "setting": "workFit",
+   "part": "sgs-testimonial-work",
+   "props": [
+    "object-fit"
+   ],
+   "state": null,
+   "tiers": [],
+   "verdict": "proved",
+   "kind": "value",
+   "values": {
+    "1440": {
+     "plain": {
+      "object-fit": "cover"
+     },
+     "changed": {
+      "object-fit": "contain"
+     }
+    },
+    "375": {
+     "plain": {
+      "object-fit": "cover"
+     },
+     "changed": {
+      "object-fit": "contain"
+     }
+    }
+   },
+   "tested": [
+    "workFit-tiers-value-v0"
+   ]
+  },
   {
    "setting": "workFocal",
    "part": "sgs-testimonial-work",
