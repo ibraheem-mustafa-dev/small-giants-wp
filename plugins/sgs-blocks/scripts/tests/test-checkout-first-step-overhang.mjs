@@ -1,7 +1,7 @@
 /**
  * A checkout step title that sits on the step's top line stands above the step's box. Where WooCommerce draws no wallet
  * divider before the first step, the element before that step holds the room, so the title keeps the space the page's
- * heading leaves under itself (includes/woocommerce/commerce-look/cards.php::sgs_commerce_look_first_step_overhang_css).
+ * heading leaves under itself (includes/woocommerce/commerce-look/step-title.php::sgs_commerce_look_first_step_overhang_css).
  */
 import { execFileSync } from 'child_process';
 import path from 'path';

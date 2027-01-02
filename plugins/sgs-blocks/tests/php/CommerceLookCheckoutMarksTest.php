@@ -1,7 +1,7 @@
 <?php
 /**
  * The Checkout look's three marks (includes/woocommerce/commerce-look/cards.php::sgs_commerce_look_step_connector_css,
- * ::sgs_commerce_look_step_title_hug_css, ::sgs_commerce_look_radio_checked_css, and the `step_connector`, `option_radio`
+ * step-title.php::sgs_commerce_look_step_title_hug_css, cards.php::sgs_commerce_look_radio_checked_css, and the `step_connector`, `option_radio`
  * and `step_title` rows of selectors.json): the line WooCommerce draws down the left of numbered steps (`sgsStepConnector`,
  * `sgsStepConnectorColour`), the radio circle's size, border and chosen fill (`sgsRadioIndicator*`), and the step title's
  * fill and padding so it can sit on the step box's border (`sgsStepTitleBackground`, `sgsStepTitlePadding`), and where the

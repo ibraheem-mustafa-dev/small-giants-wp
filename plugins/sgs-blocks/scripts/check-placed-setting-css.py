@@ -5,7 +5,8 @@ proved in `setting_placements` but whose row lacks them is never written: the cl
 
 Three rules, all read from the DB:
 
-  property  the proved placements of a value setting all name one CSS property and `css_property` is NULL.
+  property  the placements of a value setting, proved here or accepted as proved on a sibling block, name one CSS
+            property between them, at least one is proved here, and `css_property` is NULL.
   state     the proved placements are all in a state (hover, checked, open ...) and `css_state` is NULL.
   chosen    the name says Selected, Chosen or Checked, `css_property` is set and `css_state` is NULL.
 
@@ -45,9 +46,11 @@ NOT_VALUE_ROLES = ("behaviour", "content", "text-content", "identifier")
 CHOSEN_NAME = re.compile(r"(Selected|Chosen|Checked)(?![a-z])")
 
 
-def find_gaps(attrs: dict, placements: dict) -> set[tuple[str, str, str]]:
+def find_gaps(attrs: dict, placements: dict, accepted: dict | None = None) -> set[tuple[str, str, str]]:
     """{(rule, block, setting)}. attrs: {(block, setting): (css_property, css_state, attr_type, role)}.
-    placements: {(block, setting): [(props, state), ...]}, proved rows only."""
+    placements: {(block, setting): [(props, state), ...]}, proved rows only.
+    accepted: {(block, setting): {props}} of the rows accepted as proved on a sibling block: with more than one property
+    between them and the proved rows, the setting has no one property to name."""
     gaps = set()
     for key, (prop, state, attr_type, role) in attrs.items():
         if attr_type == "boolean" or role in NOT_VALUE_ROLES:
@@ -55,7 +58,7 @@ def find_gaps(attrs: dict, placements: dict) -> set[tuple[str, str, str]]:
         rows = placements.get(key) or []
         props = {p for row_props, _ in rows for p in row_props}
         states = {row_state or None for _, row_state in rows}
-        if not prop and len(props) == 1 and not next(iter(props)).startswith("--"):
+        if not prop and len(props | (accepted or {}).get(key, set())) == 1 and props and not next(iter(props)).startswith("--"):
             gaps.add(("property", *key))
         if not state and rows and None not in states:
             gaps.add(("state", *key))
@@ -64,7 +67,7 @@ def find_gaps(attrs: dict, placements: dict) -> set[tuple[str, str, str]]:
     return gaps
 
 
-def read_db(path: str) -> tuple[dict, dict]:
+def read_db(path: str) -> tuple[dict, dict, dict]:
     con = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
         attrs = {
@@ -78,9 +81,12 @@ def read_db(path: str) -> tuple[dict, dict]:
             "SELECT block_slug, setting, props, state FROM setting_placements WHERE unproved IS NULL"
         ):
             placements[(b, a)].append((json.loads(props), state))
+        accepted = collections.defaultdict(set)
+        for b, a, props in con.execute("SELECT block_slug, setting, props FROM setting_placements WHERE accepted IS NOT NULL"):
+            accepted[(b, a)].update(json.loads(props))
     finally:
         con.close()
-    return attrs, placements
+    return attrs, placements, accepted
 
 
 def load_baseline(path: Path = BASELINE) -> list[dict]:
@@ -126,6 +132,8 @@ def self_test() -> int:
     want = {("property", "x/a", "boxMargin"), ("state", "x/a", "hoverShadow"), ("chosen", "x/a", "tileSelectedText")}
     got = find_gaps(attrs, placements)
     assert got == want, got
+    with_line = find_gaps(attrs, placements, {("x/a", "boxMargin"): {"border-color", "border-width"}, ("x/a", "fine"): {"margin"}})
+    assert with_line == want - {("property", "x/a", "boxMargin")}, with_line
     base = [{"rule": "property", "block": "x/a", "setting": "boxMargin"}, {"rule": "property", "block": "x/a", "setting": "fine"},
             {"rule": "property", "block": "x/gone", "setting": "old"}]
     new, stale = compare(got, base, attrs)
@@ -144,11 +152,11 @@ def main() -> int:
     args = parser.parse_args()
     if args.self_test:
         return self_test()
-    attrs, placements = read_db(str(framework_db_path()))
+    attrs, placements, accepted = read_db(str(framework_db_path()))
     if not placements:
         print("check-placed-setting-css: NOT CHECKED, setting_placements is empty (reseed the database)")
         return 1 if args.check else 0
-    gaps = find_gaps(attrs, placements)
+    gaps = find_gaps(attrs, placements, accepted)
     if args.init:
         if BASELINE.exists():
             print(f"check-placed-setting-css: {BASELINE.name} exists; delete it first to take the list again")

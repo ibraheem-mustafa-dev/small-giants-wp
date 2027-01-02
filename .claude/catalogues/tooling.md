@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3351 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3353 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1115 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -1079,7 +1079,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1345 scripts
+#### `scripts/` — 1346 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1173,6 +1173,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/apply-chrome-records.mjs` | manifest+script-call | The chrome family's record helpers: the animations.json records that name the draft ids a target owns (or reaches), read as hover looks. A record… |
 | `computed-route/lib/apply-chrome-rows.mjs` | script-call | Chrome rule: a mega panel's link rows hover twice in the drawer. The row container's own hover (sgsMotion, an indent that moves the whole row, number… |
 | `computed-route/lib/apply-chrome-state.mjs` | manifest+script-call | Chrome rules, states and measured parts: the open-status badge (sgs/business-info), the header's top row leaving with the page |
+| `computed-route/lib/apply-column-hold.mjs` | script-call | Apply's last pass (apply-space.mjs): a draft column that starts at the top of its holder, and one the draft keeps in view while the longer one beside… |
 | `computed-route/lib/apply-draft-side.mjs` | manifest+script-call | The draft side of a block in Apply's last pass (apply-space.mjs): the element it is paired with and every other draft element Fill read a part of it… |
 | `computed-route/lib/apply-drawer-core.mjs` | manifest+script-call | Shared pieces of the applier's drawer family (lib/apply-family-drawer.mjs): which draft records are open-triggered entrances, how one becomes an… |
 | `computed-route/lib/apply-drawer-devices.mjs` | script-call | Drawer rules on the mega posts' own blocks (surfaces `mega-<name>`): the drawer draws the same post as the header's panel, so the drawer's values are… |

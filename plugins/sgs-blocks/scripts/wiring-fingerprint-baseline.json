@@ -3,8 +3,8 @@
  "counts": {
   "L3": 342,
   "L5": 23,
+  "L7": 9,
   "C1": 5,
-  "L7": 5,
   "L2": 4,
   "L3-tier": 2
  },
@@ -167,6 +167,10 @@
   "sgs/filter-search::termCheckBorderColour::L3",
   "sgs/filter-search::termCheckMarkColour::L3",
   "sgs/filter-search::termCountColour::L3",
+  "sgs/form::nextShadow::L7",
+  "sgs/form::nextShadowColour::L7",
+  "sgs/form::prevShadow::L7",
+  "sgs/form::prevShadowColour::L7",
   "sgs/form::submitStyle::L7",
   "sgs/form::successMessagePlace::L3",
   "sgs/form::validationDisplay::L3",

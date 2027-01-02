@@ -243,7 +243,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			</InspectorControls>
 
 			<InspectorControls>
-				<PanelBody initialOpen={ false } title={ __( 'Buybox labels', 'sgs-blocks' ) }>
+				<PanelBody initialOpen={ false } title={ __( 'Add-to-basket words', 'sgs-blocks' ) }>
 					<SgsFreeTextField
 						type="rich"
 						noLink
@@ -287,6 +287,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 					/>
+				</PanelBody>
+				<PanelBody initialOpen={ false } title={ __( 'Buybox labels', 'sgs-blocks' ) }>
 					<TextControl
 						label={ __( 'Per-unit denomination', 'sgs-blocks' ) }
 						value={ perUnitDenomination }
