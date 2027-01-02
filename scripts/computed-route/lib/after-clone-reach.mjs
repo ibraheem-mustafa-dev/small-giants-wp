@@ -31,7 +31,7 @@ export const LIMITS = [
 	{ state: 'a space with something in it', why: 'where one side alone draws something between two things, the tool says the space there is wrong only when it changed the other way, or by more than twice what that thing takes up' },
 	{ state: 'a box without words under a see-through picture', why: 'the tool does not check a colour under a gradient or a picture that lets it through (a glow, a brand plate, the track of a slider)' },
 	{ state: 'a missing label', why: 'the tool does not check it: a label that is not drawn is not said to be missing where the field beside it goes by the same word' },
-	{ state: 'movement', why: 'a movement is read by where it ends: its speed, its path, and whether what moves without end (a row that rolls by, a mark that swells and shrinks) does so on both sides, are not compared' },
+	{ state: 'movement', why: 'of a movement, how far it slides, grows, turns and fades while the page is scrolled is compared (`movement`): its speed, its path, and what starts by itself after a while (a slide turned by a timer) are not, nor is movement on hover or in a part that lies over the page' },
 ].map( ( l ) => ( { surface: 'every page', width: null, ...l } ) );
 
 const words = ( side ) => new Set( side.items.filter( ( i ) => ! i.hidden && 'all' !== i.cut ).map( ( i ) => [ i.kind, i.name.toLowerCase(), i.colour ?? '', i.ground ?? '', i.size ?? '' ].join( '|' ) ) );

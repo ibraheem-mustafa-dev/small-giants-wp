@@ -466,6 +466,7 @@ A finished clone is compared with its draft as a visitor sees it, as the run's s
 
 - **Every difference once, on the thing whose own value is wrong** (Bean, 29 December 2026: "I don't want them to mention that something is out of place generally, like its too high or low or left or right as that could be a result of the something else"). A thing pushed by something outside it is counted, never listed. Where nothing accounts for a changed place, it is said once, on the first thing where it starts.
 - **Every width and state that applies:** 375, 768, 1440 and the draft's own breakpoints; pressed, pointed at, reached by keyboard, a form filled and sent, the basket filled, signed in.
+- **Movement:** what moves while a page is scrolled is read on both sides at 375, 768 and 1440 and compared by what a visitor sees (how far a thing slides, grows, turns and fades), whatever makes it move; what the draft has and the clone lacks, and what the last clone still had, are listed apart (`movement`).
 - **Dropped values:** a value the walk (§3.6) finds different and no visible difference explains is listed apart.
 - **Agreed differences** come from FR-48-137, the site's `divergences.json`, and, for what only this check needs to know, `data/agreed-everywhere.json` and `sites/<client>/build/qa/after-clone-agreed.json`. A ruling is recorded in FR-48-137 or `divergences.json` first; an entry names its reason, what it covers and what it must leave.
 - **The register and the cause lists:** each item is cured, partly, not cured or could not be checked, with both values, and is never guessed. "Cured" needs the thing measured on both sides in the state the item is about, found alike, with no other difference open on it; a row that a rule left out is no measurement, so its item could not be checked.
@@ -475,7 +476,7 @@ A finished clone is compared with its draft as a visitor sees it, as the run's s
 
 **Done when:** a whole clone run ends in this stage, and an independent examiner finds the differences planted and known on the three finished clones in its list, with no knock-on row.
 
-Status: built (`after-clone.mjs`, `lib/after-clone-*.mjs`; `tests/after-clone.test.mjs`, `tests/after-clone-pictures.test.mjs`) and run on the three finished clones; not yet run inside a whole clone run.
+Status: built (`after-clone.mjs`, `lib/after-clone-*.mjs`; `tests/after-clone.test.mjs`, `tests/after-clone-pictures.test.mjs`, `tests/after-clone-motion.test.mjs`) and run on the three finished clones; not yet run inside a whole clone run.
 
 ### FR-48-6 -- Skeleton rules
 

@@ -4,6 +4,7 @@ import { openSide, readPage, rootOf, setLock, settle, signature } from './after-
 import { asksFor, focusTour, followTour, formSteps, hoverTour, newLayer as layersKnown, pressTour, scrolled, searchNothing, signInDraft, viewsOf } from './after-clone-act.mjs';
 import { counted, showing } from './after-clone-reach.mjs';
 import { isOverlay, notApplicableAt } from './ledger-states.mjs';
+import { readMovement, watchMovement } from './after-clone-motion.mjs';
 
 export const WIDTHS = [ 375, 768, 1440 ];
 const ACT_WIDTHS = [ 1440, 768, 375 ];
@@ -63,6 +64,8 @@ export function jobsOf( { key, cfg, widths = WIDTHS, own = [], act = true, accou
 	for ( const w of [ ...widths, ...( overlay ? [] : [ ...own, ...( own.length ? between( [ ...widths, ...own ] ) : [] ) ] ) ].filter( fits ) ) {
 		jobs.push( { key, kind: 'rest', width: w } );
 	}
+	// What moves while the page is scrolled: a part that lies over the page is not scrolled to.
+	overlay || widths.filter( fits ).forEach( ( w ) => jobs.push( { key, kind: 'moving', width: w } ) );
 	// One template drawn for several records: each record with a view of its own is read at rest (lib/record-views.mjs).
 	for ( const r of records ) {
 		widths.filter( fits ).forEach( ( w ) => jobs.push( { key, kind: 'rest', width: w, record: r.id, state: `the ${ r.id } record` } ) );
@@ -144,6 +147,26 @@ export async function runJob( browser, surface, job, more = null ) {
 	const state = record ? record.state : job.state ? surface.cfg.states.find( ( s ) => s.name === job.state ) : null;
 	const name = job.state ?? { rest: 'rest', press: 'pressing', point: 'pointing', bag: FILLED }[ kind ];
 	let pages;
+	if ( 'moving' === kind ) {
+		// Opened afresh, so that what moves as the page opens is seen from its start.
+		const { cfg, draftUrl, liveUrl, basket, always = null } = surface;
+		const first = LAYOUT.test( cfg.states[ 0 ]?.name ) ? null : cfg.states[ 0 ];
+		const one = async ( s ) => {
+			const side = await openSide( browser, { cfg, url: 'draft' === s ? draftUrl : liveUrl, side: sideOf( s ), width, state: first, storage: basket ? await basket[ s ]( browser, false ) : null, cookies: always, first: basket?.first, before: ( page ) => page.addInitScript( watchMovement ) } );
+			try {
+				return await readMovement( side.page );
+			} finally {
+				await side.close();
+			}
+		};
+		try {
+			const [ draft, clone ] = await both( one );
+			out.moves = { surface: key, width, draft, clone };
+		} catch ( e ) {
+			miss( 'moving', `what moves was not read: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 200 ) }` );
+		}
+		return out;
+	}
 	if ( 'alone' === kind ) {
 		// The draft by itself, in a state only the walker can set: kept to be found among the views both sides were read in.
 		const { cfg, draftUrl, basket } = surface;

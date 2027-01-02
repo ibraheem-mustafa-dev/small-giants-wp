@@ -5,12 +5,13 @@
 //
 //   node scripts/computed-route/after-clone.mjs <client> --out <folder> [--repo <checkout that ran the clone>] [--was <last result folder>]
 //        [--open <address of the clone>] [--surfaces a,b] [--widths 375,768,1440] [--rest] [--signed-in <cookie file>] [--jobs n|auto]
-//        [--at <page>=<address on the clone>] [--reference <result folder>] [--run <run stamp>] [--within] [--rejudge]
+//        [--at <page>=<address on the clone>] [--reference <result folder>] [--run <run stamp>] [--within] [--rejudge] [--moves]
 //
 // --was compares with the last clone's result, --reference with one kept fixed, so a thing that got worse is still said after the clone it
 // first got worse in. --at opens a page at another address than the one recorded (a thank-you page whose order is not on this copy), signed in where
 // a sign-in is given. --run answers for one run's stages (--within: that run is still going, this being one of its stages); without it, for the
-// newest whole run and every run since. --rejudge judges the saved views again, without a browser. Exit 0: the check
+// newest whole run and every run since. --rejudge judges the saved views again, without a browser. --moves reads only what moves
+// on each page (moves.json) and leaves the rest of the result as it is: for a result made before movements were read. Exit 0: the check
 // worked and answers for the whole run, whatever it found. Exit 3: it worked, and part of the run or of the pages has no answer (`partly`: a stage
 // that crashed, was refused or never ran, a view that was not compared). Exit 2: it could compare too little to say anything (`broken`).
 import crypto from 'crypto';
@@ -27,6 +28,7 @@ import { agreed, drifts, noteGrowth, oneEach, viewFaults } from './lib/after-clo
 import { runHealth, runsOf } from './lib/after-clone-health.mjs';
 import { joinWalk } from './lib/after-clone-walk.mjs';
 import { gotWorse } from './lib/after-clone-worse.mjs';
+import { movementOf } from './lib/after-clone-motion.mjs';
 import { kindsOf, neverSeen, outOfSight, restApart, standInFonts, unfit, viewKey } from './lib/after-clone-fit.mjs';
 import { absentViews, landedOn, leftBy, limitsOf, notCompared, readAs, showing, toCheck } from './lib/after-clone-reach.mjs';
 import { isLook, ledApart, startOf, startsOf } from './lib/after-clone-scene.mjs';
@@ -47,7 +49,7 @@ const readJson = ( f ) => ( fs.existsSync( f ) ? JSON.parse( fs.readFileSync( f,
 const writeJson = ( f, v ) => fs.writeFileSync( f, `${ JSON.stringify( v, null, '\t' ) }\n` );
 
 export function argsOf( argv ) {
-	const a = { client: null, repo: REPO, out: null, was: null, open: null, surfaces: null, widths: WIDTHS, rest: false, signedIn: null, jobs: null, run: null, rejudge: false, within: false, reference: null, asked: null, at: {} };
+	const a = { client: null, repo: REPO, out: null, was: null, open: null, surfaces: null, widths: WIDTHS, rest: false, signedIn: null, jobs: null, run: null, rejudge: false, moves: false, within: false, reference: null, asked: null, at: {} };
 	for ( let i = 0; i < argv.length; i++ ) {
 		const v = argv[ i ];
 		const next = () => argv[ ++i ] ?? ( () => {
@@ -55,7 +57,7 @@ export function argsOf( argv ) {
 		} )();
 		if ( ! v.startsWith( '--' ) ) {
 			a.client = v;
-		} else if ( [ '--rest', '--rejudge', '--within' ].includes( v ) ) {
+		} else if ( [ '--rest', '--rejudge', '--within', '--moves' ].includes( v ) ) {
 			a[ v.slice( 2 ) ] = true;
 		} else if ( '--surfaces' === v ) {
 			a.surfaces = next().split( ',' );
@@ -118,13 +120,15 @@ export async function read( args, log = console.log ) {
 		jobs.push( ...j.jobs );
 		missing.push( ...j.missing );
 	}
-	const RANK = { press: 0, bag: 0, member: 0, parts: 0, point: 1, state: 2, alone: 2, rest: 3 };
+	args.moves && jobs.splice( 0, jobs.length, ...jobs.filter( ( j ) => 'moving' === j.kind ) );
+	const RANK = { press: 0, bag: 0, member: 0, parts: 0, point: 1, moving: 2, state: 2, alone: 2, rest: 3 };
 	jobs.sort( ( a, b ) => RANK[ a.kind ] - RANK[ b.kind ] );
 	const views = path.join( args.out, 'views' );
 	fs.mkdirSync( views, { recursive: true } );
 	const index = [];
 	const rows = [];
 	const alone = [];
+	const moves = [];
 	const times = [];
 	let most = 0;
 	const browsers = browserSet( () => chromium.launch() );
@@ -155,6 +159,7 @@ export async function read( args, log = console.log ) {
 		rows.push( ...got.rows.map( ( r ) => ( { ...r, surface: job.key, width: job.width } ) ) );
 		missing.push( ...got.missing );
 		alone.push( ...got.alone );
+		got.moves && moves.push( got.moves );
 		times.push( { ...openingOf( job ), read: got.views.map( ( v ) => v.state ), seconds: Math.round( ( Date.now() - at ) / 100 ) / 10, views: got.views.length, pressed: got.pressed } );
 	};
 	add( jobs );
@@ -165,6 +170,11 @@ export async function read( args, log = console.log ) {
 	// In one order, whichever page finished first.
 	index.sort( ( a, b ) => ( a.file < b.file ? -1 : 1 ) );
 	const seconds = Math.round( ( Date.now() - started ) / 1000 );
+	writeJson( path.join( args.out, 'moves.json' ), moves.sort( ( a, b ) => a.surface.localeCompare( b.surface ) || a.width - b.width ) );
+	if ( args.moves ) {
+		missing.filter( ( m ) => 'moving' === m.state ).forEach( ( m ) => log( `${ m.surface } at ${ m.width }: ${ m.why }` ) );
+		return log( `what moves, read in ${ seconds } s on ${ moves.length } openings` );
+	}
 	writeJson( path.join( args.out, 'read.json' ), { rules: PRESS_RULES, reader: READER, client: args.client, site: site.home, repo: args.repo, when: new Date( started ).toISOString(), seconds, workers: most || args.jobs || 3, surfaces: site.surfaces.map( ( s ) => s.key ), baskets: site.surfaces.filter( ( s ) => s.basket ).map( ( s ) => s.key ), index, rows, alone, missing: [ ...new Map( missing.map( ( m ) => [ JSON.stringify( m ), m ] ) ).values() ], openings, times } );
 	log( `read in ${ seconds } s, ${ index.length } views, at most ${ most || 3 } pages at once` );
 }
@@ -329,6 +339,13 @@ function siteOf( buildDir ) {
 	return runsOf( buildDir ).at( -1 )?.run.site ?? null;
 }
 
+// What moves on the clone beside the draft, and beside the last clone, or null where no result holds it.
+export function moved( { out, was } ) {
+	const of = ( dir ) => ( dir ? readJson( path.join( dir, 'moves.json' ) ) : null );
+	return of( out ) ? movementOf( of( out ), of( was ) ) : null;
+}
+const movedSaid = ( m ) => ( m ? `movement (movement): ${ m.lost.length } the draft has and the clone lacks or makes smaller, ${ m.added.length } on the clone alone${ m.worse ? `, ${ m.worse.length } the last clone still had` : '' }, on ${ m.pages } openings` : 'movement: not read in this result (--moves reads it)' );
+
 export async function judge( args, log = console.log ) {
 	const site = path.join( args.repo, 'sites', args.client, 'build' );
 	const entries = readJson( path.join( site, 'qa', 'divergences.json' ) ) ?? [];
@@ -354,6 +371,7 @@ export async function judge( args, log = console.log ) {
 	for ( const [ name, folder, was ] of [ [ 'worse', args.was, last[ 0 ] ], [ 'worseThanReference', args.reference, last[ 1 ] ] ] ) {
 		result[ name ] = was ? gotWorse( { ...was, from: folder }, { ...result, index }, cloneThen( folder, was, args.out, index, was.rules === rules ) ) : folder ? { unread: `${ folder } holds no result of this check` } : null;
 	}
+	result.movement = moved( args );
 	writeJson( path.join( args.out, 'after-clone.json' ), result );
 	const c = result.counts;
 	result.broken && log( `THE CHECK DID NOT WORK: ${ result.broken }. Nothing below says how the clone looks` );
@@ -361,6 +379,7 @@ export async function judge( args, log = console.log ) {
 	log( `${ c.list } things that look wrong, holding ${ c.faults } values (${ c.seenRows } readings of them, ${ c.agreed } agreed, ${ c.knockOn } knock-on changes left out), ${ c.toCheck } things for a person to check (toCheck)` );
 	const of = ( v ) => result.items.filter( ( i ) => v === i.verdict ).length;
 	log( stretchedSaid( result.stretched ) );
+	log( movedSaid( result.movement ) );
 	log( `register and lists: ${ of( 'cured' ) } cured, ${ of( 'partly' ) } partly, ${ of( 'not cured' ) } not cured, ${ of( 'could not be checked' ) } could not be checked` );
 	log( `${ result.unseen.length } computed values differ where nothing was seen to (${ result.unseen.filter( ( u ) => 'dropped' === u.change ).length } dropped); stages: ${ result.stages.rows.filter( ( r ) => 'no such stage' !== r.kind ).length } crashed, refused or never ran` );
 	for ( const [ said, w ] of [ [ 'the last clone', result.worse ], [ 'the fixed reference', result.worseThanReference ] ] ) {
@@ -373,6 +392,12 @@ const run = process.argv[ 1 ] && path.resolve( process.argv[ 1 ] ) === fileURLTo
 if ( run ) {
 	const args = argsOf( process.argv.slice( 2 ) );
 	args.rejudge || await read( args );
+	// Movements alone, with no result beside them to add to, are a file of their own.
+	if ( args.moves && ! fs.existsSync( path.join( args.out, 'read.json' ) ) ) {
+		writeJson( path.join( args.out, 'movement.json' ), moved( args ) );
+		console.log( movedSaid( moved( args ) ) );
+		process.exit( 0 );
+	}
 	// Differences on the clone never fail it; a check that did not work does.
 	const { broken, partly } = await judge( args );
 	process.exit( broken ? 2 : partly.length ? 3 : 0 );

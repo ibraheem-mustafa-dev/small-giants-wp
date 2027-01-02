@@ -1,0 +1,12 @@
+[
+	{"file": "lib/after-clone-motion.mjs", "find": "( ! a.loops || b.loops ) && same( a, b )", "replace": "same( a, b )", "why": "a photo that only slides in once answers for one that floats", "test": "a photo that floats"},
+	{"file": "lib/after-clone-motion.mjs", "find": "loops ? 0.9 * was :", "replace": "false ? 0.9 * was :", "why": "a loop caught at another point of its way is listed as smaller", "test": "a loop a clone"},
+	{"file": "lib/after-clone-motion.mjs", "find": "'uncovered' === k || (", "replace": "false && (", "why": "a line that is uncovered is not the one that grows", "test": "the same movement by"},
+	{"file": "lib/after-clone-motion.mjs", "find": "<= 80 )", "replace": "<= 8000 )", "why": "a thing far down the page answers for one of its size", "test": "the same movement by"},
+	{"file": "lib/after-clone-motion.mjs", "find": "was.filter( ( x ) => ! x.late )", "replace": "was", "why": "a slide a timer turned in one reading only is listed", "test": "what came by itself"},
+	{"file": "lib/after-clone-motion.mjs", "find": "if ( chance && a.loops && beside.length ) {", "replace": "if ( false ) {", "why": "a drift given by chance is listed as lost", "test": "a loop a clone"},
+	{"file": "lib/after-clone-motion.mjs", "find": "at.widths.includes( r.width ) || at.widths.push( r.width )", "replace": "at", "why": "a row names one of its widths only", "test": "a site's movements"},
+	{"file": "lib/after-clone-motion.mjs", "find": "note( s, v )", "replace": "v", "why": "only the frames that were drawn say how far a thing moved", "test": "a page is read as a visitor"},
+	{"file": "lib/after-clone-motion.mjs", "find": "const late = ! endless && ( isPut( el ) ||", "replace": "const late = ! endless && ( false ||", "why": "the next slide of a timer counts as an entrance", "test": "a page is read as a visitor"},
+	{"file": "lib/after-clone-motion.mjs", "find": "a.effect.pseudoElement ?? ''", "replace": "''", "why": "a part drawn by a stylesheet is taken for its element", "test": "a page is read as a visitor"}
+]
