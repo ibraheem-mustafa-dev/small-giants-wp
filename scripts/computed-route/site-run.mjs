@@ -88,7 +88,7 @@ import { assertDraftPage, draftServerPool, serveDraftApart } from './lib/draft.m
 import { inventorySources } from './lib/freshness.mjs';
 import { readInventory } from './lib/skeleton-inventory.mjs';
 import { productTextsOption, recordProductTexts } from './lib/skeleton-product-texts.mjs';
-import { handoffRecords } from './lib/skeleton-reveal.mjs';
+import { pageReveal } from './lib/skeleton-reveal.mjs';
 import { inventoryBranches } from './lib/skeleton-data-branches.mjs';
 import { permalinkOf } from './lib/fill-route.mjs';
 import { skeletonPaths, inventoryStrips } from './skeleton.mjs';
@@ -798,12 +798,12 @@ async function siteRun( argv, openRecord ) {
 			// A page's closed states (an accordion's answer, a form's later step) are read too (lib/skeleton-reveal.mjs).
 			// The product page's texts are read at every catalogue product (lib/skeleton-product-texts.mjs), and the ones no catalogue field prints go into catalogue.json.
 			const productTexts = 'product' === row?.postType ? productTextsOption( { repo: REPO, client } ) : null;
-			const inv = { ...inventorySources( REPO, client ), ...await readInventory( { url: await liveDraftUrl( entry, draftUrl ), root, shotsDir: p.shots, strips: inventoryStrips( { client, surface: key } ), reveal: 'page' === kind ? { records: handoffRecords( { repo: REPO, client } ) } : null, branches: inventoryBranches( { repo: REPO, client, surface: key } ), productTexts } ) };
+			const inv = { ...inventorySources( REPO, client ), ...await readInventory( { url: await liveDraftUrl( entry, draftUrl ), root, shotsDir: p.shots, strips: inventoryStrips( { client, surface: key } ), reveal: 'page' === kind ? pageReveal( { repo: REPO, client, draftIndex: entry.draftIndex } ) : null, branches: inventoryBranches( { repo: REPO, client, surface: key } ), productTexts } ) };
 			productTexts && inv.productTexts && recordProductTexts( { repo: REPO, client, rows: inv.productTexts.rows } );
 			fs.mkdirSync( path.dirname( p.inventory ), { recursive: true } );
 			fs.writeFileSync( p.inventory, `${ JSON.stringify( inv, null, 2 ) }
 ` );
-			return `${ inv.elements.length } elements`;
+			return [ `${ inv.elements.length } elements`, ...( inv.checks.unreadStates ?? [] ) ].join( '; ' );
 		} ) ) {
 			return;
 		}

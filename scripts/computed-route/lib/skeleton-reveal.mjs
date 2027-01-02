@@ -17,6 +17,8 @@
 import { settleWork, watchWork } from './pending-work.mjs';
 import { setDraftState, reachDraftState, draftStateChanges, snapshotDraftState, restoreDraftState } from './intake-state.mjs';
 import { openStates, stateWays } from './state-openers.mjs';
+import { recordName, rootDraftOf } from './key-space.mjs';
+import { factsFile } from './fact-record.mjs';
 import { toggleStates, splitMerged, holdsAll, mergeRevealRecords, revealId } from './reveal-merge.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,9 +28,21 @@ export const MAX_NESTED = 24;
 export const NESTED_PROBES = 60;
 
 // The handoff's surfaces.json records of a client (the draft's own states, lib/state-openers.mjs), or none when it has no such file.
+const readIf = ( file ) => ( fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : {} );
 export function handoffRecords( { repo, client } ) {
-	const file = path.join( repo, 'sites', client, 'handoff', 'surfaces.json' );
-	return fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ).records ?? [] : [];
+	return readIf( path.join( repo, 'sites', client, 'handoff', 'surfaces.json' ) ).records ?? [];
+}
+
+// The `reveal` option of a served page's inventory read: the handoff's records, the component the served draft mounts as `Root`
+// (`entry`) and each component's state keys that intake read as the viewport's width (facts.json `state`), which are never set.
+export function pageReveal( { repo, client, draftIndex = null } ) {
+	const drafts = readIf( path.join( repo, 'sites', client, 'handoff', 'animations.json' ) ).drafts;
+	const state = readIf( factsFile( repo, client ) ).state ?? {};
+	return {
+		records: handoffRecords( { repo, client } ),
+		entry: rootDraftOf( drafts, draftIndex )?.dc ?? null,
+		widthKeys: Object.fromEntries( Object.entries( state ).map( ( [ dc, s ] ) => [ dc, s.widthKeys ?? [] ] ) ),
+	};
 }
 const SLOT = 'reveal';
 // The signature of a drawn mark (an svg and its parts): its going away is not content hidden (countSigs).
@@ -279,7 +293,7 @@ const grew = ( base, now ) => Object.keys( now ).some( ( s ) => ( now[ s ] || 0 
 // The states under `root` that show more than the opening state. page: the draft open in its opening state; records: the
 // handoff's surfaces.json records. Returns [ { component, keys, covers?, merged?, source } ]; the page is back in its opening
 // state.
-export async function discoverReveals( page, { root, records = [], log = () => {}, reach = false, ready = null, unreached = [] } ) {
+export async function discoverReveals( page, { root, records = [], entry = null, widthKeys = {}, log = () => {}, reach = false, ready = null, unreached = [], unread = [] } ) {
 	await page.evaluate( watchWork );
 	const base = await page.evaluate( countSigs, root );
 	// After each state change the page settles and `ready` (when the caller gives one) runs: a root the draft draws again when its
@@ -316,12 +330,15 @@ export async function discoverReveals( page, { root, records = [], log = () => {
 	}
 	const mounted = await page.evaluate( mountedComponents );
 	const tried = new Set( states.map( ( s ) => JSON.stringify( [ s.component, s.keys ] ) ) );
+	const statesOf = ( dc ) => ( records || [] ).filter( ( r ) => r.dc === dc ).flatMap( ( r ) => r.states || [] );
+	let pageRead = false;
 	for ( const { name, keys } of mounted ) {
-		const own = ( records || [] ).filter( ( r ) => r.dc === name ).flatMap( ( r ) => r.states || [] );
-		const { ways } = stateWays( openStates( own ), { own: new Set(), live: { keys, widthKeys: [] } } );
+		const dc = recordName( name, entry );
+		const { ways } = stateWays( openStates( statesOf( dc ) ), { own: new Set(), live: { keys, widthKeys: widthKeys[ dc ] ?? [] } } );
 		for ( const way of ways ) {
 			const usable = 'state' === way.via && ! way.bounds.length && ! Object.keys( way.keys ).some( ( k ) => WIDTH_KEY.test( k ) || ROUTE_KEY === k );
 			const id = JSON.stringify( [ name, way.keys ] );
+			pageRead ||= usable && dc === entry;
 			if ( ! usable || tried.has( id ) ) {
 				continue;
 			}
@@ -334,6 +351,9 @@ export async function discoverReveals( page, { root, records = [], log = () => {
 			grew( base, now ) && states.push( { component: name, keys: way.keys, covers: [], merged: false, source: 'record', label: way.state, ...( swap ? { swap: true } : {} ) } );
 		}
 		reach && states.push( ...await reachStates( page, { root, name, ways, base, tried, settle: settleSmall, swapOf } ) );
+	}
+	if ( ! pageRead && statesOf( entry ).length ) {
+		unread.push( `none of the ${ statesOf( entry ).length } recorded states of ${ entry } was opened` );
 	}
 	const nested = await discoverNested( page, { root, parents: states, seen: tried, settle: settleSmall, log, unreached } );
 	states.push( ...nested );

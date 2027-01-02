@@ -27,7 +27,7 @@ import { fileURLToPath } from 'url';
 import { openDb } from './lib/db.mjs';
 import { assertDraftPage, serveDraft } from './lib/draft.mjs';
 import { readInventory } from './lib/skeleton-inventory.mjs';
-import { handoffRecords } from './lib/skeleton-reveal.mjs';
+import { handoffRecords, pageReveal } from './lib/skeleton-reveal.mjs';
 import { inventoryBranches } from './lib/skeleton-data-branches.mjs';
 import { loadFacts, decisionsProblems, REPO } from './lib/skeleton-facts.mjs';
 import { proposeSkeleton } from './lib/skeleton-propose.mjs';
@@ -270,7 +270,7 @@ export async function main( argv, { read = readInventory, repo = REPO, cache = u
 		const sources = inventorySources( repo, client );
 		let inv;
 		try {
-			inv = await read( { url: `${ served ? served.url : p.draftUrl }${ flag( '--route' ) ?? '' }`, root, shotsDir: p.shots, log, strips: inventoryStrips( { client, surface, repo } ), reveal: argv.includes( '--reveals' ) ? { records: handoffRecords( { repo, client } ) } : null, branches: inventoryBranches( { repo, client, surface } ) } );
+			inv = await read( { url: `${ served ? served.url : p.draftUrl }${ flag( '--route' ) ?? '' }`, root, shotsDir: p.shots, log, strips: inventoryStrips( { client, surface, repo } ), reveal: argv.includes( '--reveals' ) ? pageReveal( { repo, client, draftIndex: p.draftIndex } ) : null, branches: inventoryBranches( { repo, client, surface } ) } );
 		} finally {
 			served && await served.close();
 		}

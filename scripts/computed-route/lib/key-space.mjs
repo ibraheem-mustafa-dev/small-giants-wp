@@ -22,6 +22,10 @@ export const isServedInventory = ( inventory ) => ( inventory?.elements || [] ).
 // own file name names it by that file).
 export const rootNamed = ( key ) => String( key ).replace( /^[^>/@]+(?=[>/])/, 'Root' );
 
+// The name the handoff's surfaces.json records give the component mounted as `mounted`: a served draft mounts its own page
+// (`entry`, its component: rootDraftOf's `dc`) as `Root`, every other component under its own name.
+export const recordName = ( mounted, entry = null ) => ( SERVED_ROOT === mounted && entry ? entry : mounted );
+
 // The served-space key of an intake-space key: only a root-host key (`<rootComponent>/<n>#<copy>`) changes. A key with an
 // import chain (`<component>><Child>@<n>#<copy>/<n>#<copy>`) is another host's element and is returned as it is.
 export function servedKey( key, rootComponent ) {

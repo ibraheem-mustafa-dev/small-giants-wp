@@ -1,0 +1,69 @@
+{
+ "_source": "mamas-munches-redesign handoff/surfaces.json records, handoff/animations.json drafts and build/intake/facts.json state.widthKeys, trimmed to the Contact page",
+ "drafts": [
+  {
+   "dc": "Contact",
+   "file": "Contact.dc.html",
+   "sha256": "bcb3e4bcc8e1fdddb9abf777afab9396c7d06f809ba7b9cbd64a722205607b85"
+  },
+  {
+   "dc": "SiteHeader",
+   "file": "SiteHeader.dc.html",
+   "sha256": "6d04156b64240204cebbf323bdcbd6fe667b2d805d9db503696ab369783dc14e"
+  }
+ ],
+ "records": [
+  {
+   "kind": "page",
+   "name": "Contact",
+   "dc": "Contact",
+   "states": [
+    {
+     "name": "mobile (<768px)",
+     "state_keys": {
+      "bp": "m"
+     },
+     "how_to_reach": "Resize below 768px, or dcLogic('Contact').setState({ bp: \"m\" })"
+    },
+    {
+     "name": "tablet (768–1023px)",
+     "state_keys": {
+      "bp": "t"
+     },
+     "how_to_reach": "Resize to 768–1023px, or dcLogic('Contact').setState({ bp: \"t\" })"
+    },
+    {
+     "name": "desktop (≥1024px)",
+     "state_keys": {
+      "bp": "d"
+     },
+     "how_to_reach": "Resize to 1024px+, or dcLogic('Contact').setState({ bp: \"d\" })"
+    }
+   ]
+  },
+  {
+   "kind": "result",
+   "name": "Contact sent",
+   "dc": "Contact",
+   "states": [
+    {
+     "name": "sent",
+     "state_keys": {
+      "sent": true
+     },
+     "sc_if_tpl_ids": [
+      "68"
+     ],
+     "how_to_reach": "dcLogic('Contact').setState({ sent: true })"
+    }
+   ]
+  }
+ ],
+ "state": {
+  "Contact": {
+   "widthKeys": [
+    "bp"
+   ]
+  }
+ }
+}

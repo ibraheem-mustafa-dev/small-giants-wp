@@ -536,12 +536,13 @@ async function addReveals( { page, res, args, reveal, w, log, ready = null } ) {
 	}
 	const held = { count: 0 };
 	const unreached = [];
+	const unread = [];
 	let found = [];
 	// Under the intake harness's paused clock the page's own timers and frames never fire by themselves, so the reveal reads evaluate
 	// through lib/harness-evaluate.mjs::clockDriven (a draft served on its own is read as it is).
 	const driven = clockDriven( page );
 	await holdNavigation( page, async () => {
-		const states = await discoverReveals( driven, { root: args[ 0 ], records: reveal.records, log, reach: !! reveal.reach, ready, unreached } );
+		const states = await discoverReveals( driven, { root: args[ 0 ], records: reveal.records, entry: reveal.entry, widthKeys: reveal.widthKeys, log, reach: !! reveal.reach, ready, unreached, unread } );
 		const read = async () => {
 			const r = await driven.evaluate( collect, args );
 			if ( r.error ) {
@@ -553,6 +554,8 @@ async function addReveals( { page, res, args, reveal, w, log, ready = null } ) {
 		found = states;
 		res.unreached = [ ...new Set( unreached ) ];
 		res.unreached.forEach( ( u ) => log( `inventory ${ w }px reveals: not reached: ${ u }` ) );
+		res.unread = unread;
+		unread.forEach( ( u ) => log( `inventory ${ w }px reveals: ${ u }` ) );
 		log( `inventory ${ w }px reveals: ${ states.length } states, ${ res.records.length } elements${ held.count ? `; ${ held.count } request(s) a probed control tried were held` : '' }` );
 	}, held );
 	return found;
@@ -790,8 +793,11 @@ export function summarise( { runs, shots, skipped, url, root, uaPadding = null }
 	const tagOk = ( r ) => !! r.srcTag && r.srcTag.replace( /^sc-raw-/, '' ).toLowerCase() === r.tag;
 	// The controls the click walk could not reach at any width (lib/skeleton-reveal.mjs::probeToggles).
 	const unreached = [ ...new Set( INVENTORY_WIDTHS.flatMap( ( w ) => runs[ w ].unreached ?? [] ) ) ];
+	// A page whose recorded states were all left unopened (lib/skeleton-reveal.mjs::discoverReveals), named in the run's result.
+	const unreadStates = [ ...new Set( INVENTORY_WIDTHS.flatMap( ( w ) => runs[ w ].unread ?? [] ) ) ];
 	const checks = {
 		...( unreached.length ? { unreached } : {} ),
+		...( unreadStates.length ? { unreadStates } : {} ),
 		rootName: base.rootName, rootKey: base.rootKey, unstamped: base.unstamped, duplicateKeys: records.length - new Set( records.map( recId ) ).size,
 		perWidthCounts: Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, runs[ w ].records.filter( ( r ) => ! r.reveal ).length ] ) ), tagAgree: elements.filter( tagOk ).length, tagDisagree: elements.filter( ( r ) => ! tagOk( r ) ).map( ( r ) => [ r.key, r.srcTag, r.tag ] ),
 		keysMissingAt: Object.fromEntries( INVENTORY_WIDTHS.map( ( w ) => [ w, records.filter( ( r ) => ! at( w, recId( r ) ) ).map( recId ) ] ) ), screenshotSkips: skipped,
