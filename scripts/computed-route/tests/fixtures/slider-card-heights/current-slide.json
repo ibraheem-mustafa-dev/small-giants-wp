@@ -1,0 +1,228 @@
+{
+	"from": "One review slider of a draft home page that shows one card at a time: its skeleton node, its thresholds and the card heights one press of the served draft returned at each width.",
+	"thresholds": [
+		768,
+		1024,
+		1200,
+		1260
+	],
+	"skeleton": {
+		"name": "sgs/testimonial-slider",
+		"attributes": {},
+		"draftRef": {
+			"tpl": "Root/270#0"
+		},
+		"draftFingerprint": {
+			"tag": "div",
+			"cls": "",
+			"styleHash": "73effcfd",
+			"parentTags": [
+				"main",
+				"section",
+				"div",
+				"div"
+			],
+			"textHash": "1505",
+			"line": 372
+		},
+		"innerBlocks": [
+			{
+				"name": "sgs/testimonial",
+				"attributes": {
+					"quoteMarkGlyph": "“",
+					"imageFallback": true
+				},
+				"draftRef": {
+					"tpl": "Root/274#0"
+				},
+				"draftFingerprint": {
+					"tag": "div",
+					"cls": "",
+					"styleHash": "a2cc236f",
+					"parentTags": [
+						"main",
+						"section",
+						"div",
+						"div",
+						"div",
+						"div"
+					],
+					"textHash": "1505",
+					"line": 375
+				},
+				"innerBlocks": [],
+				"itemTemplate": true,
+				"draftSlots": {
+					".sgs-testimonial__quote": {
+						"tpl": "Root/276#0"
+					},
+					".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__name": {
+						"tpl": "Root/281#0"
+					},
+					".sgs-testimonial__footer > .sgs-testimonial__meta > .sgs-testimonial__org": {
+						"tpl": "Root/282#0"
+					},
+					".sgs-testimonial__mark": {
+						"tpl": "Root/275#0"
+					},
+					".sgs-testimonial__footer > .sgs-testimonial__avatar > .sgs-testimonial__avatar-fallback": {
+						"tpl": "Root/278#0"
+					},
+					".sgs-testimonial__footer": {
+						"tpl": "Root/277#0"
+					},
+					".sgs-testimonial__footer > .sgs-testimonial__meta": {
+						"tpl": "Root/280#0"
+					}
+				}
+			}
+		],
+		"draftSlots": {
+			".sgs-testimonial-slider__stage > .sgs-testimonial-slider__arrow:nth-of-type(1)": {
+				"tpl": "Root/272#0"
+			},
+			".sgs-testimonial-slider__stage > .sgs-testimonial-slider__arrow:nth-of-type(2)": {
+				"tpl": "Root/283#0"
+			},
+			".sgs-testimonial-slider__stage": {
+				"tpl": "Root/271#0"
+			},
+			".sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots > .sgs-testimonial-slider__dot:nth-of-type(1)::before": {
+				"js": "( root ) => ( function dotIn( doc, chain, n, current ) {\n\tconst ph = ( x ) => ( x.parentElement ? x.parentElement.closest( '.sc-host' ) : null );\n\tconst parts = chain.split( '>' );\n\tlet host = [ ...doc.querySelectorAll( '.sc-host' ) ].find( ( h ) => ! ph( h ) && h.dataset.scName === parts[ 0 ] ) || null;\n\tfor ( const part of parts.slice( 1 ) ) {\n\t\tconst p = /^(.*?)(?:@(\\d+))?#(\\d+)$/.exec( part );\n\t\tconst o = host;\n\t\thost = ! o || ! p ? null : [ ...o.querySelectorAll( '.sc-host' ) ].filter( ( h ) => ph( h ) === o && h.dataset.scName === p[ 1 ] && ( undefined === p[ 2 ] || h.dataset.dcTpl === p[ 2 ] ) )[ Number( p[ 3 ] ) ] || null;\n\t}\n\tconst ds = host ? [ ...host.querySelectorAll( `[data-dc-tpl=\"${ n }\"]` ) ].filter( ( d ) => ph( d ) === host ) : [];\n\tconst look = ( d ) => d.getAttribute( 'style' ) || '';\n\tconst odd = ds.filter( ( d ) => 1 === ds.filter( ( o ) => look( o ) === look( d ) ).length );\n\tconst cur = 1 === odd.length && ds.length > 2 ? odd[ 0 ] : null;\n\t// The resting dot read is the one after the current: the controls left the one before it, which may still be fading.\n\treturn current ? cur : ( cur ? ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ] : ds[ 0 ] ) || null;\n} )( root.ownerDocument || root, \"Root\", 286, true )"
+			},
+			".sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots > .sgs-testimonial-slider__dot:nth-of-type(2)::before": {
+				"js": "( root ) => ( function dotIn( doc, chain, n, current ) {\n\tconst ph = ( x ) => ( x.parentElement ? x.parentElement.closest( '.sc-host' ) : null );\n\tconst parts = chain.split( '>' );\n\tlet host = [ ...doc.querySelectorAll( '.sc-host' ) ].find( ( h ) => ! ph( h ) && h.dataset.scName === parts[ 0 ] ) || null;\n\tfor ( const part of parts.slice( 1 ) ) {\n\t\tconst p = /^(.*?)(?:@(\\d+))?#(\\d+)$/.exec( part );\n\t\tconst o = host;\n\t\thost = ! o || ! p ? null : [ ...o.querySelectorAll( '.sc-host' ) ].filter( ( h ) => ph( h ) === o && h.dataset.scName === p[ 1 ] && ( undefined === p[ 2 ] || h.dataset.dcTpl === p[ 2 ] ) )[ Number( p[ 3 ] ) ] || null;\n\t}\n\tconst ds = host ? [ ...host.querySelectorAll( `[data-dc-tpl=\"${ n }\"]` ) ].filter( ( d ) => ph( d ) === host ) : [];\n\tconst look = ( d ) => d.getAttribute( 'style' ) || '';\n\tconst odd = ds.filter( ( d ) => 1 === ds.filter( ( o ) => look( o ) === look( d ) ).length );\n\tconst cur = 1 === odd.length && ds.length > 2 ? odd[ 0 ] : null;\n\t// The resting dot read is the one after the current: the controls left the one before it, which may still be fading.\n\treturn current ? cur : ( cur ? ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ] : ds[ 0 ] ) || null;\n} )( root.ownerDocument || root, \"Root\", 286, false )"
+			},
+			".sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots > .sgs-testimonial-slider__dot:nth-of-type(1)": {
+				"js": "( root ) => ( function dotIn( doc, chain, n, current ) {\n\tconst ph = ( x ) => ( x.parentElement ? x.parentElement.closest( '.sc-host' ) : null );\n\tconst parts = chain.split( '>' );\n\tlet host = [ ...doc.querySelectorAll( '.sc-host' ) ].find( ( h ) => ! ph( h ) && h.dataset.scName === parts[ 0 ] ) || null;\n\tfor ( const part of parts.slice( 1 ) ) {\n\t\tconst p = /^(.*?)(?:@(\\d+))?#(\\d+)$/.exec( part );\n\t\tconst o = host;\n\t\thost = ! o || ! p ? null : [ ...o.querySelectorAll( '.sc-host' ) ].filter( ( h ) => ph( h ) === o && h.dataset.scName === p[ 1 ] && ( undefined === p[ 2 ] || h.dataset.dcTpl === p[ 2 ] ) )[ Number( p[ 3 ] ) ] || null;\n\t}\n\tconst ds = host ? [ ...host.querySelectorAll( `[data-dc-tpl=\"${ n }\"]` ) ].filter( ( d ) => ph( d ) === host ) : [];\n\tconst look = ( d ) => d.getAttribute( 'style' ) || '';\n\tconst odd = ds.filter( ( d ) => 1 === ds.filter( ( o ) => look( o ) === look( d ) ).length );\n\tconst cur = 1 === odd.length && ds.length > 2 ? odd[ 0 ] : null;\n\t// The resting dot read is the one after the current: the controls left the one before it, which may still be fading.\n\treturn current ? cur : ( cur ? ds[ ( ds.indexOf( cur ) + 1 ) % ds.length ] : ds[ 0 ] ) || null;\n} )( root.ownerDocument || root, \"Root\", 286, false )"
+			},
+			".sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots": {
+				"tpl": "Root/284#0"
+			},
+			".sgs-testimonial-slider__stage > .sgs-testimonial-slider__track > .sgs-testimonial-slider__slide:nth-of-type(1) > .sgs-testimonial": {
+				"tpl": "Root/274#0"
+			}
+		},
+		"draftLayers": {
+			".sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots > .sgs-testimonial-slider__dot:nth-of-type(1)::before": [
+				{
+					"tpl": "Root/286#0"
+				},
+				{
+					"tpl": "Root/286#1"
+				},
+				{
+					"tpl": "Root/286#2"
+				},
+				{
+					"tpl": "Root/286#3"
+				}
+			],
+			".sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots > .sgs-testimonial-slider__dot:nth-of-type(2)::before": [
+				{
+					"tpl": "Root/286#0"
+				},
+				{
+					"tpl": "Root/286#1"
+				},
+				{
+					"tpl": "Root/286#2"
+				},
+				{
+					"tpl": "Root/286#3"
+				}
+			]
+		},
+		"draftSlotStates": {
+			".sgs-testimonial-slider__controls > .sgs-testimonial-slider__dots > .sgs-testimonial-slider__dot:nth-of-type(1)::before": "current"
+		}
+	},
+	"pressed": {
+		"375": [
+			331,
+			306,
+			290,
+			290
+		],
+		"767": [
+			213,
+			213,
+			213,
+			213
+		],
+		"768": [
+			233,
+			233,
+			233,
+			233
+		],
+		"1023": [
+			233,
+			233,
+			233,
+			233
+		],
+		"1024": [
+			259,
+			259,
+			259,
+			284
+		],
+		"1199": [
+			268,
+			268,
+			268,
+			268
+		],
+		"1200": [
+			268,
+			268,
+			268,
+			268
+		],
+		"1259": [
+			268,
+			268,
+			268,
+			268
+		],
+		"1260": [
+			268,
+			268,
+			268,
+			268
+		],
+		"1440": [
+			268,
+			268,
+			268,
+			268
+		]
+	},
+	"equal": {
+		"375": [
+			387,
+			387,
+			387,
+			387,
+			387,
+			387
+		],
+		"768": [
+			335,
+			335,
+			335,
+			335,
+			335,
+			335
+		],
+		"1440": [
+			309,
+			309,
+			309,
+			309,
+			309,
+			309
+		]
+	}
+}
