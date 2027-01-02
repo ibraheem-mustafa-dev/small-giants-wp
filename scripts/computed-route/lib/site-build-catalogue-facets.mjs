@@ -10,7 +10,23 @@
 //     noted and used as it is. A product lacks a facet when it does not carry the attribute, or lacks one of its terms
 //     and either the catalogue made it or it has none of that attribute's terms (a product another author made keeps the
 //     terms it has);
-//   - apply: creates what is missing and adds terms; it never removes a term, renames an attribute or overwrites a swatch.
+//   - apply: creates what is missing and adds terms; it never removes a term or renames an attribute.
+// A colour dot (`_sgs_swatch_color`), a facet's or a product choice's: written where the term has none. One in another colour
+// than the catalogue's is corrected only when every product wearing the term is one the route made (its SKU, the mark that
+// decides prices); a term any other product wears keeps its dot.
+import { SKU_PREFIX } from './catalogue-read.mjs';
+
+// `$sgs_dot_ours( $term, $mine )`: is this term's dot the route's to correct? `$mine` is a product the route made that is
+// about to wear a term nothing wears yet.
+export const DOT_OURS_PHP = `$sgs_dot_ours = function ( $t, $mine = false ) {
+	$wearers = get_objects_in_term( (int) $t->term_id, $t->taxonomy );
+	if ( is_wp_error( $wearers ) || ( ! $wearers && ! $mine ) ) { return false; }
+	foreach ( $wearers as $w ) {
+		if ( 0 !== strpos( (string) get_post_meta( (int) $w, '_sku', true ), '${ SKU_PREFIX }' ) ) { return false; }
+	}
+	return true;
+};`;
+
 const b64 = ( v ) => Buffer.from( JSON.stringify( v ) ).toString( 'base64' );
 
 // A term name as WordPress reads it back, decoded: its name sanitiser stores `&` as `&amp;` (and quotes and angle brackets as
@@ -18,6 +34,15 @@ const b64 = ( v ) => Buffer.from( JSON.stringify( v ) ).toString( 'base64' );
 // (the draft's never are: a name the draft writes with a literal `&amp;` is stored `&amp;amp;` and decodes back to it).
 const ENTITIES = { '&amp;': '&', '&#038;': '&', '&#38;': '&', '&quot;': '"', '&#039;': "'", '&#39;': "'", '&apos;': "'", '&lt;': '<', '&gt;': '>' };
 export const decodeName = ( s ) => String( s ?? '' ).replace( /&(?:amp|quot|apos|lt|gt|#0?38|#0?39);/g, ( e ) => ENTITIES[ e ] ?? e );
+
+// The dots of a product's choices and pick groups the site holds in another colour than the catalogue's, of those the route may
+// correct (`s.dots`: { taxonomy: { term name: colour } }), as the plan names them.
+export function dotLacks( p, s ) {
+	return [ ...( p.attributes || [] ), ...( p.picks || [] ) ].flatMap( ( a ) => {
+		const held = Object.fromEntries( Object.entries( s.dots?.[ `pa_${ a.slug }` ] || {} ).map( ( [ name, colour ] ) => [ decodeName( name ), colour ] ) );
+		return a.options.filter( ( o ) => o.swatch && held[ o.term ] && held[ o.term ].toLowerCase() !== o.swatch.toLowerCase() ).map( ( o ) => `dot ${ o.swatch } for ${ o.term } (now ${ held[ o.term ] })` );
+	} );
+}
 
 export const writtenFacets = ( catalogue ) => attributeFacets( catalogue ).filter( ( f ) => ! f.axis );
 // Every facet that is a global attribute on the site: the written ones and the variation axes a facet names (the attribute the
@@ -112,7 +137,15 @@ $sgs_product_facets = function ( $id ) use ( $facet_in ) {
 // and `$done` / `$issues`), and defines `$sgs_assign_facets( $id, $p, $ours )`, which gives one product its terms.
 export function facetApplyPhp( catalogue ) {
 	const facets = writtenFacets( catalogue ).map( ( f ) => ( { slug: f.slug, label: f.label, terms: f.terms } ) );
-	return `$facet_defs = json_decode( base64_decode( '${ b64( facets ) }' ), true );
+	return `${ DOT_OURS_PHP }
+$sgs_dot = function ( $t, $colour, $mine = false ) use ( $sgs_dot_ours, &$done ) {
+	$to = sanitize_hex_color( (string) $colour );
+	$was = (string) get_term_meta( $t->term_id, '_sgs_swatch_color', true );
+	if ( ! $to || 0 === strcasecmp( $was, $to ) || ( '' !== $was && ! $sgs_dot_ours( $t, $mine ) ) ) { return; }
+	update_term_meta( $t->term_id, '_sgs_swatch_color', $to );
+	if ( '' !== $was ) { $done[] = 'swatch ' . $t->name . ' ' . $to . ' in place of ' . $was; }
+};
+$facet_defs = json_decode( base64_decode( '${ b64( facets ) }' ), true );
 $facet_tax = array();
 foreach ( $facet_defs as $f ) {
 	$tax = $attribute( $f['label'], $f['slug'] );
@@ -122,7 +155,7 @@ foreach ( $facet_defs as $f ) {
 		$t = $had ? $had : $term( $ft['name'], $tax );
 		if ( ! $t ) { $issues[] = 'facet term ' . $tax . ' ' . $ft['name'] . ' not created'; continue; }
 		if ( ! $had ) { update_term_meta( $t->term_id, 'order', (int) $pos ); $done[] = 'term ' . $tax . ' ' . $ft['name']; }
-		if ( $ft['swatch'] && '' === (string) get_term_meta( $t->term_id, '_sgs_swatch_color', true ) ) { update_term_meta( $t->term_id, '_sgs_swatch_color', sanitize_hex_color( $ft['swatch'] ) ); }
+		$sgs_dot( $t, $ft['swatch'] );
 	}
 	$facet_tax[ $f['slug'] ] = $tax;
 }

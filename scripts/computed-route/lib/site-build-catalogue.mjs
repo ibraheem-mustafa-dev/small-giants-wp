@@ -54,7 +54,7 @@ import { variationTextKeys, variationTextPlan } from './site-build-catalogue-var
 import { composedEntry, imageKey } from './catalogue-picture.mjs';
 import { PHOTO_TO_COME, catalogueApplyPhp, catalogueStatePhp, productBaseFlushPhp } from './site-build-catalogue-php.mjs';
 import { stockFileName, stockKey } from './media-stock.mjs';
-import { attributeFacets, decodeName, facetLack, facetSay, planCategories, planFacets, tallyFacets, writtenFacets } from './site-build-catalogue-facets.mjs';
+import { attributeFacets, decodeName, dotLacks, facetLack, facetSay, planCategories, planFacets, tallyFacets, writtenFacets } from './site-build-catalogue-facets.mjs';
 import { axisActs, axisChanges, axisLacks, axisNotes, routeMade } from './site-build-catalogue-axes.mjs';
 import { packTileLacks, pickLacks, pickNotes } from './site-build-catalogue-picks.mjs';
 import { runToggle } from './site-build-catalogue-toggle.mjs';
@@ -124,6 +124,7 @@ function missing( p, s, state, catalogue ) {
 	if ( 'simple' === p.type && 'simple' === s.type && ( '' === s.price || ( routeMade( p, s ) && Number( s.price ) !== p.price ) ) ) {
 		out.push( `price ${ p.price }${ '' === s.price ? '' : ` (now ${ s.price })` }` );
 	}
+	out.push( ...dotLacks( p, s ) );
 	const onPlaceholder = Boolean( s.image ) && s.image === ( state.images[ PHOTO_TO_COME ] || 0 );
 	if ( ! s.image ) {
 		out.push( `${ p.image ? 'image' : 'the photo-to-come image' }${ s.imageNoFile ? ` (its attachment ${ s.imageNoFile } has no file)` : '' }` );

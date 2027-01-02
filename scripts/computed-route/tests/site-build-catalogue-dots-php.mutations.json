@@ -1,0 +1,50 @@
+[
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "\tout.push( ...dotLacks( p, s ) );\n",
+		"replace": "",
+		"why": "a differing dot is planned"
+	},
+	{
+		"file": "lib/site-build-catalogue-facets.mjs",
+		"find": "( '' !== $was && ! $sgs_dot_ours( $t, $mine ) )",
+		"replace": "'' !== $was",
+		"why": "a stored dot is corrected on the route's own terms"
+	},
+	{
+		"file": "lib/site-build-catalogue-facets.mjs",
+		"find": "if ( 0 !== strpos( (string) get_post_meta( (int) $w, '_sku', true ), '${ SKU_PREFIX }' ) ) { return false; }",
+		"replace": "",
+		"why": "a term any other product wears is left"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "if ( $t && $sgs_dot_ours( $t ) ) { $dots",
+		"replace": "if ( $t ) { $dots",
+		"why": "only a dot the route may correct is planned"
+	},
+	{
+		"file": "lib/site-build-catalogue-php.mjs",
+		"find": "$sgs_dot( $t, $o['swatch'], true );",
+		"replace": "",
+		"why": "an existing route product's choice dot is written"
+	},
+	{
+		"file": "lib/site-build-catalogue-facets.mjs",
+		"find": "$sgs_dot( $t, $ft['swatch'] );",
+		"replace": "",
+		"why": "a facet dot is written"
+	},
+	{
+		"file": "lib/site-build-catalogue-facets.mjs",
+		"find": "held[ o.term ].toLowerCase() !== o.swatch.toLowerCase()",
+		"replace": "held[ o.term ] !== o.swatch",
+		"why": "the same colour in other letters is no difference"
+	},
+	{
+		"file": "lib/site-build-catalogue-facets.mjs",
+		"find": "map( ( [ name, colour ] ) => [ decodeName( name ), colour ] )",
+		"replace": "map( ( [ name, colour ] ) => [ name, colour ] )",
+		"why": "a name stored with an entity is matched"
+	}
+]

@@ -90,7 +90,7 @@ test( 'MUST FAIL: the attribute of a facet that is a variation axis is read and 
 	assert.ok( ! planCatalogue( axis, site( [], { facets: allFacets( axis ) } ) ).facets.some( ( a ) => 'kind' === a.slug ) );
 } );
 
-test( 'the read PHP reads the facets and writes nothing; the write makes filter-only attributes, ordered terms and swatches it never overwrites', () => {
+test( 'the read PHP reads the facets and writes nothing; the write makes filter-only attributes, ordered terms and swatches', () => {
 	const { catalogue } = setup();
 	const read = catalogueStatePhp( [], {}, catalogue );
 	assert.doesNotMatch( read, /update_|wp_insert|wp_set_|->save\(|delete_|wp_update|set_post_thumbnail|media_sideload|wc_create/ );
@@ -102,7 +102,7 @@ test( 'the read PHP reads the facets and writes nothing; the write makes filter-
 	const write = catalogueApplyPhp( [], {}, {}, null, catalogue );
 	assert.ok( decoded( write ).some( ( v ) => Array.isArray( v ) && v.some( ( f ) => 'shade' === f.slug && '#101820' === f.terms[ 0 ].swatch ) ) );
 	assert.match( write, /\$a->set_visible\( false \);\s+\$a->set_variation\( false \);/ );
-	assert.match( write, /if \( \$ft\['swatch'\] && '' === \(string\) get_term_meta\( \$t->term_id, '_sgs_swatch_color', true \) \)/ );
+	assert.match( write, /\$sgs_dot\( \$t, \$ft\['swatch'\] \);/ );
 	assert.match( write, /if \( ! \$had \) \{ update_term_meta\( \$t->term_id, 'order', \(int\) \$pos \);/ );
 	assert.match( write, /if \( isset\( \$attrs\[ \$tax \] \) && \$attrs\[ \$tax \]->get_variation\(\) \) \{ continue; \}/ );
 	assert.match( write, /if \( \$have && ! \$ours && isset\( \$attrs\[ \$tax \] \) \) \{ continue; \}/ );

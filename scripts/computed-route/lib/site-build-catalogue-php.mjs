@@ -9,7 +9,7 @@
 // image (the catalogue image keyed PHOTO_TO_COME) and `_sgs_photo_to_come`, which goes once it shows another image.
 import { VARIATION_TEXT_APPLY_PHP, VARIATION_TEXT_STATE_PHP } from './site-build-catalogue-variation-texts.mjs';
 import { SKU_PREFIX } from './catalogue-read.mjs';
-import { categoryApplyPhp, categoryStatePhp, facetApplyPhp, facetStatePhp } from './site-build-catalogue-facets.mjs';
+import { DOT_OURS_PHP, categoryApplyPhp, categoryStatePhp, facetApplyPhp, facetStatePhp } from './site-build-catalogue-facets.mjs';
 import { brandApplyPhp, brandStatePhp } from './site-build-catalogue-brands.mjs';
 import { leftoverApplyPhp, leftoverStatePhp } from './site-build-catalogue-leftovers.mjs';
 import { PICTURE_PHP } from './catalogue-picture.mjs';
@@ -118,6 +118,7 @@ ${ facetStatePhp( catalogue ) }
 ${ categoryStatePhp( catalogue ) }
 ${ brandStatePhp( catalogue ) }
 ${ leftoverStatePhp() }
+${ DOT_OURS_PHP }
 $out = array();
 foreach ( $in as $p ) {
 	list( $id, $how ) = $sgs_find( $p );
@@ -128,13 +129,19 @@ foreach ( $in as $p ) {
 		$vb = array();
 		$vattrs = array();
 		$aterms = array();
+		$dots = array();
 		foreach ( $wc ? $wc->get_attributes() : array() as $tax => $a ) {
 			$attrs[] = (string) $tax;
 			if ( $a->get_variation() ) { $vattrs[] = (string) $tax; }
 			if ( taxonomy_exists( $tax ) ) {
 				$aterms[ $tax ] = array_values( wc_get_product_terms( $id, $tax, array( 'fields' => 'names' ) ) );
 				$vb[ $tax ] = array();
-				foreach ( wc_get_product_terms( $id, $tax, array( 'fields' => 'ids' ) ) as $tid ) { $vb[ $tax ][] = $sgs_variesby( get_term_meta( $tid, '_sgs_variesby_value', true ) ); }
+				foreach ( wc_get_product_terms( $id, $tax, array( 'fields' => 'ids' ) ) as $tid ) {
+					$vb[ $tax ][] = $sgs_variesby( get_term_meta( $tid, '_sgs_variesby_value', true ) );
+					$dot = (string) get_term_meta( $tid, '_sgs_swatch_color', true );
+					$t = '' === $dot ? null : get_term( $tid, $tax );
+					if ( $t && $sgs_dot_ours( $t ) ) { $dots[ $tax ][ $t->name ] = $dot; }
+				}
 			}
 		}
 		$vars = array();
@@ -156,7 +163,7 @@ foreach ( $in as $p ) {
 			'price' => $wc ? (string) $wc->get_regular_price() : '', 'image' => $sgs_file_exists( get_post_thumbnail_id( $id ) ) ? (int) get_post_thumbnail_id( $id ) : 0, 'imageNoFile' => get_post_thumbnail_id( $id ) && ! $sgs_file_exists( get_post_thumbnail_id( $id ) ) ? (int) get_post_thumbnail_id( $id ) : 0, 'gallery' => $wc ? count( array_filter( $wc->get_gallery_image_ids(), $sgs_file_exists ) ) : 0,
 			'categories' => is_wp_error( $cats ) ? array() : $cats, 'categoryLack' => $sgs_cat_lack( $id, $p['categories'] ?? array() ), 'brand' => is_wp_error( $brand ) ? array() : $brand, 'rrp' => (string) get_post_meta( $id, '_sgs_rrp', true ), 'code' => (string) get_post_meta( $id, '_sgs_code', true ), 'shortDescription' => $wc ? (string) $wc->get_short_description() : '',
 			'draftMeta' => (string) get_post_meta( $id, '_sgs_draft_product', true ), 'photoToCome' => '' !== (string) get_post_meta( $id, '_sgs_photo_to_come', true ), 'attributes' => $attrs, 'variesBy' => (object) $vb, 'variations' => $vars, 'permalink' => (string) get_permalink( $id ), 'adds' => $sgs_adds( $wc ),
-			'variationAttributes' => $vattrs, 'attributeTerms' => (object) $aterms, 'variationRows' => $rows );
+			'variationAttributes' => $vattrs, 'attributeTerms' => (object) $aterms, 'dots' => (object) $dots, 'variationRows' => $rows );
 		$row['facets'] = $sgs_product_facets( $id );
 		// Whether the thumbnail, or a gallery picture, is still the plain copy of a picture the draft composes for this product.
 		$sgs_plain = static function ( $att ) use ( $p, $sgs_is_plain ) { foreach ( (array) ( $p['plain'] ?? array() ) as $src ) { if ( $sgs_is_plain( (int) $att, $src ) ) { return true; } } return false; };
@@ -317,7 +324,7 @@ foreach ( $steps as $s ) {
 				$t = $term( $o['term'], $tax );
 				if ( ! $t ) { continue; }
 				$ids[] = (int) $t->term_id;
-				if ( $o['swatch'] ) { update_term_meta( $t->term_id, '_sgs_swatch_color', sanitize_hex_color( $o['swatch'] ) ); }
+				$sgs_dot( $t, $o['swatch'], (bool) $route );
 				if ( $a['default'] === $o['term'] ) { $defaults[ $tax ] = $t->slug; }
 			}
 			$attr = new WC_Product_Attribute();
@@ -334,7 +341,7 @@ foreach ( $steps as $s ) {
 		$wc->set_default_attributes( $defaults );
 	} elseif ( $route && $p['attributes'] && $wc->is_type( 'variable' ) ) {
 		// A product the route made takes the record's choices (a filter-only attribute of the slug becomes the choice) with the record's
-		// terms; a choice the record does not have goes, or stays as a filter only; a swatch already set is never replaced.
+		// terms; a choice the record does not have goes, or stays as a filter only.
 		$list = $wc->get_attributes();
 		$defaults = $wc->get_default_attributes();
 		$changed = false;
@@ -352,7 +359,7 @@ foreach ( $steps as $s ) {
 				if ( ! $t ) { continue; }
 				$keep[ (int) $t->term_id ] = $t->slug;
 				if ( ! in_array( (int) $t->term_id, $ids, true ) ) { $ids[] = (int) $t->term_id; $grew[] = $o['term']; }
-				if ( $o['swatch'] && '' === (string) get_term_meta( $t->term_id, '_sgs_swatch_color', true ) ) { update_term_meta( $t->term_id, '_sgs_swatch_color', sanitize_hex_color( $o['swatch'] ) ); }
+				$sgs_dot( $t, $o['swatch'], true );
 				if ( $a['default'] === $o['term'] ) { $first = $t->slug; }
 			}
 			$cut = array_values( array_diff( $ids, array_keys( $keep ) ) );
@@ -488,7 +495,7 @@ foreach ( $steps as $s ) {
 		}
 	}
 	// The product's pick groups (Spec 27 FR-27-PS1), on a product the route made or makes now: each an attribute that creates no
-	// variations, holding the record's terms (a swatch and the draft's order only where a term has none), and its flags written
+	// variations, holding the record's terms (the draft's order only where a term has none), and its flags written
 	// through the plugin's own sanitiser under Configurator_Groups::FLAGS_META; a group the record does not name keeps its flags.
 	if ( ( $route || $sgs_new ) && ! empty( $p['picks'] ) ) {
 		$sgs_pw = wc_get_product( $id );
@@ -504,7 +511,7 @@ foreach ( $steps as $s ) {
 				$t = $term( $o['term'], $tax );
 				if ( ! $t ) { continue; }
 				$ids[] = (int) $t->term_id;
-				if ( $o['swatch'] && '' === (string) get_term_meta( $t->term_id, '_sgs_swatch_color', true ) ) { update_term_meta( $t->term_id, '_sgs_swatch_color', sanitize_hex_color( $o['swatch'] ) ); }
+				$sgs_dot( $t, $o['swatch'], (bool) $route );
 				if ( '' === (string) get_term_meta( $t->term_id, 'order', true ) ) { update_term_meta( $t->term_id, 'order', (int) $i ); }
 				if ( $g['startWith'] === $o['term'] ) { $start = $t->slug; }
 			}
