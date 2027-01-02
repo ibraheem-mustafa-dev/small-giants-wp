@@ -159,7 +159,9 @@
             "type": "array",
             "default": [
                 "image/*",
-                "application/pdf"
+                "application/pdf",
+                ".doc",
+                ".docx"
             ],
             "items": {
                 "type": "string"

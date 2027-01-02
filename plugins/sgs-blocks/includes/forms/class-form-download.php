@@ -5,8 +5,8 @@
  * Every file an SGS form accepts (Form_Upload::handle()) is stored in a
  * PRIVATE, non-web-servable directory — there is no public URL to it at
  * all. This class is the only door back in: an admin-post.php action,
- * gated by the same `manage_options` capability the forms admin already
- * requires to view submissions (Form_REST_API::require_manage_options()),
+ * gated by the same capability the submissions screen needs
+ * ({@see Form_Access::CAP}),
  * plus a per-file nonce, that streams the file with a forced download
  * disposition. Registered from sgs-blocks.php; choice-flow uploads on an
  * order use it too (includes/flow-fields/class-flow-fields-cart.php).
@@ -74,7 +74,7 @@ class Form_Download {
 	 * generic "download any attachment by ID" oracle).
 	 */
 	public static function handle_download(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Form_Access::CAP ) ) {
 			wp_die(
 				esc_html__( 'You do not have permission to download this file.', 'sgs-blocks' ),
 				esc_html__( 'Forbidden', 'sgs-blocks' ),
@@ -102,7 +102,7 @@ class Form_Download {
 		// created — otherwise this handler could be pointed at any
 		// attachment ID on the site (media library images, other
 		// plugins' private uploads, etc.) purely because the requesting
-		// user happens to have manage_options.
+		// user may read submissions.
 		$post = get_post( $file_id );
 
 		if (

@@ -155,6 +155,9 @@ function wp_enqueue_script_module( $id ) {}
 		public function get_param( $k ) { return $this->params[ $k ] ?? null; }
 	}
 	eval( 'namespace SGS\Blocks; class Sgs_Block_CPTs { public static function resolve_form( $slug ) { global $fixtures; return isset( $fixtures[ $slug ] ) ? (object) array( "post_name" => $slug, "post_content" => $slug ) : null; } }' );
+	function wp_salt( $scheme = '' ) { return 'test-salt'; }
+	require dirname( __DIR__, 2 ) . '/includes/forms/class-form-mailer.php';
+	require dirname( __DIR__, 2 ) . '/includes/forms/class-form-upload.php';
 	require dirname( __DIR__, 2 ) . '/includes/forms/class-form-rest-submission.php';
 
 	/** Send one field to the saved form `$slug`; returns 'ok' or the error code. */
@@ -196,6 +199,21 @@ function wp_enqueue_script_module( $id ) {}
 	check( 'receiver: a form with no box is still accepted', 'ok' === send( 'bare' ) );
 	check( 'receiver: a boxed form that needs sign-in refuses a visitor', 'login_required' === send( 'boxed-login' ) );
 	check( 'receiver: a post with no form still answers 503', 'form_config_unavailable' === send( 'no-form' ) );
+
+	// A file goes with a form only when the visitor holds the proof they uploaded it.
+	$upload  = \SGS\Blocks\Forms\Form_Upload::class;
+	$receive = static function ( array $ids, $tokens ): string {
+		global $transients;
+		$transients = array();
+		$result     = \SGS\Blocks\Forms\Form_REST_Submission::handle_submit( new WP_REST_Request( array( 'formId' => 'bare', 'fields' => array( 'name' => 'A' ), 'fileIds' => $ids, 'fileTokens' => $tokens ) ) );
+		return $result instanceof WP_Error ? $result->code : 'ok';
+	};
+	check( 'receiver: a file with its own token is accepted', 'ok' === $receive( array( 7 ), array( $upload::token( 7 ) ) ) );
+	check( 'receiver: a file with no token is refused', 'file_not_recognised' === $receive( array( 7 ), array() ) );
+	check( "receiver: another file's token is refused", 'file_not_recognised' === $receive( array( 8 ), array( $upload::token( 7 ) ) ) );
+	check( 'receiver: one unproved file refuses the whole form', 'file_not_recognised' === $receive( array( 7, 8 ), array( $upload::token( 7 ), 'x' ) ) );
+	check( 'receiver: a token that is not text is refused', 'file_not_recognised' === $receive( array( 7 ), array( array( $upload::token( 7 ) ) ) ) );
+	$transients = array();
 
 	$two    = rendered_trees( 'two' );
 	$first  = $two[0]['attrs'] ?? array();

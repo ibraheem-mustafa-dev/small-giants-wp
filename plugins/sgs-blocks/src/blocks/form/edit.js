@@ -163,10 +163,6 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 		storeSubmissions,
 		requireLogin,
 		rateLimit,
-		notifyEmail,
-		confirmationEmail,
-		confirmationSubject,
-		confirmationMessage,
 		submitColour,
 		submitBackground,
 		submitBackgroundHover,
@@ -2388,10 +2384,7 @@ function FormDefinitionEdit( { attributes, setAttributes, clientId } ) {
 				/>
 
 				<EmailSettingsPanel
-					notifyEmail={ notifyEmail }
-					confirmationEmail={ confirmationEmail }
-					confirmationSubject={ confirmationSubject }
-					confirmationMessage={ confirmationMessage }
+					attributes={ attributes }
 					setAttributes={ setAttributes }
 				/>
 

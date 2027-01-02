@@ -72,13 +72,22 @@ function get_bloginfo( $show = '' ) {
 	return 'name' === $show ? 'Test Site' : '';
 }
 
-function home_url() {
-	return 'https://example.test';
+function home_url( $path = '' ) {
+	return 'https://example.test' . $path;
 }
 
 function wp_get_global_settings( array $path = array() ) {
 	return $GLOBALS['sgs_test_theme_palette'];
 }
+
+// What the email design and the submission store read.
+function apply_filters( $hook, $value ) { return $value; }
+function sanitize_textarea_field( $v ) { return trim( (string) $v ); }
+function wp_get_global_styles( array $path = array() ) { return $GLOBALS['sgs_test_styles'] ?? array(); }
+function esc_url_raw( $url ) { return (string) $url; }
+function get_page_by_path( $path ) { return null; }
+function sanitize_text_field( $v ) { return trim( (string) $v ); }
+if ( ! defined( 'OBJECT' ) ) { define( 'OBJECT', 'OBJECT' ); }
 
 function esc_html( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES );
@@ -167,6 +176,8 @@ namespace {
 require dirname( __DIR__, 2 ) . '/includes/mail/class-sgs-mail-template.php';
 require dirname( __DIR__, 2 ) . '/includes/mail/class-sgs-mailer.php';
 require dirname( __DIR__, 2 ) . '/includes/forms/class-form-submission-labels.php';
+require dirname( __DIR__, 2 ) . '/includes/forms/class-form-access.php';
+require dirname( __DIR__, 2 ) . '/includes/forms/class-form-submission-store.php';
 require dirname( __DIR__, 2 ) . '/includes/forms/class-form-submissions-admin.php';
 require dirname( __DIR__, 2 ) . '/includes/forms/class-form-mailer.php';
 require dirname( __DIR__, 2 ) . '/includes/forms/class-form-processor.php';
@@ -381,8 +392,43 @@ $calls = $with_files( array( array( 'id' => 11, 'name' => 'cv.pdf' ) ) );
 ok( 3 === count( $calls ) && array() === $calls[1]['attachments'] && false !== strpos( $calls[1]['message'], 'open it on the website: cv.pdf' ), 'a refused message with files is sent again without them' );
 $GLOBALS['sgs_test_refuse_attachments'] = false;
 
+ok( Form_Mailer::email_carries_all( array( array( 'id' => 11, 'name' => 'cv.pdf' ) ) ) && ! Form_Mailer::email_carries_all( array( array( 'id' => 13, 'name' => 'scan.pdf' ) ) ), 'email_carries_all() tells a file the email can hold from one it cannot' );
+
 unlink( $small );
 unlink( $large );
+
+// -- (f) the form's own wording, and what a stranger can put into it --------
+
+$confirm = static function ( array $fields, array $settings = array() ): array {
+	reset_wp_mail_log();
+	Form_Mailer::send_notifications(
+		'contact-us',
+		'Contact Us',
+		$fields + array( 'email' => 'priya@example.com' ),
+		$settings + array(
+			'confirmationEmail'   => true,
+			'confirmationSubject' => 'Thanks {first_name}',
+			'confirmationMessage' => "Hello {first_name}.\n\nWe read your {form_name} form at {site_name}.",
+		)
+	);
+	return mail_calls()[1];
+};
+$call = $confirm( array( 'name' => 'Priya Sharma' ) );
+ok( 'Thanks Priya' === $call['subject'] && false !== strpos( $call['message'], 'We read your Contact Us form at Test Site.' ), 'the placeholders are filled in' );
+ok( 'owner@example.com' === reply_to_of( $call ), 'a reply to the confirmation goes to the people who read the form' );
+foreach ( array( 'https://bad.example', 'Win www.bad.example', '<b>Buy</b>', str_repeat( 'a', 31 ), '' ) as $name ) {
+	$call = $confirm( array( 'name' => $name ) );
+	ok( false === strpos( $call['message'], 'bad.example' ) && false === strpos( $call['message'], 'Buy' ) && false === strpos( $call['message'], str_repeat( 'a', 31 ) ), 'the confirmation never repeats "' . substr( $name, 0, 20 ) . '" as a name' );
+}
+$call = $confirm( array( 'name' => 'Priya' ), array( 'confirmationButtonText' => 'See products', 'confirmationButtonUrl' => 'https://example.test/shop' ) );
+ok( false !== strpos( $call['message'], 'href="https://example.test/shop"' ), 'the confirmation carries its button' );
+ok( false === strpos( $confirm( array( 'name' => 'Priya', 'message' => 'secret words' ) )['message'], 'secret words' ), 'answers are left out of the confirmation unless the form includes them' );
+ok( false !== strpos( $confirm( array( 'name' => 'Priya', 'message' => 'my own words' ), array( 'confirmationAnswers' => true ) )['message'], 'my own words' ), 'and printed when it does' );
+ok( false !== strpos( $confirm( array( 'name' => 'Priya', 'message' => 'hi' ), array( 'confirmationAnswers' => true, 'confirmationAnswersTitle' => 'Your order, {first_name}' ) )['message'], 'Your order, Priya' ), 'the words above the answers can be changed' );
+ok( false !== strpos( $confirm( array( 'name' => 'Priya' ), array( 'confirmationButtonText' => 'Catalogue', 'confirmationButtonUrl' => '/catalogue/' ) )['message'], home_url( '/catalogue/' ) ), 'a button link that is only a path gets the site address' );
+reset_wp_mail_log();
+Form_Mailer::send_notifications( 'contact-us', 'Contact Us', array( 'name' => 'Priya' ), array( 'notifySubject' => '{form_name} from {first_name}', 'notifyIntro' => 'Reply within a day.' ) );
+ok( 'Contact Us from Priya' === mail_calls()[0]['subject'] && false !== strpos( mail_calls()[0]['message'], 'Reply within a day.' ), "the owner's email takes the form's subject and opening line" );
 
 echo "\n==== {$passes} passed, {$failures} failed ====\n";
 exit( $failures > 0 ? 1 : 0 );

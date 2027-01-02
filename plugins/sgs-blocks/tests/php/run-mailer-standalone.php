@@ -96,6 +96,12 @@ function wp_get_global_settings( array $path = array() ) {
 	return array();
 }
 
+// What the email design and the submission store read.
+function apply_filters( $hook, $value ) { return $value; }
+function sanitize_textarea_field( $v ) { return trim( (string) $v ); }
+function wp_get_global_styles( array $path = array() ) { return $GLOBALS['sgs_test_styles'] ?? array(); }
+function esc_url_raw( $url ) { return (string) $url; }
+
 function esc_html( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES );
 }
@@ -308,7 +314,19 @@ $native = Sgs_Mail_Template::wrap( 'Welcome', '<p>Native body</p>' );
 ok( false !== strpos( $native, 'Welcome' ), 'the non-WooCommerce template contains the heading' );
 ok( false !== strpos( $native, 'Test Site' ), 'the non-WooCommerce template contains the site name' );
 ok( false !== strpos( $native, 'Native body' ), 'the non-WooCommerce template contains the body' );
-ok( false !== strpos( $native, '#112233' ) && false !== strpos( $native, '#f5f5f5' ) && false !== strpos( $native, '#0a84ff' ), 'the non-WooCommerce template uses the resolved theme palette colours' );
+$GLOBALS['sgs_test_styles'] = array(
+	'color'    => array( 'text' => '#112233' ),
+	'elements' => array( 'button' => array( 'color' => array( 'background' => '#0a5ec2', 'text' => '#ffffff' ) ) ),
+);
+$branded = Sgs_Mail_Template::wrap( 'Welcome', '<p>Native body</p>' );
+ok( false !== strpos( $branded, '#112233' ) && false !== strpos( $branded, '#0a5ec2' ), "the non-WooCommerce template uses the site's own text and button colours" );
+ok( false !== strpos( $branded, 'prefers-color-scheme:dark' ) && false !== strpos( $branded, '[data-ogsc]' ), 'it carries the dark version for apps that ask and for Outlook.com' );
+ok( false !== strpos( Sgs_Mail_Template::wrap( 'H', '', array( 'preheader' => 'Peek <b>' ) ), 'Peek &lt;b&gt;' ), 'the inbox line is printed, escaped' );
+$dark = Sgs_Mail_Template::wrap( 'H', '', array( 'scheme' => 'dark' ) );
+ok( false === strpos( $dark, 'prefers-color-scheme' ) && false !== strpos( $dark, '.sgs-e-card{background-color' ), 'the dark preview shows dark whatever the reader asks for' );
+$chosen = Sgs_Mail_Template::wrap( 'H', '', array( 'design' => array( 'buttonColour' => '#7a1f1f', 'footerText' => 'Company 123', 'showContact' => 'no' ) ) );
+ok( false !== strpos( $chosen, '#7a1f1f' ) && false !== strpos( $chosen, 'Company 123' ) && false === strpos( $chosen, 'https://example.test' ), "the admin's choices replace the site's" );
+$GLOBALS['sgs_test_styles'] = array();
 
 // Fallback colours: an empty palette must fall back to the documented neutrals.
 $GLOBALS['sgs_test_theme_palette'] = array();

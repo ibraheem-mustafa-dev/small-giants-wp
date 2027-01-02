@@ -17,6 +17,8 @@ namespace SGS\Blocks\Forms;
 
 defined( 'ABSPATH' ) || exit;
 
+use SGS\Blocks\Mail\Sgs_Email_Design;
+use SGS\Blocks\Mail\Sgs_Email_Parts;
 use SGS\Blocks\Mail\Sgs_Mailer;
 
 /**
@@ -36,28 +38,62 @@ final class Form_Mailer {
 	 */
 	private const MAX_ATTACHED_BYTES = 15 * MB_IN_BYTES;
 
+	/** A form's email settings (`sgs/form` attributes) with the value each has when it was never set. */
+	private const SETTINGS = array(
+		'notifyEmail'              => '',
+		'notifySubject'            => '',
+		'notifyIntro'              => '',
+		'confirmationEmail'        => false,
+		'confirmationSubject'      => '',
+		'confirmationHeading'      => '',
+		'confirmationMessage'      => '',
+		'confirmationAnswers'      => false,
+		'confirmationAnswersTitle' => '',
+		'confirmationButtonText'   => '',
+		'confirmationButtonUrl'    => '',
+	);
+
+	/**
+	 * The email settings among a form's attributes, each in its own type.
+	 *
+	 * @param array $attributes `sgs/form` attributes.
+	 * @return array<string, string|bool>
+	 */
+	public static function settings_from( array $attributes ): array {
+		$settings = array();
+		foreach ( self::SETTINGS as $key => $unset ) {
+			$value            = $attributes[ $key ] ?? $unset;
+			$settings[ $key ] = is_bool( $unset ) ? (bool) $value : ( is_scalar( $value ) ? (string) $value : '' );
+		}
+		return $settings;
+	}
+
 	/**
 	 * Send the owner notification and, when enabled, the submitter's
 	 * confirmation email, for one stored submission.
 	 *
-	 * @param string $form_id        Form identifier (used in the owner subject
-	 *                               when $form_name is blank).
-	 * @param string $form_name      Human-readable form name, or ''.
+	 * @param string $form_id        Form identifier.
+	 * @param string $form_name      Human-readable form name, or '' for the saved form's title.
 	 * @param array  $fields         Already-sanitised submitted field data
 	 *                               (the same array Form_Processor stores).
-	 * @param array  $email_settings 'notifyEmail', 'confirmationEmail',
-	 *                               'confirmationSubject', 'confirmationMessage'.
+	 * @param array  $email_settings settings_from() result.
 	 * @param array  $submission     Optional. 'labels' (Form_Submission_Labels::for_form()), 'files' (the files that
 	 *                               arrived, each with 'id', 'name' and 'size') and 'submission_id' (0 when the form
 	 *                               does not store its submissions).
 	 */
 	public static function send_notifications( string $form_id, string $form_name, array $fields, array $email_settings, array $submission = array() ): void {
+		$email_settings  = self::settings_from( $email_settings );
+		$form_name       = '' !== trim( $form_name ) ? $form_name : Form_Submission_Store::form_name( $form_id );
+		$labels          = (array) ( $submission['labels'] ?? array() );
 		$submitter_email = self::extract_submitter_email( $fields );
+		$owner           = Sgs_Mailer::owner_recipient( $email_settings['notifyEmail'] );
 
-		self::send_owner_notification( $form_id, $form_name, $fields, $email_settings, $submitter_email, $submission );
+		self::send_owner_notification( $owner, $form_name, $fields, $labels, $email_settings, $submitter_email, $submission );
 
-		if ( ! empty( $email_settings['confirmationEmail'] ) && '' !== $submitter_email ) {
-			self::send_confirmation( $submitter_email, $email_settings );
+		if ( $email_settings['confirmationEmail'] && '' !== $submitter_email ) {
+			$mail = self::confirmation( $form_name, $fields, $labels, $email_settings );
+			// A reply goes to the people who read the form, not to the mailbox that sends the site's email.
+			Sgs_Mailer::send( $submitter_email, $mail['subject'], $mail['heading'], $mail['html'], $mail['text'], self::mail_args( $mail, $owner ) );
 		}
 	}
 
@@ -67,41 +103,29 @@ final class Form_Mailer {
 	 * If the message with files is refused, it is sent again without them: the enquiry itself must never be lost to an
 	 * oversized or blocked attachment.
 	 *
-	 * @param string $form_id         Form identifier.
-	 * @param string $form_name       Human-readable form name, or ''.
+	 * @param string $to              Recipient, or '' when the site has none.
+	 * @param string $form_name       Human-readable form name.
 	 * @param array  $fields          Sanitised submitted field data.
-	 * @param array  $email_settings  Reads 'notifyEmail'.
-	 * @param string $submitter_email A valid submitter email, or '' — used as Reply-To.
+	 * @param array  $labels          The form's own labels.
+	 * @param array  $email_settings  settings_from() result.
+	 * @param string $submitter_email A valid submitter email, or '', used as Reply-To.
 	 * @param array  $submission      See send_notifications().
 	 */
-	private static function send_owner_notification( string $form_id, string $form_name, array $fields, array $email_settings, string $submitter_email, array $submission ): void {
-		$to = Sgs_Mailer::owner_recipient( (string) ( $email_settings['notifyEmail'] ?? '' ) );
-
+	private static function send_owner_notification( string $to, string $form_name, array $fields, array $labels, array $email_settings, string $submitter_email, array $submission ): void {
 		if ( '' === $to ) {
 			return;
 		}
 
-		$label = '' !== trim( $form_name ) ? $form_name : $form_id;
-		/* translators: %s: form name or identifier. */
-		$subject = sprintf( __( 'New form submission: %s', 'sgs-blocks' ), $label );
+		$files         = self::files_to_attach( (array) ( $submission['files'] ?? array() ) );
+		$submission_id = (int) ( $submission['submission_id'] ?? 0 );
 
-		list( $html_rows, $text_lines ) = self::render_fields( $fields, (array) ( $submission['labels'] ?? array() ) );
-
-		$table = '<table role="presentation" style="width:100%;border-collapse:collapse;">' . $html_rows . '</table>';
-		$text  = implode( "\n", $text_lines );
-		$files = self::files_to_attach( (array) ( $submission['files'] ?? array() ) );
-
-		$args = array();
-		if ( '' !== $submitter_email ) {
-			$args['reply_to'] = $submitter_email;
-		}
-
-		$send = static function ( array $files ) use ( $to, $subject, $table, $text, $args, $submission ): bool {
-			list( $extra_html, $extra_text ) = self::render_files_and_link( $files, (int) ( $submission['submission_id'] ?? 0 ) );
+		$send = static function ( array $files ) use ( $to, $form_name, $fields, $labels, $email_settings, $submitter_email, $submission_id ): bool {
+			$mail = self::owner_notification( $form_name, $fields, $labels, $email_settings, $files, $submission_id );
+			$args = self::mail_args( $mail, $submitter_email );
 			if ( array() !== $files['attached'] ) {
 				$args['attachments'] = $files['attached'];
 			}
-			return Sgs_Mailer::send( $to, $subject, $subject, $table . $extra_html, $text . $extra_text, $args );
+			return Sgs_Mailer::send( $to, $mail['subject'], $mail['heading'], $mail['html'], $mail['text'], $args );
 		};
 
 		if ( ! $send( $files ) && array() !== $files['attached'] ) {
@@ -112,6 +136,145 @@ final class Form_Mailer {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Sgs_Mailer arguments for a built email.
+	 *
+	 * @param array  $mail     owner_notification() or confirmation() result.
+	 * @param string $reply_to Address replies go to, or ''.
+	 * @return array
+	 */
+	private static function mail_args( array $mail, string $reply_to ): array {
+		return array_filter(
+			array(
+				'reply_to'  => $reply_to,
+				'preheader' => $mail['preheader'],
+			),
+			'strlen'
+		);
+	}
+
+	/**
+	 * Build the email the site owner gets. Sends nothing: the preview on SGS > Emails shows the same email.
+	 *
+	 * @param string     $form_name     Human-readable form name.
+	 * @param array      $fields        Sanitised submitted field data.
+	 * @param array      $labels        The form's own labels.
+	 * @param array      $settings      settings_from() result.
+	 * @param array      $files         files_to_attach() result.
+	 * @param int        $submission_id Submission ID, or 0 when it is not stored.
+	 * @param array|null $design        Email design to use in place of the saved one.
+	 * @return array{subject: string, heading: string, html: string, text: string, preheader: string}
+	 */
+	public static function owner_notification( string $form_name, array $fields, array $labels, array $settings, array $files, int $submission_id, ?array $design = null ): array {
+		$design = $design ?? Sgs_Email_Design::current();
+		$person = Form_Submissions_Admin::sender( $fields );
+		$rows   = self::answer_rows( $fields, $labels );
+
+		/* translators: %s: form name. */
+		$subject = '' !== trim( $settings['notifySubject'] ) ? self::fill( $settings['notifySubject'], $form_name, $fields ) : sprintf( __( 'New form submission: %s', 'sgs-blocks' ), $form_name );
+		$intro   = self::fill( $settings['notifyIntro'], $form_name, $fields );
+
+		list( $files_html, $files_text, $link, $url ) = self::render_files_and_link( $files, $submission_id );
+
+		$html  = Sgs_Email_Parts::paragraphs( $intro );
+		$html .= Sgs_Email_Parts::answers( $rows, $design );
+		$html .= $files_html . Sgs_Email_Parts::button( $link, $url, $design );
+
+		$text  = '' !== $intro ? $intro . "\n\n" : '';
+		$text .= self::answer_text( $rows ) . $files_text;
+		$text .= '' !== $url ? "\n\n" . $link . ': ' . $url : '';
+
+		return array(
+			'subject'   => $subject,
+			'heading'   => $subject,
+			'html'      => $html,
+			'text'      => $text,
+			/* translators: %s: the person's name or email address. */
+			'preheader' => sprintf( __( 'From %s', 'sgs-blocks' ), $person['name'] ),
+		);
+	}
+
+	/**
+	 * Build the email the person who filled in the form gets. Sends nothing.
+	 *
+	 * @param string     $form_name Human-readable form name.
+	 * @param array      $fields    Sanitised submitted field data.
+	 * @param array      $labels    The form's own labels.
+	 * @param array      $settings  settings_from() result.
+	 * @param array|null $design    Email design to use in place of the saved one.
+	 * @return array{subject: string, heading: string, html: string, text: string, preheader: string}
+	 */
+	public static function confirmation( string $form_name, array $fields, array $labels, array $settings, ?array $design = null ): array {
+		$design  = $design ?? Sgs_Email_Design::current();
+		$subject = self::fill( '' !== trim( $settings['confirmationSubject'] ) ? $settings['confirmationSubject'] : __( 'Thanks for your submission', 'sgs-blocks' ), $form_name, $fields );
+		$heading = '' !== trim( $settings['confirmationHeading'] ) ? self::fill( $settings['confirmationHeading'], $form_name, $fields ) : $subject;
+		$message = self::fill( '' !== trim( $settings['confirmationMessage'] ) ? $settings['confirmationMessage'] : __( "Thank you. We've received your submission and will be in touch shortly.", 'sgs-blocks' ), $form_name, $fields );
+
+		$html = Sgs_Email_Parts::paragraphs( $message );
+		$text = $message;
+
+		if ( $settings['confirmationAnswers'] ) {
+			$rows  = self::answer_rows( $fields, $labels );
+			$title = '' !== trim( $settings['confirmationAnswersTitle'] ) ? self::fill( $settings['confirmationAnswersTitle'], $form_name, $fields ) : __( 'What you sent us', 'sgs-blocks' );
+			$html .= '<p style="margin:0;"><strong>' . esc_html( $title ) . '</strong></p>' . Sgs_Email_Parts::answers( $rows, $design );
+			$text .= "\n\n" . $title . "\n\n" . self::answer_text( $rows );
+		}
+
+		$url    = trim( $settings['confirmationButtonUrl'] );
+		$url    = esc_url_raw( preg_match( '#^/(?!/)#', $url ) ? home_url( $url ) : $url, array( 'https', 'http' ) ); // An email has no site for a path to start from.
+		$button = Sgs_Email_Parts::button( $settings['confirmationButtonText'], $url, $design );
+		if ( '' !== $button ) {
+			$html .= $button;
+			$text .= "\n\n" . $settings['confirmationButtonText'] . ': ' . $url;
+		}
+
+		return array(
+			'subject'   => $subject,
+			'heading'   => $heading,
+			'html'      => $html,
+			'text'      => $text,
+			'preheader' => (string) strtok( $message, "\r\n" ),
+		);
+	}
+
+	/**
+	 * Put the submission's own details into a form's email wording.
+	 *
+	 * `{first_name}` is letters only and short. The confirmation goes to whatever address was typed in, so a longer or
+	 * freer value would let a stranger send their own words, or a link, from the site's mailbox.
+	 *
+	 * @param string $text      Wording with `{first_name}`, `{form_name}` or `{site_name}` in it.
+	 * @param string $form_name Human-readable form name.
+	 * @param array  $fields    Sanitised submitted field data.
+	 * @return string Plain text.
+	 */
+	private static function fill( string $text, string $form_name, array $fields ): string {
+		$person = Form_Submissions_Admin::sender( $fields );
+		$first  = false === strpos( $person['name'], '@' ) ? (string) strtok( $person['name'], ' ' ) : '';
+		$first  = 1 === preg_match( "/^[\\p{L}\\p{M}'’-]{1,30}$/u", $first ) ? $first : __( 'there', 'sgs-blocks' );
+		if ( $person['name'] === __( 'Anonymous', 'sgs-blocks' ) ) {
+			$first = __( 'there', 'sgs-blocks' );
+		}
+		return strtr(
+			trim( $text ),
+			array(
+				'{first_name}' => $first,
+				'{form_name}'  => $form_name,
+				'{site_name}'  => html_entity_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ),
+			)
+		);
+	}
+
+	/**
+	 * Whether the owner's email can hold every file that arrived.
+	 *
+	 * @param array $files Files, each with 'id' and 'name'.
+	 * @return bool
+	 */
+	public static function email_carries_all( array $files ): bool {
+		return array() === self::files_to_attach( $files )['left'];
 	}
 
 	/**
@@ -156,7 +319,7 @@ final class Form_Mailer {
 	 *
 	 * @param array $files         files_to_attach() result.
 	 * @param int   $submission_id Submission ID, or 0 when it is not stored.
-	 * @return array{0: string, 1: string} [html, text].
+	 * @return array{0: string, 1: string, 2: string, 3: string} [html, text, link words, link address].
 	 */
 	private static function render_files_and_link( array $files, int $submission_id ): array {
 		$lines = array();
@@ -172,44 +335,17 @@ final class Form_Mailer {
 				: sprintf( __( 'Could not be attached: %s', 'sgs-blocks' ), implode( ', ', $files['left'] ) );
 		}
 
-		$html = '';
 		$text = '';
 		foreach ( $lines as $line ) {
-			$html .= '<p>' . esc_html( $line ) . '</p>';
 			$text .= "\n\n" . $line;
 		}
 
-		if ( $submission_id ) {
-			$url   = Form_Submissions_Admin::entry_url( $submission_id );
-			$link  = __( 'Open this submission on the website', 'sgs-blocks' );
-			$html .= '<p><a href="' . esc_url( $url ) . '">' . esc_html( $link ) . '</a></p>';
-			$text .= "\n\n" . $link . ': ' . $url;
-		}
-
-		return array( $html, $text );
-	}
-
-	/**
-	 * Email the submitter a confirmation of their submission.
-	 *
-	 * @param string $to             The submitter's own (already-validated) email.
-	 * @param array  $email_settings Reads 'confirmationSubject', 'confirmationMessage'.
-	 */
-	private static function send_confirmation( string $to, array $email_settings ): void {
-		$subject = trim( (string) ( $email_settings['confirmationSubject'] ?? '' ) );
-		if ( '' === $subject ) {
-			$subject = __( 'Thanks for your submission', 'sgs-blocks' );
-		}
-
-		$message = trim( (string) ( $email_settings['confirmationMessage'] ?? '' ) );
-		if ( '' === $message ) {
-			$message = __( "Thank you — we've received your submission and will be in touch shortly.", 'sgs-blocks' );
-		}
-
-		$html_body = wpautop( esc_html( $message ) );
-		$text_body = $message;
-
-		Sgs_Mailer::send( $to, $subject, $subject, $html_body, $text_body, array() );
+		return array(
+			Sgs_Email_Parts::paragraphs( $text ),
+			$text,
+			$submission_id ? __( 'Open this submission on the website', 'sgs-blocks' ) : '',
+			$submission_id ? Form_Submissions_Admin::entry_url( $submission_id ) : '',
+		);
 	}
 
 	/**
@@ -244,37 +380,33 @@ final class Form_Mailer {
 	}
 
 	/**
-	 * Build the owner notification's HTML table rows and plain-text lines —
-	 * every submitted field except `INTERNAL_KEYS`, each value escaped.
+	 * Every answer as a label and a value, in the form's own words, `INTERNAL_KEYS` and empty answers left out.
 	 *
 	 * @param array $fields Sanitised submitted field data.
 	 * @param array $labels The form's own labels (Form_Submission_Labels::for_form()).
-	 * @return array{0:string,1:string[]} [html_rows, text_lines].
+	 * @return array<int, array{0: string, 1: string}> Plain text.
 	 */
-	private static function render_fields( array $fields, array $labels ): array {
-		$html_rows  = '';
-		$text_lines = array();
-
+	private static function answer_rows( array $fields, array $labels ): array {
+		$rows = array();
 		foreach ( $fields as $key => $value ) {
 			if ( ! is_string( $key ) || in_array( $key, self::INTERNAL_KEYS, true ) ) {
 				continue;
 			}
-
-			$label      = Form_Submission_Labels::label( $key, $labels );
-			$value_text = Form_Submission_Labels::value_text( $key, $value, $labels );
-
-			if ( '' === $value_text ) {
-				continue;
+			$text = Form_Submission_Labels::value_text( $key, $value, $labels );
+			if ( '' !== $text ) {
+				$rows[] = array( Form_Submission_Labels::label( $key, $labels ), $text );
 			}
-
-			$html_rows .= '<tr>'
-				. '<td style="padding:6px 12px;border-bottom:1px solid #e5e5e5;font-weight:bold;vertical-align:top;">' . esc_html( $label ) . '</td>'
-				. '<td style="padding:6px 12px;border-bottom:1px solid #e5e5e5;white-space:pre-wrap;">' . esc_html( $value_text ) . '</td>'
-				. '</tr>';
-
-			$text_lines[] = $label . ': ' . $value_text;
 		}
+		return $rows;
+	}
 
-		return array( $html_rows, $text_lines );
+	/**
+	 * Answers for the plain-text part of an email.
+	 *
+	 * @param array<int, array{0: string, 1: string}> $rows answer_rows() result.
+	 * @return string
+	 */
+	private static function answer_text( array $rows ): string {
+		return implode( "\n", array_map( static fn( array $row ): string => $row[0] . ': ' . $row[1], $rows ) );
 	}
 }

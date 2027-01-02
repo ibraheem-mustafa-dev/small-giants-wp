@@ -29,7 +29,7 @@ $is_panel    = 'panel' === ( $attributes['zoneStyle'] ?? 'dashed' );
 $is_native   = 'native' === ( $attributes['zoneStyle'] ?? 'dashed' );
 
 // allowedTypes is an array in the block schema — join for the HTML accept attribute.
-$allowed_types_raw = $attributes['allowedTypes'] ?? array( 'image/*', 'application/pdf' );
+$allowed_types_raw = $attributes['allowedTypes'] ?? array( 'image/*', 'application/pdf', '.doc', '.docx' );
 if ( is_array( $allowed_types_raw ) ) {
 	$accept = esc_attr( implode( ',', $allowed_types_raw ) );
 } else {

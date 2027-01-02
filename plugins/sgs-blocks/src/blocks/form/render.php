@@ -202,20 +202,20 @@ $require_login = $attributes['requireLogin'] ?? false;
 $rate_limit    = absint( $attributes['rateLimit'] ?? 5 );
 
 // Cache form configuration server-side so the submit handler can enforce
-// requireLogin and per-form rateLimit, and Form_Mailer can read the email
+// requireLogin, per-form rateLimit and storeSubmissions, and Form_Mailer can read the email
 // settings, without trusting client data. Transient lasts 24 hours;
 // re-cached on every page render.
 if ( ! empty( $form_id ) ) {
 	set_transient(
 		'sgs_form_config_' . sanitize_key( $form_id ),
-		array(
-			'requireLogin'        => $require_login,
-			'rateLimit'           => $rate_limit,
-			'formName'            => $form_name,
-			'notifyEmail'         => (string) ( $attributes['notifyEmail'] ?? '' ),
-			'confirmationEmail'   => (bool) ( $attributes['confirmationEmail'] ?? false ),
-			'confirmationSubject' => (string) ( $attributes['confirmationSubject'] ?? '' ),
-			'confirmationMessage' => (string) ( $attributes['confirmationMessage'] ?? '' ),
+		array_merge(
+			\SGS\Blocks\Forms\Form_Mailer::settings_from( $attributes ),
+			array(
+				'requireLogin'     => $require_login,
+				'rateLimit'        => $rate_limit,
+				'formName'         => $form_name,
+				'storeSubmissions' => (bool) $store_submissions,
+			)
 		),
 		DAY_IN_SECONDS
 	);
@@ -1753,7 +1753,6 @@ $sgs_form_output = SGS_Container_Wrapper::render(
 			'data-wp-interactive'    => 'sgs/form',
 			'data-wp-context'        => wp_json_encode( $context ),
 			'data-form-id'           => esc_attr( $form_id ),
-			'data-store-submissions' => $store_submissions ? 'true' : 'false',
 			'data-saved-progress'    => $sgs_form_saved_on ? 'true' : 'false',
 		) + ( empty( $attributes['successHidesBeside'] ) ? array() : array( 'data-sgs-hides-beside' => 'true' ) ),
 	)

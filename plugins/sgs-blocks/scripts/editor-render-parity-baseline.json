@@ -12,6 +12,13 @@
   "accepted": [
     {
       "check": "editor-canvas-desync",
+      "block": "sgs/form",
+      "attr": "storeSubmissions",
+      "disposition": "by-design",
+      "reason": "Whether the server keeps a copy of each submission. Nothing on the page changes with it, so the canvas has nothing to show; the control's help text says what it does. Form_REST_Submission reads it from the form's own settings."
+    },
+    {
+      "check": "editor-canvas-desync",
       "block": "sgs/buybox",
       "attr": "pickerSubLabelMetaKey",
       "disposition": "by-design",

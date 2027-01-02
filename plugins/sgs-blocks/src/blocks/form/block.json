@@ -3243,6 +3243,41 @@
 			"default": "",
 			"description": "Confirmation email body (plain text, wrapped in paragraphs). Blank uses a sensible default."
 		},
+		"confirmationHeading": {
+			"type": "string",
+			"default": "",
+			"description": "Heading inside the confirmation email. Blank repeats the subject."
+		},
+		"confirmationAnswers": {
+			"type": "boolean",
+			"default": false,
+			"description": "When true, the confirmation email lists the answers the person gave."
+		},
+		"confirmationAnswersTitle": {
+			"type": "string",
+			"default": "",
+			"description": "Words above the person's answers in the confirmation email. Blank uses 'What you sent us'."
+		},
+		"confirmationButtonText": {
+			"type": "string",
+			"default": "",
+			"description": "Words on a button under the confirmation message. Blank, or no address, prints no button."
+		},
+		"confirmationButtonUrl": {
+			"type": "string",
+			"default": "",
+			"description": "Where the confirmation email's button goes."
+		},
+		"notifySubject": {
+			"type": "string",
+			"default": "",
+			"description": "Owner notification subject and heading. Blank names the form."
+		},
+		"notifyIntro": {
+			"type": "string",
+			"default": "",
+			"description": "Words above the answers in the owner notification (plain text). Blank prints none."
+		},
 		"fieldColumnsFrom": {
 			"type": "string",
 			"enum": [ "560", "480", "400", "320" ],

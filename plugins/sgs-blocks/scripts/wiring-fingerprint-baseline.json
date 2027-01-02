@@ -1,7 +1,7 @@
 {
  "_comment": "Wiring-fingerprint ratchet baseline (check-wiring-fingerprint.py). Each entry is <block>::<attr>::<link>. --check fails only for a blocking gap not listed here; regenerate with --update-baseline after fixing gaps, or add named gaps with --accept. Advisory links (L3-state, L6-token) are never listed.",
  "counts": {
-  "L3": 342,
+  "L3": 344,
   "L5": 23,
   "L7": 9,
   "C1": 5,
@@ -167,8 +167,10 @@
   "sgs/filter-search::termCheckBorderColour::L3",
   "sgs/filter-search::termCheckMarkColour::L3",
   "sgs/filter-search::termCountColour::L3",
+  "sgs/form::confirmationMessage::L3",
   "sgs/form::nextShadow::L7",
   "sgs/form::nextShadowColour::L7",
+  "sgs/form::notifyIntro::L3",
   "sgs/form::prevShadow::L7",
   "sgs/form::prevShadowColour::L7",
   "sgs/form::submitStyle::L7",

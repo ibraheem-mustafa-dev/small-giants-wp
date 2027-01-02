@@ -30,6 +30,10 @@ namespace SGS\Blocks\Mail;
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/class-sgs-email-site-tokens.php';
+require_once __DIR__ . '/class-sgs-email-design.php';
+require_once __DIR__ . '/class-sgs-email-parts.php';
+
 /**
  * Class Sgs_Mail_Template
  *
@@ -37,22 +41,20 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Sgs_Mail_Template {
 
-	/** Neutral fallback colours, used when no theme palette entry resolves. */
-	const FALLBACK_TEXT    = '#1a1a1a';
-	const FALLBACK_SURFACE = '#ffffff';
-	const FALLBACK_PRIMARY = '#1a1a1a';
-
 	/**
 	 * Wrap a heading and an HTML body in the shared email template.
 	 *
 	 * @param  string $heading Heading text (already CR/LF-stripped by the caller).
 	 * @param  string $html    Trusted, pre-escaped HTML body.
+	 * @param  array  $args    Optional. 'preheader' (the grey line an inbox shows after the subject), 'design' (choices
+	 *                         to use in place of the saved ones) and 'scheme' ('light' or 'dark', to show one version
+	 *                         whatever the reader's device asks for); the last two are for the preview on SGS > Emails.
 	 * @return string Complete HTML document.
 	 */
-	public static function wrap( string $heading, string $html ): string {
+	public static function wrap( string $heading, string $html, array $args = array() ): string {
 		return self::woocommerce_available()
 			? self::wrap_woocommerce( $heading, $html )
-			: self::wrap_native( $heading, $html );
+			: self::wrap_native( $heading, $html, $args );
 	}
 
 	/**
@@ -60,7 +62,7 @@ final class Sgs_Mail_Template {
 	 *
 	 * @return bool
 	 */
-	private static function woocommerce_available(): bool {
+	public static function woocommerce_available(): bool {
 		return \function_exists( 'WC' ) && \class_exists( 'WC_Email' );
 	}
 
@@ -94,15 +96,16 @@ final class Sgs_Mail_Template {
 	 *
 	 * @param  string $heading Heading text.
 	 * @param  string $html    Trusted HTML body.
+	 * @param  array  $args    See {@see self::wrap()}.
 	 * @return string Complete HTML document.
 	 */
-	private static function wrap_native( string $heading, string $html ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- both are read by templates/email.php via the include() below, which inherits this method's local scope.
-		$site_name = (string) \get_bloginfo( 'name' );
-		$logo_url  = self::resolve_logo_url();
-
-		$colour_text    = self::palette_colour( 'text', self::FALLBACK_TEXT );
-		$colour_surface = self::palette_colour( 'surface', self::FALLBACK_SURFACE );
-		$colour_primary = self::palette_colour( 'primary', self::FALLBACK_PRIMARY );
+	private static function wrap_native( string $heading, string $html, array $args ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- read by templates/email.php, which inherits this method's local scope.
+		$site_name      = \html_entity_decode( (string) \get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' );
+		$design         = Sgs_Email_Design::current( $args['design'] ?? null );
+		$preheader      = (string) ( $args['preheader'] ?? '' );
+		$preview_scheme = (string) ( $args['scheme'] ?? '' );
+		$contact        = $design['show_contact'] ? self::contact_lines() : array();
+		$social         = $design['show_social'] ? self::social_links() : array();
 
 		\ob_start();
 		include __DIR__ . '/templates/email.php';
@@ -110,60 +113,72 @@ final class Sgs_Mail_Template {
 	}
 
 	/**
-	 * Resolve the site logo's URL via {@see \SGS\Blocks\Sgs_Site_Info_Logo}, when
-	 * that class is loaded.
+	 * The site's contact details for the footer, from SGS > Site Info.
 	 *
-	 * @return string Logo URL, or '' when unset or the class is unavailable.
+	 * @return array<int, array{text: string, url: string}>
 	 */
-	private static function resolve_logo_url(): string {
-		if ( ! \class_exists( '\SGS\Blocks\Sgs_Site_Info_Logo' ) ) {
-			return '';
-		}
-
-		$logo_id = \SGS\Blocks\Sgs_Site_Info_Logo::get_id();
-		if ( $logo_id <= 0 ) {
-			return '';
-		}
-
-		$url = \wp_get_attachment_image_url( $logo_id, 'medium' );
-		return \is_string( $url ) ? $url : '';
-	}
-
-	/**
-	 * Read one theme palette colour by slug from the active global settings.
-	 *
-	 * @param  string $slug     Palette entry slug ('text', 'surface', 'primary').
-	 * @param  string $fallback Fallback colour when the slug is absent or invalid.
-	 * @return string A validated hex or rgb()/rgba() colour string.
-	 */
-	private static function palette_colour( string $slug, string $fallback ): string {
-		$entries = \wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
-		if ( ! \is_array( $entries ) ) {
-			return $fallback;
-		}
-
-		foreach ( $entries as $entry ) {
-			if ( ! \is_array( $entry ) || ! isset( $entry['slug'], $entry['color'] ) || $slug !== $entry['slug'] ) {
-				continue;
+	private static function contact_lines(): array {
+		$lines = array();
+		if ( \class_exists( '\SGS\Blocks\Sgs_Site_Info' ) ) {
+			$address = (string) \SGS\Blocks\Sgs_Site_Info::get( 'address', '' );
+			$address = \trim( (string) \preg_replace( array( '/<br\s*\/?>\s*/i', '/[\s,]*\R\s*/' ), array( "\n", ', ' ), \trim( $address ) ) );
+			if ( '' !== $address ) {
+				$lines[] = array(
+					'text' => \html_entity_decode( \wp_strip_all_tags( $address ), ENT_QUOTES, 'UTF-8' ),
+					'url'  => '',
+				);
 			}
-			$colour = (string) $entry['color'];
-			return self::is_valid_colour( $colour ) ? $colour : $fallback;
+			$phone = (string) \SGS\Blocks\Sgs_Site_Info::get( 'phone', '' );
+			if ( '' !== $phone ) {
+				$lines[] = array(
+					'text' => $phone,
+					'url'  => 'tel:' . \preg_replace( '/[^0-9+]/', '', $phone ),
+				);
+			}
+			$email = \sanitize_email( (string) \SGS\Blocks\Sgs_Site_Info::get( 'email', '' ) );
+			if ( '' !== $email ) {
+				$lines[] = array(
+					'text' => $email,
+					'url'  => 'mailto:' . $email,
+				);
+			}
 		}
-
-		return $fallback;
+		$home    = \home_url();
+		$lines[] = array(
+			'text' => (string) \preg_replace( '#^https?://#', '', $home ),
+			'url'  => $home,
+		);
+		return $lines;
 	}
 
 	/**
-	 * Whether a string is a safe, well-formed hex or rgb()/rgba() colour —
-	 * never echoed into a style attribute unvalidated.
+	 * The site's social profiles for the footer, from SGS > Site Info.
 	 *
-	 * @param  string $colour Candidate colour string.
-	 * @return bool
+	 * @return array<int, array{text: string, url: string}>
 	 */
-	private static function is_valid_colour( string $colour ): bool {
-		if ( 1 === \preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $colour ) ) {
-			return true;
+	private static function social_links(): array {
+		if ( ! \class_exists( '\SGS\Blocks\Sgs_Site_Info' ) ) {
+			return array();
 		}
-		return 1 === \preg_match( '/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i', $colour );
+		$names = array(
+			'facebook'  => 'Facebook',
+			'instagram' => 'Instagram',
+			'linkedin'  => 'LinkedIn',
+			'tiktok'    => 'TikTok',
+			'youtube'   => 'YouTube',
+			'twitter'   => 'X',
+			'whatsapp'  => 'WhatsApp',
+		);
+		$links = array();
+		foreach ( $names as $key => $name ) {
+			$url = (string) \SGS\Blocks\Sgs_Site_Info::get( 'socials.' . $key, '' );
+			if ( '' !== $url ) {
+				$links[] = array(
+					'text' => $name,
+					'url'  => $url,
+				);
+			}
+		}
+		return $links;
 	}
 }

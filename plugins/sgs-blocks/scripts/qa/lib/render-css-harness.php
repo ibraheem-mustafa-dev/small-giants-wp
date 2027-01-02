@@ -152,6 +152,8 @@ require_once __DIR__ . '/wp-stubs.php';
 // never reimplementing field_id()/field_open()/etc. as stubs here.
 require_once $sgs_blocks_dir . '/includes/conditional-field.php';
 require_once $sgs_blocks_dir . '/includes/forms/field-render-helpers.php';
+// sgs/form keeps its email settings for the submit handler through this class (Form_Mailer::settings_from()).
+require_once $sgs_blocks_dir . '/includes/forms/class-form-mailer.php';
 
 // Real SGS code: sgs/trustpilot-reviews calls sgs_trustpilot_score_label(), which the plugin
 // bootstrap loads from this file (sgs-blocks.php), not the render.php itself.

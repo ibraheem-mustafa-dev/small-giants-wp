@@ -1,16 +1,16 @@
 ---
 doc_type: spec
 spec_id: 4
-spec_version: 1.6
+spec_version: 1.7
 project: small-giants-wp
 title: SGS Forms
 status: active
-last_verified: 2026-11-20
+last_verified: 2027-01-02
 ---
 
 # SGS Forms — Custom Form System
 
-> **Parked, not started (none scheduled; full list in the "Not built" section):** payment collection (Stripe), address-lookup provider, `maxFiles` multi-file upload cap, GDPR retention auto-delete, admin bulk actions.
+> **Parked, not started (none scheduled; full list in the "Not built" section):** payment collection (Stripe), address-lookup provider, `maxFiles` multi-file upload cap.
 
 ## Purpose
 
@@ -107,10 +107,16 @@ The wrapper block that handles the entire form lifecycle.
 | `confirmationEmail` | boolean | Also email the submitter a confirmation (only when the form has a valid email field; default false) |
 | `confirmationSubject` | string | Confirmation subject; blank sends "Thanks for your submission" |
 | `confirmationMessage` | string | Confirmation body, plain text wrapped in paragraphs; blank sends a short thank-you |
+| `confirmationHeading` | string | Heading inside the confirmation; blank repeats the subject |
+| `confirmationAnswers` | boolean | List the person's answers in the confirmation (default false) |
+| `confirmationAnswersTitle` | string | Words above those answers; blank uses "What you sent us" |
+| `confirmationButtonText`, `confirmationButtonUrl` | string | A button under the message; prints only with both |
+| `notifySubject`, `notifyIntro` | string | The owner email's subject (blank: "New form submission: <form name>") and a line above the answers |
+| Placeholders in the seven wordings above | `{first_name}`, `{form_name}`, `{site_name}` | `{first_name}` takes letters only, up to 30, else "there": the confirmation goes to whatever address was typed in, so a freer value would let a stranger send their own words or a link from the site's mailbox (`Form_Mailer::fill`) |
 | `requireLogin` | boolean | Require WordPress login to submit |
 | `honeypot` | boolean | Enable honeypot spam field (default: true) |
 | `rateLimit` | integer | Max submissions per IP per hour (default: 5) |
-| `storeSubmissions` | boolean | Save to database (default: true) |
+| `storeSubmissions` | boolean | Save to database (default: true), read on the server from the form itself. Off, a submission whose files are too big for the owner email is still saved, since its page is the only way to reach them |
 | `paymentEnabled` | boolean | **Not built.** Collect payment on submission |
 | `paymentAmount` | string | **Not built.** Fixed amount or field reference (e.g., "{field:estimated_spend}") |
 | `paymentDescription` | string | **Not built.** Stripe payment description |
@@ -188,7 +194,7 @@ The visual tile selector inspired by the Indus Foods V2 trade application mockup
 ### File Upload (`sgs/form-field-file`)
 
 **Additional attributes:**
-- `allowedTypes` — array of MIME types (default: image/*, application/pdf)
+- `allowedTypes` — array of MIME types or extensions offered by the file chooser (default: images, PDF, `.doc`, `.docx`). The server accepts JPEG, PNG, GIF, WebP, PDF and Word, whatever a form offers (`Form_Upload::get_allowed_mime_types`, filter `sgs_form_allowed_mime_types`)
 - `maxSize` — max file size in MB (default: 10)
 - `maxFiles` — max number of files (default: 1) — **not built**
 - `uploadText` — drag-and-drop area label
@@ -241,12 +247,12 @@ The visual tile selector inspired by the Indus Foods V2 trade application mockup
 
 | Method | Endpoint | Auth | Purpose |
 |---|---|---|---|
-| POST | `/sgs-forms/v1/submit` | Public (nonce) | Submit form |
-| POST | `/sgs-forms/v1/upload` | Public (nonce) | Upload file |
-| GET | `/sgs-forms/v1/submissions` | Admin | List submissions with filters |
-| GET | `/sgs-forms/v1/submissions/{id}` | Admin | Single submission detail |
+| POST | `/sgs-forms/v1/submit` | Public (nonce) | Submit form. `fileIds` needs the matching `fileTokens`; one that does not match refuses the form with `file_not_recognised` |
+| POST | `/sgs-forms/v1/upload` | Public (nonce) | Upload file. Answers with its `id` and a `token`, the proof that this visitor uploaded it (`Form_Upload::token`): IDs count upwards, so an ID alone would let anyone send somebody else's file |
+| GET | `/sgs-forms/v1/submissions` | Anyone FR-4-20 lets in | List submissions with filters |
+| GET | `/sgs-forms/v1/submissions/{id}` | Anyone FR-4-20 lets in | Single submission detail |
 | DELETE | `/sgs-forms/v1/submissions/{id}` | Admin | Delete submission (GDPR) |
-| GET | `/sgs-forms/v1/export/{formId}` | Admin | CSV export of submissions |
+| GET | `/sgs-forms/v1/export/{formId}` | Anyone FR-4-20 lets in | CSV export of submissions |
 
 ---
 
@@ -276,20 +282,20 @@ The visual tile selector inspired by the Indus Foods V2 trade application mockup
 
 ### Submissions View
 
-**SGS > Form submissions** (`admin.php?page=sgs-form-submissions`, directly below Forms, `manage_options`), with a count of unread submissions beside the menu item. Code: `plugins/sgs-blocks/includes/forms/class-form-submissions-admin.php` (screens and actions), `class-form-submissions-table.php` (the list), `class-form-submission-store.php` (every read, write and delete of a stored submission, shared with the REST routes and the privacy eraser), `class-form-submission-labels.php` (the saved form's own field and option labels, shared with the owner email).
+**SGS > Form submissions** (`admin.php?page=sgs-form-submissions`, directly below Forms; who sees it is FR-4-20), with a count of unread submissions beside the menu item. Code: `plugins/sgs-blocks/includes/forms/class-form-submissions-admin.php` (screens and actions), `class-form-submissions-table.php` (the list), `class-form-submission-store.php` (every read, write and delete of a stored submission, shared with the REST routes and the privacy eraser), `class-form-submission-labels.php` (the saved form's own field and option labels, shared with the owner email).
 
 - List: who it is from (name and email), form, number of files, status, date. Views by status; "All" leaves out archived and spam. Filters by form and date range, and a search of the answers.
-- Bulk actions: mark as new, read, replied or spam, archive, delete permanently. "Export this list (CSV)" downloads whatever the filters show; a value a spreadsheet would run as a formula is written as text.
+- Bulk actions: mark as new, read, replied or spam, archive, delete permanently (administrators only). An action runs only from its Apply button: Enter in the search, date or page box never runs one. "Export this list (CSV)" downloads whatever the filters show; a value a spreadsheet would run as a formula is written as text.
 - One submission: every answer under the label the visitor saw, file downloads (`Form_Download`, capability and nonce checked), status, private notes, "Reply by email", the IP address and browser. Opening a new submission marks it read.
 - Deleting a submission, here or through the REST route or the privacy eraser, also deletes its uploaded files.
 
-The webhook address stays at Settings > SGS Forms (`class-form-admin.php`).
+Settings > SGS Forms (`class-form-admin.php`) holds the webhook address, who can see submissions (FR-4-20) and how long they are kept (FR-4-21).
 
 ### GDPR Compliance
 
 - **Data export:** Hooks into WordPress personal data exporter (`wp_privacy_personal_data_exporters`). Exports all submissions matching a given email address.
 - **Data erasure:** Hooks into WordPress personal data eraser (`wp_privacy_personal_data_erasers`). Deletes or anonymises submissions matching a given email.
-- **Retention:** Configurable auto-delete after N days (default: off) — **not built**. `plugins/sgs-blocks/includes/forms/class-form-privacy.php` registers the exporter and the eraser only.
+- **Retention:** automatic deletion after a period set per site and per form, off by default (FR-4-21).
 
 ---
 
@@ -297,10 +303,10 @@ The webhook address stays at Settings > SGS Forms (`class-form-admin.php`).
 
 Every email goes through `wp_mail()`, which FluentSMTP sends over the client's own mailbox (`.claude/dev-setup.md` §Site email). After a submission is stored, `plugins/sgs-blocks/includes/forms/class-form-mailer.php::send_notifications` sends through `plugins/sgs-blocks/includes/mail/class-sgs-mailer.php::send` (HTML in the shared template plus a plain-text part):
 
-- **Owner notification:** to the form's `notifyEmail`, else the Site Info email, else `admin_email` (`Sgs_Mailer::owner_recipient`). Subject "New form submission: <form name>", every submitted field in an escaped table under the form's own labels (`Form_Submission_Labels`), a link to the submission in wp-admin, `Reply-To` the submitter's email field when it is valid. Uploaded files are attached under the visitor's own file names, up to 15 MB in total; a file past that is named in the email as not attached. When the mail service refuses a message with attachments it is sent again without them.
-- **Confirmation:** only when `confirmationEmail` is on and the submission has a valid email field; `confirmationSubject` and `confirmationMessage`, or their defaults.
+- **Owner notification:** to the form's `notifyEmail`, else the Site Info email, else `admin_email` (`Sgs_Mailer::owner_recipient`). Subject "New form submission: <form name>" or the form's own, every submitted field, escaped, under the form's own labels (`Form_Submission_Labels`), a link to the submission in wp-admin, `Reply-To` the submitter's email field when it is valid. Uploaded files are attached under the visitor's own file names, up to 15 MB in total; a file past that is named in the email as not attached. When the mail service refuses a message with attachments it is sent again without them.
+- **Confirmation:** only when `confirmationEmail` is on and the submission has a valid email field; `confirmationSubject`, `confirmationHeading` and `confirmationMessage`, or their defaults, with the answers and a button when the form adds them. `Reply-To` is the owner recipient.
 - **Header injection:** `Form_Processor::sanitise_fields` blanks any email-named value holding a line break (core `sanitize_email()` would rebuild `a@b.com Bcc: x@y.com` as the valid-looking `a@b.comBccxy.com`), and `Sgs_Mailer` refuses CR/LF in a recipient or `Reply-To`.
-- **Template:** `Sgs_Mail_Template::wrap` uses WooCommerce's email header, footer and CSS inliner when WooCommerce is active, else `plugins/sgs-blocks/includes/mail/templates/email.php` (site name, logo, theme text/surface/primary colours). With the site's styles switched on (FR-4-16) every email, WooCommerce's and SGS's, takes the site's fonts, button, colours and lines; each WooCommerce customer email can carry its own opening wording (FR-4-17).
+- **Template:** `Sgs_Mail_Template::wrap` uses WooCommerce's email header, footer and CSS inliner when WooCommerce is active, else `plugins/sgs-blocks/includes/mail/templates/email.php` (FR-4-19: the site's own look, changed on SGS > Emails). With the site's styles switched on (FR-4-16) every email, WooCommerce's and SGS's, takes the site's fonts, button, colours and lines; each WooCommerce customer email can carry its own opening wording (FR-4-17).
 
 The choice-flow email terminal (Spec 43 FR-43-4) goes through the same path. PECR: confirmations and owner notifications are service messages while they carry no promotional copy.
 
@@ -346,8 +352,6 @@ These items are specified above and have no implementation yet. Each stays in th
 | Payment collection (`paymentEnabled`, `paymentAmount`, `paymentDescription`, submission-flow step 7, Stripe Payment Intent) | Not built. The `payment_*` and `stripe_payment_id` columns exist and hold `none` / null. |
 | Address-lookup provider | Not built; no lookup setting exists on `sgs/form-field-address` (Spec 27 FR-30-23). |
 | Multi-file upload cap (`maxFiles` on `sgs/form-field-file`) | Not built. |
-| Retention auto-delete (GDPR) | Not built. Data export and erasure are built. |
-| Admin bulk actions | Not built. |
 | Per-field rules on the server (submission-flow step 5: `required`, the field's pattern, FR-4-5's `maxLength`) | Not built. `plugins/sgs-blocks/includes/forms/class-form-rest-submission.php::handle_submit` receives only a name-to-value map, with no per-field settings, so it sanitises each value (`plugins/sgs-blocks/includes/forms/class-form-processor.php::sanitise_fields`) and caps it at 64 KB (`plugins/sgs-blocks/includes/forms/class-form-rest-api.php`). Every per-field rule is enforced in the browser only. Enforcing them needs the form's field settings on the server (found by Track F's closing council, 2026-10-22). |
 
 ## Control gap requirements
@@ -423,3 +427,9 @@ These items are specified above and have no implementation yet. Each stays in th
 - **FR-4-18 — A gift card email prints its code once.** `plugins/sgs-blocks/includes/gift-card/class-gift-card-emails.php::send` puts the code only in the bold `.sgs-gift-card-email__code` block (the line before it is its label), and in the plain-text alternative once. `Sgs_Email_Site_Styles::gift_code_rule` styles the block (centred, 28px, letter-spaced, a 2px dashed border in the site's line colour, neutral grey when the switch is off) and is appended whether or not the switch is on. *Done when:* the same runner passes.
 
   Status: built and deployed 2026-11-18 (`3c4afac36`); rendered on a mirror with the deployed code at 375 and 600.
+
+- **FR-4-19 — Emails carry the site's branding in light and dark, and an admin can change the look with a live preview.** On a site without WooCommerce every SGS email uses `plugins/sgs-blocks/includes/mail/templates/email.php`: tables and inline styles, 600px at most, full width on a phone. `plugins/sgs-blocks/includes/mail/class-sgs-email-design.php::resolve` starts from the site's own colours, fonts and button (`Sgs_Email_Site_Tokens`) and the logo from Site Info, then applies the choices saved in option `sgs_email_design`; any text colour under 4.5:1 on its background becomes dark or white. Dark rules are printed for apps that read `prefers-color-scheme` (Apple Mail, Outlook on Mac, iOS and Android) and for Outlook.com (`data-ogsc`, `data-ogsb`); Gmail and Outlook on Windows recolour an email themselves, so the logo sits on a plate they leave alone. A WebP or AVIF logo gets a PNG copy, because Outlook shows neither; an SVG cannot be used. SGS > Emails (`class-sgs-email-design-admin.php`, `manage_options`) changes logo, colours, font, corners, alignment and footer, previews a real email of any published form on a computer or a phone in light or dark before saving, sends it as a test to the person looking, and lists what each form sends with a link to its wording. A WooCommerce site keeps WooCommerce's frame, and the screen says so. *Done when:* `php plugins/sgs-blocks/tests/php/run-mailer-standalone.php` and `run-form-mailer-standalone.php` pass, the screen works at 375, 800 and 1440, and a sent email arrives branded.
+
+- **FR-4-20 — A site chooses who can see its form submissions.** Administrators always can. Settings > SGS Forms ticks roles and named people, stored on that site alone (option `sgs_form_access`; `plugins/sgs-blocks/includes/forms/class-form-access.php`). The capability `view_sgs_form_submissions` is worked out on each request through `user_has_cap` and never written into a role, so unticking takes it away at once. It opens the screen, file downloads, the export, statuses, notes and the REST reads; deleting for good stays with `manage_options`. Customers and subscribers are not offered. *Done when:* `php plugins/sgs-blocks/tests/php/run-form-access-retention-standalone.php` passes and a named non-administrator can open the screen and cannot delete.
+
+- **FR-4-21 — Old submissions can delete themselves.** Settings > SGS Forms sets a period for every form and, where wanted, another for one form (option `sgs_form_retention`, off by default; `plugins/sgs-blocks/includes/forms/class-form-retention.php`). A daily event deletes submissions past it with their files, 200 at most per run. A separate tick clears uploads that no submission or shop order holds after 30 days. *Done when:* the same runner passes and a run on a site with an old entry deletes that entry only.

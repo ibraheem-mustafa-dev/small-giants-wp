@@ -83,8 +83,10 @@ final class Form_Submissions_Table extends \WP_List_Table {
 	public function prepare_items(): void {
 		$this->_column_headers = [ $this->get_columns(), [], [], 'sender' ];
 
-		$total       = Form_Submission_Store::count( $this->filters );
-		$this->items = Form_Submission_Store::find( $this->filters, self::PER_PAGE, ( $this->get_pagenum() - 1 ) * self::PER_PAGE );
+		$total = Form_Submission_Store::count( $this->filters );
+		// A page past the end shows the last one: deleting its final rows would otherwise leave an empty list.
+		$page        = min( $this->get_pagenum(), max( 1, (int) ceil( $total / self::PER_PAGE ) ) );
+		$this->items = Form_Submission_Store::find( $this->filters, self::PER_PAGE, ( $page - 1 ) * self::PER_PAGE );
 		$this->set_pagination_args(
 			[
 				'total_items' => $total,
@@ -126,14 +128,17 @@ final class Form_Submissions_Table extends \WP_List_Table {
 	 * @return array<string, string>
 	 */
 	protected function get_bulk_actions(): array {
-		return [
+		$actions = [
 			'mark_new'      => __( 'Mark as new', 'sgs-blocks' ),
 			'mark_read'     => __( 'Mark as read', 'sgs-blocks' ),
 			'mark_replied'  => __( 'Mark as replied', 'sgs-blocks' ),
 			'mark_archived' => __( 'Archive', 'sgs-blocks' ),
 			'mark_spam'     => __( 'Mark as spam', 'sgs-blocks' ),
-			'delete'        => __( 'Delete permanently', 'sgs-blocks' ),
 		];
+		if ( current_user_can( Form_Access::DELETE_CAP ) ) {
+			$actions['delete'] = __( 'Delete permanently', 'sgs-blocks' );
+		}
+		return $actions;
 	}
 
 	/**
@@ -187,9 +192,11 @@ final class Form_Submissions_Table extends \WP_List_Table {
 		$url     = Form_Submissions_Admin::entry_url( (int) $item->id );
 		$is_new  = 'new' === $item->status;
 		$actions = [
-			'view'   => '<a href="' . esc_url( $url ) . '">' . esc_html__( 'View', 'sgs-blocks' ) . '</a>',
-			'delete' => '<a class="submitdelete" href="' . esc_url( Form_Submissions_Admin::delete_url( (int) $item->id ) ) . '" data-sgs-confirm>' . esc_html__( 'Delete permanently', 'sgs-blocks' ) . '</a>',
+			'view' => '<a href="' . esc_url( $url ) . '">' . esc_html__( 'View', 'sgs-blocks' ) . '</a>',
 		];
+		if ( current_user_can( Form_Access::DELETE_CAP ) ) {
+			$actions['delete'] = '<a class="submitdelete" href="' . esc_url( Form_Submissions_Admin::delete_url( (int) $item->id ) ) . '" data-sgs-confirm>' . esc_html__( 'Delete permanently', 'sgs-blocks' ) . '</a>';
+		}
 
 		$html = '<a class="row-title" href="' . esc_url( $url ) . '">' . esc_html( $sender['name'] ) . '</a>';
 		if ( $is_new ) {

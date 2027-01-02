@@ -13,8 +13,9 @@
  *                            DELETE /submissions/{id}, GET /export/{formId}.
  *
  * This class is responsible only for: route registration, the wp_rest
- * nonce permission callback for public endpoints, and the manage_options
- * permission callback for admin endpoints.
+ * nonce permission callback for public endpoints, and the two permission
+ * callbacks for admin endpoints: reading needs Form_Access::CAP, deleting
+ * needs Form_Access::DELETE_CAP.
  *
  * @package SGS\Blocks\Forms
  */
@@ -77,7 +78,7 @@ class Form_REST_API {
 								if ( is_array( $field_value ) ) {
 									$sanitised[ $safe_key ] = array_map( 'sanitize_text_field', $field_value );
 								} else {
-									$sanitised[ $safe_key ] = sanitize_text_field( (string) $field_value );
+									$sanitised[ $safe_key ] = sanitize_textarea_field( (string) $field_value );
 								}
 							}
 							return $sanitised;
@@ -87,8 +88,18 @@ class Form_REST_API {
 						'required' => false,
 						'type'     => 'array',
 						'default'  => [],
+						'maxItems' => 20,
 						'items'    => [
 							'type' => 'integer',
+						],
+					],
+					'fileTokens'       => [
+						'required' => false,
+						'type'     => 'array',
+						'default'  => [],
+						'maxItems' => 20,
+						'items'    => [
+							'type' => 'string',
 						],
 					],
 					'honeypot'         => [
@@ -96,11 +107,6 @@ class Form_REST_API {
 						'type'              => 'string',
 						'default'           => '',
 						'sanitize_callback' => 'sanitize_text_field',
-					],
-					'storeSubmissions' => [
-						'required' => false,
-						'type'     => 'boolean',
-						'default'  => true,
 					],
 				],
 			]
@@ -124,7 +130,7 @@ class Form_REST_API {
 			[
 				'methods'             => 'GET',
 				'callback'            => [ Form_REST_Admin::class, 'list_submissions' ],
-				'permission_callback' => [ __CLASS__, 'require_manage_options' ],
+				'permission_callback' => [ __CLASS__, 'require_view' ],
 				'args'                => [
 					'form_id'  => [
 						'required'          => false,
@@ -161,12 +167,12 @@ class Form_REST_API {
 				[
 					'methods'             => 'GET',
 					'callback'            => [ Form_REST_Admin::class, 'get_submission' ],
-					'permission_callback' => [ __CLASS__, 'require_manage_options' ],
+					'permission_callback' => [ __CLASS__, 'require_view' ],
 				],
 				[
 					'methods'             => 'DELETE',
 					'callback'            => [ Form_REST_Admin::class, 'delete_submission' ],
-					'permission_callback' => [ __CLASS__, 'require_manage_options' ],
+					'permission_callback' => [ __CLASS__, 'require_delete' ],
 				],
 			]
 		);
@@ -178,7 +184,7 @@ class Form_REST_API {
 			[
 				'methods'             => 'GET',
 				'callback'            => [ Form_REST_Admin::class, 'export_submissions' ],
-				'permission_callback' => [ __CLASS__, 'require_manage_options' ],
+				'permission_callback' => [ __CLASS__, 'require_view' ],
 			]
 		);
 	}
@@ -207,12 +213,31 @@ class Form_REST_API {
 	}
 
 	/**
-	 * Permission callback: require manage_options capability (admin endpoints).
+	 * Permission callback: reading submissions.
 	 *
-	 * @return true|\WP_Error True if user can manage options, WP_Error otherwise.
+	 * @return true|\WP_Error True when this site lets the user read them, WP_Error otherwise.
 	 */
-	public static function require_manage_options(): bool|\WP_Error {
-		if ( current_user_can( 'manage_options' ) ) {
+	public static function require_view(): bool|\WP_Error {
+		return self::require_cap( Form_Access::CAP );
+	}
+
+	/**
+	 * Permission callback: deleting a submission for good.
+	 *
+	 * @return true|\WP_Error True when the user may, WP_Error otherwise.
+	 */
+	public static function require_delete(): bool|\WP_Error {
+		return self::require_cap( Form_Access::DELETE_CAP );
+	}
+
+	/**
+	 * Check a capability.
+	 *
+	 * @param string $cap Capability.
+	 * @return true|\WP_Error
+	 */
+	private static function require_cap( string $cap ): bool|\WP_Error {
+		if ( current_user_can( $cap ) ) {
 			return true;
 		}
 

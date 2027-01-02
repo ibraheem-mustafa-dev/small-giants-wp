@@ -2,7 +2,7 @@
 /**
  * Admin-only submission management REST handlers.
  *
- * Owns the manage_options-gated callbacks under /sgs-forms/v1:
+ * Owns the callbacks under /sgs-forms/v1 that only people allowed to read submissions reach (Form_Access):
  *   - GET    /submissions               — list with filters + pagination.
  *   - GET    /submissions/{id}          — single submission detail.
  *   - DELETE /submissions/{id}          — GDPR erasure.
@@ -217,7 +217,7 @@ class Form_REST_Admin {
 	 * @return void Outputs CSV and exits.
 	 */
 	public static function export_submissions( \WP_REST_Request $request ): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( Form_Access::CAP ) ) {
 			wp_die( esc_html__( 'Permission denied.', 'sgs-blocks' ), 403 );
 		}
 

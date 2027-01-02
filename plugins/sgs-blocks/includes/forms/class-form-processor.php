@@ -22,15 +22,11 @@ class Form_Processor {
 	 * @param array  $fields         Form field data (unsanitised).
 	 * @param array  $file_ids       Attachment IDs from uploads (default empty).
 	 * @param bool   $store          Whether to store in the database (default true).
-	 * @param array  $email_settings Optional. 'notifyEmail', 'confirmationEmail',
-	 *                               'confirmationSubject', 'confirmationMessage' —
-	 *                               read from the submitting form's own block attrs
-	 *                               (Spec 04, unified-email plan phase 4). Empty
-	 *                               array sends the owner notification with every
-	 *                               default and no confirmation.
-	 * @param string $form_name      Optional. Human-readable form name for the
-	 *                               owner notification subject; falls back to
-	 *                               $form_id when blank.
+	 * @param array  $email_settings Optional. Form_Mailer::settings_from() result, read from the
+	 *                               submitting form's own block attrs. Empty array sends the
+	 *                               owner notification with every default and no confirmation.
+	 * @param string $form_name      Optional. Human-readable form name; blank uses the saved
+	 *                               form's title.
 	 * @return array|WP_Error   Success array with submission_id, or WP_Error on failure.
 	 */
 	public static function process( string $form_id, array $fields, array $file_ids = [], bool $store = true, array $email_settings = [], string $form_name = '' ) {
@@ -44,8 +40,9 @@ class Form_Processor {
 
 		$submission_id = 0;
 
-		// Only store in database if the form owner enabled it.
-		if ( $store ) {
+		// Store it when the form does, and also when its files are too big for the email: the submission's own page is
+		// then the only way to reach them.
+		if ( $store || ! Form_Mailer::email_carries_all( (array) $files_data ) ) {
 			// Collect request metadata.
 			$ip_address = self::get_client_ip();
 			$user_agent = self::get_user_agent();
@@ -136,7 +133,8 @@ class Form_Processor {
 			} elseif ( false !== strpos( $key, 'url' ) || false !== strpos( $key, 'website' ) ) {
 				$sanitised[ $sanitised_key ] = esc_url_raw( $value );
 			} else {
-				$sanitised[ $sanitised_key ] = sanitize_text_field( $value );
+				// Keeps the line breaks of a longer answer; a one-line field cannot hold one.
+				$sanitised[ $sanitised_key ] = sanitize_textarea_field( $value );
 			}
 		}
 

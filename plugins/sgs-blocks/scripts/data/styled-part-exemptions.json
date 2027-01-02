@@ -33,6 +33,7 @@
       "files": [
         "plugins/sgs-blocks/includes/addon-price-list/class-addon-price-list-admin.php",
         "plugins/sgs-blocks/includes/class-block-defaults.php",
+        "plugins/sgs-blocks/includes/mail/class-sgs-email-design-admin.php",
         "plugins/sgs-blocks/includes/class-sgs-site-info-admin-fields.php",
         "plugins/sgs-blocks/includes/class-sgs-site-info-admin-logo.php",
         "plugins/sgs-blocks/includes/class-sgs-template-part-resetter.php",

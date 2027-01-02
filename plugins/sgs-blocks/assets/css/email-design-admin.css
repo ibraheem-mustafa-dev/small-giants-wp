@@ -1,0 +1,174 @@
+/* SGS > Emails (includes/mail/class-sgs-email-design-admin.php). Admin only. */
+
+.sgs-emails-intro {
+	max-width: 60em;
+	font-size: 14px;
+}
+
+.sgs-emails-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+	gap: 32px;
+	align-items: start;
+	margin-bottom: 32px;
+}
+
+.sgs-emails-settings h2 {
+	margin: 24px 0 0;
+}
+
+.sgs-emails-settings .form-table th {
+	width: 150px;
+	padding: 12px 10px 12px 0;
+}
+
+.sgs-emails-settings .form-table td {
+	padding: 10px 0;
+}
+
+.sgs-emails-settings .wp-picker-container {
+	display: block;
+}
+
+.sgs-email-own {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	margin-top: 4px;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.sgs-email-swatch {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	border: 1px solid #8c8f94;
+	border-radius: 3px;
+}
+
+.sgs-emails-settings [data-sgs-email-logo-image] {
+	max-width: 200px;
+	max-height: 100px;
+	margin-bottom: 8px;
+	padding: 6px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.sgs-emails-save {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	align-items: center;
+	margin-top: 24px;
+}
+
+.sgs-emails-preview {
+	position: sticky;
+	top: 48px;
+	padding: 16px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.sgs-emails-preview h2 {
+	margin: 0 0 12px;
+}
+
+.sgs-emails-switches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 24px;
+	align-items: flex-end;
+}
+
+.sgs-emails-switches p {
+	margin: 0;
+}
+
+.sgs-emails-switches > p > label,
+.sgs-emails-switches legend {
+	display: block;
+	margin-bottom: 4px;
+	padding: 0;
+	font-weight: 600;
+}
+
+.sgs-emails-switches fieldset label {
+	display: inline-block;
+	margin-right: 12px;
+	padding: 4px 0;
+}
+
+.sgs-emails-subject {
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+
+.sgs-emails-note {
+	padding: 8px 12px;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+}
+
+.sgs-emails-frame iframe {
+	display: block;
+	width: 100%;
+	height: min(70vh, 760px);
+	min-height: 420px;
+	margin: 0 auto;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.sgs-emails-frame iframe.is-phone {
+	width: 375px;
+	max-width: 100%;
+}
+
+.sgs-emails-forms {
+	max-width: 1100px;
+}
+
+.sgs-emails-forms td {
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 1200px) {
+	.sgs-emails-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.sgs-emails-preview {
+		position: static;
+	}
+}
+
+@media (max-width: 782px) {
+	.sgs-emails-settings .form-table th {
+		width: auto;
+		padding-bottom: 0;
+	}
+
+	.sgs-emails-switches fieldset label {
+		padding: 8px 0;
+	}
+
+	.sgs-emails-forms thead {
+		display: none;
+	}
+
+	.sgs-emails-forms tr,
+	.sgs-emails-forms th,
+	.sgs-emails-forms td {
+		display: block;
+	}
+
+	.sgs-emails-forms td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		color: #50575e;
+		font-size: 12px;
+	}
+}

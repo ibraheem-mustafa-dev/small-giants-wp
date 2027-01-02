@@ -28,15 +28,15 @@ class Form_REST_Submission {
 	 *
 	 * Guard order (do not reorder without security review):
 	 *   1. Honeypot trap     — return fake 200.
-	 *   2. Form-config fetch — CPT-linked forms (Spec 42 Phase 1) read requireLogin/
-	 *                          rateLimit straight from the published `sgs_form` post's
+	 *   2. Form-config fetch — CPT-linked forms (Spec 42 Phase 1) read requireLogin,
+	 *                          rateLimit and storeSubmissions straight from the published `sgs_form` post's
 	 *                          own first `sgs/form` block at any depth (durable,
 	 *                          cache-independent);
 	 *                          unlinked forms fall through to the existing transient
 	 *                          lookup. Both sources refuse 503 if unresolvable (FR-42-0
 	 *                          — never guess requireLogin true or false when the config
 	 *                          is missing).
-	 *   3. validate_fields() — 400/413 on malformed payload.
+	 *   3. validate_fields() — 400/413 on malformed payload; 400 for a file without its own token.
 	 *   4. Require-login     — 401 when form is login-gated.
 	 *   5. check_rate_limit  — 429 when IP quota exceeded.
 	 *   6. Form_Processor::process().
@@ -48,8 +48,8 @@ class Form_REST_Submission {
 		$form_id           = $request->get_param( 'formId' );
 		$fields            = $request->get_param( 'fields' );
 		$file_ids          = $request->get_param( 'fileIds' );
+		$file_tokens       = (array) $request->get_param( 'fileTokens' );
 		$honeypot          = $request->get_param( 'honeypot' );
-		$store_submissions = $request->get_param( 'storeSubmissions' );
 
 		// 1. Honeypot (bot trap) — return fake success, never reveal the trap.
 		if ( ! empty( $honeypot ) ) {
@@ -98,15 +98,11 @@ class Form_REST_Submission {
 				);
 			}
 
-			$require_login  = (bool) ( $form_config['requireLogin'] ?? false );
-			$rate_limit_max = absint( $form_config['rateLimit'] ?? 5 );
-			$resolved_name  = (string) ( $form_config['formName'] ?? '' );
-			$email_settings = array(
-				'notifyEmail'         => (string) ( $form_config['notifyEmail'] ?? '' ),
-				'confirmationEmail'   => (bool) ( $form_config['confirmationEmail'] ?? false ),
-				'confirmationSubject' => (string) ( $form_config['confirmationSubject'] ?? '' ),
-				'confirmationMessage' => (string) ( $form_config['confirmationMessage'] ?? '' ),
-			);
+			$require_login     = (bool) ( $form_config['requireLogin'] ?? false );
+			$store_submissions = (bool) ( $form_config['storeSubmissions'] ?? true );
+			$rate_limit_max    = absint( $form_config['rateLimit'] ?? 5 );
+			$resolved_name     = (string) ( $form_config['formName'] ?? '' );
+			$email_settings    = Form_Mailer::settings_from( $form_config );
 		} else {
 			// The post's own first form: the same block render.php names with the post's slug.
 			$form_block = self::find_own_form( \parse_blocks( $cpt_form_post->post_content ), (string) $cpt_form_post->post_name );
@@ -119,15 +115,11 @@ class Form_REST_Submission {
 				);
 			}
 
-			$require_login  = (bool) ( $form_block['attrs']['requireLogin'] ?? false );
-			$rate_limit_max = absint( $form_block['attrs']['rateLimit'] ?? 5 );
-			$resolved_name  = (string) ( $form_block['attrs']['formName'] ?? '' );
-			$email_settings = array(
-				'notifyEmail'         => (string) ( $form_block['attrs']['notifyEmail'] ?? '' ),
-				'confirmationEmail'   => (bool) ( $form_block['attrs']['confirmationEmail'] ?? false ),
-				'confirmationSubject' => (string) ( $form_block['attrs']['confirmationSubject'] ?? '' ),
-				'confirmationMessage' => (string) ( $form_block['attrs']['confirmationMessage'] ?? '' ),
-			);
+			$require_login     = (bool) ( $form_block['attrs']['requireLogin'] ?? false );
+			$store_submissions = (bool) ( $form_block['attrs']['storeSubmissions'] ?? true );
+			$rate_limit_max    = absint( $form_block['attrs']['rateLimit'] ?? 5 );
+			$resolved_name     = (string) ( $form_block['attrs']['formName'] ?? '' );
+			$email_settings    = Form_Mailer::settings_from( (array) ( $form_block['attrs'] ?? array() ) );
 		}
 
 		// 3. Schema-level payload validation runs BEFORE the login check so a
@@ -137,6 +129,16 @@ class Form_REST_Submission {
 
 		if ( is_wp_error( $fields_check ) ) {
 			return $fields_check;
+		}
+
+		// A file that is not proved to be this visitor's own is refused out loud, never dropped quietly: they would
+		// believe it had been sent.
+		if ( ! Form_Upload::tokens_match( (array) $file_ids, $file_tokens ) ) {
+			return new \WP_Error(
+				'file_not_recognised',
+				__( 'Your file could not be attached. Please refresh the page, choose it again and send the form.', 'sgs-blocks' ),
+				[ 'status' => 400 ]
+			);
 		}
 
 		// 4. Enforce login requirement when the form editor has enabled it.

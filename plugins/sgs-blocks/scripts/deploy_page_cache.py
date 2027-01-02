@@ -29,6 +29,9 @@ SETTINGS: dict[str, int] = {
     "cache-ttl_frontpage": TTL_SECONDS,
     **dict.fromkeys(
         (
+            # Signed-in visitors, commenters and REST replies always get a fresh answer: a kept copy of one would carry one
+            # person's details, or an admin's list, to the next.
+            "cache-priv", "cache-commenter", "cache-rest",
             "cache-mobile", "cache-browser", "esi", "object", "crawler", "guest", "cdn", "auto_upgrade",
             "optm-css_min", "optm-css_comb", "optm-css_async", "optm-ucss", "optm-js_min", "optm-js_comb", "optm-js_defer",
             "optm-html_min", "optm-qs_rm", "optm-ggfonts_rm", "optm-ggfonts_async", "optm-emoji_rm",
@@ -50,7 +53,8 @@ $read = static function () use ( $want ) {
 };
 $wrote = [];
 foreach ( $read() as $k => $now ) { if ( null !== $now && $now !== $want[ $k ] ) { $wrote[ $k ] = $want[ $k ]; } }
-if ( $wrote ) { \LiteSpeed\Conf::cls()->update_confs( $wrote ); }
+// Copies made under the old settings go too.
+if ( $wrote ) { \LiteSpeed\Conf::cls()->update_confs( $wrote ); do_action( 'litespeed_purge_all' ); }
 echo 'SGS-PAGE-CACHE ', json_encode( [ 'wrote' => array_keys( $wrote ), 'values' => $read() ] );
 """
 
@@ -174,6 +178,8 @@ def self_test() -> list[str]:
     check("a lifetime past the nonce life is a problem", len(setting_problems({"values": {**SETTINGS, "cache-ttl_pub": 604800}})) == 1)
     lazy = setting_problems({"values": {**SETTINGS, "media-lazy": 1, "img_optm-webp": 1}})
     check("LiteSpeed's lazy load and image optimisation are each a problem", len(lazy) == 2)
+    kept = setting_problems({"values": {**SETTINGS, "cache-priv": 1, "cache-rest": 1, "cache-commenter": 1}})
+    check("keeping signed-in pages, comments or REST replies is each a problem", len(kept) == 3)
     check("a missing plugin is a problem", setting_problems({"missing": True}) != [])
     check("no readable answer is a problem", setting_problems(parse_reply("Error: something else")) != [])
     noisy = 'Plugin installed.\nDeprecated: x\nSGS-PAGE-CACHE {"wrote":["cache"],"values":{"cache":1}}\n'

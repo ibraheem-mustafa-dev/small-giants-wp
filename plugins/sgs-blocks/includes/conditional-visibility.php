@@ -371,6 +371,7 @@ function check_conditional_visibility( string $block_content, array $block, $ins
 		if ( '' !== $param_string ) {
 			// Prevent LiteSpeed caching the wrong variant of this page.
 			nocache_headers();
+			LiteSpeed_Compat::mark_response_nocache( 'sgs condition: this block depends on the visitor' );
 
 			$pair = array();
 			parse_str( $param_string, $pair );
@@ -401,6 +402,7 @@ function check_conditional_visibility( string $block_content, array $block, $ins
 		if ( '' !== $needle ) {
 			// Prevent LiteSpeed caching the wrong variant of this page.
 			nocache_headers();
+			LiteSpeed_Compat::mark_response_nocache( 'sgs condition: this block depends on the visitor' );
 
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated
 			$referrer = isset( $_SERVER['HTTP_REFERER'] )

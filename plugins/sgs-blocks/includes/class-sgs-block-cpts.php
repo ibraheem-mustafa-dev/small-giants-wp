@@ -535,6 +535,7 @@ final class Sgs_Block_CPTs {
 
 		// What those forms received. Registered here so it sits directly below Forms.
 		Forms\Form_Submissions_Admin::register_submenu();
+		Mail\Sgs_Email_Design_Admin::register_submenu();
 
 		// `sgs_choice_flow` shares the SAME capability as `sgs_form`
 		// ('edit_sgs_forms') — Spec 43 FR-43-8: one capability

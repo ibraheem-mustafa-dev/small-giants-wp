@@ -3,8 +3,8 @@
  * SGS > Form submissions: the screen where a site's admins read what its forms received (Spec 04, Submissions View).
  *
  * A list with filters, bulk actions and a CSV export, and one page per submission with every answer under the form's
- * own labels, its files to download, a status and private notes. Administrators only (manage_options), the same gate
- * as the file download and the admin REST routes: submissions hold personal data.
+ * own labels, its files to download, a status and private notes. Open to administrators and whoever this site's admin names
+ * ({@see Form_Access}), the same gate as the file download and the admin REST routes: submissions hold personal data.
  *
  * @package SGS\Blocks\Forms
  */
@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 final class Form_Submissions_Admin {
 
 	/** Who may read submissions. */
-	const CAP = 'manage_options';
+	const CAP = Form_Access::CAP;
 
 	/** The screen's own slug. */
 	const PAGE_SLUG = 'sgs-form-submissions';
@@ -136,6 +136,7 @@ final class Form_Submissions_Admin {
 			'from'   => $filters['from'] ?? '',
 			'to'     => $filters['to'] ?? '',
 			's'      => $filters['search'] ?? '',
+			'paged'  => $filters['paged'] ?? '',
 		];
 		return add_query_arg( array_map( 'rawurlencode', array_filter( $args, 'strlen' ) ), admin_url( 'admin.php' ) );
 	}
@@ -231,6 +232,33 @@ final class Form_Submissions_Admin {
 		];
 	}
 
+	/**
+	 * The page number asked for, as a list_url() filter. A search or a filter that changed starts again at page one.
+	 *
+	 * @param array<string, string> $filters Filters now in force.
+	 * @return array<string, string> 'paged', or nothing for page one.
+	 */
+	private static function requested_page( array $filters ): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- reading a page number changes nothing.
+		$page = isset( $_GET['paged'] ) && is_scalar( $_GET['paged'] ) ? absint( wp_unslash( $_GET['paged'] ) ) : 0;
+		$from = isset( $_GET['_wp_http_referer'] ) && is_string( $_GET['_wp_http_referer'] ) ? sanitize_text_field( wp_unslash( $_GET['_wp_http_referer'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		$before = [];
+		wp_parse_str( (string) wp_parse_url( $from, PHP_URL_QUERY ), $before );
+		foreach ( [
+			'form_id' => 'form',
+			'status'  => 'status',
+			'from'    => 'from',
+			'to'      => 'to',
+			'search'  => 's',
+		] as $filter => $name ) {
+			if ( $filters[ $filter ] !== (string) ( $before[ $name ] ?? '' ) ) {
+				return [];
+			}
+		}
+		return $page > 1 ? [ 'paged' => (string) $page ] : [];
+	}
+
 	// -------------------------------------------------------------------------
 	// Screens
 	// -------------------------------------------------------------------------
@@ -268,6 +296,9 @@ final class Form_Submissions_Admin {
 
 		echo '<h1 class="wp-heading-inline">' . esc_html__( 'Form submissions', 'sgs-blocks' ) . '</h1> ';
 		echo '<a class="page-title-action" href="' . esc_url( $export ) . '">' . esc_html__( 'Export this list (CSV)', 'sgs-blocks' ) . '</a>';
+		if ( current_user_can( 'manage_options' ) ) {
+			echo ' <a class="page-title-action" href="' . esc_url( admin_url( 'options-general.php?page=sgs-forms' ) ) . '">' . esc_html__( 'Access and deletion', 'sgs-blocks' ) . '</a>';
+		}
 		echo '<hr class="wp-header-end" />';
 		$table->views();
 		echo '<form method="get" id="sgs-submissions-form">';
@@ -378,7 +409,7 @@ final class Form_Submissions_Admin {
 
 		echo '<div class="postbox"><div class="inside">';
 		if ( '' !== $sender['email'] ) {
-			echo '<p><a class="button button-primary" href="' . esc_url( 'mailto:' . $sender['email'] ) . '">' . esc_html__( 'Reply by email', 'sgs-blocks' ) . '</a></p>';
+			echo '<p><a class="button button-primary" href="' . esc_url( 'mailto:' . str_replace( '%40', '@', rawurlencode( $sender['email'] ) ) ) . '">' . esc_html__( 'Reply by email', 'sgs-blocks' ) . '</a></p>';
 		}
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( self::SAVE_ACTION . '_' . $id );
@@ -388,10 +419,13 @@ final class Form_Submissions_Admin {
 			echo '<option value="' . esc_attr( $status ) . '"' . selected( (string) $row->status, $status, false ) . '>' . esc_html( $label ) . '</option>';
 		}
 		echo '</select></p>';
-		echo '<p><label for="sgs-submission-notes">' . esc_html__( 'Private notes', 'sgs-blocks' ) . '</label><textarea name="notes" id="sgs-submission-notes" rows="5" aria-describedby="sgs-submission-notes-help">' . esc_textarea( (string) $row->notes ) . '</textarea><span class="description" id="sgs-submission-notes-help">' . esc_html__( 'Only admins of this site see these.', 'sgs-blocks' ) . '</span></p>';
+		echo '<p><label for="sgs-submission-notes">' . esc_html__( 'Private notes', 'sgs-blocks' ) . '</label><textarea name="notes" id="sgs-submission-notes" rows="5" aria-describedby="sgs-submission-notes-help">' . esc_textarea( (string) $row->notes ) . '</textarea><span class="description" id="sgs-submission-notes-help">' . esc_html__( 'Only people who can see this screen see these.', 'sgs-blocks' ) . '</span></p>';
 		echo '<p class="sgs-submission-buttons">';
 		submit_button( __( 'Save', 'sgs-blocks' ), '', 'save', false );
-		echo '<a class="submitdelete" href="' . esc_url( self::delete_url( $id ) ) . '" data-sgs-confirm>' . esc_html__( 'Delete permanently', 'sgs-blocks' ) . '</a></p>';
+		if ( current_user_can( Form_Access::DELETE_CAP ) ) {
+			echo '<a class="submitdelete" href="' . esc_url( self::delete_url( $id ) ) . '" data-sgs-confirm>' . esc_html__( 'Delete permanently', 'sgs-blocks' ) . '</a>';
+		}
+		echo '</p>';
 		echo '</form></div></div>';
 	}
 
@@ -435,9 +469,13 @@ final class Form_Submissions_Admin {
 	// Actions
 	// -------------------------------------------------------------------------
 
-	/** Stop anyone who may not read submissions. */
-	private static function require_cap(): void {
-		if ( ! current_user_can( self::CAP ) ) {
+	/**
+	 * Stop anyone who may not read submissions, or do what they asked.
+	 *
+	 * @param string $cap Capability needed.
+	 */
+	private static function require_cap( string $cap = self::CAP ): void {
+		if ( ! current_user_can( $cap ) ) {
 			wp_die( esc_html__( 'You do not have permission to see form submissions.', 'sgs-blocks' ), '', [ 'response' => 403 ] );
 		}
 	}
@@ -452,15 +490,19 @@ final class Form_Submissions_Admin {
 			$value  = isset( $_GET[ $name ] ) && is_string( $_GET[ $name ] ) ? sanitize_key( wp_unslash( $_GET[ $name ] ) ) : '';
 			$action = '' !== $action || in_array( $value, [ '', '-1' ], true ) ? $action : $value;
 		}
-		$filtering = ! empty( $_GET['filter_action'] );
+		// Only the Apply button carries this name: Enter in the search, date or page box presses another button while the
+		// menu may still say "Delete permanently".
+		$applied   = isset( $_GET['bulk_action'] );
 		$ids       = isset( $_GET['submission'] ) && is_array( $_GET['submission'] ) ? array_map( 'absint', wp_unslash( $_GET['submission'] ) ) : [];
 		$submitted = isset( $_GET['_wp_http_referer'] );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		$filters = self::requested_filters();
+		$list    = self::list_url( array_merge( $filters, self::requested_page( $filters ) ) );
 
-		if ( '' === $action || $filtering || ! $ids ) {
+		if ( '' === $action || ! $applied || ! $ids ) {
 			// Drop the form's own leftovers (nonce, referer) from the address once the filters have been read.
 			if ( $submitted ) {
-				self::redirect( self::list_url( self::requested_filters() ) );
+				self::redirect( $list );
 			}
 			return;
 		}
@@ -468,6 +510,7 @@ final class Form_Submissions_Admin {
 		check_admin_referer( self::BULK_NONCE );
 
 		if ( 'delete' === $action ) {
+			self::require_cap( Form_Access::DELETE_CAP );
 			$args = [
 				'sgs-done'  => 'deleted',
 				'sgs-count' => Form_Submission_Store::delete( $ids )['submissions'],
@@ -478,7 +521,7 @@ final class Form_Submissions_Admin {
 				'sgs-count' => Form_Submission_Store::set_status( $ids, (string) preg_replace( '/^mark_/', '', $action ) ),
 			];
 		}
-		self::redirect( add_query_arg( $args, self::list_url( self::requested_filters() ) ) );
+		self::redirect( add_query_arg( $args, $list ) );
 	}
 
 	/** Save one submission's status and notes. */
@@ -504,7 +547,7 @@ final class Form_Submissions_Admin {
 
 	/** Delete one submission from its link. */
 	public static function handle_delete(): void {
-		self::require_cap();
+		self::require_cap( Form_Access::DELETE_CAP );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the ID names the nonce checked on the next line.
 		$id = isset( $_GET['submission'] ) && is_scalar( $_GET['submission'] ) ? absint( wp_unslash( $_GET['submission'] ) ) : 0;
 		check_admin_referer( self::DELETE_ACTION . '_' . $id );

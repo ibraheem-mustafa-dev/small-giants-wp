@@ -42,7 +42,8 @@ final class Sgs_Mailer {
 	 * @param  string $heading    Heading shown inside the email template.
 	 * @param  string $html_body  Trusted HTML body (callers must escape their own values).
 	 * @param  string $text_body  Plain-text alternative body.
-	 * @param  array  $args       Optional. 'reply_to', 'reply_to_name', 'attachments'.
+	 * @param  array  $args       Optional. 'reply_to', 'reply_to_name', 'attachments', 'preheader', and 'design' (choices to use in place of the
+	 *                            saved ones, for a test sent from SGS > Emails).
 	 * @return bool   True when `wp_mail()` reports success, false otherwise.
 	 */
 	public static function send( string $to, string $subject, string $heading, string $html_body, string $text_body, array $args = array() ): bool {
@@ -64,7 +65,7 @@ final class Sgs_Mailer {
 
 		$attachments = ( isset( $args['attachments'] ) && \is_array( $args['attachments'] ) ) ? $args['attachments'] : array();
 
-		$body = Sgs_Mail_Template::wrap( $clean_heading, $html_body );
+		$body = Sgs_Mail_Template::wrap( $clean_heading, $html_body, \array_intersect_key( $args, array( 'preheader' => true, 'design' => true ) ) );
 
 		// AltBody applies to this one send only: hooked immediately before
 		// wp_mail() and removed immediately after, even on exception.

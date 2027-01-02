@@ -394,6 +394,8 @@ final class Sgs_Footer_Rules {
 				return $user && in_array( $value, (array) ( $user->roles ?? array() ), true );
 
 			case 'device':
+				// One address, two answers: a kept copy would show the first visitor's to everyone.
+				LiteSpeed_Compat::mark_response_nocache( 'sgs rule: depends on the device' );
 				$ua_raw    = isset( $_SERVER['HTTP_USER_AGENT'] ) ? \sanitize_text_field( \wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 				$ua        = strtolower( $ua_raw );
 				$is_mobile = (bool) preg_match( '/mobile|android|iphone|ipad/i', $ua );

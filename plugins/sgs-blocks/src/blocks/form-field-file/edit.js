@@ -20,6 +20,10 @@ import { borderColourStates } from '../../utils/border-control-props';
 import FormFieldLabelLook from '../../components/FormFieldLabelLook';
 import SgsFreeTextField from '../../components/SgsFreeTextField';
 import AuthoredText from '../../components/AuthoredText';
+
+// The block.json default, which the reset button puts back.
+const DEFAULT_TYPES = [ 'image/*', 'application/pdf', '.doc', '.docx' ];
+
 const WIDTH_OPTIONS = [
 	{ label: __( 'Full width', 'sgs-blocks' ), value: 'full' },
 	{ label: __( 'Half width', 'sgs-blocks' ), value: 'half' },
@@ -108,7 +112,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							uploadText: '',
 							required: false,
 							width: 'full',
-							allowedTypes: [ 'image/*', 'application/pdf' ],
+							allowedTypes: DEFAULT_TYPES,
 							maxSize: 10,
 						} )
 					}
@@ -224,19 +228,23 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						label={ __( 'Allowed file types', 'sgs-blocks' ) }
 						hasValue={ () =>
 							JSON.stringify( allowedTypes ) !==
-							JSON.stringify( [ 'image/*', 'application/pdf' ] )
+							JSON.stringify( DEFAULT_TYPES )
 						}
 						onDeselect={ () =>
 							setAttributes( {
-								allowedTypes: [ 'image/*', 'application/pdf' ],
+								allowedTypes: DEFAULT_TYPES,
 							} )
 						}
 					>
 						<TextControl
 							label={ __( 'Allowed file types', 'sgs-blocks' ) }
-							value={ allowedTypes }
+							value={ [].concat( allowedTypes ).join( ',' ) }
 							onChange={ ( val ) =>
-								setAttributes( { allowedTypes: val } )
+								setAttributes( {
+									allowedTypes: val
+										.split( ',' )
+										.map( ( type ) => type.trim() ),
+								} )
 							}
 							help={ __(
 								'E.g., image/*,application/pdf,.docx',

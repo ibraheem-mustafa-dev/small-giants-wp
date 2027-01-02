@@ -84,7 +84,7 @@ class Form_Upload {
 		$files = $request->get_file_params();
 
 		if ( empty( $files['file'] ) ) {
-			return new \WP_Error( 'no_file', __( 'No file was uploaded.', 'sgs-blocks' ) );
+			return new \WP_Error( 'no_file', __( 'No file was uploaded.', 'sgs-blocks' ), [ 'status' => 400 ] );
 		}
 
 		$file = $files['file'];
@@ -96,10 +96,11 @@ class Form_Upload {
 			return new \WP_Error(
 				'file_too_large',
 				sprintf(
-					/* translators: %s: maximum file size in MB */
-					__( 'File size exceeds maximum allowed (%s MB).', 'sgs-blocks' ),
+					/* translators: %s: the largest file allowed, such as 10 MB */
+					__( 'The file is too big. The most this form takes is %s.', 'sgs-blocks' ),
 					size_format( $max_size )
-				)
+				),
+				[ 'status' => 413 ]
 			);
 		}
 
@@ -110,7 +111,8 @@ class Form_Upload {
 		if ( empty( $file_type['type'] ) || ! in_array( $file_type['type'], $allowed_types, true ) ) {
 			return new \WP_Error(
 				'invalid_file_type',
-				__( 'File type is not allowed.', 'sgs-blocks' )
+				__( 'File type is not allowed.', 'sgs-blocks' ),
+				[ 'status' => 400 ]
 			);
 		}
 
@@ -192,10 +194,39 @@ class Form_Upload {
 		wp_update_attachment_metadata( $attachment_id, $attach_data );
 
 		return [
-			'id'   => $attachment_id,
-			'name' => $original_name,
-			'size' => filesize( $upload['file'] ),
+			'id'    => $attachment_id,
+			'name'  => $original_name,
+			'size'  => filesize( $upload['file'] ),
+			'token' => self::token( (int) $attachment_id ),
 		];
+	}
+
+	/**
+	 * The proof, given only to the visitor who uploaded a file, that the file is theirs. Attachment IDs count upwards,
+	 * so an ID alone would let anyone send somebody else's file with their own form.
+	 *
+	 * @param int $file_id Attachment ID.
+	 * @return string
+	 */
+	public static function token( int $file_id ): string {
+		return hash_hmac( 'sha256', 'sgs-form-file|' . $file_id, wp_salt( 'nonce' ) );
+	}
+
+	/**
+	 * Whether every file named in a submission comes with its own token.
+	 *
+	 * @param int[]    $file_ids Attachment IDs.
+	 * @param string[] $tokens   Their tokens, in the same order.
+	 * @return bool
+	 */
+	public static function tokens_match( array $file_ids, array $tokens ): bool {
+		foreach ( array_values( $file_ids ) as $index => $file_id ) {
+			$token = array_values( $tokens )[ $index ] ?? null;
+			if ( ! is_string( $token ) || ! hash_equals( self::token( (int) $file_id ), $token ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -353,6 +384,8 @@ class Form_Upload {
 				'image/gif',
 				'image/webp',
 				'application/pdf',
+				'application/msword',
+				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 			]
 		);
 	}

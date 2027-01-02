@@ -83,6 +83,8 @@ require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-rest-submission.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-rest-upload.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-rest-admin.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-rest-api.php';
+require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-access.php';
+require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-retention.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-admin.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-submission-store.php';
 require_once SGS_BLOCKS_PATH . 'includes/forms/class-form-mailer.php';
@@ -214,6 +216,9 @@ require_once SGS_BLOCKS_PATH . 'includes/mail/class-sgs-mail-template.php';
 // never the brand accent (unified-email plan row 7, Spec 04).
 require_once SGS_BLOCKS_PATH . 'includes/mail/class-sgs-woocommerce-email-contrast.php';
 Sgs_Woocommerce_Email_Contrast::register();
+// SGS > Emails: the look of every SGS email on a site without WooCommerce, with a live preview (Spec 04, FR-4-19).
+require_once SGS_BLOCKS_PATH . 'includes/mail/class-sgs-email-design-admin.php';
+\SGS\Blocks\Mail\Sgs_Email_Design_Admin::register();
 // The site's own fonts, button, colours and lines in every email, off until a site
 // switches it on, and the per-email Introduction wording (Spec 04, FR-04-EMAIL-STYLES,
 // FR-04-EMAIL-INTRO).
@@ -468,6 +473,9 @@ Forms\Choice_Flow_Submit::register();
 // Register the webhook settings page and the form submissions screen.
 Forms\Form_Admin::register();
 Forms\Form_Submissions_Admin::register();
+// Who may read submissions, and how long they are kept: both on Settings > SGS Forms (Spec 04, FR-4-20, FR-4-21).
+Forms\Form_Access::register();
+Forms\Form_Retention::register();
 Forms\Form_Download::register();
 // A deleted SGS upload takes its private file with it (core only deletes inside uploads/).
 Forms\Form_Upload::register();
@@ -697,6 +705,7 @@ register_deactivation_hook(
 			\wp_unschedule_event( $timestamp, \SGS\Blocks\Product_Preflight::CRON_HOOK );
 		}
 		\wp_clear_scheduled_hook( \SGS\Blocks\Gift_Card\Gift_Card_Issuer::CRON_HOOK );
+		\wp_clear_scheduled_hook( \SGS\Blocks\Forms\Form_Retention::EVENT );
 	}
 );
 

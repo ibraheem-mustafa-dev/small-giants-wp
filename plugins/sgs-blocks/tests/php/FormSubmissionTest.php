@@ -78,7 +78,8 @@ class FormSubmissionTest extends TestCase {
             'register method'         => [ 'function register'         ],
             'register_routes method'  => [ 'function register_routes'  ],
             'verify_form_nonce'       => [ 'function verify_form_nonce'],
-            'require_manage_options'  => [ 'function require_manage_options' ],
+            'require_view'            => [ 'function require_view' ],
+            'require_delete'          => [ 'function require_delete' ],
         ];
     }
 
@@ -372,7 +373,7 @@ class FormSubmissionTest extends TestCase {
         $content = $this->read_forms_file( 'class-form-rest-submission.php' );
 
         $guard_pos          = strpos( $content, 'if ( ! is_array( $form_config ) )' );
-        $require_login_pos  = strpos( $content, '$require_login  = (bool)' );
+        $require_login_pos  = preg_match( '/\$require_login\s+= \(bool\) \( \$form_config/', $content, $m, PREG_OFFSET_CAPTURE ) ? $m[0][1] : false;
 
         $this->assertNotFalse( $guard_pos, 'Unresolved-config guard not found.' );
         $this->assertNotFalse( $require_login_pos, 'requireLogin read not found.' );

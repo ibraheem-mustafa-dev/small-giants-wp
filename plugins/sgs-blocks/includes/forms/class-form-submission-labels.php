@@ -134,8 +134,14 @@ final class Form_Submission_Labels {
 
 		$options = [];
 		foreach ( (array) ( $attrs['options'] ?? $attrs['tiles'] ?? [] ) as $option ) {
-			if ( is_array( $option ) && isset( $option['value'], $option['label'] ) ) {
-				$options[ sanitize_text_field( (string) $option['value'] ) ] = \sgs_authored_text_plain( $option['label'] );
+			if ( ! is_array( $option ) || ! isset( $option['label'] ) ) {
+				continue;
+			}
+			$value = (string) ( $option['value'] ?? '' );
+			// A tile with no value of its own submits its label as a slug (form-field-tiles/render.php).
+			$value = '' === $value && 'sgs/form-field-tiles' === $block_name ? sanitize_title( $option['label'] ) : $value;
+			if ( '' !== $value ) {
+				$options[ sanitize_text_field( $value ) ] = \sgs_authored_text_plain( $option['label'] );
 			}
 		}
 

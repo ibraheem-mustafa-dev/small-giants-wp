@@ -93,9 +93,11 @@ final class Form_Submission_Store {
 			$args[] = $filters['to'] . ' 23:59:59';
 		}
 		if ( '' !== ( $filters['search'] ?? '' ) ) {
-			// The column is JSON text: MariaDB keeps it as written ("\u00a3"), MySQL rewrites it in plain UTF-8 ("£").
-			$sql .= ' AND ( LOWER( CAST( data AS CHAR ) ) LIKE %s OR LOWER( CAST( data AS CHAR ) ) LIKE %s )';
-			foreach ( [ 0, JSON_UNESCAPED_UNICODE ] as $flags ) {
+			// The answers only, never the field names beside them. The column is JSON text: MariaDB keeps it as written
+			// ("\u00a3", "\/"), MySQL rewrites it in plain UTF-8 ("£", "/").
+			$answers = "LOWER( CAST( JSON_EXTRACT( data, '$.*' ) AS CHAR ) )";
+			$sql    .= " AND ( {$answers} LIKE %s OR {$answers} LIKE %s )";
+			foreach ( [ 0, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ] as $flags ) {
 				$needle = mb_strtolower( mb_substr( (string) wp_json_encode( $filters['search'], $flags ), 1, -1 ) );
 				$args[] = '%' . $wpdb->esc_like( $needle ) . '%';
 			}
@@ -259,6 +261,87 @@ final class Form_Submission_Store {
 	}
 
 	/**
+	 * The submissions of one form received before a moment, oldest first.
+	 *
+	 * @param string $form_id Form identifier.
+	 * @param string $before  `Y-m-d H:i:s` in the site's time.
+	 * @param int    $limit   Most to return.
+	 * @return int[]
+	 */
+	public static function ids_before( string $form_id, string $before, int $limit ): array {
+		global $wpdb;
+		$table = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE form_id = %s AND created_at < %s ORDER BY created_at ASC LIMIT %d", $form_id, $before, $limit ) ) );
+	}
+
+	/**
+	 * Delete uploads that no submission and no shop order holds.
+	 *
+	 * @param int $days  Age a file must reach first.
+	 * @param int $limit Most to delete.
+	 * @return int Files deleted.
+	 */
+	public static function delete_loose_files( int $days, int $limit ): int {
+		$ids = get_posts(
+			[
+				'post_type'   => 'attachment',
+				'post_status' => 'any',
+				'numberposts' => $limit,
+				'fields'      => 'ids',
+				'orderby'     => 'ID',
+				'order'       => 'ASC',
+				'date_query'  => [ [ 'before' => $days . ' days ago' ] ],
+				'meta_query'  => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- once a day, in the background.
+					'relation' => 'AND',
+					[
+						'key'     => Form_Upload::UPLOAD_META_KEY,
+						'compare' => 'EXISTS',
+					],
+					[
+						'key'     => '_sgs_flow_upload_owner', // SGS_FLOW_FILE_OWNER_META: an order's file.
+						'compare' => 'NOT EXISTS',
+					],
+					[
+						'relation' => 'OR',
+						[
+							'key'     => self::FILE_SUBMISSION_META,
+							'compare' => 'NOT EXISTS',
+						],
+						[
+							'key'   => self::FILE_SUBMISSION_META,
+							'value' => '0',
+						],
+					],
+				],
+			]
+		);
+
+		$deleted = 0;
+		foreach ( $ids as $id ) {
+			if ( ! self::is_listed( (int) $id ) && wp_delete_attachment( (int) $id, true ) ) {
+				++$deleted;
+			}
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Whether any submission's own file list names a file. Files stored before they were marked with their submission
+	 * are known only from there.
+	 *
+	 * @param int $file_id Attachment ID.
+	 * @return bool
+	 */
+	private static function is_listed( int $file_id ): bool {
+		global $wpdb;
+		$table = self::table();
+		// The ID is followed by a comma or a brace, with or without a space before it (MySQL rewrites JSON with spaces).
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$table} WHERE CAST( files AS CHAR ) REGEXP %s LIMIT 1", '"id": ?"?' . $file_id . '"? ?[,}]' ) );
+	}
+
+	/**
 	 * Delete a submission's uploaded files. Only ever touches an attachment Form_Upload made which no other
 	 * submission or order owns: the stored file list is otherwise untrusted.
 	 *
@@ -305,7 +388,8 @@ final class Form_Submission_Store {
 		return $file_id > 0
 			&& (bool) get_post_meta( $file_id, Form_Upload::UPLOAD_META_KEY, true )
 			&& '' === get_post_meta( $file_id, self::FILE_SUBMISSION_META, true )
-			&& '' === get_post_meta( $file_id, '_sgs_flow_upload_owner', true ); // SGS_FLOW_FILE_OWNER_META: an order's file.
+			&& '' === get_post_meta( $file_id, '_sgs_flow_upload_owner', true ) // SGS_FLOW_FILE_OWNER_META: an order's file.
+			&& ! self::is_listed( $file_id );
 	}
 
 	/**
@@ -366,17 +450,19 @@ final class Form_Submission_Store {
 	public static function write_csv( $handle, array $filters ): void {
 		$meta_cols  = [ 'id', 'form_id', 'status', 'created_at', 'ip_address', 'user_id', 'notes' ];
 		$field_keys = [];
+		$found      = 0;
 		$batch      = 200;
 
 		// Two passes in batches, so a large export never holds every row in memory.
 		for ( $offset = 0; $rows = self::find( $filters, $batch, $offset, true ); $offset += $batch ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.Found
 			foreach ( $rows as $row ) {
+				++$found;
 				$field_keys += array_fill_keys( array_keys( self::values( $row ) ), true );
 			}
 		}
 		$field_keys = array_map( 'strval', array_keys( $field_keys ) );
 
-		if ( [] === $field_keys ) {
+		if ( ! $found ) {
 			fputcsv( $handle, [ __( 'No submissions found.', 'sgs-blocks' ) ], ',', '"', '' );
 			return;
 		}

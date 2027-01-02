@@ -749,13 +749,15 @@ def post_global_styles(
 
 
 def flush_cache(target: str, port: int, wp_root: str) -> None:
-    """`wp cache flush` over SSH. Non-fatal — a stale cache is recoverable."""
-    cmd_flush = ["ssh", "-p", str(port), target, f"cd {wp_root} && wp cache flush"]
-    print(f"[push-theme-snapshot] wp cache flush @ {wp_root}")
+    """`wp cache flush` over SSH, then the LiteSpeed page cache where that plugin is on (a cached page keeps the old
+    styles until it expires). Non-fatal: a stale cache is recoverable."""
+    purge = "if wp plugin is-active litespeed-cache; then wp litespeed-purge all; fi"
+    cmd_flush = ["ssh", "-p", str(port), target, f"cd {wp_root} && wp cache flush && {purge}"]
+    print(f"[push-theme-snapshot] wp cache flush and page cache purge @ {wp_root}")
     result = subprocess.run(cmd_flush, capture_output=True, text=True)
     if result.returncode != 0:
         print(
-            f"[push-theme-snapshot] wp cache flush returned {result.returncode}: "
+            f"[push-theme-snapshot] the cache flush returned {result.returncode}: "
             f"{result.stderr.strip()} — operation completed but cache may be stale",
             file=sys.stderr,
         )

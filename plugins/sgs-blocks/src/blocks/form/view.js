@@ -350,6 +350,13 @@ const { state } = store( 'sgs/form', {
 				return;
 			}
 
+			// A file still on its way would be left behind without a word.
+			if ( formEl.querySelector( 'input[data-file-uploading]' ) ) {
+				ctx.errorMessage =
+					'Your file is still uploading. Please send the form again in a moment.';
+				return;
+			}
+
 			ctx.submitting = true;
 			ctx.errorMessage = '';
 
@@ -402,6 +409,7 @@ const { state } = store( 'sgs/form', {
 					'input[data-file-id]'
 				);
 				const fileIds = [];
+				const fileTokens = [];
 				fileInputs.forEach( ( input ) => {
 					const fileId = parseInt(
 						input.getAttribute( 'data-file-id' ),
@@ -409,6 +417,9 @@ const { state } = store( 'sgs/form', {
 					);
 					if ( fileId ) {
 						fileIds.push( fileId );
+						fileTokens.push(
+							input.getAttribute( 'data-file-token' ) || ''
+						);
 					}
 				} );
 
@@ -424,11 +435,8 @@ const { state } = store( 'sgs/form', {
 							formId: ctx.formId,
 							fields,
 							fileIds,
+							fileTokens,
 							honeypot: honeypotValue,
-							storeSubmissions:
-								formRoot.getAttribute(
-									'data-store-submissions'
-								) !== 'false',
 						} ),
 					},
 					state.nonce
@@ -532,6 +540,12 @@ const { state } = store( 'sgs/form', {
 			const file = input.files[ 0 ];
 
 			if ( ! file ) {
+				// The choice was cleared: nothing is left to send.
+				const emptied = input
+					.closest( '.sgs-form-field' )
+					?.querySelector( 'input[data-file-id]' );
+				emptied?.setAttribute( 'data-file-id', '' );
+				emptied?.removeAttribute( 'data-file-token' );
 				return;
 			}
 
@@ -549,6 +563,11 @@ const { state } = store( 'sgs/form', {
 			const hiddenInput = fieldWrapper.querySelector(
 				'input[data-file-id]'
 			);
+
+			// The file chosen before is no longer the one to send, whatever happens to this one.
+			hiddenInput?.setAttribute( 'data-file-id', '' );
+			hiddenInput?.removeAttribute( 'data-file-token' );
+			hiddenInput?.setAttribute( 'data-file-uploading', '' );
 
 			// Show progress indicator.
 			if ( progressEl ) {
@@ -570,7 +589,8 @@ const { state } = store( 'sgs/form', {
 				);
 
 				if ( ! response.ok ) {
-					throw new Error( 'Upload failed' );
+					const refusal = yield response.json().catch( () => ( {} ) );
+					throw new Error( refusal?.message || '' );
 				}
 
 				const result = yield response.json();
@@ -578,6 +598,10 @@ const { state } = store( 'sgs/form', {
 				// Store attachment ID in hidden input.
 				if ( hiddenInput && result.id ) {
 					hiddenInput.setAttribute( 'data-file-id', result.id );
+					hiddenInput.setAttribute(
+						'data-file-token',
+						result.token || ''
+					);
 				}
 
 				// Show file name preview.
@@ -609,7 +633,8 @@ const { state } = store( 'sgs/form', {
 
 					const errorEl = document.createElement( 'span' );
 					errorEl.className = 'sgs-form-file__error';
-					errorEl.textContent = 'Upload failed. Please try again.';
+					errorEl.textContent =
+						error.message || 'Upload failed. Please try again.';
 
 					previewEl.appendChild( errorEl );
 					previewEl.hidden = false;
@@ -619,6 +644,8 @@ const { state } = store( 'sgs/form', {
 				if ( progressEl ) {
 					progressEl.hidden = true;
 				}
+			} finally {
+				hiddenInput?.removeAttribute( 'data-file-uploading' );
 			}
 		},
 	},
