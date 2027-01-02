@@ -98,7 +98,7 @@ final class Sgs_Site_Info_Admin_Logo {
 				'replace' => \__( 'Replace picture', 'sgs-blocks' ),
 				'remove'  => \__( 'Remove picture', 'sgs-blocks' ),
 				'preview' => \__( 'Selected sharing picture', 'sgs-blocks' ),
-				'help'    => \__( 'Shown when a link to a page with no featured image is pasted into WhatsApp, LinkedIn or Facebook. Best: a JPG or PNG, 1200 by 630 pixels, under 600 KB. Leave empty to use a photo from the page, then the site icon.', 'sgs-blocks' ),
+				'help'    => \__( 'Shown when a link is pasted into WhatsApp, LinkedIn or Facebook and the page has no featured image or suitable photo of its own. Best: a JPG or PNG, 1200 by 630 pixels, under 600 KB. Leave empty to use the site icon.', 'sgs-blocks' ),
 			);
 		}
 		return array(

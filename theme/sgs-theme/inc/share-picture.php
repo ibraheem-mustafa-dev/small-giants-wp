@@ -2,8 +2,8 @@
 /**
  * The picture a shared link shows (og:image).
  *
- * Order: the page's featured image, the site-wide sharing picture (SGS > Site Info), the first suitable photo in the
- * page's content, the site icon.
+ * Order: the page's featured image, the first suitable photo in the page's content, the site-wide sharing picture
+ * (SGS > Site Info), the site icon.
  *
  * Sharing services read JPEG, PNG and GIF (WebP mostly), never SVG and not reliably AVIF, and SGS resized copies are
  * AVIF, so the uploaded file is what gets offered. WhatsApp shows no picture over 600 KB and Facebook refuses one over
@@ -210,12 +210,12 @@ function share_picture( ?object $page ): ?array {
 		'featured' => static function () use ( $page ): ?array {
 			return $page ? share_image( (int) get_post_thumbnail_id( $page->ID ) ) : null;
 		},
-		'site'     => static function (): ?array {
-			return class_exists( '\SGS\Blocks\Sgs_Site_Info' ) ? share_image( (int) \SGS\Blocks\Sgs_Site_Info::get( 'share_image', 0 ) ) : null;
-		},
 		'content'  => static function () use ( $page ): ?array {
 			// A password-protected page's pictures stay behind the password.
 			return $page && ! post_password_required( $page ) ? share_content_image( (string) $page->post_content ) : null;
+		},
+		'site'     => static function (): ?array {
+			return class_exists( '\SGS\Blocks\Sgs_Site_Info' ) ? share_image( (int) \SGS\Blocks\Sgs_Site_Info::get( 'share_image', 0 ) ) : null;
 		},
 		'icon'     => static function (): ?array {
 			return share_image( (int) get_option( 'site_icon', 0 ) );

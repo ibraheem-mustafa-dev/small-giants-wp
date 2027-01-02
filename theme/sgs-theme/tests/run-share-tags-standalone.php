@@ -240,10 +240,10 @@ namespace SGS\Theme {
 	check( 'featured image first', $tags['og:image'], $up . 'featured.jpg' );
 	check( 'its width, height and alt', array( $tags['og:image:width'], $tags['og:image:height'], $tags['og:image:alt'] ), array( '1600', '900', 'A &quot;quoted&quot; view' ) );
 	check( 'wide card for a photo', $tags['twitter:card'], 'summary_large_image' );
-	check( 'then the site-wide picture', t_run( t_state( $site ) )['og:image'], $up . 'site.jpg' );
-	$tags = t_run( t_state() );
-	check( 'then the first suitable photo: logo block, logo file, link value and strip passed over', $tags['og:image'], $up . 'warehouse.jpg' );
+	$tags = t_run( t_state( $site ) );
+	check( 'then the first suitable photo, ahead of the site-wide picture: logo block, logo file, link value and strip passed over', $tags['og:image'], $up . 'warehouse.jpg' );
 	check( 'alt falls back to the title', $tags['og:image:alt'], 'Terms &amp; Conditions' );
+	check( 'then the site-wide picture', t_run( t_state( $site + array( 'blocks' => array() ) ) )['og:image'], $up . 'site.jpg' );
 	$tags = t_run( t_state( array( 'blocks' => array() ) ) );
 	check( 'then the site icon', $tags['og:image'], $up . 'icon.png' );
 	check( 'icon takes the small card', $tags['twitter:card'], 'summary' );
