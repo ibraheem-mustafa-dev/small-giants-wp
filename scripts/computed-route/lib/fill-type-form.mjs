@@ -391,7 +391,7 @@ const PHOTO = '.sgs-buybox__main-photo';
 const framed = ( photo ) => !! photo && ( 'cover' !== photo.fit || parseFloat( photo.pad ) > 0 );
 
 // One width's rules as selector -> declarations.
-function rulesAt( form, view, snapshot, fields = {}, frame = false ) {
+function rulesAt( form, view, snapshot, fields = {}, frame = false, composed = false ) {
 	const { transition, ...rest } = declarations( view.rest, snapshot );
 	const group = { display: 'grid', 'grid-template-columns': view.equal ? `repeat(${ view.columns }, minmax(0, 1fr))` : 'none', gap: `${ view.rowGap }px ${ view.columnGap }px`, margin: '0', 'min-width': '0', ...( view.box ? declarations( view.box, snapshot ) : {} ) };
 	const out = {
@@ -416,7 +416,7 @@ function rulesAt( form, view, snapshot, fields = {}, frame = false ) {
 	// The photo's rules are held to a page that prints this type's form, so no other product's photo changes.
 	const onType = ( selector ) => `&:has(${ form.form }) ${ selector }`;
 	if ( view.photo && frame ) {
-		out[ onType( PHOTO ) ] = { 'box-sizing': 'border-box', 'object-fit': view.photo.fit, padding: view.photo.pad };
+		out[ onType( PHOTO ) ] = { 'box-sizing': 'border-box', 'object-fit': view.photo.fit, ...( composed ? {} : { padding: view.photo.pad } ) };
 	}
 	if ( view.photo?.ground ) {
 		out[ onType( PHOTO_FRAME ) ] = declarations( { 'background-color': view.photo.ground }, snapshot );
@@ -436,13 +436,14 @@ function rulesAt( form, view, snapshot, fields = {}, frame = false ) {
 }
 
 // The Custom CSS of a read view: the desktop rules, what tablet and mobile change, the hover looks and the transitions.
-export function typeFormCss( form, views, snapshot = null, site = null ) {
+// `composed`: the view's product has a picture file that already holds the room around the picture, so no padding is written.
+export function typeFormCss( form, views, snapshot = null, site = null, composed = false ) {
 	const fields = viewFields( views, site );
 	const frame = WIDTHS.some( ( [ tier ] ) => framed( views[ tier ].photo ) );
-	const base = rulesAt( form, views.desktop, snapshot, fields?.desktop, frame );
+	const base = rulesAt( form, views.desktop, snapshot, fields?.desktop, frame, composed );
 	const css = Object.entries( base ).map( ( [ sel, d ] ) => rule( sel, d ) );
 	for ( const tier of [ 'tablet', 'mobile' ] ) {
-		const body = Object.entries( rulesAt( form, views[ tier ], snapshot, fields?.[ tier ], frame ) )
+		const body = Object.entries( rulesAt( form, views[ tier ], snapshot, fields?.[ tier ], frame, composed ) )
 			.map( ( [ sel, d ] ) => rule( sel, changed( base[ sel ], d ) ) ).filter( Boolean ).join( ' ' );
 		body && css.push( mediaRule( TIER_RANGES[ tier ], body ) );
 	}
@@ -472,7 +473,7 @@ async function readPages( urls, read, opener, atOnce = 4 ) {
 	return out;
 }
 
-// The type forms the draft draws in other views of this surface: [ { form, query, views, fields, also? } ]. Read only where the surface
+// The type forms the draft draws in other views of this surface: [ { form, query, views, fields, composed?, also? } ]. Read only where the surface
 // holds a buy box, which prints the type's own form. `records` are the draft's handoff records, whose pages give the field look.
 export async function discoverTypeForms( { nodes, record, records = [], catalogue = null, read, opener = null, cache = null, log = () => {}, withPage = null } ) {
 	const out = [];
@@ -480,18 +481,18 @@ export async function discoverTypeForms( { nodes, record, records = [], catalogu
 		return out;
 	}
 	const withDraftPage = withPage || ( await import( './fill-read.mjs' ) ).withDraftPage;
-	const handed = handedOverViews( record, catalogue ).map( ( v ) => v.query );
-	for ( const query of new Set( [ ...otherViews( record ), ...handed ] ) ) {
+	const handed = new Map( handedOverViews( record, catalogue ).map( ( v ) => [ v.query, v.product ] ) );
+	for ( const query of new Set( [ ...otherViews( record ), ...handed.keys() ] ) ) {
 		const url = new URL( query, read.url ).href;
 		// A handed-over view is tried against every entry, so a second view of a type already found counts as read.
-		for ( const form of TYPE_FORMS.filter( ( f ) => handed.includes( query ) || ! out.some( ( o ) => o.form === f ) ) ) {
+		for ( const form of TYPE_FORMS.filter( ( f ) => handed.has( query ) || ! out.some( ( o ) => o.form === f ) ) ) {
 			const readIt = () => withDraftPage( { ...read, url }, ( page ) => readTypeView( page, form ) );
 			const views = cache ? await cache.run( 'type form view', { inputs: { ...pageInputs( { ...read, url } ), form, read: 2 }, read: readIt } ) : await readIt();
 			const known = out.find( ( o ) => o.form === form );
 			if ( views && known ) {
 				( known.also ||= [] ).push( query );
 			} else if ( views ) {
-				out.push( { form, query, views } );
+				out.push( { form, query, views, ...( handed.get( query )?.picture?.share ? { composed: true } : {} ) } );
 				log( `type form: the ${ form.type }'s own form read in the draft view ${ query }` );
 			}
 		}
@@ -513,8 +514,8 @@ export function typeFormWrites( { read, nodes, flat, refOf, snapshot = null } ) 
 	const notes = [];
 	for ( const rec of nodes.filter( ( r ) => 'sgs/buybox' === r.name ) ) {
 		const node = flat[ rec.index ];
-		for ( const { form, query, views, fields } of read ) {
-			const css = typeFormCss( form, views, snapshot, fields );
+		for ( const { form, query, views, fields, composed } of read ) {
+			const css = typeFormCss( form, views, snapshot, fields, composed );
 			const label = `The ${ form.type }'s own form, as the draft's view ${ query } draws it`;
 			for ( const { attr, value } of css ? scopedCssPuts( node, { css, index: rec.index, why: 'type form', label } ) : [] ) {
 				const { before, after } = setAttr( node, { attr, value, merge: 'replace' } );

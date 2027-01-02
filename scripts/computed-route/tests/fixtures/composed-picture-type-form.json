@@ -1,0 +1,28 @@
+{
+ "_source": "The catalogue step's own record of a product whose picture it composes (1 January clone), and the photo the type form reader recorded for its view.",
+ "catalogue": {
+  "products": [
+   {
+    "draftId": "giftcard",
+    "type": "variable",
+    "name": "Baby Shower Gift Card",
+    "picture": {
+     "share": 66,
+     "aspect": 1,
+     "ground": "#f9d5d3"
+    }
+   }
+  ],
+  "gaps": [
+   {
+    "draftId": "giftcard",
+    "kind": "open-amount"
+   }
+  ]
+ },
+ "photo": {
+  "fit": "contain",
+  "pad": "17%",
+  "ground": "rgb(249, 213, 211)"
+ }
+}
