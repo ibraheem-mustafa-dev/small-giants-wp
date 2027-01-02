@@ -10,8 +10,8 @@ created: 2026-12-25
 
 - **Done:** the clones of 1 January at `5df70f4c1`: http://localhost:8141 (Mama's), 8189 (Eye Care), 8179 (Indus); the ones before (29 December) are 8180, 8182, 8181. Differences from the draft fell from 695 to 520; 53 faults are left, nine worse than on 29 December (`.claude/causes/2027-01-02-clone-results.json`, approved by Bean).
 - **Built and on main (2 January):** 51 of the 53, and Claude Design's newer file format. EC-1 and MM-11 stopped before building: as approved, one spoilt Mama's checkout and the other misplaced the count under a name that wraps.
-- **With Bean, waiting for the yes (nothing on it is built):** `.claude/causes/2027-01-02-new-faults.json`, 33: seven movement, 24 from two unseen drafts, EC-1 and MM-11 changed.
-- **Running next:** the clone of all three sites with the 51 (`A:/sgs-tmp/b30/clone/README.md`), compared with the draft and the clones of 1 January, movement included, then results to Bean. After that the shared symbol reader, WooCommerce's stock rule and Eye Care's amber line.
+- **Being investigated again, nothing built (Bean, 2 January, 11:30):** `.claude/causes/2027-01-02-new-faults.json`, 33 faults (see "Bean's message of 2 January"); it returns to Bean as one list.
+- **Running:** the clone of all three sites with the 51 (`A:/sgs-tmp/b30/clone/README.md`), since 10:47 at `60b160e06`. The internet line kept dropping, so many pages failed and are repaired after the run. Then the comparison (draft, clones of 1 January, movement) and the results to Bean; then the symbol reader, the stock rule and the amber line.
 - **Open records:** the 77, 153, 150 and 37 are built and pushed; `close` needs each fault's `after`, and changing a cause or fix drops its approval. `A:\sgs-tmp\reseed-1219h\fw23.db` stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
 
@@ -26,6 +26,17 @@ Each has a recommendation, taken when Bean says yes to the list and names no oth
 5. Eye Care's amber "Ordered in from the brand, 3–5 working days" for a frame not in stock: after the clone.
 
 Left for after the clone: the pictures in Indus's About and Trade menus have 12px corners inside a square frame. It needs Fill to read the picture element and both 12px defaults lowered (`mega-panel/render.php` and `style.css`; `mega-aside/style.css` and `editor.css`).
+
+## Bean's message of 2 January (11:30)
+
+Bean: "1-9: Why do you even need approval to investigate issues you've caused? 10-33: These need in-depth /root-cause-fix investigation and /second-opinion ... then pass it back to the original subagent to review ... when they both converge with evidence of their conclusions, they then propose them to me." and "I want to fix the many preview editor vs live page gaps across all of our blocks, shared files, controls and settings - Not just the hover gaps. Please find all of the gaps and present each of them to me, and see if they're all from our enforcement scanners, gates, checks".
+
+- **Investigating never waits for a yes; building does.** All 33 are investigated again in four groups (movement, reading, forms, page structure), by helpers who did not write them (`A:/sgs-tmp/b30/next/R/BRIEF.md`, results in `R/<group>/causes/`). Then `verifier` checks, then the first investigators review, until both agree; then the record is corrected, proposed again and put to Bean as one list.
+- **The deeper fault found first:** the handoff's `animations.json` states an effect's element, trigger and numbers, yet the tool builds from its own re-reading of the script and only lists where the two disagree (`lib/intake-inventory.mjs::inventoryStage`; Indus 439 rows, the workshop test draft 275, Securate 657, of which 249 effects only the handoff has). The test draft's buttons are stated as `magnetic`, `pointer-move`, 0.22 and were built as "on page load"; Indus's work because its script is spelled as the reader expects. Specs 48 and 48A say "cross-checks, never the source" (decision of 11 October 2026); Bean's ruling of 31 December, that animation numbers come from the handoff, contradicts that. Which source should win, field by field, is being measured.
+- **Both unseen drafts have complete handoff files** (the workshop test draft, a made-up kite business, was written with one; Securate's is the finished one). Neither has been cloned: they were only read and filled.
+- **Editor preview gaps:** a list of every gap, with the checks and baselines that hold or hide them, is being made in `R/prev/gaps.json`; nothing is built before Bean's yes.
+- **Code review** of `5df70f4c1..60b160e06` (Bean asked for `/code-review`): to run again, the connection dropped.
+- **The clone must not need the internet.** `lib/draft-internet.mjs` keeps a draft's outside files, but Apply's page reader never used it and the font stylesheet was never kept, so every dropped connection failed pages. The first page failures of this run were put down to a busy processor; the cause was the line. Both gaps are closed in `loadDraft`, for every step.
 
 ## Before the clone of 2 January
 

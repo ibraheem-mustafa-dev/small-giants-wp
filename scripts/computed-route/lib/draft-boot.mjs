@@ -1,4 +1,5 @@
 import { onClock } from './page-clock.mjs';
+import { serveInternet } from './draft-internet.mjs';
 
 // Whether a draft page came up, so that what reads missing on it is really not shown. A Claude Design draft whose runtime
 // file (React, from the internet) fails to load still fires the load event, with its template hidden and nothing drawn:
@@ -51,11 +52,12 @@ export function watchLoads( page, refused = null ) {
 	};
 }
 
-// Loads a draft page with `load()` and proves it came up: draftUp holds (waited for up to `wait` ms) and nothing it runs on
+// Loads a draft page with `load()`, its internet files from this computer's copy (lib/draft-internet.mjs), and proves it came up: draftUp holds (waited for up to `wait` ms) and nothing it runs on
 // failed to arrive. A load that does not is made once more, then thrown by name. Returns { pictures }: the pictures that
 // failed, which a caller records, since a picture's own size is part of what is read.
 export async function loadDraft( page, load, { what, refused = null, tries = 2, wait = 20000, log = () => {} } ) {
 	await onClock( page );
+	await serveInternet( page.context() );
 	for ( let attempt = 1; ; attempt++ ) {
 		// A second try starts from a blank page: an address that differs only by its fragment would otherwise not load again.
 		attempt > 1 && await page.goto( 'about:blank' ).catch( () => {} );

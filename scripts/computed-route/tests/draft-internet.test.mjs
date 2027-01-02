@@ -3,13 +3,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { INTERNET_HOSTS, answerFromCopy } from '../lib/draft-internet.mjs';
+import { INTERNET_HOSTS, answerFromCopy, routesInternet } from '../lib/draft-internet.mjs';
+import { loadDraft } from '../lib/draft-boot.mjs';
 
 // A browser's request as the route sees it, over an internet that counts what it is asked and can be taken away.
 const net = () => {
-	const state = { asked: 0, down: false, status: 200, body: 'one' };
+	const state = { asked: 0, down: false, status: 200, body: 'one', browserGot: 'sheet' };
 	state.route = ( url, out, agent = 'a' ) => ( {
-		request: () => ( { url: () => url, method: () => 'GET', headers: () => ( { 'user-agent': agent, accept: '*/*' } ) } ),
+		request: () => ( {
+			url: () => url, method: () => 'GET', headers: () => ( { 'user-agent': agent, accept: '*/*' } ),
+			response: async () => ( state.down ? null : { status: () => state.status, headers: () => ( { 'content-type': 'text/css' } ), body: async () => Buffer.from( state.browserGot ) } ),
+		} ),
 		fetch: async () => {
 			state.asked++;
 			if ( state.down ) {
@@ -69,10 +73,46 @@ test( 'MUST FAIL: a file that cannot be fetched for the copy is left to the brow
 	assert.deepEqual( fs.readdirSync( dir ), [] );
 } );
 
-test( 'MUST FAIL: only files that are the same whoever fetches them are served from the copy', () => {
+test( 'MUST FAIL: only the internet files of a draft are served from the copy', () => {
 	assert.ok( [ RUNTIME, 'https://fonts.gstatic.com/s/inter/v1/a.woff2', 'https://images.unsplash.com/photo-1?w=400' ].every( ( u ) => INTERNET_HOSTS.test( u ) ) );
-	// The font stylesheet's answer depends on headers only the browser's own request carries.
-	assert.ok( ! INTERNET_HOSTS.test( STYLES ) );
+	assert.ok( INTERNET_HOSTS.test( STYLES ) );
 	assert.ok( ! INTERNET_HOSTS.test( 'http://localhost:5390/Home.dc.html' ) );
 	assert.ok( ! INTERNET_HOSTS.test( 'https://unpkg.com.example.org/x.js' ) );
+} );
+
+test( 'MUST FAIL: the font stylesheet is kept from the browser\'s own answer, never fetched from here, and then served with no network', async ( t ) => {
+	const dir = scratch( t );
+	const n = net();
+	const out = [];
+	n.down = true;
+	await answerFromCopy( n.route( STYLES, out ), dir );
+	assert.deepEqual( fs.readdirSync( dir ), [], 'a stylesheet that never arrived is not kept' );
+	n.down = false;
+	await answerFromCopy( n.route( STYLES, out ), dir );
+	n.down = true;
+	await answerFromCopy( n.route( STYLES, out ), dir );
+	await answerFromCopy( n.route( STYLES, out, 'phone' ), dir );
+	assert.equal( n.asked, 0 );
+	assert.deepEqual( out.map( ( o ) => o.body ?? 'browser' ), [ 'browser', 'browser', 'sheet', 'browser' ] );
+} );
+
+// A page that loads at once, in a context that lists the rules it is given.
+const pageIn = ( context ) => ( { context: () => context, on() {}, off() {}, clock: { install: async () => {} }, addInitScript: async () => {}, evaluate: async () => {}, waitForFunction: async () => true, goto: async () => {} } );
+const contextOf = () => {
+	const rules = [];
+	return { rules, route: async ( hosts ) => rules.push( hosts ) };
+};
+
+test( 'MUST FAIL: every page loadDraft loads takes its internet files from the copy, with one rule for a context however often it loads', async () => {
+	const context = contextOf();
+	await loadDraft( pageIn( context ), async () => {}, { what: 'a draft' } );
+	await loadDraft( pageIn( context ), async () => {}, { what: 'a draft' } );
+	assert.deepEqual( context.rules, [ INTERNET_HOSTS ] );
+} );
+
+test( 'MUST FAIL: a reader with its own rule for the internet keeps it, so a file it refuses stays refused', async () => {
+	const context = contextOf();
+	routesInternet( context );
+	await loadDraft( pageIn( context ), async () => {}, { what: 'a draft' } );
+	assert.deepEqual( context.rules, [] );
 } );
