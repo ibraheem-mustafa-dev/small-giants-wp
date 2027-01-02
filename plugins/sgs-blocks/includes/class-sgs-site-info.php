@@ -58,7 +58,9 @@ final class Sgs_Site_Info {
 	 * google_rating (0-5, one decimal), google_review_count (whole number): the
 	 * figures sgs/google-rating-badge shows when no live Google data is connected,
 	 * logo (media-library attachment ID of the site logo — read it with
-	 * Sgs_Site_Info_Logo::get_id(); that class owns the key's sanitiser and resolver)
+	 * Sgs_Site_Info_Logo::get_id(); that class owns the key's sanitiser and resolver),
+	 * share_image (media-library attachment ID of the picture a shared link shows when the page has no featured image;
+	 * the theme reads it, theme/sgs-theme/inc/share-picture.php)
 	 */
 
 	/**
@@ -94,6 +96,7 @@ final class Sgs_Site_Info {
 		'google_rating'       => 'public',
 		'google_review_count' => 'public',
 		'logo'              => 'public',
+		'share_image'         => 'public',
 	);
 
 	/**
@@ -164,6 +167,8 @@ final class Sgs_Site_Info {
 				'google_rating'       => array( __CLASS__, 'sanitise_google_rating' ),
 				'google_review_count' => array( __CLASS__, 'sanitise_google_review_count' ),
 				'logo'              => array( __NAMESPACE__ . '\Sgs_Site_Info_Logo', 'sanitise' ),
+				// The sharing picture takes the same value as the logo: an image attachment ID, or ''.
+				'share_image'       => array( __NAMESPACE__ . '\Sgs_Site_Info_Logo', 'sanitise' ),
 			),
 			// Opening hours — all days use plain-text sanitiser.
 			\array_fill_keys( \array_map( fn( $d ) => "opening_hours.{$d}", $days ), $text ),

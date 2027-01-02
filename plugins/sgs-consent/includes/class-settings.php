@@ -29,6 +29,7 @@ class Settings {
 			'heading'           => '',
 			'statistics_text'   => '',
 			'marketing_text'    => '',
+			'embedded_text'     => '',
 			'privacy_url'       => '',
 			'colour_background' => '',
 			'colour_text'       => '',
@@ -41,10 +42,19 @@ class Settings {
 	 * @return array<string,string>
 	 */
 	public static function default_wording(): array {
+		$held = array();
+		foreach ( Rules::held() as $key => $category ) {
+			if ( 'embedded' === $category ) {
+				$held[] = Services::name( $key );
+			}
+		}
+		$from = $held ? wp_sprintf( '%l', $held ) : __( 'other companies', 'sgs-consent' );
 		return array(
 			'heading'         => __( 'Can we use cookies?', 'sgs-consent' ),
 			'statistics_text' => __( 'Google Analytics cookies show us which pages are useful.', 'sgs-consent' ),
 			'marketing_text'  => __( 'Google Ads cookies show us which adverts work.', 'sgs-consent' ),
+			/* translators: %s: the companies or services, such as "Google Maps and YouTube". */
+			'embedded_text'   => sprintf( __( 'Maps, videos and other content from %s may set cookies.', 'sgs-consent' ), $from ),
 		);
 	}
 
@@ -59,20 +69,32 @@ class Settings {
 	}
 
 	/**
-	 * The categories this site asks about, in the order the banner lists them.
+	 * The categories this site asks about, in the order the banner lists them: those ticked, and those that release
+	 * something held back.
 	 *
 	 * @return string[]
 	 */
 	public static function categories(): array {
 		$settings = self::all();
+		$held     = Rules::held();
 		return array_values(
 			array_filter(
-				array( 'statistics', 'marketing' ),
-				static function ( $category ) use ( $settings ) {
-					return ! empty( $settings[ $category ] );
+				Services::ASKABLE,
+				static function ( $category ) use ( $settings, $held ) {
+					return ! empty( $settings[ $category ] ) || in_array( $category, $held, true );
 				}
 			)
 		);
+	}
+
+	/**
+	 * The categories in use that count visits or serve adverts. Only with one of these does the plugin tell Google and
+	 * other plugins anything: a site that only holds back a map leaves its tracking plugins as they were.
+	 *
+	 * @return string[]
+	 */
+	public static function tracking_categories(): array {
+		return array_values( array_intersect( self::categories(), array( 'statistics', 'marketing' ) ) );
 	}
 
 	/**
@@ -119,7 +141,7 @@ class Settings {
 		$clean['statistics'] = ! empty( $input['statistics'] );
 		$clean['marketing']  = ! empty( $input['marketing'] );
 
-		foreach ( array( 'heading', 'statistics_text', 'marketing_text' ) as $key ) {
+		foreach ( array( 'heading', 'statistics_text', 'marketing_text', 'embedded_text' ) as $key ) {
 			$clean[ $key ] = sanitize_text_field( (string) ( $input[ $key ] ?? '' ) );
 		}
 		$clean['privacy_url'] = esc_url_raw( trim( (string) ( $input['privacy_url'] ?? '' ) ), array( 'http', 'https' ) );

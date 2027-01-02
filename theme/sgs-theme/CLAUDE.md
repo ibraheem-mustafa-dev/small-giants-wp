@@ -8,7 +8,7 @@ Full spec: `.claude/specs/01-SGS-THEME.md` (file structure, templates, browser s
 
 ## Layout of the Theme
 
-`theme.json` (tokens), `functions.php` (setup only), `inc/` (PHP modules), `templates/` and `parts/` (block markup only; the WooCommerce templates and parts are Spec 27 Part 3), `patterns/` (one PHP file per pattern), `assets/{css,js,fonts}`, and `styles/`, which stays empty because per-client tokens live in `sites/<client>/theme-snapshot.json`. Nav is owned by Spec 36 (`sgs/nav-bar-menu`, `sgs/nav-drawer-menu`, `sgs/nav-drawer`, `sgs_mega_menu` CPT).
+`theme.json` (tokens), `functions.php` (setup only), `inc/` (PHP modules, including the meta description and sharing tags), `templates/` and `parts/` (block markup only; the WooCommerce templates and parts are Spec 27 Part 3), `patterns/` (one PHP file per pattern), `assets/{css,js,fonts}`, and `styles/`, which stays empty because per-client tokens live in `sites/<client>/theme-snapshot.json`. Nav is owned by Spec 36 (`sgs/nav-bar-menu`, `sgs/nav-drawer-menu`, `sgs/nav-drawer`, `sgs_mega_menu` CPT).
 
 ## Design Tokens
 

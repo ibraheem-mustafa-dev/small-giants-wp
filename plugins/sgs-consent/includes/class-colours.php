@@ -56,6 +56,22 @@ class Colours {
 	}
 
 	/**
+	 * The same pair as hex codes, for markup that cannot read the page's variables (a placeholder inside a frame).
+	 *
+	 * @return array{background:string,text:string}
+	 */
+	public static function hex_pair(): array {
+		$pair    = self::pair();
+		$palette = self::palette();
+		foreach ( $pair as $part => $value ) {
+			if ( preg_match( '/^var\(--wp--preset--color--([a-z0-9-]+)\)$/', $value, $match ) && isset( $palette[ $match[1] ] ) ) {
+				$pair[ $part ] = $palette[ $match[1] ];
+			}
+		}
+		return $pair;
+	}
+
+	/**
 	 * The theme's palette as slug => hex. A colour that is not a plain hex cannot be measured, so it is left out.
 	 *
 	 * @return array<string,string>

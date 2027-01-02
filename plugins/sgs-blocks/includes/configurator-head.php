@@ -169,13 +169,20 @@ function sgs_configurator_emit_head(): void {
 	// duplicating it causes validation warnings and confuses crawlers. Emit OG ONLY
 	// when no SEO plugin is active. The JSON-LD block above is intentionally OUTSIDE
 	// this guard — that is the thing the SEO plugins do not produce.
-	if ( ! sgs_configurator_seo_plugin_active() ) {
+	// One set of sharing tags a page: a product page's own product, or the one product a page is about. A page showing
+	// several products is shared as itself, with the theme's tags.
+	$sgs_og_id = 0;
+	if ( \function_exists( 'is_product' ) && \is_product() ) {
+		$sgs_og_id = \in_array( (int) \get_queried_object_id(), $product_ids, true ) ? (int) \get_queried_object_id() : 0;
+	} elseif ( $sgs_single_product_focus ) {
+		$sgs_og_id = (int) \reset( $product_ids );
+	}
+
+	if ( $sgs_og_id > 0 && ! sgs_configurator_seo_plugin_active() ) {
 		// Manifest class carries its own require_once; safe to call here.
 		require_once __DIR__ . '/class-product-manifest.php';
 
-		foreach ( $product_ids as $product_id ) {
-			sgs_emit_og_tags( $product_id );
-		}
+		sgs_emit_og_tags( $sgs_og_id );
 	}
 }
 
@@ -235,6 +242,11 @@ function sgs_emit_og_tags( int $product_id ): void {
 	$currency  = \get_woocommerce_currency();
 	$permalink = (string) \get_permalink( $product_id );
 	$site_name = \get_bloginfo( 'name' );
+
+	// Tells the theme's sharing tags (priority 12) that this page already has its set.
+	\do_action( 'sgs_share_tags_printed' );
+
+	\printf( "<meta name=\"twitter:card\" content=\"summary_large_image\" />\n" );
 
 	// og:type — always 'product' for a WC variable product.
 	\printf( "<meta property=\"og:type\" content=\"%s\" />\n", \esc_attr( 'product' ) );

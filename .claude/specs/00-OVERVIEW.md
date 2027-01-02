@@ -54,7 +54,7 @@ A custom WordPress development framework built and maintained by Claude Code for
 | 5 | **SGS Client Notes** | Atarim / ProjectHuddle | WordPress plugin (visual annotation system) | see README |
 | 6 | **SGS Pop-ups** | OptinMonster / Popup Maker | WordPress plugin (conversion pop-ups) | deferred |
 | 7 | **SGS Chatbot** | Tidio / LiveChat / Crisp | WordPress plugin (live chat + AI assistant) | deferred |
-| 8 | **SGS Cookie Consent** | CookieYes / Complianz | WordPress plugin (cookie banner, consent record), for any site; its [README](../../plugins/sgs-consent/README.md) is its spec | built |
+| 8 | **SGS Cookie Consent** | CookieYes / Complianz | WordPress plugin (cookie banner, scan and holding back of maps, videos and other outside content, consent record), for any site; its [README](../../plugins/sgs-consent/README.md) is its spec | built |
 
 Statuses follow the roster in [README.md](./README.md).
 

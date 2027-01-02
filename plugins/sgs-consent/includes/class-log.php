@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class Log {
 
-	const DB_VERSION      = '1';
+	const DB_VERSION      = '2';
 	const DB_OPTION       = 'sgs_consent_db_version';
 	const WORDINGS_OPTION = 'sgs_consent_wordings';
 	const CRON            = 'sgs_consent_purge_log';
@@ -73,6 +73,7 @@ class Log {
 			reference char(36) NOT NULL,
 			statistics tinyint(1) NOT NULL DEFAULT 0,
 			marketing tinyint(1) NOT NULL DEFAULT 0,
+			embedded tinyint(1) NOT NULL DEFAULT 0,
 			wording char(12) NOT NULL,
 			created_gmt datetime NOT NULL,
 			PRIMARY KEY  (id),
@@ -171,6 +172,11 @@ class Log {
 						'required' => true,
 						'type'     => 'boolean',
 					),
+					// Not required: a cached page's older script does not send it.
+					'embedded'   => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
 				),
 			)
 		);
@@ -207,10 +213,11 @@ class Log {
 				'reference'   => $request['reference'],
 				'statistics'  => (int) $request['statistics'],
 				'marketing'   => (int) $request['marketing'],
+				'embedded'    => (int) $request['embedded'],
 				'wording'     => $request['wording'],
 				'created_gmt' => gmdate( 'Y-m-d H:i:s' ),
 			),
-			array( '%s', '%d', '%d', '%s', '%s' )
+			array( '%s', '%d', '%d', '%d', '%s', '%s' )
 		);
 		if ( ! $saved ) {
 			return new \WP_Error( 'sgs_consent_save', __( 'The choice could not be recorded.', 'sgs-consent' ), array( 'status' => 500 ) );

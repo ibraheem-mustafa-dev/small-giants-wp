@@ -155,3 +155,10 @@
 		display: none;
 	}
 }
+
+/* A held map or video keeps its frame, so its size; a filter or a click shield meant for the real thing would spoil the
+   placeholder inside. */
+iframe[data-sgs-hold][srcdoc] {
+	filter: none !important;
+	pointer-events: auto !important;
+}
