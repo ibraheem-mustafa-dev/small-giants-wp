@@ -202,7 +202,8 @@ export function partSelector( { db, block, part, named = null } ) {
 	const root = `.sgs-${ block.split( '/' ).pop() }`;
 	if ( named ) {
 		const sel = named.startsWith( `${ root } ` ) ? named.slice( root.length + 1 ) : named;
-		return /[,]|::/.test( sel ) || sel === root ? null : sel;
+		// One selector only, and no pseudo-element but the hint words of a box (no setting reaches those on every block).
+		return /,|::/.test( sel.replace( /::placeholder$/, '' ) ) || sel === root ? null : sel;
 	}
 	const at = db.prepare( "SELECT DISTINCT p.part FROM setting_placements p JOIN block_attributes a ON a.block_slug = p.block_slug AND a.attr_name = p.setting WHERE p.block_slug = ? AND a.css_element = ? AND p.state = ''" ).all( block, part ).map( ( r ) => r.part );
 	return 1 === at.length && at[ 0 ].startsWith( `${ root.slice( 1 ) }__` ) && ! /\s/.test( at[ 0 ] ) ? `.${ at[ 0 ] }` : null;

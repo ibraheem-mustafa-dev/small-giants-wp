@@ -2353,6 +2353,7 @@
 				"fieldInput": {
 					"sameAs": "fields"
 				},
+				"fieldPlaceholder": { "_comment": "The example words inside a sign-in box that shows its label: the colour the draft states for them.", "sameAs": "fields", "pseudo": "::placeholder" },
 				"fieldLabel": {
 					"from": "fields",
 					"self": true,
@@ -7604,6 +7605,38 @@
 							"pick": "first"
 						}
 					]
+				},
+				"input-placeholder": {
+					"any": [
+						{
+							"from": "filterPanel",
+							"match": {
+								"tag": [
+									"input"
+								],
+								"inputType": [
+									"",
+									"text",
+									"search"
+								],
+								"shopPartWhenRecorded": "filter-search"
+							},
+							"pick": "first"
+						},
+						{
+							"from": "page",
+							"match": {
+								"tag": [
+									"input"
+								],
+								"shopPart": "filter-search"
+							},
+							"pick": "first"
+						}
+					],
+					"_comment": "The words inside the empty search box: the colour the draft states for them. The box shows them with or without a label.",
+					"pseudo": "::placeholder",
+					"bare": true
 				}
 			}
 		},
@@ -7799,6 +7832,7 @@
 				"chip": { "from": "filterRow", "match": { "tag": [ "button" ], "ariaOn": false }, "checkedFrom": "chipPressed" },
 				"chipPressed": { "from": "filterRow", "match": { "tag": [ "button" ], "ariaOn": true }, "pick": "first" },
 				"search": { "from": "page", "match": { "shopPart": "accordion-filter-search" } },
+				"search-placeholder": { "from": "page", "match": { "shopPart": "accordion-filter-search" }, "pseudo": "::placeholder", "bare": true },
 				"searchwrap": { "from": "page", "match": { "shopPart": "accordion-filter-box" } },
 				"searchicon": { "from": "page", "match": { "shopPart": "accordion-filter-icon" } },
 				"count": { "from": "page", "match": { "shopPart": "accordion-filter-count" } }
@@ -7938,6 +7972,7 @@
 					},
 					"pick": "first"
 				},
+				"note-placeholder": { "_comment": "The words inside an empty note box, read as those words alone: the colour the draft states for them. The block draws them as hint words whether or not the draft shows a label.", "from": "giftFields", "self": true, "match": { "tag": ["textarea"] }, "pick": "first", "pseudo": "::placeholder", "bare": true },
 				"giftOnly": {
 					"from": "giftStep",
 					"match": {
@@ -8089,7 +8124,8 @@
 				},
 				"note": {
 					"sameAs": "giftNote"
-				}
+				},
+				"note-placeholder": { "_comment": "The words inside an empty note box, read as those words alone: the colour the draft states for them. The block draws them as hint words whether or not the draft shows a label.", "sameAs": "giftNote", "pseudo": "::placeholder", "bare": true }
 			}
 		},
 		"drawer-gift": {

@@ -87,6 +87,7 @@
 //             ::placeholder (the words a floating label shows inside an empty field); a shown label always wins
 //   pseudo    '::placeholder': a field that shows its label and holds example words, read as those words alone: the colour
 //             the draft states for them, else nothing (the browser's own is left to the site)
+//   bare      with `pseudo`: read whether or not the box shows a label (the block draws the words as hint words either way)
 //   perRoot   apply smallest and pick to each search root's matches on their own (one result per basket line, say)
 //   any       a list of locators: the first that finds something answers (a branch with `fallback: true` stands in for a part the draft does
 //             not draw: its elements carry `fallback`, so a visibility switch still reads the part as absent)
@@ -1589,7 +1590,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			continue;
 		}
 		const located = locate( loc, `p:${ name }` );
-		const found = loc.pseudo ? Object.assign( located.filter( ( el ) => norm( el.getAttribute( 'placeholder' ) ) && [ ...( el.labels || [] ) ].some( shown ) ), { only: located.only, borrowed: located.borrowed, fallback: located.fallback } ) : located;
+		const found = loc.pseudo ? Object.assign( located.filter( ( el ) => norm( el.getAttribute( 'placeholder' ) ) && ( loc.bare || [ ...( el.labels || [] ) ].some( shown ) ) ), { only: located.only, borrowed: located.borrowed, fallback: located.fallback } ) : located;
 		const els = Object.assign( found.map( lift ), found.fallback ? { fallback: true } : {}, found.only ? { only: found.only } : {}, found.borrowed || loc.borrowed ? { borrowed: true } : {} );
 		found.forEach( ( el ) => standIns.has( el ) && standIns.add( lift( el ) ) );
 		found.forEach( ( el ) => copiesOf.has( el ) && copiesOf.set( lift( el ), copiesOf.get( el ).map( lift ) ) );

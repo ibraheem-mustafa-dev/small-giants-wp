@@ -87,6 +87,9 @@
 	},
 	"emptyView": { "sgs/accordion": { "part": ".sgs-accordion__empty", "message": "filterEmptyMessage", "link": "filterEmptyLink" } },
 	"beyondSettings": {
+		"sgs/gift-order": { "note-placeholder": { "selector": ".sgs-gift-order__textarea::placeholder", "only": ["color"] } },
+		"sgs/filter-search": { "input-placeholder": { "selector": ".sgs-filter-search__input::placeholder", "only": ["color"] } },
+		"sgs/accordion": { "search-placeholder": { "selector": ".sgs-accordion__search-input::placeholder", "only": ["color"] } },
 		"woocommerce/product-filters": {
 			"filter-footer": { "selector": ":root:has(&) .sgs-shop-filters .sgs-shop-filters__sheet-footer", "only": [ "background-color", "padding" ], "bottomEdge": true },
 			"filter-footer-button": { "selector": ":root:has(&) .sgs-shop-filters .sgs-shop-filters__sheet-footer button", "only": [], "sized": [ "min-height" ] }
