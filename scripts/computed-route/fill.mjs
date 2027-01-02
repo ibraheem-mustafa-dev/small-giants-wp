@@ -603,10 +603,6 @@ export async function fillSurface( o ) {
 		// The draft's logic, read from the draft folder (--draft-dir, else the surface's `draftDir`, else the client's handoff folder),
 		// also when the draft is served by URL: the form's button words and the list items read it.
 		const idxFor = logicReader( draftFolder );
-		// The buy box's second dot-tick colour, which only the draft's logic names (lib/fill-buybox-tick.mjs).
-		const ticks = buyboxTickWrites( { nodes, flat, refOf, facts, idxFor, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), rootComponent: intakeParts.rootComponent } );
-		result.writes.push( ...ticks.writes );
-		result.notes.push( ...ticks.notes );
 		const forms = formWrites( { nodes, flat, refOf, reads, facts, flags: intakeParts.flags, db, sentViews: formSent.views, snapshot, rawSnapshot, component: intakeParts.rootComponent, idxFor, folder: draftFolder } );
 		result.unmapped.push( ...formSent.notes.map( ( reason ) => ( { node: '', block: 'sgs/form', property: 'sent view', value: '', slot: '', reason } ) ) );
 		result.writes.push( ...forms.writes );
@@ -711,6 +707,11 @@ export async function fillSurface( o ) {
 		result.writes.push( ...badgeSourceWrites( { flat, refOf, rows: inventory?.productTexts?.rows, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ) } ).writes );
 		result.unmapped.push( ...partModes.unmapped );
 		result.notes.push( ...partModes.notes );
+		// The buy box's second dot-tick colour, which only the draft's logic names (lib/fill-buybox-tick.mjs).
+		// After the part-look modes, which say whether the tick is drawn inside the dot.
+		const ticks = buyboxTickWrites( { nodes, flat, refOf, facts, idxFor, attrExists: ( b, a ) => Object.hasOwn( blockSchema( b ) || {}, a ), rootComponent: intakeParts.rootComponent } );
+		result.writes.push( ...ticks.writes );
+		result.notes.push( ...ticks.notes );
 	dropGapTwins( { writes: result.writes, flat } );
 		// FR-48-8: an accordion's search box and chips the draft draws inside the section above it, painted as the accordion's filter band
 		// (lib/fill-filter-band.mjs).

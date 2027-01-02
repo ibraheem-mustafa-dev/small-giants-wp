@@ -10,6 +10,7 @@ import { setAttr } from './tree.mjs';
 
 const BLOCK = 'sgs/buybox';
 const ATTR = 'pickerDotTickPaleColour';
+const INSIDE = 'pickerDotTickInside';
 const TICK = /[\u2713\u2714\u2705]/;
 const COLOUR = /^(#[0-9a-f]{3,8}|rgba?\([^)]*\))$/i;
 const norm = ( v ) => String( v ).trim().toUpperCase();
@@ -55,14 +56,19 @@ export function paleTickColour( { facts, component, idx } ) {
 	return null;
 }
 
-// nodes, flat: Fill's records and the tree's nodes; refOf( node ): its ref; idxFor( component ): lib/fill-list-content.mjs::logicReader's reader.
+// nodes: Fill's records, each holding its skeleton node and so its draft reference; flat: the tree's nodes, which carry none and are
+// the ones written to; refOf( node ): its ref; idxFor( component ): lib/fill-list-content.mjs::logicReader's reader.
 // Returns { writes, notes }.
 export function buyboxTickWrites( { nodes, flat, refOf, facts, idxFor, attrExists, rootComponent = null } ) {
 	const out = { writes: [], notes: [] };
 	for ( const rec of nodes.filter( ( r ) => BLOCK === r.name && attrExists( BLOCK, ATTR ) ) ) {
 		const node = flat[ rec.index ];
-		const component = templateKeyOf( node, rootComponent )?.split( '/' )[ 0 ];
-		if ( ! component || undefined !== node.attributes?.[ ATTR ] ) {
+		const component = templateKeyOf( rec.node, rootComponent )?.split( '/' )[ 0 ];
+		if ( undefined !== node.attributes?.[ ATTR ] ) {
+			continue;
+		}
+		if ( ! component ) {
+			node.attributes?.[ INSIDE ] && out.notes.push( `${ BLOCK } ${ refOf( node ) }: the tick is drawn inside the dot and the block names no draft page, so ${ ATTR } is not read` );
 			continue;
 		}
 		const colour = paleTickColour( { facts, component, idx: idxFor( component ) } );
