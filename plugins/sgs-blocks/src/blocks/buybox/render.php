@@ -617,6 +617,10 @@ $add_to_cart_opens_modal = $buybox_linked_flow_wire['opens_modal'];
 $buybox_linked_flow_post = $buybox_linked_flow_wire['flow'];
 $add_to_cart_label       = '' !== $buybox_linked_flow_wire['label'] ? $buybox_linked_flow_wire['label'] : $add_to_cart_label;
 $buybox_keep_flow        = $buybox_linked_flow_wire['keep'];
+// The words after a good add: the button's, and the bar's where they differ.
+$buybox_added_attr     = sgs_added_words_attr( $attributes['addedLabel'] ?? '' );
+$buybox_bar_added_attr = sgs_added_words_attr( $attributes['stickyBarAddedLabel'] ?? '' );
+$buybox_bar_added_attr = '' !== $buybox_bar_added_attr ? $buybox_bar_added_attr : $buybox_added_attr;
 // openerBeforeAddToCart: the kept wrapper prints the flow's opener before the form instead of after it.
 $buybox_opener_first     = $buybox_keep_flow && ! empty( $attributes['openerBeforeAddToCart'] );
 
@@ -1844,7 +1848,7 @@ if ( $buybox_side_cart ) {
 			type="submit"
 			class="<?php echo esc_attr( $add_to_cart_button_classes ); ?>"
 			data-wp-bind--disabled="context.pending"
-			data-wp-bind--aria-busy="context.pending"
+			data-wp-bind--aria-busy="context.pending"<?php echo $buybox_added_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside sgs_added_words_attr(). ?>
 		>
 			<?php if ( $add_to_cart_show_price ) : ?>
 			<span class="buybox__add-to-cart-content">
@@ -1927,7 +1931,7 @@ if ( $buybox_side_cart ) {
 			$buybox_bar_button_classes .= ' buybox__add-to-cart--' . $add_to_cart_style_class;
 		}
 		if ( ! $buybox_own_form ) {
-			echo sgs_buybox_sticky_bar_html( $manifest, null !== $buybox_qty ? $buybox_qty['total'] : $price_display, $add_to_cart_label, $buybox_bar_button_classes, null !== $buybox_qty ? 'context.totalDisplay' : 'context.priceDisplay' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside sgs_buybox_sticky_bar_html().
+			echo sgs_buybox_sticky_bar_html( $manifest, null !== $buybox_qty ? $buybox_qty['total'] : $price_display, $add_to_cart_label, $buybox_bar_button_classes, null !== $buybox_qty ? 'context.totalDisplay' : 'context.priceDisplay', null, $buybox_bar_added_attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped inside sgs_buybox_sticky_bar_html().
 		} elseif ( '' !== $buybox_type_form ) {
 			// A type's own form: its button does the buying, and its chosen price (data-sgs-price), where it states one, is the bar's.
 			$buybox_bar_price = preg_match( '/\sdata-sgs-price="([^"]*)"/', $buybox_type_form, $buybox_bar_match )

@@ -1170,7 +1170,7 @@ async function siteRun( argv, openRecord ) {
 	// The draft pages an add button is pressed on (lib/draft-add-press.mjs): every surface's, not only the run's, product page first.
 	async function addPages() {
 		const pages = pressPages( { surfaces, skeletons: intake.skeletons } );
-		return Promise.all( pages.map( async ( p ) => ( { key: p.key, url: pageAddress( ( await serverFor( p.entry ) ).url, p.route, intake.routing?.adapter ) } ) ) );
+		return Promise.all( pages.map( async ( p ) => ( { key: p.key, kind: p.kind, url: pageAddress( ( await serverFor( p.entry ) ).url, p.route, intake.routing?.adapter ) } ) ) );
 	}
 
 	// The toast stage (lib/site-run-toast.mjs): the draft's add-to-bag message into the run's `toast` folder; recorded once under `run`.

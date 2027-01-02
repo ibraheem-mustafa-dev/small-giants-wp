@@ -1,0 +1,15 @@
+{
+	"found": true,
+	"pressed": "Add to basket · £21.50",
+	"drawerOpens": true,
+	"message": false,
+	"lines": "merge",
+	"page": "product",
+	"address": "http://localhost:5390/Product.dc.html?id=zookies",
+	"added": {
+		"button": { "words": "In your basket ✓", "ms": null },
+		"bar": { "words": "Added ✓", "ms": null },
+		"card": { "words": "Added ✓", "ms": 1600 }
+	},
+	"tried": []
+}

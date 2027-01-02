@@ -9,6 +9,9 @@
 //   runAddPress    the first page whose button adds something, read once
 //   addPressWrites pure: the read as Fill's writes onto the basket block (data/shop-options.json `addPress`)
 //
+// The same step reads what the draft's add buttons say once the item is in (readAddedWords): the product page's button, the bar that
+// floats over it and the shop's card, each with how long its words stay. Fill writes them on the buy box and the product card.
+//
 // The record of a run is `sites/<client>/build/add-press.json` (ADD_PRESS_FILE): Fill reads it (the basket block's settings) and the
 // shop step reads it (`sgs_shop_separate_bag_lines`, lib/site-build-shop-options.mjs).
 import fs from 'node:fs';
@@ -50,7 +53,7 @@ export function pressPages( { surfaces, skeletons = {} } ) {
 		const at = `${ entry.draftDir }|${ entry.draftIndex }|${ route }`;
 		if ( ! seen.has( at ) ) {
 			seen.add( at );
-			pages.push( { key, entry, route } );
+			pages.push( { key, entry, route, kind: [ 'product', 'shop' ][ rankOf( entry ) ] ?? 'page' } );
 		}
 	}
 	return pages;
@@ -185,6 +188,41 @@ export function pressAdd( { patterns, flags, again } ) {
 	}
 	button.click();
 	return window.sgsPressedWords;
+}
+
+// In the page: notes the words of every button that names an add, drawn or not, and follows what each says from now on: the first words
+// that no longer name an add (a changed price still does), and when the old words come back. Read with wordsSeen.
+export function watchWords( { patterns, flags } ) {
+	const re = patterns.map( ( p ) => new RegExp( p, flags ) );
+	const words = ( el ) => String( el.textContent || el.value || '' ).replace( /\s+/g, ' ' ).trim();
+	const names = ( text ) => re.some( ( r ) => r.test( text ) );
+	const floating = ( el ) => {
+		for ( let n = el; n && n !== document.body; n = n.parentElement ) {
+			if ( 'fixed' === getComputedStyle( n ).position ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	window.sgsWords = [ ...document.querySelectorAll( 'button, a[href], [role="button"], input[type="submit"], input[type="button"]' ) ]
+		.filter( ( el ) => names( words( el ) ) )
+		.map( ( el ) => ( { el, from: words( el ), floating: floating( el ), to: null, at: 0, back: null } ) );
+	new MutationObserver( () => {
+		for ( const seen of window.sgsWords ) {
+			const now = words( seen.el );
+			if ( null === seen.to && now && now !== seen.from && ! names( now ) ) {
+				seen.to = now;
+				seen.at = performance.now();
+			} else if ( null !== seen.to && null === seen.back && now === seen.from ) {
+				seen.back = performance.now();
+			}
+		}
+	} ).observe( document.body, { subtree: true, childList: true, characterData: true } );
+}
+
+// In the page: the buttons that changed their words since watchWords, each { words, floating, ms }; ms null where the words have stayed.
+export function wordsSeen() {
+	return window.sgsWords.filter( ( s ) => null !== s.to ).map( ( s ) => ( { words: s.to, floating: s.floating, ms: null === s.back ? null : Math.round( ( s.back - s.at ) / 100 ) * 100 } ) );
 }
 
 // In the page: every list of objects the draft keeps, in its components' state and in the browser's storage, each item as its numbers.
@@ -341,15 +379,62 @@ export async function observeAt( browser, address, { width = 1440, settle = 3000
 	}
 }
 
-// The first of `pages` ([ { key, address } ]) whose add button adds something: { found: true, page, address, pressed, drawerOpens,
-// message, lines, tried }; else { found: false, why, tried }.
-export async function runAddPress( { browser, pages, observe = observeAt } ) {
+// Opens one address at one width, presses its add button and returns what wordsSeen answers, waiting up to `limit` for changed words to
+// go back. No button, or a page the press leaves, answers nothing.
+export async function watchAt( browser, address, { width = 1440, settle = 3000, limit = 5000, words = addWords() } = {} ) {
+	let context = null;
+	try {
+		context = await browser.newContext( { viewport: { width, height: 900 } } );
+		const page = await context.newPage();
+		await loadDraft( page, () => gotoRetrying( page, address, { waitUntil: 'load' } ), { what: `added words ${ width }px` } );
+		await applyStateRoute( page );
+		await page.waitForTimeout( settle );
+		await page.evaluate( watchWords, words );
+		if ( null === await page.evaluate( pressAdd, { ...words, again: false } ) ) {
+			return [];
+		}
+		for ( let waited = 0; waited < limit; waited += 250 ) {
+			await page.waitForTimeout( 250 );
+			const seen = await page.evaluate( wordsSeen );
+			// Words still unchanged after a second, or changed and gone back, are the whole answer.
+			if ( waited >= 750 && seen.every( ( s ) => null !== s.ms ) ) {
+				break;
+			}
+		}
+		return await page.evaluate( wordsSeen );
+	} catch ( e ) {
+		if ( 'DraftLoadError' === e.name ) {
+			throw e;
+		}
+		return [];
+	} finally {
+		await context?.close();
+	}
+}
+
+// The words the draft's add buttons say after an add: { button?, bar?, card? }, each { words, ms }. The product page is pressed at a
+// phone's width, where its own button and the bar floating over it are both drawn; the shop's card at a desktop's.
+export async function readAddedWords( { browser, pages, watch = watchAt } ) {
+	const added = {};
+	const at = ( kind ) => pages.find( ( p ) => p.kind === kind );
+	for ( const { words, floating, ms } of at( 'product' ) ? await watch( browser, at( 'product' ).address, { width: 390 } ) : [] ) {
+		added[ floating ? 'bar' : 'button' ] ??= { words, ms };
+	}
+	const card = at( 'shop' ) ? ( await watch( browser, at( 'shop' ).address, { width: 1440 } ) ).find( ( s ) => ! s.floating ) : null;
+	card && ( added.card = { words: card.words, ms: card.ms } );
+	return added;
+}
+
+// The first of `pages` ([ { key, address, kind } ]) whose add button adds something: { found: true, page, address, pressed, drawerOpens,
+// message, lines, added, tried }; else { found: false, why, tried }.
+export async function runAddPress( { browser, pages, observe = observeAt, watch = watchAt } ) {
 	const tried = [];
 	for ( const { key, address } of pages ) {
 		const seen = await observe( browser, address, {} );
 		if ( seen.found ) {
 			const { read: _styles, ...answer } = seen;
-			return { ...answer, page: key, address, tried };
+			const added = await readAddedWords( { browser, pages, watch } );
+			return { ...answer, page: key, address, ...( Object.keys( added ).length && { added } ), tried };
 		}
 		tried.push( `${ key }: ${ seen.why }` );
 	}
@@ -358,7 +443,7 @@ export async function runAddPress( { browser, pages, observe = observeAt } ) {
 
 // What one record says, in a line.
 export const pressSummary = ( r ) => ( r.found
-	? `"${ r.pressed }" on ${ r.page }: drawer ${ r.drawerOpens ? 'opens' : 'stays shut' }, message ${ r.message ? 'shows' : 'does not show' }, two identical items ${ { separate: 'stay two lines', merge: 'merge into one' }[ r.lines ] || 'could not be judged' }`
+	? `"${ r.pressed }" on ${ r.page }: drawer ${ r.drawerOpens ? 'opens' : 'stays shut' }, message ${ r.message ? 'shows' : 'does not show' }${ Object.entries( r.added || {} ).map( ( [ place, a ] ) => `, ${ place } then says "${ a.words }"` ).join( '' ) }, two identical items ${ { separate: 'stay two lines', merge: 'merge into one' }[ r.lines ] || 'could not be judged' }`
 	: `${ r.why } (${ r.tried.join( '; ' ) })` );
 
 // Whether a site run takes the read: its fill stage uses the record, and only a client with a shop has a button to press.
@@ -369,7 +454,7 @@ export const addPressDue = ( { stages, rows } ) => stages.includes( 'fill' ) && 
 export async function addPressStep( { buildDir, pages, launch = () => chromium.launch( { headless: true } ), press = runAddPress } ) {
 	const browser = await launch();
 	try {
-		const record = await press( { browser, pages: pages.map( ( p ) => ( { key: p.key, address: p.url } ) ) } );
+		const record = await press( { browser, pages: pages.map( ( p ) => ( { key: p.key, kind: p.kind, address: p.url } ) ) } );
 		writeAddPress( buildDir, record );
 		return { ok: true, line: pressSummary( record ) };
 	} finally {
@@ -387,29 +472,47 @@ export function loadAddPress( buildDir ) {
 	return fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : null;
 }
 
-// The basket block's settings the press answers (data/shop-options.json `addPress`: the block, and for each setting the answer it
-// follows, the answer that changes it from the block's default and the value then written), as Fill's content writes on every node of
-// that block. nodes, flat, refOf, attrExists, writes: as lib/fill-shop-parts.mjs::shopPartWrites. Returns { writes, unmapped, notes }.
+// The settings the press answers, as Fill's content writes on every node of each setting's block (data/shop-options.json `addPress`):
+// the basket block's switches (`settings`: the answer each follows, the answer that changes it from the block's default and the value
+// then written) and the words a buy box or a product card says after an add (`words`: the place read, and for a card the setting that
+// holds how long they stay). nodes, flat, refOf, attrExists, writes: as lib/fill-shop-parts.mjs::shopPartWrites. Returns
+// { writes, unmapped, notes }.
 export function addPressWrites( { record, nodes, flat, refOf, attrExists, writes: prior = [], table = read( SHOP_DATA ).addPress } ) {
 	const out = { writes: [], unmapped: [], notes: [] };
 	if ( ! record?.found ) {
 		return out;
 	}
-	const homes = nodes.filter( ( n ) => n.name === table.block );
-	for ( const { answer, when, attr, value } of table.settings.filter( ( s ) => record[ s.answer ] === s.when ) ) {
-		for ( const home of homes ) {
+	const answers = table.settings.filter( ( s ) => record[ s.answer ] === s.when )
+		.map( ( { answer, when, attr, value } ) => ( { block: table.block, attr, value, said: `${ answer } is ${ when }` } ) );
+	for ( const { place, block, attr, unlessSameAs, timeAttr, timeDefault } of table.words || [] ) {
+		const seen = record.added?.[ place ];
+		if ( ! seen?.words || record.added[ unlessSameAs ]?.words === seen.words ) {
+			continue;
+		}
+		const said = `the ${ place } then says "${ seen.words }"`;
+		// A setting with no time of its own keeps its words until a choice changes, so words the draft takes back have no home.
+		if ( ! timeAttr && null !== seen.ms ) {
+			out.unmapped.push( { node: '', block, slot: '', property: '(content)', value: JSON.stringify( seen.words ), state: null, reason: `${ said } for ${ seen.ms } ms, and ${ block } keeps ${ attr } until a choice changes` } );
+			continue;
+		}
+		answers.push( { block, attr, value: seen.words, said } );
+		// 0 keeps a card's words.
+		timeAttr && ( seen.ms ?? 0 ) !== timeDefault && answers.push( { block, attr: timeAttr, value: seen.ms ?? 0, said: `${ said } for ${ seen.ms ?? 'good' } ms` } );
+	}
+	for ( const { block, attr, value, said } of answers ) {
+		for ( const home of nodes.filter( ( n ) => n.name === block ) ) {
 			const node = flat[ home.index ];
-			const row = { node: refOf( node ), block: table.block, slot: '', property: '(content)', value: JSON.stringify( value ), state: null };
-			const note = `pressing the draft's "${ record.pressed }" button: ${ answer } is ${ when }`;
+			const row = { node: refOf( node ), block, slot: '', property: '(content)', value: JSON.stringify( value ), state: null };
+			const note = `pressing the draft's "${ record.pressed }" button: ${ said }`;
 			const held = node.attributes?.[ attr ];
-			if ( ! attrExists( table.block, attr ) ) {
-				out.unmapped.push( { ...row, reason: `${ note }, and ${ table.block } has no ${ attr } setting to say so` } );
+			if ( ! attrExists( block, attr ) ) {
+				out.unmapped.push( { ...row, reason: `${ note }, and ${ block } has no ${ attr } setting to say so` } );
 			} else if ( undefined !== held && held !== value ) {
 				const writer = prior.findLast( ( w ) => w.index === home.index && w.attr === attr );
 				out.unmapped.push( { ...row, reason: `conflict: ${ attr } already holds ${ JSON.stringify( held ) }${ writer ? ` (written by ${ writer.how })` : '' }; ${ note }` } );
 			} else if ( held !== value ) {
 				const { before, after } = setAttr( node, { attr, value } );
-				out.writes.push( { node: row.node, index: home.index, block: table.block, slot: '', prop: '(content)', attr, before, after, widths: [], how: 'add-press', note } );
+				out.writes.push( { node: row.node, index: home.index, block, slot: '', prop: '(content)', attr, before, after, widths: [], how: 'add-press', note } );
 			}
 		}
 	}

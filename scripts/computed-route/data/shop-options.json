@@ -1,11 +1,16 @@
 {
 	"_comment": "The theme's shop options (the sgs_shop_* ids, theme/sgs-theme/inc/shop-*.php) and how the site build's shop step (lib/site-build-shop-options.mjs) decides each from the shop draft. Where a decided value lands is not listed here: the plugin's includes/woocommerce/shop-settings/settings.json names the owner block and attribute of each id (lib/site-build-shop-blocks.mjs reads it), an id that table has no row for is a theme mod, and sgs_shop_hide_zero_decimals is a site option. `read` names the reader that decides it from the draft (the surface's skeleton inventory, proposal and filled tree, the draft's template and logic); a null `read` is an option the step never writes, reported with `why`. `evidence` says what in the draft decides it. Values come only from the draft, never from another site. The five boolean-toggle options are written by the catalogue step (lib/site-build-catalogue-toggle.mjs) and are not listed here. The product list's columns, gaps and card minimum width (sgsShopGridColumns, sgsShopGridGap, sgsShopCardMinWidth) and the filter column's width and gap (the shop layout container's gridTemplateColumns and gap) are written by Fill through the main resolver, so no option for them is listed here (Spec 48 FR-48-61).",
 	"addPress": {
-		"_comment": "What pressing the draft's own add-to-bag button answers (lib/draft-add-press.mjs) and the basket block's setting each answer changes from its default. Fill writes `value` onto `attr` of every `block` node when the record's `answer` equals `when`.",
+		"_comment": "What pressing the draft's own add-to-bag button answers (lib/draft-add-press.mjs) and the settings each answer changes from its default. Fill writes `value` onto `attr` of every `block` node when the record's `answer` equals `when`. `words`: what the button, the floating bar or the shop card says after an add, written on that block's setting; `timeAttr` holds how long a card's words stay.",
 		"block": "sgs/cart",
 		"settings": [
 			{ "answer": "drawerOpens", "when": true, "attr": "autoOpenDrawerOnAdd", "value": true },
 			{ "answer": "message", "when": false, "attr": "showAddedMessage", "value": false }
+		],
+		"words": [
+			{"place": "button", "block": "sgs/buybox", "attr": "addedLabel"},
+			{"place": "bar", "block": "sgs/buybox", "attr": "stickyBarAddedLabel", "unlessSameAs": "button"},
+			{"place": "card", "block": "sgs/product-card", "attr": "addedLabel", "timeAttr": "addedLabelDuration", "timeDefault": 1600}
 		]
 	},
 	"options": [

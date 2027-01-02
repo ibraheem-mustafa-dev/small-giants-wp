@@ -136,9 +136,10 @@ if ( ! function_exists( 'sgs_buybox_sticky_bar_html' ) ) {
 	 * @param string $button_classes  The button's classes (the shared add-to-cart classes).
 	 * @param string $price_path      The context key the bar's price follows: the total where a quantity control is printed.
 	 * @param ?string $own_form_line  The line under the price of an own-form bar; null for every other product.
+	 * @param string  $added_attr     The button's words-after-adding attributes (sgs_added_words_attr), already escaped.
 	 * @return string Escaped HTML.
 	 */
-	function sgs_buybox_sticky_bar_html( array $manifest, string $price_display, string $label, string $button_classes, string $price_path = 'context.priceDisplay', ?string $own_form_line = null ): string {
+	function sgs_buybox_sticky_bar_html( array $manifest, string $price_display, string $label, string $button_classes, string $price_path = 'context.priceDisplay', ?string $own_form_line = null, string $added_attr = '' ): string {
 		$parts = array();
 		foreach ( (array) ( $manifest['axes'] ?? array() ) as $axis ) {
 			$taxonomy = (string) ( $axis['taxonomy'] ?? '' );
@@ -156,14 +157,15 @@ if ( ! function_exists( 'sgs_buybox_sticky_bar_html' ) ) {
 			'<div class="sgs-buybox__bar" data-sgs-bar hidden role="region" aria-label="%1$s"' . ( $bound ? ' data-wp-bind--hidden="!context.inStock"' : '' ) . '>'
 			. '<div><span class="sgs-buybox__bar-price"' . ( $bound ? ' data-wp-text="%6$s"' : '' ) . '>%2$s</span>'
 			. '<span class="sgs-buybox__bar-variant" data-sgs-bar-variant>%3$s</span></div>'
-			. '<button type="button" class="%4$s"' . ( $bound ? ' data-wp-bind--disabled="context.pending" data-wp-bind--aria-busy="context.pending"' : '' ) . '>'
+			. '<button type="button" class="%4$s"' . ( $bound ? ' data-wp-bind--disabled="context.pending" data-wp-bind--aria-busy="context.pending"' : '' ) . '%7$s>'
 			. '<span class="buybox__cart-label">%5$s</span></button></div>',
 			esc_attr__( 'Quick add to basket', 'sgs-blocks' ),
 			esc_html( $price_display ),
 			esc_html( $bound ? implode( ' / ', array_filter( $parts ) ) : $own_form_line ),
 			esc_attr( $button_classes ),
 			sgs_rich_text_kses( $label, false ),
-			esc_attr( $price_path )
+			esc_attr( $price_path ),
+			$added_attr
 		);
 	}
 }

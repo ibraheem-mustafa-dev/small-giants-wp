@@ -3391,6 +3391,47 @@ export default function Edit( {
 						</Notice>
 					) }
 
+					{ isBound && ctaBehaviour === 'add-to-basket' && (
+						<>
+							<TextControl
+								label={ __(
+									'Words after adding',
+									'sgs-blocks'
+								) }
+								value={ attributes.addedLabel || '' }
+								onChange={ ( v ) =>
+									setAttributes( { addedLabel: v } )
+								}
+								help={ __(
+									'Shown on the button after a good add. Empty = the button keeps its words.',
+									'sgs-blocks'
+								) }
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+							/>
+							{ !! attributes.addedLabel && (
+								<TextControl
+									type="number"
+									min={ 500 }
+									step={ 100 }
+									label={ __(
+										'How long they stay (milliseconds)',
+										'sgs-blocks'
+									) }
+									value={ attributes.addedLabelDuration }
+									onChange={ ( v ) =>
+										setAttributes( {
+											addedLabelDuration:
+												parseInt( v, 10 ) || 1600,
+										} )
+									}
+									__nextHasNoMarginBottom
+									__next40pxDefaultSize
+								/>
+							) }
+						</>
+					) }
+
 					{ /* Primary button style — colour/border/radius/font/padding/
 					     width; the primary button in typed mode uses
 					     .sgs-button--{style} + a stable

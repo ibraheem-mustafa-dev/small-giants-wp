@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test, { after, before } from 'node:test';
-import { addPressDue, addPressWrites, decideLines, observeAt, pageAddress, pressPages, runAddPress, tookThePress } from '../lib/draft-add-press.mjs';
+import { addPressDue, addPressWrites, decideLines, observeAt, pageAddress, pressPages, readAddedWords, runAddPress, tookThePress, watchAt } from '../lib/draft-add-press.mjs';
 import { decideShopOptions, planShopOptions, SHOP_OPTIONS, SITE_OPTIONS } from '../lib/site-build-shop-options.mjs';
 import { TOAST_PROPS } from '../lib/draft-toast.mjs';
 import { loadChromium } from '../lib/fill-read.mjs';
@@ -195,4 +195,70 @@ test( 'MUST FAIL: the read says where the message sits, how long its motion last
 	assert.equal( seen.read.iconSize, '14px' );
 	assert.equal( seen.read.action[ 'font-weight' ], '500' );
 	assert.deepEqual( [ seen.read.actionHover[ 'background-color' ], seen.read.actionHover[ 'text-decoration-thickness' ] ], [ 'rgb(51, 51, 51)', '3px' ] );
+} );
+
+// The buy box, the floating bar and a shop card, on nodes as Fill holds them.
+const wordsOn = ( record, { attrs = {} } = {} ) => {
+	const flat = [ { name: 'sgs/buybox', attributes: { ...attrs } }, { name: 'sgs/product-card', attributes: {} } ];
+	const out = addPressWrites( { record, nodes: flat.map( ( n, index ) => ( { index, name: n.name } ) ), flat, refOf: ( n ) => n.name, attrExists: () => true } );
+	return { ...out, buybox: flat[ 0 ].attributes, card: flat[ 1 ].attributes };
+};
+// What the reader wrote for a draft whose product page and shop both change their buttons' words.
+const READ = JSON.parse( fs.readFileSync( new URL( './fixtures/add-press/product-shop-words.json', import.meta.url ), 'utf8' ) );
+
+test( 'MUST FAIL: the words the draft\'s buttons say after an add are written on the buy box and the product card', () => {
+	const out = wordsOn( { ...READ, drawerOpens: false, message: true } );
+	assert.deepEqual( out.buybox, { addedLabel: 'In your basket ✓', stickyBarAddedLabel: 'Added ✓' } );
+	assert.deepEqual( out.card, { addedLabel: 'Added ✓' }, 'the block\'s own time is not written again' );
+	assert.deepEqual( out.writes.map( ( w ) => [ w.attr, w.how ] ), [ [ 'addedLabel', 'add-press' ], [ 'stickyBarAddedLabel', 'add-press' ], [ 'addedLabel', 'add-press' ] ] );
+} );
+
+test( 'negative control: a draft whose buttons keep their words writes none; one set of words for bar and button is written once', () => {
+	const quiet = wordsOn( { found: true, pressed: 'Add', drawerOpens: false, message: true } );
+	assert.deepEqual( [ quiet.buybox, quiet.card, quiet.writes ], [ {}, {}, [] ] );
+	const same = wordsOn( { ...READ, drawerOpens: false, message: true, added: { button: { words: 'In', ms: null }, bar: { words: 'In', ms: null } } } );
+	assert.deepEqual( same.buybox, { addedLabel: 'In' } );
+	assert.deepEqual( wordsOn( READ, { attrs: { addedLabel: 'Done' } } ).buybox.addedLabel, 'Done', 'a word already held is a row, not a write' );
+} );
+
+test( 'a card keeps the draft\'s own time, 0 where the words stay; buy box words the draft takes back are a row', () => {
+	const record = ( added ) => ( { found: true, pressed: 'Add', drawerOpens: false, message: true, added } );
+	assert.equal( wordsOn( record( { card: { words: 'In', ms: 3000 } } ) ).card.addedLabelDuration, 3000 );
+	assert.equal( wordsOn( record( { card: { words: 'In', ms: null } } ) ).card.addedLabelDuration, 0 );
+	const back = wordsOn( record( { button: { words: 'In', ms: 900 } } ) );
+	assert.deepEqual( back.buybox, {} );
+	assert.match( back.unmapped[ 0 ].reason, /for 900 ms/ );
+} );
+
+// Planted drafts at several paths of one origin.
+const site = ( pages ) => ( {
+	newContext: async ( o ) => {
+		const context = await browser.newContext( o );
+		await context.route( 'http://draft.test/**', ( route ) => route.fulfill( { contentType: 'text/html', body: `<!doctype html><meta charset="utf-8"><body>${ pages[ new URL( route.request().url() ).pathname.slice( 1 ) ] ?? '' }</body>` } ) );
+		return context;
+	},
+} );
+
+// Invented: a hamper shop. The product page swaps its button's words and, at a phone's width only, the floating bar's; its other
+// button only changes its price. The card's words go back after a time of their own.
+const HAMPER_PRODUCT = `<button id="add">Add to basket £5</button><button id="two">Add two to basket £10</button><div id="bar" style="position:fixed;bottom:0;left:0;transform:translateY(110%)"><button id="b">Add to basket</button></div><script>( () => {
+if ( window.innerWidth > 600 ) { bar.remove(); }
+add.onclick = () => { add.innerHTML = '<span>It is in the hamper</span>'; const held = document.getElementById( 'b' ); held && ( held.textContent = 'In' ); two.textContent = 'Add two to basket £9'; };
+} )();</script>`;
+const HAMPER_SHOP = `<button id="card">Add to basket</button><script>card.onclick = () => { card.textContent = 'Popped in'; setTimeout( () => { card.textContent = 'Add to basket'; }, 700 ); };</script>`;
+
+test( 'MUST FAIL: the words and their time are read from the button, the floating bar and the shop card', async () => {
+	const pages = [ { key: 'p', kind: 'product', address: 'http://draft.test/product' }, { key: 's', kind: 'shop', address: 'http://draft.test/shop' } ];
+	const watch = ( b, address, options ) => watchAt( b, address, { ...options, settle: 100 } );
+	const added = await readAddedWords( { browser: site( { product: HAMPER_PRODUCT, shop: HAMPER_SHOP } ), pages, watch } );
+	assert.deepEqual( added, { button: { words: 'It is in the hamper', ms: null }, bar: { words: 'In', ms: null }, card: { words: 'Popped in', ms: 700 } } );
+} );
+
+test( 'negative control: a button that keeps its words or only changes its price, and a draft with no product or shop page, read nothing', async () => {
+	const watch = ( b, address, options ) => watchAt( b, address, { ...options, settle: 100 } );
+	const still = site( { product: '<button>Add to basket</button>' } );
+	const repriced = site( { product: `<button onclick="this.textContent = 'Add to basket £9'">Add to basket £5</button>` } );
+	assert.deepEqual( await readAddedWords( { browser: repriced, pages: [ { kind: 'product', address: 'http://draft.test/product' } ], watch } ), {} );
+	assert.deepEqual( await readAddedWords( { browser: still, pages: [ { kind: 'product', address: 'http://draft.test/product' } ], watch } ), {} );
+	assert.deepEqual( await readAddedWords( { browser: still, pages: [ { kind: 'page', address: 'http://draft.test/product' } ], watch } ), {} );
 } );

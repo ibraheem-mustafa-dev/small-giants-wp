@@ -2223,6 +2223,16 @@
 			"type": "string",
 			"default": ""
 		},
+		"addedLabel": {
+			"type": "string",
+			"default": "",
+			"description": "Words the Add to Cart button shows after a good add, in place of its label and price, until the shopper changes a choice. Empty = the button keeps its words."
+		},
+		"stickyBarAddedLabel": {
+			"type": "string",
+			"default": "",
+			"description": "The same words for the add-to-basket bar's button. Empty = the ones the in-page button uses (addedLabel)."
+		},
 		"addToCartLabel": {
 			"type": "string",
 			"default": "",

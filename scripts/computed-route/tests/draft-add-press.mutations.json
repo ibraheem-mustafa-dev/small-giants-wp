@@ -12,8 +12,15 @@
 	{ "file": "lib/draft-add-press.mjs", "find": "stages.includes( 'fill' ) && hasShop( rows )", "replace": "stages.includes( 'fill' )", "why": "a brochure site's draft is pressed" },
 	{ "file": "lib/draft-add-press.mjs", "find": "( s ) => record[ s.answer ] === s.when", "replace": "( s ) => true", "why": "settings are written whatever the draft does" },
 	{ "file": "lib/draft-add-press.mjs", "find": "} else if ( undefined !== held && held !== value ) {", "replace": "} else if ( false ) {", "why": "another writer's value is overwritten" },
-	{ "file": "lib/draft-add-press.mjs", "find": "if ( ! attrExists( table.block, attr ) ) {", "replace": "if ( false ) {", "why": "a setting the block lacks is written" },
+	{ "file": "lib/draft-add-press.mjs", "find": "if ( ! attrExists( block, attr ) ) {", "replace": "if ( false ) {", "why": "a setting the block lacks is written" },
 	{ "file": "lib/site-build-shop-options.mjs", "find": "if ( ! r?.found || ! r.lines ) {", "replace": "if ( ! r?.found ) {", "why": "an unjudged draft turns the option off" },
 	{ "file": "lib/site-build-shop-options.mjs", "find": "return yes( 'separate' === r.lines,", "replace": "return yes( true,", "why": "a merging draft turns separate lines on" },
-	{ "file": "lib/site-build-shop-options.mjs", "find": "const unset = ( v, value ) => null == v || ( '' === v && false !== value );", "replace": "const unset = ( v ) => null == v || '' === v;", "why": "an off switch never reads back" }
+	{ "file": "lib/site-build-shop-options.mjs", "find": "const unset = ( v, value ) => null == v || ( '' === v && false !== value );", "replace": "const unset = ( v ) => null == v || '' === v;", "why": "an off switch never reads back" },
+	{"file": "lib/draft-add-press.mjs", "find": "if ( null === seen.to && now && now !== seen.from && ! names( now ) ) {", "replace": "if ( null === seen.to && now && now !== seen.from ) {", "why": "a price that changes reads as words said after an add"},
+	{"file": "lib/draft-add-press.mjs", "find": "seen.back = performance.now();", "replace": "seen.back = null;", "why": "words that go back read as staying"},
+	{"file": "lib/draft-add-press.mjs", "find": "added[ floating ? 'bar' : 'button' ] ??= { words, ms };", "replace": "added.button ??= { words, ms };", "why": "the floating bar's words are lost"},
+	{"file": "lib/draft-add-press.mjs", "find": "await watch( browser, at( 'product' ).address, { width: 390 } )", "replace": "await watch( browser, at( 'product' ).address, { width: 1440 } )", "why": "the bar drawn only on a phone is never seen"},
+	{"file": "lib/draft-add-press.mjs", "find": "if ( ! seen?.words || record.added[ unlessSameAs ]?.words === seen.words ) {", "replace": "if ( ! seen?.words ) {", "why": "the bar repeats the button's words in its own setting"},
+	{"file": "lib/draft-add-press.mjs", "find": "if ( ! timeAttr && null !== seen.ms ) {", "replace": "if ( false ) {", "why": "words the draft takes back are written to stay"},
+	{"file": "lib/draft-add-press.mjs", "find": "timeAttr && ( seen.ms ?? 0 ) !== timeDefault && answers.push(", "replace": "timeAttr && seen.ms !== timeDefault && seen.ms && answers.push(", "why": "a card whose words stay gets the default time"}
 ]

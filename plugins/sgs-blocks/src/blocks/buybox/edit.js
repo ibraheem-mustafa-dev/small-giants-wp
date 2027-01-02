@@ -88,6 +88,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		notifyEnabled,
 		notifyMeLabel,
 		addToCartLabel,
+		addedLabel,
+		stickyBarAddedLabel,
 		perUnitDenomination,
 		dragToScroll,
 		dragMomentum,
@@ -255,6 +257,35 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							'Empty = the default translated label.',
 							'sgs-blocks'
 						) }
+					/>
+					<TextControl
+						label={ __( 'Words after adding', 'sgs-blocks' ) }
+						value={ addedLabel || '' }
+						onChange={ ( val ) =>
+							setAttributes( { addedLabel: val } )
+						}
+						help={ __(
+							'Shown on the button in place of its label and price after a good add, until a choice changes. Empty = the button keeps its words.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+					/>
+					<TextControl
+						label={ __(
+							'Add-to-basket bar: words after adding',
+							'sgs-blocks'
+						) }
+						value={ stickyBarAddedLabel || '' }
+						onChange={ ( val ) =>
+							setAttributes( { stickyBarAddedLabel: val } )
+						}
+						help={ __(
+							'Empty = the same words as the button.',
+							'sgs-blocks'
+						) }
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
 					/>
 					<TextControl
 						label={ __( 'Per-unit denomination', 'sgs-blocks' ) }

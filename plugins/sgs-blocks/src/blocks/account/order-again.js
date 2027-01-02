@@ -7,6 +7,7 @@
  */
 
 import { addViaProxy } from '../../shared/cart-live/add-via-proxy';
+import { showWords } from '../../shared/cart-live/added-words';
 
 const LINK = '.sgs-account__od-again-link[data-sgs-again-lines]';
 const OPENING_BASKET = '.sgs-cart[data-auto-open-drawer="1"]';
@@ -68,7 +69,7 @@ async function onPress( event ) {
 		return;
 	}
 	link.dataset.sgsAgainAdded = '1';
-	link.textContent = link.dataset.sgsAgainDone;
+	showWords( link, link.dataset.sgsAgainDone );
 	if ( note ) {
 		note.textContent = refusal;
 	}

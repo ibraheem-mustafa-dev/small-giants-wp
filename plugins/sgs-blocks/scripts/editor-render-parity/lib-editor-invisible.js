@@ -56,6 +56,9 @@
 // — an inconsistency that later reads as deliberate. Measured, not inferred:
 // `--json` reported 208 net-new before, 177 after.
 const EDITOR_INVISIBLE_BY_DESIGN = new Set( [
+	// Words a button says after a good add: they show only once a visitor has pressed it, and the canvas presses nothing.
+	'addedLabel',
+	'stickyBarAddedLabel',
 	// Server-behaviour-only attrs (2026-09-05, Bean-approved). Verified by
 	// reading every consumption site: these reach NO CSS and NO markup, so
 	// there is nothing a canvas could show. `requireLogin`/`rateLimit` are read

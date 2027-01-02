@@ -1267,6 +1267,16 @@
 			"type": "string",
 			"default": ""
 		},
+		"addedLabel": {
+			"type": "string",
+			"default": "",
+			"description": "Words the add-to-basket button shows after a good add. Empty = the button keeps its words."
+		},
+		"addedLabelDuration": {
+			"type": "number",
+			"default": 1600,
+			"description": "How long the words after a good add (addedLabel) stay before the button's own words come back, in milliseconds."
+		},
 		"ctaText": {
 			"type": "string",
 			"default": ""

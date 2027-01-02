@@ -72,6 +72,7 @@ import {
 } from './quantity';
 import { pulseState } from '../../shared/motion-state-publish';
 import { fetchWithNonce } from '../../shared/rest-nonce';
+import { showAddedWords } from '../../shared/cart-live/added-words';
 import { instalmentMinor } from '../../shared/cart-live/instalments';
 import { formatMoney } from '../../shared/cart-live/money';
 
@@ -1375,6 +1376,7 @@ store( 'sgs/product-card', {
 			}
 
 			const ctx = getContext();
+			const form = event?.target;
 
 			const built = buildAddBody( ctx );
 			if ( ! built ) {
@@ -1500,6 +1502,7 @@ store( 'sgs/product-card', {
 				}
 
 				toastActions.showAdded( false );
+				showAddedWords( form );
 
 				// Notify the sgs/cart badge to re-fetch the authoritative count.
 				// WC fires this itself when its own blocks are present; we dispatch

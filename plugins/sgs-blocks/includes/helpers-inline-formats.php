@@ -285,3 +285,20 @@ if ( ! function_exists( 'sgs_inline_photo_img_tag' ) ) {
 		return $tag;
 	}
 }
+
+if ( ! function_exists( 'sgs_added_words_attr' ) ) {
+	/**
+	 * The attributes of a button that says something after a good add (shared/cart-live/added-words.js).
+	 *
+	 * @param mixed $words        The authored words; nothing is printed when they hold no text.
+	 * @param int   $milliseconds How long they stay; 0 = until the shopper changes a choice.
+	 * @return string Escaped attributes with a leading space, or ''.
+	 */
+	function sgs_added_words_attr( $words, int $milliseconds = 0 ): string {
+		$words = trim( sgs_authored_text_plain( $words ) );
+		if ( '' === $words ) {
+			return '';
+		}
+		return ' data-sgs-added="' . esc_attr( $words ) . '"' . ( $milliseconds > 0 ? ' data-sgs-added-ms="' . (int) $milliseconds . '"' : '' );
+	}
+}
