@@ -53,6 +53,8 @@
 	border: 2px solid currentcolor;
 	border-radius: var(--wp--custom--radius--md, 0.5em);
 	font-weight: 600;
+	/* A box that is moved is painted above the radio covering it, so the box takes the hand too. */
+	cursor: pointer;
 }
 
 .sgs-gift-card-form__radio:checked + .sgs-gift-card-form__amount-label {
