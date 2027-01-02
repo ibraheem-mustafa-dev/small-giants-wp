@@ -301,7 +301,7 @@ function uploadsFor( repo, images, state ) {
 export function recordSite( repo, client, site, state, catalogue ) {
 	const file = catalogueFile( repo, client );
 	const record = JSON.parse( fs.readFileSync( file, 'utf8' ) );
-	const made = Object.fromEntries( state.products.filter( ( s ) => s.id && ! s.fixture ).map( ( s ) => [ s.draftId, { id: s.id, permalink: s.permalink, variations: s.variations.length, ...( s.photoToCome ? { photoToCome: true } : {} ) } ] ) );
+	const made = Object.fromEntries( state.products.filter( ( s ) => s.id && ! s.fixture ).map( ( s ) => [ s.draftId, { id: s.id, permalink: s.permalink, variations: s.variations.length, ...( s.adds ? { adds: true } : {} ), ...( s.photoToCome ? { photoToCome: true } : {} ) } ] ) );
 	const attributes = Object.fromEntries( attributeFacets( catalogue ).filter( ( f ) => state.facets?.[ f.slug ]?.id ).map( ( f ) => [ f.slug, state.facets[ f.slug ].id ] ) );
 	const brands = Object.fromEntries( Object.entries( state.brands || {} ).filter( ( [ , b ] ) => b.id && b.link ).map( ( [ name, b ] ) => [ name, { id: b.id, link: b.link } ] ) );
 	const next = { ...record, sites: { ...( record.sites || {} ), [ site ]: { builtAt: new Date().toISOString(), products: made, ...( Object.keys( brands ).length ? { brands } : {} ), ...( Object.keys( attributes ).length ? { attributes } : {} ) } } };

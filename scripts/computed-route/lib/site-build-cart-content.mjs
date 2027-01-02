@@ -38,6 +38,7 @@ import { NO_LINE_TEXT, NO_LINE_TEXT_NOTE, plainLines } from './site-build-checko
 import { cartSummaryDraft } from './site-build-cart-summary.mjs';
 import { blocksOf, newBlock } from './checkout-content-markup.mjs';
 import { productAddress } from './catalogue-read.mjs';
+import { ONE_PRESS_PHP } from './site-build-catalogue-php.mjs';
 
 const HERE = path.dirname( fileURLToPath( import.meta.url ) );
 
@@ -118,8 +119,8 @@ export function nameFromWords( words ) {
 }
 
 // The site's product a name stands for: the one whose title is the name, else the one whose title is the name in other letter case;
-// two of either are no match. products: [ { id, title, type, purchasable, path } ]. { link } where one product matches (a simple
-// purchasable product: the add-to-basket address the draft's button does; any other: its page) and its `id`, else { link: null, why }.
+// two of either are no match. products: [ { id, title, type, purchasable, path, adds } ], `adds` true where one press can put the
+// product in the basket (readProducts). { id, link: its page, adds } where one product matches, else { link: null, why }.
 export function productFor( products, name ) {
 	const exact = products.filter( ( p ) => p.title === name );
 	const loose = products.filter( ( p ) => String( p.title ).trim().toLowerCase() === name.trim().toLowerCase() );
@@ -131,8 +132,11 @@ export function productFor( products, name ) {
 		return { link: null, why: `the site has no product titled "${ name }"` };
 	}
 	const [ p ] = hits;
-	return { id: p.id, link: 'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null, why: `the product ${ p.id } has no page address` };
+	return { id: p.id, link: p.path || null, adds: Boolean( p.id && p.adds ), why: `the product ${ p.id } has no page address` };
 }
+
+// Words with each amount of money put back as `{price}`, the word a block that adds a product swaps for the product's price.
+const priced = ( t ) => t.replace( AMOUNT, '{price}' );
 
 const PLAIN_NAME = /^[A-Za-z_$][\w$]*$/;
 const keyOf = ( el ) => ( el && null !== el.tpl ? `Root/${ el.tpl }#0` : null );
@@ -164,7 +168,7 @@ function emptyReads( { box, controls, title, lines, known, component } ) {
 }
 
 // The box the basket draft shows when the basket is empty: { key, heading: { text, level } | null, lines: [ text ], buttons: [ { label,
-// url | null } ], read?: emptyReads() } or null. It is an `<sc-if>` beside another `<sc-if>` that holds the order lines loop, holding no loop and no
+// url | null, addProductId? } ], read?: emptyReads() } or null. It is an `<sc-if>` beside another `<sc-if>` that holds the order lines loop, holding no loop and no
 // field itself, with words and at least one link or button. Two such boxes name none (a gap). `link( href )` resolves a draft link to
 // a site address (null when it goes to none). `products`: the site's products (productFor), or a function that reads them, called once
 // and only when a button adds a product; null when the site was not read, which leaves such a button unlinked with the script gap.
@@ -200,8 +204,11 @@ export function emptyBasket( { all, link = () => null, gaps = [], L = null, prod
 		const list = added ? ( 'function' === typeof products ? ( readList ??= products() ) : products ) : null;
 		if ( added && Array.isArray( list ) ) {
 			const found = productFor( list, added );
-			found.link || gaps.push( `the empty basket's button "${ label }" adds the product "${ added }" through the draft's script, and ${ found.why }, so it is placed without a link: point it in the editor` );
-			found.link && null === found.id && gaps.push( `the empty basket's button "${ label }" adds the product "${ added }" through the draft's script, so it links to the product's page (${ found.link })` );
+			// The button's own add-to-basket setting (sgs/button linkSource) takes the product, and builds its address itself.
+			if ( found.adds ) {
+				return { label: priced( label ), url: null, addProductId: found.id };
+			}
+			gaps.push( `the empty basket's button "${ label }" adds the product "${ added }" through the draft's script, and ${ found.link ? `the site records no one-press add for the product (a choice with no default, or not for sale), so it links to the product's page (${ found.link })` : `${ found.why }, so it is placed without a link: point it in the editor` }` );
 			return { label, url: found.link };
 		}
 		const url = href ? safeLink( link( href, null ) ) : null;
@@ -249,7 +256,6 @@ export function offerBox( { all, L = null, empty = null, gaps = [] } ) {
 	const shownBy = bare( box.attrs.value );
 	const title = lines.length > 1 ? lines[ 0 ] : null;
 	const body = lines.slice( title ? 1 : 0 );
-	const priced = ( t ) => t.replace( AMOUNT, '{price}' );
 	return {
 		key: keyOf( card ),
 		value: PLAIN_NAME.test( shownBy ) ? shownBy : '',
@@ -323,7 +329,7 @@ function emptyTree( { heading, lines, buttons, read = null } ) {
 	const words = read ? {} : { decided: { textAlign: { desktop: 'center' } } };
 	const at = ( key ) => Number( /\/(\d+)#/.exec( key ?? '' )?.[ 1 ] ?? 0 );
 	const drawn = read ? read.buttons : [];
-	const made = buttons.map( ( b, i ) => from( drawn[ i ], { name: EMPTY_PARTS.button, attrs: { label: b.label, ...( b.url ? { url: b.url } : {} ) } } ) );
+	const made = buttons.map( ( b, i ) => from( drawn[ i ], { name: EMPTY_PARTS.button, attrs: { label: b.label, ...( b.url ? { url: b.url } : {} ), ...( b.addProductId ? { linkSource: 'add-to-basket', addProductId: b.addProductId } : {} ) } } ) );
 	const parts = [
 		...( read?.picture ? [ [ read.picture, from( read.picture, { name: EMPTY_PARTS.picture, attrs: {} } ) ] ] : [] ),
 		...( heading ? [ [ read?.heading, from( read?.heading, { name: EMPTY_PARTS.heading, attrs: { content: heading.text, level: heading.level }, ...words } ) ] ] : [] ),
@@ -403,18 +409,18 @@ export function applyCartPlanTree( tree, plan, { replaceAny = false } = {} ) {
 }
 
 // The client's catalogue (the draft's own product records, `sites/<client>/build/catalogue.json`) as the product list `productFor` reads, for a run
-// with no site to read: { id, title, type, purchasable: false, path } where `path` is the address the clone gives the product's page and
-// `id` the one the catalogue records for the first of `sites` holding the product (null where none does, so a button that adds it links to
-// the product's page). null with no catalogue or no product.
+// with no site to read: { id, title, type, purchasable: false, path, adds } where `path` is the address the clone gives the product's page,
+// and `id` and `adds` are what the catalogue step recorded for the first of `sites` holding the product (null and false where none does,
+// so a button that adds it links to the product's page). null with no catalogue or no product.
 export function catalogueProducts( catalogue, sites = [] ) {
 	const list = ( catalogue?.products || [] ).filter( ( p ) => p?.name && p.slug );
-	const idOf = ( p ) => sites.map( ( x ) => catalogue.sites?.[ x ]?.products?.[ p.draftId ]?.id ).find( Number.isInteger ) ?? null;
-	return list.length ? list.map( ( p ) => ( { id: idOf( p ), title: p.name, type: p.type || 'simple', purchasable: false, path: productAddress( catalogue, p ) } ) ) : null;
+	const madeOf = ( p ) => sites.map( ( x ) => catalogue.sites?.[ x ]?.products?.[ p.draftId ] ).find( ( r ) => Number.isInteger( r?.id ) );
+	return list.length ? list.map( ( p ) => ( { id: madeOf( p )?.id ?? null, title: p.name, type: p.type || 'simple', purchasable: false, path: productAddress( catalogue, p ), adds: Boolean( madeOf( p )?.adds ) } ) ) : null;
 }
 
-// The site's published products as { id, title, type, purchasable, path }: `title` decoded plain text, `path` the product page's
-// site-relative address.
-const PRODUCTS_PHP = `$out = array(); foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) { $w = function_exists( 'wc_get_product' ) ? wc_get_product( $p->ID ) : null; if ( ! $w ) { continue; } $out[] = array( 'id' => (int) $p->ID, 'title' => html_entity_decode( wp_strip_all_tags( $p->post_title ), ENT_QUOTES, 'UTF-8' ), 'type' => $w->get_type(), 'purchasable' => (bool) ( $w->is_purchasable() && $w->is_in_stock() ), 'path' => wp_make_link_relative( get_permalink( $p->ID ) ) ); } echo wp_json_encode( array( 'products' => $out ) );`;
+// The site's published products as { id, title, type, purchasable, path, adds }: `title` decoded plain text, `path` the product
+// page's site-relative address, `adds` as ONE_PRESS_PHP answers.
+const PRODUCTS_PHP = `${ ONE_PRESS_PHP } $out = array(); foreach ( get_posts( array( 'post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) { $w = function_exists( 'wc_get_product' ) ? wc_get_product( $p->ID ) : null; if ( ! $w ) { continue; } $out[] = array( 'id' => (int) $p->ID, 'title' => html_entity_decode( wp_strip_all_tags( $p->post_title ), ENT_QUOTES, 'UTF-8' ), 'type' => $w->get_type(), 'purchasable' => (bool) ( $w->is_purchasable() && $w->is_in_stock() ), 'path' => wp_make_link_relative( get_permalink( $p->ID ) ), 'adds' => $sgs_adds( $w ) ); } echo wp_json_encode( array( 'products' => $out ) );`;
 export function readProducts( runPhp ) {
 	const text = String( runPhp( PRODUCTS_PHP ) );
 	const start = text.indexOf( '{' );

@@ -95,6 +95,7 @@
                 "id": { "type": "integer", "minimum": 1 },
                 "permalink": { "type": "string" },
                 "variations": { "type": "integer", "minimum": 0 },
+                "adds": { "const": true, "description": "One press of sgs/button's add-to-basket setting adds the product with its default choices." },
                 "photoToCome": { "const": true, "description": "The product carries the photo-to-come image (the draft gave none): `_sgs_photo_to_come` on the product; a real photo replaces it." }
               }
             }

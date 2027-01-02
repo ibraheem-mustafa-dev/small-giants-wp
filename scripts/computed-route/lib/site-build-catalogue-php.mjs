@@ -91,6 +91,11 @@ $sgs_variesby = function ( $value ) {
 };
 `;
 
+// PHP: `$sgs_adds( $product )` is true where one press of sgs/button's add-to-basket setting adds the product with its default
+// choices (sgs-blocks includes/helpers-cart-panel-extras.php::sgs_cart_empty_product).
+export const ONE_PRESS_PHP = `if ( ! function_exists( 'sgs_cart_empty_product' ) && defined( 'SGS_BLOCKS_PATH' ) ) { require_once SGS_BLOCKS_PATH . 'includes/helpers-cart-panel-extras.php'; }
+$sgs_adds = static function ( $product ) { return $product && function_exists( 'sgs_cart_empty_product' ) && sgs_cart_empty_product( $product )['add_id'] > 0; };`;
+
 // The read: per product { draftId, id, how, fixture, type, status, sku, price, image, gallery, categories (the default category
 // left out), categoryLack (the catalogue categories `$in` gives it that it does not hold, by term id), brand, rrp, code (`_sgs_code`), texts (the product page's per-product meta keys the catalogue holds a text for, each with the meta's value), shortDescription (the product's short description, empty for none),
 // draftMeta, photoToCome (the `_sgs_photo_to_come` marker), menuOrder, card (the four `_sgs_card_*` metas: badge, note, label, action), attributes (pa_ slugs), variesBy (per attribute taxonomy,
@@ -108,6 +113,7 @@ export function catalogueStatePhp( products, images, catalogue = {} ) {
 $imgs = json_decode( base64_decode( '${ b64( images ) }' ), true );
 if ( ! class_exists( 'WooCommerce' ) ) { echo wp_json_encode( array( 'woocommerce' => false ) ); return; }
 ${ HELPERS }
+${ ONE_PRESS_PHP }
 ${ facetStatePhp( catalogue ) }
 ${ categoryStatePhp( catalogue ) }
 ${ brandStatePhp( catalogue ) }
@@ -149,7 +155,7 @@ foreach ( $in as $p ) {
 		$row += array( 'fixture' => $sgs_is_fixture( $id ), 'type' => $wc ? $wc->get_type() : get_post_type( $id ), 'status' => get_post_status( $id ), 'sku' => (string) get_post_meta( $id, '_sku', true ),
 			'price' => $wc ? (string) $wc->get_regular_price() : '', 'image' => $sgs_file_exists( get_post_thumbnail_id( $id ) ) ? (int) get_post_thumbnail_id( $id ) : 0, 'imageNoFile' => get_post_thumbnail_id( $id ) && ! $sgs_file_exists( get_post_thumbnail_id( $id ) ) ? (int) get_post_thumbnail_id( $id ) : 0, 'gallery' => $wc ? count( array_filter( $wc->get_gallery_image_ids(), $sgs_file_exists ) ) : 0,
 			'categories' => is_wp_error( $cats ) ? array() : $cats, 'categoryLack' => $sgs_cat_lack( $id, $p['categories'] ?? array() ), 'brand' => is_wp_error( $brand ) ? array() : $brand, 'rrp' => (string) get_post_meta( $id, '_sgs_rrp', true ), 'code' => (string) get_post_meta( $id, '_sgs_code', true ), 'shortDescription' => $wc ? (string) $wc->get_short_description() : '',
-			'draftMeta' => (string) get_post_meta( $id, '_sgs_draft_product', true ), 'photoToCome' => '' !== (string) get_post_meta( $id, '_sgs_photo_to_come', true ), 'attributes' => $attrs, 'variesBy' => (object) $vb, 'variations' => $vars, 'permalink' => (string) get_permalink( $id ),
+			'draftMeta' => (string) get_post_meta( $id, '_sgs_draft_product', true ), 'photoToCome' => '' !== (string) get_post_meta( $id, '_sgs_photo_to_come', true ), 'attributes' => $attrs, 'variesBy' => (object) $vb, 'variations' => $vars, 'permalink' => (string) get_permalink( $id ), 'adds' => $sgs_adds( $wc ),
 			'variationAttributes' => $vattrs, 'attributeTerms' => (object) $aterms, 'variationRows' => $rows );
 		$row['facets'] = $sgs_product_facets( $id );
 		// Whether the thumbnail, or a gallery picture, is still the plain copy of a picture the draft composes for this product.

@@ -1,0 +1,37 @@
+[
+	{
+		"id": 257,
+		"title": "Zookies",
+		"type": "variable",
+		"purchasable": true,
+		"adds": true
+	},
+	{
+		"id": 282,
+		"title": "Taster Trio",
+		"type": "variable",
+		"purchasable": true,
+		"adds": true
+	},
+	{
+		"id": 283,
+		"title": "New Baby Gift Box",
+		"type": "variable",
+		"purchasable": true,
+		"adds": true
+	},
+	{
+		"id": 284,
+		"title": "40-Day Care Bundle",
+		"type": "variable",
+		"purchasable": true,
+		"adds": true
+	},
+	{
+		"id": 285,
+		"title": "Baby Shower Gift Card",
+		"type": "sgs_gift_card",
+		"purchasable": true,
+		"adds": false
+	}
+]

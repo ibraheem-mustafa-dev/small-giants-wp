@@ -1,15 +1,33 @@
 [
 	{
 		"file": "lib/site-build-cart-content.mjs",
-		"find": "'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null",
-		"replace": "`?add-to-cart=${ p.id }`",
-		"why": "a product that is not a simple purchasable one gets its page"
+		"find": "adds: Boolean( p.id && p.adds ),",
+		"replace": "adds: Boolean( p.id ),",
+		"why": "a product one press cannot add gets its page"
 	},
 	{
 		"file": "lib/site-build-cart-content.mjs",
-		"find": "'simple' === p.type && p.purchasable ? `?add-to-cart=${ p.id }` : p.path || null",
-		"replace": "'simple' === p.type ? `?add-to-cart=${ p.id }` : p.path || null",
-		"why": "a simple product that cannot be bought gets its page"
+		"find": "return { label: priced( label ), url: null, addProductId: found.id };",
+		"replace": "return { label, url: null, addProductId: found.id };",
+		"why": "the price is written as the live word"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "linkSource: 'add-to-basket', addProductId: b.addProductId",
+		"replace": "addProductId: b.addProductId",
+		"why": "the button saves its add-to-basket setting"
+	},
+	{
+		"file": "lib/site-build-cart-content.mjs",
+		"find": "adds: Boolean( madeOf( p )?.adds )",
+		"replace": "adds: false",
+		"why": "the catalogue's recorded answer is read"
+	},
+	{
+		"file": "lib/site-build-catalogue.mjs",
+		"find": "...( s.adds ? { adds: true } : {} ), ",
+		"replace": "",
+		"why": "the catalogue step records the answer"
 	},
 	{
 		"file": "lib/site-build-cart-content.mjs",
@@ -31,15 +49,15 @@
 	},
 	{
 		"file": "lib/site-build-cart-content.mjs",
-		"find": "found.link || gaps.push(",
-		"replace": "gaps.push(",
-		"why": "only an unlinked button is a gap"
+		"find": "if ( found.adds ) {",
+		"replace": "if ( false ) {",
+		"why": "a product one press adds is not a gap and gets no address"
 	},
 	{
 		"file": "lib/site-build-cart-content.mjs",
-		"find": "found.link || gaps.push(",
-		"replace": "void (",
-		"why": "an unlinked product button is reported as a gap"
+		"find": "gaps.push( `the empty basket's button \"",
+		"replace": "void ( `the empty basket's button \"",
+		"why": "a button left on the page address is reported as a gap"
 	},
 	{
 		"file": "lib/site-build-cart-content.mjs",

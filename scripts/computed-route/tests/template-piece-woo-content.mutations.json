@@ -25,14 +25,14 @@
 	},
 	{
 		"file": "lib/site-build-cart-content.mjs",
-		"find": "path: productAddress( catalogue, p ) } ) ) : null;",
-		"replace": "path: null } ) ) : null;",
+		"find": "path: productAddress( catalogue, p ), adds",
+		"replace": "path: null, adds",
 		"why": "the catalogue's products carry no page address"
 	},
 	{
 		"file": "lib/site-build-cart-content.mjs",
-		"find": "found.link && null === found.id && gaps.push(",
-		"replace": "false && gaps.push(",
+		"find": "gaps.push( `the empty basket's button \"",
+		"replace": "void ( `the empty basket's button \"",
 		"why": "the note that the button links to the page, not an add-to-basket address, is dropped"
 	}
 ]
