@@ -834,7 +834,8 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			} else if ( 'allButFirst' === pick ) {
 				out = out.slice( 1 );
 			} else if ( pick && undefined !== pick.index ) {
-				out = out.slice( pick.index, pick.index + 1 );
+				// A position among text elements counts a run once: an element inside another that draws words is part of it.
+				out = narrowed( out, { largest: true === loc.match?.ownText } ).slice( pick.index, pick.index + 1 );
 			}
 		}
 		const tpl = 'first' === loc.pick && out[ 0 ]?.getAttribute( 'data-dc-tpl' );
@@ -1516,7 +1517,8 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 							if ( counts.length && per.every( ( g, i ) => at[ i ].length === g.length ) && ( ! plain || one ) ) {
 								tries.push( { fromPart: L, match: m, perRoot: true, ...( plain ? { expect: counts[ 0 ] } : {} ) } );
 							}
-							const index = at.find( ( a ) => a.length );
+							// A position is counted as pickFrom counts it; `expect` stays the count of every element that matches.
+							const index = per.map( ( g ) => narrowed( g, { largest: true === m.ownText } ).flatMap( ( el, i ) => ( want.includes( el ) ? [ i ] : [] ) ) ).find( ( a ) => a.length );
 							if ( one && index && 1 === index.length ) {
 								tries.push( { fromPart: L, match: m, perRoot: true, expect: counts[ 0 ], pick: { index: index[ 0 ] } } );
 							}
