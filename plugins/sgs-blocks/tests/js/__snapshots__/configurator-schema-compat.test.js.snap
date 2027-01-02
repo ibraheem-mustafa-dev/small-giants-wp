@@ -177,6 +177,8 @@ exports[`sgs/option-picker — converter/Typed schema-compat attribute type map 
 
 exports[`sgs/product-card — Typed shape is a deprecation-free subset attribute type map matches the frozen baseline 1`] = `
 {
+  "addedLabel": "string",
+  "addedLabelDuration": "number",
   "attributeTagBackgroundColour": "string",
   "attributeTagBorderColour": [
     "string",
