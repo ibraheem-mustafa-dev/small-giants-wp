@@ -434,6 +434,9 @@ export function listDecisions( { block, target, node, list, media = {}, pages = 
 	all.filter( ( name ) => held.has( name ) ).forEach( ( name ) => out.notes.push( `the draft's item field "${ name }" is the words ${ block }'s ${ held.get( name ) } holds, so no item prints them again` ) );
 	const built = withIdentity( list.items.map( ( item, i ) => itemAttrs( item, { map, keys: target.keys, media, pages, label: `draft item ${ i + 1 }`, snapshot } ) ), target.keys );
 	const fields = Object.entries( map ).map( ( [ f, k ] ) => `${ f } -> ${ k }` ).join( ', ' ) || 'none matched';
+	for ( const reason of new Set( ( list.unlinked || [] ).map( ( u ) => u.reason ) ) ) {
+		out.rows.push( { field: 'href', value: list.unlinked.find( ( u ) => u.reason === reason ).value, reason } );
+	}
 	if ( kids.length ) {
 		if ( kids.length !== built.length ) {
 			out.rows.push( { field: '(items)', value: String( built.length ), reason: `the draft draws ${ built.length } items and the skeleton holds ${ kids.length } ${ target.child } children, so the items are not placed` } );

@@ -252,10 +252,11 @@ export function loopContainer( o ) {
 }
 
 // The loop items the rendered inventory shows inside `rootKey`: the outermost loop inside the element whose copies print
-// fields of its own variable. null when the element holds no such loop. `o.linkOf( element )` (optional) is the site address
-// a draft element links to, or null (lib/draft-link.mjs::siteLinkResolver over its own href and click handler): a copy that
-// is itself a link to one page and prints no address field of its own (a tile whose click handler goes to the shop, `{{ b.go }}`)
-// takes that address as its `href` field; `linkOf( element, item )` also gets the item built so far, so a handler that applies a shop
+// fields of its own variable. null when the element holds no such loop. `o.linkOf( element )` (optional) is the address a
+// draft element links to, or null (lib/draft-link.mjs::elementAddress over its own href and click handler): a copy that is
+// itself a link and takes no address field from the item's data (a typed outside address, a tile whose click handler goes to
+// the shop, `{{ b.go }}`) has that address as its `href` field, and its typed spoken name as its `aria-label` field. `unlinked`
+// [{ value, reason }] names each copy's link that goes to no address. `linkOf( element, item )` also gets the item built so far, so a handler that applies a shop
 // filter to the item's own field links to the shop with that filter (`/shop/?categories=<slug>`), one brand alone to
 // the brand's own page.
 export function loopItems( o ) {
@@ -265,6 +266,9 @@ export function loopItems( o ) {
 	}
 	const { loop, copies, within } = l;
 	const fields = new Map();
+	const unlinked = [];
+	// The fields typed once on a copy, the same for every copy by construction: they tell no item from another.
+	const typed = new Set();
 	const items = copies.map( ( copy ) => {
 		const item = {};
 		for ( const e of within( copy ) ) {
@@ -304,10 +308,18 @@ export function loopItems( o ) {
 		// An image placeholder's words name the item only where nothing else in the copy does: no element of it shows words
 		// and no field it prints is a name (an aria-label or alt). Where the copy is named, its own name stays.
 		const parts = within( copy );
-		const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy, item ) : null;
+		const address = o.linkOf && ! l.holes( copy ).some( ( f ) => 'href' === f.attr ) ? o.linkOf( copy, item, ( reason ) => unlinked.push( { value: copy.attrs?.href ?? '', reason } ) ) : null;
 		if ( address ) {
 			fields.set( 'href', { name: 'href', image: false, text: false } );
 			item.href = address;
+			! [ '', '#' ].includes( copy.attrs?.href ?? '' ) && typed.add( 'href' );
+		}
+		// The spoken name typed on a copy that is a link and shows no words, as one taken from the item's data is read (holeField).
+		const spoken = String( copy.attrs?.[ 'aria-label' ] ?? '' ).trim();
+		if ( spoken && ( 'a' === copy.tag || address ) && ! parts.some( ( e ) => String( e.words ?? '' ).trim() || l.holes( e ).some( ( f ) => 'aria-label' === f.attr ) ) ) {
+			fields.set( 'aria-label', { name: 'aria-label', image: false, text: false, nameOnly: true } );
+			item[ 'aria-label' ] = spoken;
+			typed.add( 'aria-label' );
 		}
 		const named = parts.some( ( e ) => String( e.words ?? '' ).trim() || l.holes( e ).some( ( f ) => [ 'aria-label', 'alt' ].includes( f.attr ) ) );
 		for ( const f of named ? [] : parts.flatMap( ( e ) => l.placeholderHoles( e ).map( ( x ) => [ x, e ] ) ) ) {
@@ -320,8 +332,8 @@ export function loopItems( o ) {
 		}
 		return item;
 	} );
-	const once = readOnce( items );
-	return { items: once, fields: [ ...fields.values() ], source: `loop ${ loop.as } (sc-for ${ loop.tpl }), ${ items.length } rendered copies${ once.length < items.length ? `, a loop doubled for a scroll read once (${ once.length } items)` : '' }`, reason: null };
+	const once = items.slice( 0, readOnce( items.map( ( it ) => Object.fromEntries( Object.entries( it ).filter( ( [ k ] ) => ! typed.has( k ) ) ) ) ).length );
+	return { items: once, fields: [ ...fields.values() ], source: `loop ${ loop.as } (sc-for ${ loop.tpl }), ${ items.length } rendered copies${ once.length < items.length ? `, a loop doubled for a scroll read once (${ once.length } items)` : '' }`, unlinked, reason: null };
 }
 
 // What the draft's renderVals returns (the template's root data), for a parsed logic index.

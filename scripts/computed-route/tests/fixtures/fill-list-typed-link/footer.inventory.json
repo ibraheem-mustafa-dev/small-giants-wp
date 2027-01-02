@@ -1,0 +1,399 @@
+{
+ "elements": [
+  {
+   "key": "Root>SiteFooter@250#0/14#0",
+   "parentKey": "Root>SiteFooter@250#0/4#0",
+   "depth": 3,
+   "tag": "div",
+   "template": "SiteFooter",
+   "tpl": 14,
+   "attrs": {
+    "style": "display: grid; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(6, minmax(0px, 1fr)); gap: 14px; overflow-x: visible; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0px; padding: 0px;"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 16,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    }
+   ],
+   "srcTag": "div",
+   "srcOwnText": "",
+   "snippet": "<div style=\"display:grid;grid-auto-flow:{{ flow }};grid-auto-columns:{{ autoCols }};grid-template-columns:{{ igCols }};gap:14px;overflow-x:{{ ovx }};scroll-snap-type:x mandatory;scrollbar-width:none;margin:{{ bleedM }};padding:{{ bleedP }}\" data-dc-tpl=\"14\"> <sc-for list=\"{{ posts }}\" as=\"p\" hint-placeholder-count=\"0\" data-dc-tpl=\"15\"> <a href=\"https://www.instagram.com/mamasmunches/\" aria-label=\""
+  },
+  {
+   "key": "Root>SiteFooter@250#0/16#0",
+   "parentKey": "Root>SiteFooter@250#0/14#0",
+   "depth": 4,
+   "tag": "a",
+   "template": "SiteFooter",
+   "tpl": 16,
+   "attrs": {
+    "href": "https://www.instagram.com/mamasmunches/",
+    "aria-label": "View on Instagram",
+    "class": "scpn",
+    "style": "position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(-2deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 18,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "",
+   "snippet": "<a href=\"https://www.instagram.com/mamasmunches/\" aria-label=\"View on Instagram\" style=\"position:relative;display:block;aspect-ratio:1 / 1;border-radius:18px;overflow:hidden;background:#F9D5D3;scroll-snap-align:start;border:2px solid #3A2A22;transform:rotate({{ p.rot }});transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s\" style-hover=\"transform:rotate(0deg) translateY(-6px);box-sh"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/17#0",
+   "parentKey": "Root>SiteFooter@250#0/16#0",
+   "depth": 5,
+   "tag": "img",
+   "template": "SiteFooter",
+   "tpl": 17,
+   "attrs": {
+    "style": "width: 100%; height: 100%; object-fit: cover;",
+    "srcBasename": "photo-hero-mug.jpg"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 19,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "img",
+   "srcOwnText": "",
+   "snippet": "<img src=\"{{ p.src }}\" alt=\"\" style=\"width:100%;height:100%;object-fit:cover\" data-dc-tpl=\"17\">"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/16#1",
+   "parentKey": "Root>SiteFooter@250#0/14#0",
+   "depth": 4,
+   "tag": "a",
+   "template": "SiteFooter",
+   "tpl": 16,
+   "attrs": {
+    "href": "https://www.instagram.com/mamasmunches/",
+    "aria-label": "View on Instagram",
+    "class": "scpn",
+    "style": "position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(1.5deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 18,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "",
+   "snippet": "<a href=\"https://www.instagram.com/mamasmunches/\" aria-label=\"View on Instagram\" style=\"position:relative;display:block;aspect-ratio:1 / 1;border-radius:18px;overflow:hidden;background:#F9D5D3;scroll-snap-align:start;border:2px solid #3A2A22;transform:rotate({{ p.rot }});transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s\" style-hover=\"transform:rotate(0deg) translateY(-6px);box-sh"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/17#1",
+   "parentKey": "Root>SiteFooter@250#0/16#1",
+   "depth": 5,
+   "tag": "img",
+   "template": "SiteFooter",
+   "tpl": 17,
+   "attrs": {
+    "style": "width: 100%; height: 100%; object-fit: cover;",
+    "srcBasename": "photo-gift-heart.jpg"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 19,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "img",
+   "srcOwnText": "",
+   "snippet": "<img src=\"{{ p.src }}\" alt=\"\" style=\"width:100%;height:100%;object-fit:cover\" data-dc-tpl=\"17\">"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/16#2",
+   "parentKey": "Root>SiteFooter@250#0/14#0",
+   "depth": 4,
+   "tag": "a",
+   "template": "SiteFooter",
+   "tpl": 16,
+   "attrs": {
+    "href": "https://www.instagram.com/mamasmunches/",
+    "aria-label": "View on Instagram",
+    "class": "scpn",
+    "style": "position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(-1deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 18,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "",
+   "snippet": "<a href=\"https://www.instagram.com/mamasmunches/\" aria-label=\"View on Instagram\" style=\"position:relative;display:block;aspect-ratio:1 / 1;border-radius:18px;overflow:hidden;background:#F9D5D3;scroll-snap-align:start;border:2px solid #3A2A22;transform:rotate({{ p.rot }});transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s\" style-hover=\"transform:rotate(0deg) translateY(-6px);box-sh"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/17#2",
+   "parentKey": "Root>SiteFooter@250#0/16#2",
+   "depth": 5,
+   "tag": "img",
+   "template": "SiteFooter",
+   "tpl": 17,
+   "attrs": {
+    "style": "width: 100%; height: 100%; object-fit: cover;",
+    "srcBasename": "photo-pair-love.jpg"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 19,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "img",
+   "srcOwnText": "",
+   "snippet": "<img src=\"{{ p.src }}\" alt=\"\" style=\"width:100%;height:100%;object-fit:cover\" data-dc-tpl=\"17\">"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/16#3",
+   "parentKey": "Root>SiteFooter@250#0/14#0",
+   "depth": 4,
+   "tag": "a",
+   "template": "SiteFooter",
+   "tpl": 16,
+   "attrs": {
+    "href": "https://www.instagram.com/mamasmunches/",
+    "aria-label": "View on Instagram",
+    "class": "scpn",
+    "style": "position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(2deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 18,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "",
+   "snippet": "<a href=\"https://www.instagram.com/mamasmunches/\" aria-label=\"View on Instagram\" style=\"position:relative;display:block;aspect-ratio:1 / 1;border-radius:18px;overflow:hidden;background:#F9D5D3;scroll-snap-align:start;border:2px solid #3A2A22;transform:rotate({{ p.rot }});transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s\" style-hover=\"transform:rotate(0deg) translateY(-6px);box-sh"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/17#3",
+   "parentKey": "Root>SiteFooter@250#0/16#3",
+   "depth": 5,
+   "tag": "img",
+   "template": "SiteFooter",
+   "tpl": 17,
+   "attrs": {
+    "style": "width: 100%; height: 100%; object-fit: cover;",
+    "srcBasename": "photo-bags-pink.jpg"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 19,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "img",
+   "srcOwnText": "",
+   "snippet": "<img src=\"{{ p.src }}\" alt=\"\" style=\"width:100%;height:100%;object-fit:cover\" data-dc-tpl=\"17\">"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/16#4",
+   "parentKey": "Root>SiteFooter@250#0/14#0",
+   "depth": 4,
+   "tag": "a",
+   "template": "SiteFooter",
+   "tpl": 16,
+   "attrs": {
+    "href": "https://www.instagram.com/mamasmunches/",
+    "aria-label": "View on Instagram",
+    "class": "scpn",
+    "style": "position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(-1.5deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 18,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "",
+   "snippet": "<a href=\"https://www.instagram.com/mamasmunches/\" aria-label=\"View on Instagram\" style=\"position:relative;display:block;aspect-ratio:1 / 1;border-radius:18px;overflow:hidden;background:#F9D5D3;scroll-snap-align:start;border:2px solid #3A2A22;transform:rotate({{ p.rot }});transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s\" style-hover=\"transform:rotate(0deg) translateY(-6px);box-sh"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/17#4",
+   "parentKey": "Root>SiteFooter@250#0/16#4",
+   "depth": 5,
+   "tag": "img",
+   "template": "SiteFooter",
+   "tpl": 17,
+   "attrs": {
+    "style": "width: 100%; height: 100%; object-fit: cover;",
+    "srcBasename": "photo-tray-love.jpg"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 19,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "img",
+   "srcOwnText": "",
+   "snippet": "<img src=\"{{ p.src }}\" alt=\"\" style=\"width:100%;height:100%;object-fit:cover\" data-dc-tpl=\"17\">"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/16#5",
+   "parentKey": "Root>SiteFooter@250#0/14#0",
+   "depth": 4,
+   "tag": "a",
+   "template": "SiteFooter",
+   "tpl": 16,
+   "attrs": {
+    "href": "https://www.instagram.com/mamasmunches/",
+    "aria-label": "View on Instagram",
+    "class": "scpn",
+    "style": "position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; background: rgb(249, 213, 211); scroll-snap-align: start; border: 2px solid rgb(58, 42, 34); transform: rotate(1deg); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 18,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "a",
+   "srcOwnText": "",
+   "snippet": "<a href=\"https://www.instagram.com/mamasmunches/\" aria-label=\"View on Instagram\" style=\"position:relative;display:block;aspect-ratio:1 / 1;border-radius:18px;overflow:hidden;background:#F9D5D3;scroll-snap-align:start;border:2px solid #3A2A22;transform:rotate({{ p.rot }});transition:transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s\" style-hover=\"transform:rotate(0deg) translateY(-6px);box-sh"
+  },
+  {
+   "key": "Root>SiteFooter@250#0/17#5",
+   "parentKey": "Root>SiteFooter@250#0/16#5",
+   "depth": 5,
+   "tag": "img",
+   "template": "SiteFooter",
+   "tpl": 17,
+   "attrs": {
+    "style": "width: 100%; height: 100%; object-fit: cover;",
+    "srcBasename": "photo-bun-case.jpg"
+   },
+   "words": "",
+   "allText": "",
+   "srcLine": 19,
+   "membership": [
+    {
+     "kind": "inside-import",
+     "template": "SiteFooter"
+    },
+    {
+     "kind": "sc-for",
+     "list": "{{ posts }}",
+     "as": "p",
+     "tpl": "15"
+    }
+   ],
+   "srcTag": "img",
+   "srcOwnText": "",
+   "snippet": "<img src=\"{{ p.src }}\" alt=\"\" style=\"width:100%;height:100%;object-fit:cover\" data-dc-tpl=\"17\">"
+  }
+ ]
+}

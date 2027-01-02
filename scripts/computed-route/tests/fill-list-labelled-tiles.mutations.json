@@ -25,8 +25,8 @@
 	},
 	{
 		"file": "lib/fill-list-items.mjs",
-		"find": "const once = readOnce( items );",
-		"replace": "const once = items;",
+		"find": "const once = items.slice( 0, readOnce(",
+		"replace": "const once = items.slice( 0, ( ( x ) => items )(",
 		"why": "a doubled loop is read twice"
 	},
 	{

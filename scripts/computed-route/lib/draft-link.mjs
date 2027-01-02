@@ -350,14 +350,24 @@ export const siteLinkResolver = ( ctx, rootComponent = null, itemOf = null ) => 
 	return resolveDraftLink( href, ctx, { file: elementFile( e, rootComponent ), handler, words, loop, item: item ?? ( loop ? itemOf?.( e, handlerOf( handler ).split( '.' )[ 0 ] ) ?? null : null ) } );
 };
 
-// The site address one draft element links to by itself, or null: its own href, else (a `#` or empty href) its own click
-// handler, read as siteLinkResolver reads it, for the loop item it is (`item`). Only a page address (`kind: 'address'`) counts:
-// a list item Fill writes from a loop copy that is a link (lib/fill-list-items.mjs::loopItems) takes it.
+// The address one draft element links to by itself, or null: its own href, else (a `#` or empty href) its own click handler,
+// read as siteLinkResolver reads it, for the loop item it is (`item`). A page of the site, another site's address and a
+// root-relative one are addresses (linkWrite); an in-page anchor names no page. `report( detail )` is told of an `a` whose
+// address is not written in full: one that goes nowhere at all, to a section of its own page, or to a route with no page.
+// A list item Fill writes from a loop copy that is a link (lib/fill-list-items.mjs::loopItems) takes the address.
 export const elementAddress = ( ctx, rootComponent = null ) => {
 	const resolve = siteLinkResolver( ctx, rootComponent );
-	return ( e, item = null ) => {
-		const r = resolve( e?.attrs?.href ?? '', e, item );
-		return 'address' === r.kind ? r.value : null;
+	return ( e, item = null, report = null ) => {
+		const href = e?.attrs?.href ?? '';
+		const r = resolve( href, e, item );
+		const { value, handover } = linkWrite( r, href );
+		const address = 'anchor' === r.kind ? null : value;
+		if ( 'a' === e?.tag ) {
+			const nowhere = 'none' === r.kind && ! r.routes && ! r.navigates;
+			const said = handover?.detail ?? ( 'anchor' === r.kind ? `draft link "${ href }" goes to a section of its own page: url left empty` : nowhere ? `draft link "${ href }" goes nowhere: url left empty` : null );
+			said && report?.( said );
+		}
+		return address;
 	};
 };
 

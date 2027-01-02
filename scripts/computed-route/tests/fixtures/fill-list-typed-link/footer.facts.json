@@ -1,0 +1,416 @@
+{
+ "elements": {
+  "SiteFooter/14": {
+   "template": {
+    "key": "SiteFooter/14",
+    "component": "SiteFooter",
+    "n": "14",
+    "tag": "div",
+    "realTag": "div",
+    "attrs": {},
+    "style": {
+     "static": [
+      [
+       "display",
+       "grid"
+      ],
+      [
+       "row-gap",
+       "14px"
+      ],
+      [
+       "column-gap",
+       "14px"
+      ],
+      [
+       "scroll-snap-type",
+       "x mandatory"
+      ],
+      [
+       "scrollbar-width",
+       "none"
+      ]
+     ],
+     "holes": [
+      "style:grid-auto-flow#0",
+      "style:grid-auto-columns#1",
+      "style:grid-template-columns#2",
+      "style:overflow-x#3",
+      "style:margin#4",
+      "style:padding#5"
+     ]
+    },
+    "pseudo": {},
+    "holes": [
+     {
+      "id": "style:grid-auto-flow#0",
+      "where": "style:grid-auto-flow",
+      "expr": "flow",
+      "path": "flow",
+      "whole": true
+     },
+     {
+      "id": "style:grid-auto-columns#1",
+      "where": "style:grid-auto-columns",
+      "expr": "autoCols",
+      "path": "autoCols",
+      "whole": true
+     },
+     {
+      "id": "style:grid-template-columns#2",
+      "where": "style:grid-template-columns",
+      "expr": "igCols",
+      "path": "igCols",
+      "whole": true
+     },
+     {
+      "id": "style:overflow-x#3",
+      "where": "style:overflow-x",
+      "expr": "ovx",
+      "path": "ovx",
+      "whole": true
+     },
+     {
+      "id": "style:margin#4",
+      "where": "style:margin",
+      "expr": "bleedM",
+      "path": "bleedM",
+      "whole": true
+     },
+     {
+      "id": "style:padding#5",
+      "where": "style:padding",
+      "expr": "bleedP",
+      "path": "bleedP",
+      "whole": true
+     }
+    ],
+    "parent": "SiteFooter/4",
+    "realParent": "SiteFooter/4",
+    "parentChain": [
+     "SiteFooter/4",
+     "SiteFooter/3",
+     "SiteFooter/2"
+    ],
+    "membership": {
+     "scIf": [],
+     "scFor": [],
+     "dcImport": []
+    },
+    "own": {},
+    "inHelmet": false,
+    "inFor": false,
+    "ref": null,
+    "hooks": {},
+    "events": [],
+    "words": "",
+    "srcLine": 16
+   }
+  },
+  "SiteFooter/16": {
+   "template": {
+    "key": "SiteFooter/16",
+    "component": "SiteFooter",
+    "n": "16",
+    "tag": "a",
+    "realTag": "a",
+    "attrs": {
+     "href": "https://www.instagram.com/mamasmunches/",
+     "aria-label": "View on Instagram"
+    },
+    "style": {
+     "static": [
+      [
+       "position",
+       "relative"
+      ],
+      [
+       "display",
+       "block"
+      ],
+      [
+       "aspect-ratio",
+       "1 / 1"
+      ],
+      [
+       "border-top-left-radius",
+       "18px"
+      ],
+      [
+       "border-top-right-radius",
+       "18px"
+      ],
+      [
+       "border-bottom-right-radius",
+       "18px"
+      ],
+      [
+       "border-bottom-left-radius",
+       "18px"
+      ],
+      [
+       "overflow-x",
+       "hidden"
+      ],
+      [
+       "overflow-y",
+       "hidden"
+      ],
+      [
+       "background-image",
+       "initial"
+      ],
+      [
+       "background-position-x",
+       "initial"
+      ],
+      [
+       "background-position-y",
+       "initial"
+      ],
+      [
+       "background-size",
+       "initial"
+      ],
+      [
+       "background-repeat",
+       "initial"
+      ],
+      [
+       "background-attachment",
+       "initial"
+      ],
+      [
+       "background-origin",
+       "initial"
+      ],
+      [
+       "background-clip",
+       "initial"
+      ],
+      [
+       "background-color",
+       "rgb(249, 213, 211)"
+      ],
+      [
+       "scroll-snap-align",
+       "start"
+      ],
+      [
+       "border-top-width",
+       "2px"
+      ],
+      [
+       "border-right-width",
+       "2px"
+      ],
+      [
+       "border-bottom-width",
+       "2px"
+      ],
+      [
+       "border-left-width",
+       "2px"
+      ],
+      [
+       "border-top-style",
+       "solid"
+      ],
+      [
+       "border-right-style",
+       "solid"
+      ],
+      [
+       "border-bottom-style",
+       "solid"
+      ],
+      [
+       "border-left-style",
+       "solid"
+      ],
+      [
+       "border-top-color",
+       "rgb(58, 42, 34)"
+      ],
+      [
+       "border-right-color",
+       "rgb(58, 42, 34)"
+      ],
+      [
+       "border-bottom-color",
+       "rgb(58, 42, 34)"
+      ],
+      [
+       "border-left-color",
+       "rgb(58, 42, 34)"
+      ],
+      [
+       "border-image-source",
+       "initial"
+      ],
+      [
+       "border-image-slice",
+       "initial"
+      ],
+      [
+       "border-image-width",
+       "initial"
+      ],
+      [
+       "border-image-outset",
+       "initial"
+      ],
+      [
+       "border-image-repeat",
+       "initial"
+      ],
+      [
+       "transition-behavior",
+       "normal, normal"
+      ],
+      [
+       "transition-duration",
+       "0.35s, 0.35s"
+      ],
+      [
+       "transition-timing-function",
+       "cubic-bezier(0.2, 0.8, 0.2, 1), ease"
+      ],
+      [
+       "transition-delay",
+       "0s, 0s"
+      ],
+      [
+       "transition-property",
+       "transform, box-shadow"
+      ]
+     ],
+     "holes": [
+      "style:transform#0"
+     ]
+    },
+    "pseudo": {
+     "hover": {
+      "static": [
+       [
+        "transform",
+        "rotate(0deg) translateY(-6px)"
+       ],
+       [
+        "box-shadow",
+        "rgb(58, 42, 34) 6px 6px 0px"
+       ]
+      ],
+      "holes": []
+     }
+    },
+    "holes": [
+     {
+      "id": "style:transform#0",
+      "where": "style:transform",
+      "expr": "p.rot",
+      "path": "p.rot",
+      "whole": false
+     }
+    ],
+    "parent": "SiteFooter/15",
+    "realParent": "SiteFooter/14",
+    "parentChain": [
+     "SiteFooter/15",
+     "SiteFooter/14",
+     "SiteFooter/4",
+     "SiteFooter/3",
+     "SiteFooter/2"
+    ],
+    "membership": {
+     "scIf": [],
+     "scFor": [
+      {
+       "key": "SiteFooter/15",
+       "list": "{{ posts }}",
+       "as": "p"
+      }
+     ],
+     "dcImport": []
+    },
+    "own": {},
+    "inHelmet": false,
+    "inFor": true,
+    "ref": null,
+    "hooks": {},
+    "events": [],
+    "words": "",
+    "srcLine": 18
+   }
+  },
+  "SiteFooter/17": {
+   "template": {
+    "key": "SiteFooter/17",
+    "component": "SiteFooter",
+    "n": "17",
+    "tag": "img",
+    "realTag": "img",
+    "attrs": {
+     "src": "{{ p.src }}",
+     "alt": ""
+    },
+    "style": {
+     "static": [
+      [
+       "width",
+       "100%"
+      ],
+      [
+       "height",
+       "100%"
+      ],
+      [
+       "object-fit",
+       "cover"
+      ]
+     ],
+     "holes": []
+    },
+    "pseudo": {},
+    "holes": [
+     {
+      "id": "attr:src#0",
+      "where": "attr:src",
+      "expr": "p.src",
+      "path": "p.src",
+      "whole": true
+     }
+    ],
+    "parent": "SiteFooter/16",
+    "realParent": "SiteFooter/16",
+    "parentChain": [
+     "SiteFooter/16",
+     "SiteFooter/15",
+     "SiteFooter/14",
+     "SiteFooter/4",
+     "SiteFooter/3",
+     "SiteFooter/2"
+    ],
+    "membership": {
+     "scIf": [],
+     "scFor": [
+      {
+       "key": "SiteFooter/15",
+       "list": "{{ posts }}",
+       "as": "p"
+      }
+     ],
+     "dcImport": []
+    },
+    "own": {},
+    "inHelmet": false,
+    "inFor": true,
+    "ref": null,
+    "hooks": {},
+    "events": [],
+    "words": "",
+    "srcLine": 19
+   }
+  }
+ }
+}

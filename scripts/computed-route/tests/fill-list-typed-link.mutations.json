@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "const address = 'anchor' === r.kind ? null : value;",
+		"replace": "const address = 'address' === r.kind ? value : null;",
+		"why": "an outside address typed on the repeated link is dropped again (the defect)"
+	},
+	{
+		"file": "lib/draft-link.mjs",
+		"find": "said && report?.( said );",
+		"replace": "",
+		"why": "a link that goes nowhere is dropped without a word"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "if ( spoken && ( 'a' === copy.tag || address ) &&",
+		"replace": "if ( spoken && false &&",
+		"why": "the spoken name typed on the repeated link is not read"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "if ( spoken && ( 'a' === copy.tag || address ) &&",
+		"replace": "if ( spoken &&",
+		"why": "a box that is no link takes a spoken name as a link name"
+	},
+	{
+		"file": "lib/fill-list-items.mjs",
+		"find": "typed.add( 'aria-label' );",
+		"replace": "",
+		"why": "six linked photos with unread pictures read as a loop doubled for a scroll and halved"
+	},
+	{
+		"file": "lib/fill-list-content.mjs",
+		"find": "out.rows.push( { field: 'href', value: list.unlinked.find( ( u ) => u.reason === reason ).value, reason } );",
+		"replace": "",
+		"why": "the report line for a link written nowhere is lost"
+	}
+]
