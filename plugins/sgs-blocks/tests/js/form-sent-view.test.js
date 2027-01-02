@@ -69,12 +69,43 @@ describe( 'showSentView', () => {
 
 		showSentView( root(), formEl() );
 
-		expect( words() ).toBe( 'Thanks, Sam <i>. Your trade account, delivery enquiry, by phone.' );
+		expect( words() ).toBe( 'Thanks, Sam <i>. Your trade account and delivery enquiry, by phone.' );
 		expect( document.querySelector( '.sgs-form__message--success i' ) ).toBeNull();
 		expect( root().classList.contains( 'sgs-form--sent' ) ).toBe( true );
 		const view = document.querySelector( '.sgs-form__sent' );
 		expect( view.hidden ).toBe( false );
 		expect( view.ownerDocument.activeElement ).toBe( view );
+	} );
+
+	test( 'three ticked answers read as a sentence in the page’s language, and the review list keeps commas', () => {
+		const { showSentView } = require( SRC( 'sent-view.js' ) );
+		const { fieldValueText } = require( SRC( 'review-cards.js' ) );
+		document.body.innerHTML = html().replace(
+			'</fieldset>',
+			'<label class="sgs-form-tile"><input type="checkbox" name="topic[]" value="t3"><span class="sgs-form-tile__label">Returns</span></label></fieldset>'
+		);
+		const boxes = formEl().querySelectorAll( '[name="topic[]"]' );
+		boxes.forEach( ( box ) => ( box.checked = true ) );
+		showSentView( root(), formEl() );
+		expect( words() ).toContain( 'Your trade account, delivery and returns enquiry' );
+		expect( fieldValueText( boxes[ 0 ].closest( 'fieldset' ) ) ).toBe( 'Trade Account, Delivery, Returns' );
+
+		document.documentElement.lang = 'en-US';
+		showSentView( root(), formEl() );
+		expect( words() ).toContain( 'Your trade account, delivery and returns enquiry' );
+
+		document.documentElement.lang = 'fr-FR';
+		showSentView( root(), formEl() );
+		expect( words() ).toContain( 'Your trade account, delivery et returns enquiry' );
+		document.documentElement.lang = '';
+	} );
+
+	test( 'one ticked answer is quoted alone', () => {
+		const { showSentView } = require( SRC( 'sent-view.js' ) );
+		document.body.innerHTML = html();
+		formEl().querySelector( '[value="t2"]' ).checked = true;
+		showSentView( root(), formEl() );
+		expect( words() ).toContain( 'Your delivery enquiry' );
 	} );
 
 	test( 'a field left empty shows the token’s fallback, as written', () => {

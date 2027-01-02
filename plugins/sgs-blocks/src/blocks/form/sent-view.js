@@ -6,6 +6,14 @@
  */
 import { fieldValueText } from './review-cards.js';
 
+// Several answers inside the sent words read as a sentence lists them, in the page's language; an English page
+// lists the British way (a, b and c).
+const asSentence = ( values ) => {
+	const lang = document.documentElement.lang;
+	const locale = ! lang || /^en\b/i.test( lang ) ? 'en-GB' : lang;
+	return new Intl.ListFormat( locale ).format( values );
+};
+
 /**
  * What the visitor entered under a field name, as they saw it: a tile's or option's label rather than its value.
  *
@@ -26,7 +34,9 @@ function typedValue( formEl, name ) {
 		'radio' === control.type ||
 		'checkbox' === control.type;
 	const field = chosen ? control.closest( '.sgs-form-field' ) : null;
-	return ( field ? fieldValueText( field ) : control.value ).trim();
+	return (
+		field ? fieldValueText( field, asSentence ) : control.value
+	).trim();
 }
 
 /**

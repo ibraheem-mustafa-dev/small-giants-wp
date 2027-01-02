@@ -51,10 +51,14 @@ function printsOwnQuestion( field ) {
 /**
  * Human-readable answer for one field wrapper, or '' when unanswered.
  *
- * @param {HTMLElement} field A `.sgs-form-field` element.
+ * @param {HTMLElement} field  A `.sgs-form-field` element.
+ * @param {Function}    [join] Joins several ticked labels into one text; the review list's commas by default.
  * @return {string} Answer text.
  */
-export function fieldValueText( field ) {
+export function fieldValueText(
+	field,
+	join = ( values ) => values.join( ', ' )
+) {
 	let valueText = '';
 
 	const textInput = field.querySelector(
@@ -86,7 +90,7 @@ export function fieldValueText( field ) {
 		'input[type="checkbox"]:checked'
 	);
 	if ( checkedBoxes.length > 0 ) {
-		valueText = Array.from( checkedBoxes ).map( labelFor ).join( ', ' );
+		valueText = join( Array.from( checkedBoxes ).map( labelFor ) );
 	}
 
 	const checkedTiles = field.querySelectorAll(
@@ -101,7 +105,7 @@ export function fieldValueText( field ) {
 				values.push( text ? text.textContent.trim() : tileInput.value );
 			}
 		} );
-		valueText = values.join( ', ' );
+		valueText = join( values );
 	}
 
 	const filePreview = field.querySelector( '.sgs-form-file__name' );
