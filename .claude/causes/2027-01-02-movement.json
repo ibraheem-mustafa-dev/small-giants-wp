@@ -1,0 +1,858 @@
+{
+ "title": "Movement while scrolling: what the after-clone reading lost or added, clones of 1 January",
+ "bean": [
+  "don't say any new issues are old. We comprehensively documented all of the old problems and fixed them in our current register",
+  "you're supposed to present the root cause and universal solutions to me",
+  "Why are you adding settings that already exist???",
+  "animation numbers from the handoff",
+  "we don't want a patch work pipeline that just has a million fixes bolted on with fixes fixing issues caused by other fixes. We want one tool with a clean code that is easy to understand"
+ ],
+ "points": {
+  "P1": "Indus hero photo drift",
+  "P2": "Indus call-to-action panel",
+  "P3": "Indus form pages",
+  "P4": "Indus terms, about and our-story",
+  "P5": "Eye Care entrances and logo",
+  "P6": "Mama's movements and other rows"
+ },
+ "found": [
+  {
+   "what": "inner hero photo drift lost",
+   "where": "Indus, 22 pages, all widths",
+   "to": "MOVE-1",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "CTA glow entrance lost",
+   "where": "Indus, 24 pages",
+   "to": "MOVE-2",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "form tiles and button row rise twice",
+   "where": "Indus apply and trade application",
+   "to": "MOVE-3",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "timeline ends centred",
+   "where": "Indus about, our-story, 1440",
+   "to": "not a fault",
+   "proof": "Bean's Indus review of 8 November (f579fdb33, Spec 02 FR-2-19): the timeline slides until its last card is centred, 130px past the draft.",
+   "rows": []
+  },
+  {
+   "what": "checkout section and bag entrances lost",
+   "where": "Eye Care checkout",
+   "to": "MOVE-5",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "opened answer fade lost",
+   "where": "Eye Care help",
+   "to": "MOVE-6",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "product description tab fade 200ms against 300ms; no fade at page load (below the first screen)",
+   "where": "Eye Care product",
+   "to": "MOVE-6",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "filter column fade lost",
+   "where": "Eye Care shop 1440",
+   "to": "MOVE-7",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "dot stretch lost",
+   "where": "Indus and Mama's home",
+   "to": "MOVE-8",
+   "proof": "",
+   "rows": []
+  },
+  {
+   "what": "home hero photo reads differently (y 162 against 54 at 375)",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Same drift -12, -27, -36 on both; the clone moves the photo that carries the border, the draft its frame.",
+   "rows": []
+  },
+  {
+   "what": "About hero SVG scene",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Plays on the clone (Mountain Block 1100ms, snow 700ms); the detector does not read SVG elements.",
+   "rows": []
+  },
+  {
+   "what": "contact and enquiry form entrances \"added\"",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "The draft reached by the menu plays the same (23 animations); the reading opens the draft directly, where it plays 3.",
+   "rows": []
+  },
+  {
+   "what": "timeline articles, progress line, picture uncovering, pinned row \"added\"",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Card opacity and scale match within .06 at 4 scroll points (.89/.986 against .89/.985); 5 of 5 pictures uncover at the same points; built by another means.",
+   "rows": []
+  },
+  {
+   "what": "terms contents box",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Both rise. The clone box sits 133px higher because the draft's \"placeholders\" note is absent (no ruling for it read).",
+   "rows": []
+  },
+  {
+   "what": "Eye Care product and shop columns, shop cards",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Same 18px and 26px rises on both; different part names.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care logo height on 26 pages",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Both shrink 48x22 to 40x18 and 110x32 to 92x26.8; the clone eases width and height follows.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care thank-you tick, heading, words, button",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Saved with the draft's values (pop .6/1.15/1, 600ms; rises 600 to 800ms); the clone page draws nothing without an order, so not seen on screen.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care main product photo \"added\" entrance",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "The draft's own zoomIn: opacity 0, scale .985.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care hero \"added\" movement",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Both drift 72px and 144px at scroll 400 and 800.",
+   "rows": []
+  },
+  {
+   "what": "Eye Care product reviews section rise lost",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Not a movement fault: the local clone draws no reviews section at all, so nothing can rise. Parent to check whether that is intended.",
+   "rows": []
+  },
+  {
+   "what": "Mama's thank-you tick",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Saved -32/12/0 degrees over a resting -8, which is the draft's -40/4/-8, scale 0/1.15/1; not seen on screen without an order.",
+   "rows": []
+  },
+  {
+   "what": "Mama's review cards and footer question list in both lost and added",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "One movement each: y28 and y32 on both; only their height on the page differs (166px and 537px).",
+   "rows": []
+  },
+  {
+   "what": "Mama's free delivery bar width \"added\"",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "61.4% from first paint (33ms); the only change is the column narrowing 796 to 676px as the basket loads.",
+   "rows": []
+  },
+  {
+   "what": "Mama's discount code label \"top\"",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "WooCommerce's own floating label.",
+   "rows": []
+  },
+  {
+   "what": "Indus testimonial card slide",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Identical waapi 26px and fade, 520ms, at 375, 768 and 1440; the timer caught one side only.",
+   "rows": []
+  },
+  {
+   "what": "Indus clone-only timeline line drawing at 375 and 768",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Screenshot at 375 shows no visible line on either side.",
+   "rows": []
+  },
+  {
+   "what": "Indus marquee, connector line, open-status dot, home 52px loop in lost and added",
+   "where": "see notFaults",
+   "to": "not a fault",
+   "proof": "Same thing at another height or under another name; image-slot and 12px loop rows are LEAD-1, already listed.",
+   "rows": []
+  }
+ ],
+ "compared": "none: read from scripts/computed-route/lib/after-clone-motion.mjs readings in A:/sgs-tmp/b30/next/H/after, checked in a browser",
+ "notFaults": [
+  {
+   "points": [
+    "P1"
+   ],
+   "what": "home hero photo reads differently (y 162 against 54 at 375)",
+   "why": "Same drift -12, -27, -36 on both; the clone moves the photo that carries the border, the draft its frame."
+  },
+  {
+   "points": [
+    "P1"
+   ],
+   "what": "About hero SVG scene",
+   "why": "Plays on the clone (Mountain Block 1100ms, snow 700ms); the detector does not read SVG elements."
+  },
+  {
+   "points": [
+    "P3"
+   ],
+   "what": "contact and enquiry form entrances \"added\"",
+   "why": "The draft reached by the menu plays the same (23 animations); the reading opens the draft directly, where it plays 3."
+  },
+  {
+   "points": [
+    "P4"
+   ],
+   "what": "timeline articles, progress line, picture uncovering, pinned row \"added\"",
+   "why": "Card opacity and scale match within .06 at 4 scroll points (.89/.986 against .89/.985); 5 of 5 pictures uncover at the same points; built by another means."
+  },
+  {
+   "points": [
+    "P4"
+   ],
+   "what": "terms contents box",
+   "why": "Both rise. The clone box sits 133px higher because the draft's \"placeholders\" note is absent (no ruling for it read)."
+  },
+  {
+   "points": [
+    "P5"
+   ],
+   "what": "Eye Care product and shop columns, shop cards",
+   "why": "Same 18px and 26px rises on both; different part names."
+  },
+  {
+   "points": [
+    "P5"
+   ],
+   "what": "Eye Care logo height on 26 pages",
+   "why": "Both shrink 48x22 to 40x18 and 110x32 to 92x26.8; the clone eases width and height follows."
+  },
+  {
+   "points": [
+    "P5"
+   ],
+   "what": "Eye Care thank-you tick, heading, words, button",
+   "why": "Saved with the draft's values (pop .6/1.15/1, 600ms; rises 600 to 800ms); the clone page draws nothing without an order, so not seen on screen."
+  },
+  {
+   "points": [
+    "P5"
+   ],
+   "what": "Eye Care main product photo \"added\" entrance",
+   "why": "The draft's own zoomIn: opacity 0, scale .985."
+  },
+  {
+   "points": [
+    "P5"
+   ],
+   "what": "Eye Care hero \"added\" movement",
+   "why": "Both drift 72px and 144px at scroll 400 and 800."
+  },
+  {
+   "points": [
+    "P5"
+   ],
+   "what": "Eye Care product reviews section rise lost",
+   "why": "Not a movement fault: the local clone draws no reviews section at all, so nothing can rise. Parent to check whether that is intended."
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Mama's thank-you tick",
+   "why": "Saved -32/12/0 degrees over a resting -8, which is the draft's -40/4/-8, scale 0/1.15/1; not seen on screen without an order."
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Mama's review cards and footer question list in both lost and added",
+   "why": "One movement each: y28 and y32 on both; only their height on the page differs (166px and 537px)."
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Mama's free delivery bar width \"added\"",
+   "why": "61.4% from first paint (33ms); the only change is the column narrowing 796 to 676px as the basket loads."
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Mama's discount code label \"top\"",
+   "why": "WooCommerce's own floating label."
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Indus testimonial card slide",
+   "why": "Identical waapi 26px and fade, 520ms, at 375, 768 and 1440; the timer caught one side only."
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Indus clone-only timeline line drawing at 375 and 768",
+   "why": "Screenshot at 375 shows no visible line on either side."
+  },
+  {
+   "points": [
+    "P6"
+   ],
+   "what": "Indus marquee, connector line, open-status dot, home 52px loop in lost and added",
+   "why": "Same thing at another height or under another name; image-slot and 12px loop rows are LEAD-1, already listed."
+  }
+ ],
+ "faults": [
+  {
+   "id": "MOVE-1",
+   "points": [
+    "P1"
+   ],
+   "seen": "Indus: on 21 inner pages the top photo no longer drifts slowly as the page scrolls (draft 18px at 300 and 36px at 600, clone 0). Seventeen have the photo beside the words (careers, retail, our story and others); on the four brand pages (green-leaf, lemon-tree, sanam, shan) it is the picture behind them.",
+   "measured": {
+    "draft": "photo frame translate 0, -18, -36px at scroll 0, 300, 600 (updateHeader, scrollY * -0.06, J-03)",
+    "clone": "no translate",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "82bc238bf",
+    "how": "Same in both kept clones. The parallax is written by Fill, then the whole block document is refused, so the wrong value was there in every run.",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "no drift",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "no drift",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "af695bc99 (2026-12-26) added partNotPrinted to leave unprinted SVG ids to the block setting: it matches only \"#id\" and is asked only for loop records, so it did not act here.",
+   "layer": "filling",
+   "faultPoint": "qa/fill/<page>/<run>/fill-report.json, unmapped row 'motion', block sgs/hero: 'custom:1, custom:2, custom:3, split-media' (brand pages: '..., background'), reason 'sgsMotion refused: /elements/custom:3/.../scale: must be <= 4'; written by fill-motion-parts.mjs::rehomeParts and refused whole by fill-motion.mjs::writeNode",
+   "cause": "The moving parts of the drawn scene on the About page (mountain, snow, sun rays; template element 321, drawn on About alone) are moved by rehomeParts onto the nearest block of every other page. It was written for a holder whose block took the drawing in, and never asks whether this page draws that holder at all, although the sibling rule for whole elements (adoptDrawnBehaviours, d4cdce078) does ask. One of the strays grows to 4.2 times its size, more than the motion settings allow, and writeNode keeps all of a block's movement or none, so the photo's own valid drift is thrown away with it.",
+   "twin": {
+    "where": "Indus home: the hero photo drifts on both sides (12, 27 and 36px at 200, 450 and 600)",
+    "difference": "There the same three strays land on the section around the hero (cr-ref-home-0 sgs/container) and are refused on it, not on the hero, so the hero's own movement is saved."
+   },
+   "reach": {
+    "how": "causes/reach.py over the 1 January fill reports",
+    "places": 30,
+    "right": 0,
+    "wrong": 30,
+    "rollback": "Without the validator a bad value would reach the editor; without all-or-nothing only the refused target is lost."
+   },
+   "fix": {
+    "rule": "(a) The moving parts of a holder this page does not draw are not moved to another block of the page. (b) Each movement target of a block is checked on its own: a refused one is left out and named, the rest are saved. (c) On the page that does draw the scene, its one-time parts are left to the hero's own moving-drawing setting, as its endless ones already are.",
+    "reuses": "partNotPrinted, writePartMotion, validateMotionWrite",
+    "home": {
+     "kind": "step",
+     "name": "Fill motion writer (fill-scoped-selector.mjs, fill-motion-parts.mjs, fill-motion.mjs::writeNode)",
+     "tried": "backgroundSvgParts already holds the three parts (apply writes them, scale 4.2 included); the parallax effect already exists on split-media.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "Careers and lemon-tree read in the saved run: the photo's own target is in the refused set beside the three strays, and only the third stray is refused. Element 321 is in About's page reading and in none of the others looked at.",
+    "second": "The validator accepts the saved home movement and refuses it, word for word as in the run, once a part growing 4.2 times is added.",
+    "opposite": "Indus home hero, no strays on it: saved and drifts.",
+    "invented": "A part growing 4 times is accepted beside the photo's drift. A page rebuilt with the rule: not tried, it needs the Fill change."
+   },
+   "check": {
+    "run": "after-clone movement.json lost rows, part \"div.\", move y",
+    "today": "22 pages lost"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The first cause was wrong (it blamed how the parts are named). The strays come from rehomeParts, which never checks that the page draws them; 21 pages, not 22 (careers was read twice). Checked again in the code and the saved run."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-2",
+   "points": [
+    "P2"
+   ],
+   "seen": "Indus: the faint glow in the corner of the dark call-to-action panel stands still instead of rising 40px and fading in, on 24 pages. It is very hard to see: at most 7% brighter than the panel, with no edge. The panel itself does not move in the draft or on the clone.",
+   "measured": {
+    "draft": "glow span (white .12 radial gradient, Root/518) 40px rise, scale .96, opacity 0 to 1, 800ms, delay 160ms",
+    "clone": "no movement; circles, words and buttons beside it do rise",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "884d616b2",
+    "how": "Same in both kept clones: the glow has never had a node of its own. The commit named is the one that wrote the rule (the motion writer writes on nodes).",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "glow still",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "glow still",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no commit or record of a fix for this layer found in the fill report",
+   "layer": "filling",
+   "faultPoint": "skeleton inventory: no node holds Root/518; the glow is folded into sgs/container's background overlay setting (.sgs-bg-overlay, e.g. cr-ref-wholesale-86), and no fill row names A-09 for it.",
+   "cause": "The draft's glow is a layer of its own; Fill folds it into the panel's overlay setting and, from then on, the glow is no target any movement can be written on. The check that names movements nobody received asks only about targets, so it expects no row for the glow and the drop goes unsaid.",
+   "twin": {
+    "where": "the two circles in the same panel",
+    "difference": "They are nodes (decorative images), so the same record is written on them."
+   },
+   "reach": {
+    "how": "lost rows \"span.\" with opacity in the movement reading",
+    "places": 24,
+    "right": 0,
+    "wrong": 24,
+    "rollback": "None: folding the glow into the overlay stays right for its paint."
+   },
+   "fix": {
+    "rule": "A glow that Fill draws as a block's overlay keeps its one-time entrance: it is written as a movement of that block's overlay and ends at the strength saved for it. No other folded layer is included.",
+    "reuses": "elementMotion, custom motion targets, accountedAt",
+    "home": {
+     "kind": "motion",
+     "name": "custom target .sgs-bg-overlay on sgs/container (motion panel)",
+     "tried": "sgs/container declares no overlay part (background, background-video, content-band, inner, root, svg-bg, wrapper); the overlay element exists at 1240x344 with the draft's gradient.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "custom-target entrance on .sgs-bg-overlay passes the validator; the overlay is on the page",
+    "second": "not tried: animation not injected",
+    "opposite": "circles already rise",
+    "invented": "not tried: needs the fill change"
+   },
+   "check": {
+    "run": "movement.json lost rows \"span.\"",
+    "today": "24 pages lost"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The 24 pages are confirmed. The glow is barely visible (at most 18 of 255 brighter). The fix was narrowed from every folded layer to the overlay glow alone."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-3",
+   "points": [
+    "P3"
+   ],
+   "seen": "Indus apply and trade application forms: the choice tiles and the note-and-button row come in a second time, one by one, after the card holding them has already risen; until then the card shows nearly empty.",
+   "measured": {
+    "draft": "4 entrances on arriving (heading, text, step card, side panel); tiles and buttons ride the card",
+    "clone": "card rises and each tile and the button row rise again (40px, scale .96)",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7922b9d14",
+    "how": "Both kept clones have it (2026-12-28 commit predates both).",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "tiles rise twice",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "tiles rise twice",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "7922b9d14 added tiles and submit row to the site reveal default; it checks only the block's own root.",
+   "layer": "theme",
+   "faultPoint": "clone CSS .sgs-m-<hash> .sgs-form-tile{--sgs-me-from-ty:40px} from class-sgs-motion-reveal-default.php::with_rows; ancestor cr-ref-form-trade-application-0 has data-sgs-me=\"scroll\".",
+   "cause": "rows_rise_alone asks whether the form itself already has an entrance and never whether a block above it does, so rows are animated inside a rising parent. The draft skips anything inside an item it has already claimed.",
+   "twin": {
+    "where": "contact and enquiry forms",
+    "difference": "No rising block above them; the draft reached by the menu plays their tiles too (23 animations)."
+   },
+   "reach": {
+    "how": "movement \"added\" rows and DOM ancestors",
+    "places": 4,
+    "right": 2,
+    "wrong": 2,
+    "rollback": "Removing with_rows would lose the correct tile entrances on contact."
+   },
+   "fix": {
+    "rule": "Rows inside a grid that already takes part in the site's own rise are not given a rise of their own: the site default already knows that (its claimed flag) and now asks it before letting rows rise alone. Headings still rise, as in the draft.",
+    "reuses": "Sgs_Motion_Reveal_Default, its existing $claimed flag beside rows_rise_alone",
+    "home": {
+     "kind": "existing",
+     "name": "site reveal default (Sgs_Motion_Reveal_Default)",
+     "tried": "No setting is needed: the default itself double-applies.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "in the reading and DOM only: the tiles carry the default under a rising card",
+    "second": "Read only: the trade application form stands under the same claiming grid. A page with the rule: not tried, it needs the PHP change.",
+    "opposite": "contact tiles must keep rising (no rising block above them, read on the page)",
+    "invented": "not tried: needs the PHP change"
+   },
+   "check": {
+    "run": "movement.json added rows label.sgs-form-tile on apply and form-trade-application",
+    "today": "present"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "It is a late second entrance, not one at the same time. The first rule ('any block above') would have stopped movements that are right: 145 Indus entrances stand inside a rising parent. Narrowed to the existing claimed flag."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-5",
+   "points": [
+    "P5"
+   ],
+   "seen": "Eye Care checkout: the contact, delivery, payment and express sections no longer rise and fade in as the page opens, and the order note and bag no longer fade in.",
+   "measured": {
+    "draft": "sections 18px rise and fade .5 to .9s; note fade .3s; bag fade .6s",
+    "clone": "no animation at all",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "884d616b2",
+    "how": "Both kept clones. The commit named is the one that wrote the rule (the writer writes sgsMotion only).",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "no movement",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "no movement",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: the record is listed unplaced (\"nothing recognised it\")",
+   "layer": "filling",
+   "faultPoint": "qa/fill/template-checkout/<run>/fill-report.json: K-31 and K-39 (css-animation) \"nothing recognised it\".",
+   "cause": "Fill has one home for an entrance, the motion setting, and only our own blocks carry it. These sections are drawn by WooCommerce, so the six entrances fall on our box around the whole checkout, which is none of them, and nothing is written.",
+   "twin": {
+    "where": "thank-you page (saved, not viewable without an order)",
+    "difference": "Its parts are SGS blocks, so their pop and rise were written."
+   },
+   "reach": {
+    "how": "causes/reach.py: Eye Care \"nothing recognised it (css-animation, load)\" rows",
+    "places": 8,
+    "right": 0,
+    "wrong": 8,
+    "rollback": "Nothing would break: there is no rule today, only a missing one."
+   },
+   "fix": {
+    "rule": "A one-time entrance of a part WooCommerce draws is written as an animation in the Custom CSS of the WooCommerce block that holds it (the checkout), where Fill already writes those parts' looks, with the draft's own distances and times. It plays as the page opens, and not for a visitor who asks for less movement.",
+    "reuses": "Fill's Custom CSS writer; the scoper keeps and renames @keyframes",
+    "home": {
+     "kind": "custom-css",
+     "name": "Custom CSS of woocommerce/checkout",
+     "tried": "No motion setting exists on WooCommerce blocks (0 rows in motion_targets).",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "keyframes injected on the clone checkout play on contact, delivery and payment",
+    "second": "not tried: express (no gateway locally) and bag",
+    "opposite": "not tried: no draft case of a section that must stay still",
+    "invented": "not tried: Fill step not built"
+   },
+   "check": {
+    "run": "document.getAnimations() on the clone checkout with a basket",
+    "today": "only the basket badge"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Six checkout rows, not eight. The rule is written on the checkout block. Tried in the browser: typing and clicking do not replay contact, delivery or payment; billing fields and the order summary do play when WooCommerce draws them anew."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-6",
+   "points": [
+    "P5"
+   ],
+   "seen": "Eye Care help (and the product page accordion on phones): an opened answer no longer fades in; the clone slides it open instead.",
+   "measured": {
+    "draft": "answer opacity 0 to 1, 300ms (K-29)",
+    "clone": "no fade; the panel grows in height over 300ms",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "082aa6d8c",
+    "how": "Both kept clones.",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "no fade",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "no fade",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "082aa6d8c (2026-12-25) stopped the fade being saved as a load entrance and assumed the disclosure plays it.",
+   "layer": "filling",
+   "faultPoint": "fill-report.json: \"K-29: plays when the answer's panel opens, which the disclosure does itself\" (fill-motion.mjs, disclosurePanel branch).",
+   "cause": "The branch absorbs every on-insert record on a disclosure panel without asking whether the block plays that kind of movement; the accordion animates height only.",
+   "twin": {
+    "where": "product tabs, Eye Care",
+    "difference": "The tabs block fades its panel itself (0.25s on the clone, 0.3s in the draft), so the absorbed movement is still seen there."
+   },
+   "reach": {
+    "how": "causes/reach.py: disclosure_note rows (2 surfaces, Eye Care)",
+    "places": 14,
+    "right": 0,
+    "wrong": 14,
+    "rollback": "Removing the branch would bring back a load-time fade on a closed answer."
+   },
+   "fix": {
+    "rule": "An answer's own fade or rise is written on the accordion's answer part, played on opening; only a change of height counts as the slide the block already makes. Where the draft has no slide, the block's slide is switched off. A tab panel's fade time, which no setting holds, is written in the tabs block's Custom CSS.",
+    "reuses": "sgs/accordion \"answer\" part, entrance trigger \"open\" (FR-38A-53), sgs/tabs transitionDuration",
+    "home": {
+     "kind": "motion",
+     "name": "sgs/accordion answer entrance, open",
+     "tried": "The answer part and the opening trigger exist. The slide is switched off with panelDuration 1, because 0 means the theme's 0.3s. The tabs' transitionDuration sets the tab buttons' ease, not the panel's.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "open-trigger entrance on \"answer\" passes the validator",
+    "second": "not tried: product phone accordion not opened",
+    "opposite": "not tried: needs the fill change",
+    "invented": "not tried: needs the fill change"
+   },
+   "check": {
+    "run": "opening an answer lists no opacity animation",
+    "today": "none"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "The accordion half is confirmed (14 places). The tabs half was wrong: transitionDuration is the buttons' ease; the panel uses the site's fast time. panelDuration 0 keeps the slide."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-7",
+   "points": [
+    "P5"
+   ],
+   "seen": "Eye Care shop at desktop: the filter column no longer fades in when the shop opens.",
+   "measured": {
+    "draft": "filter column opacity 0 to 1, 300ms (K-10)",
+    "clone": "no fade",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "7c5434cb1",
+    "how": "Both kept clones.",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "no fade",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "no fade",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no commit or record of an earlier fix found",
+   "layer": "filling",
+   "faultPoint": "fill-report.json (shop): K-10 \"a one-shot animation the draft's state starts: the block publishes no open or named state\" (motion-layers.mjs).",
+   "cause": "The census records the trigger as the phone's \"filters opened\" state although the same element is also there at page load on a wide screen, and a state trigger on a block with no such state is dropped whole.",
+   "twin": {
+    "where": "thank-you and checkout-less entrances written on load",
+    "difference": "Their records say load, so they are written."
+   },
+   "reach": {
+    "how": "grep of \"publishes no open or named state\" in 1 January fill reports",
+    "places": 2,
+    "right": 1,
+    "wrong": 1,
+    "rollback": "Keep the skip for a state the visitor starts; the Indus contact card row is one."
+   },
+   "fix": {
+    "rule": "A one-time movement on a part that is already drawn when the page opens, at any width, is written as played on load. A part that is hidden at a width plays it each time it is shown there, as the draft does; no rule per width is needed.",
+    "reuses": "the container root entrance and its device overrides",
+    "home": {
+     "kind": "motion",
+     "name": "sgs/container root entrance, load",
+     "tried": "Setting exists.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "load entrance on the container root passes the validator",
+    "second": "not tried: one case only",
+    "opposite": "contact card stays unwritten",
+    "invented": "not tried: needs the fill change"
+   },
+   "check": {
+    "run": "movement.json lost \"aside.\" on shop",
+    "today": "present"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Confirmed; the rule is simpler than written: a load movement replays by itself when a hidden part is shown, so the phone drawer fades as in the draft."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  },
+  {
+   "id": "MOVE-8",
+   "points": [
+    "P6"
+   ],
+   "seen": "Mama's and Indus home: the testimonial dot jumps to its wide shape instead of stretching (caught at 768 and 1440 by the autoplay timer; the rule is the same at every width).",
+   "measured": {
+    "draft": "dot width transition .3s (Indus and Mama's drafts)",
+    "clone": "width snaps; only colour eases",
+    "finished": "none: finished site not read for this fault"
+   },
+   "since": {
+    "who": "mine",
+    "commit": "e827e7ab5",
+    "how": "Both kept clones.",
+    "verdict": "none: looked in the three sites' divergences.json and the reviewed register (git ce3aca6d1~1); no entry on this movement",
+    "kept": [
+     {
+      "on": "2026-12-29",
+      "value": "snaps",
+      "right": false
+     },
+     {
+      "on": "2027-01-01",
+      "value": "snaps",
+      "right": false
+     }
+    ]
+   },
+   "lastFix": "none: no commit or record of an earlier fix found",
+   "layer": "block",
+   "faultPoint": "testimonial-slider/style.css and helpers-carousel-dots.php: ActiveWidth sets width and min-width; neither the dot nor its circle transitions them.",
+   "cause": "The dot kit added a wider current dot without an ease for it: the stylesheet transitions colour and transform only, from when every dot was one size.",
+   "twin": {
+    "where": "testimonial slide change in the same slider",
+    "difference": "Same draft, same movement on both (26px, 520ms)."
+   },
+   "reach": {
+    "how": "causes/reach.py: sliders with dotActiveWidth (Indus 1, Mama's 2 saved)",
+    "places": 3,
+    "right": 0,
+    "wrong": 3,
+    "rollback": "None: a dot whose width never changes shows nothing."
+   },
+   "fix": {
+    "rule": "Where the draft eases its current dot's width, that ease (its own time, 0.3s on both sites) is written with the dot's width, added to the colour and movement eases the dot already has. A draft whose dot snaps gets nothing.",
+    "reuses": "helpers-carousel-dots.php, every block using the kit",
+    "home": {
+     "kind": "custom-css",
+     "name": "Custom CSS of the slider block, beside the dot's width",
+     "tried": "No setting holds a dot's ease; the slider's transitionDuration is the slide's own 0.52s. A change in the dot stylesheet would also ease dots that should snap.",
+     "whyNew": ""
+    }
+   },
+   "tried": {
+    "reported": "injected on Mama's clone: dot 23px/circle 27px 120ms after choosing it (34px at once without)",
+    "second": "not tried: Indus dot not clicked with the ease injected",
+    "opposite": "a dot with no active width is unchanged",
+    "invented": "not tried: needs the kit change"
+   },
+   "check": {
+    "run": "width of the chosen dot 120ms after a click",
+    "today": "34px already"
+   },
+   "verifier": {
+    "verdict": "corrected",
+    "said": "Confirmed on Mama's. The ease is 0.3s and joins the circle's existing ones. Moved from the shared stylesheet to the block's Custom CSS, so other drafts' dots are not changed."
+   },
+   "after": {
+    "onPage": "",
+    "newlyShown": "",
+    "newlyLost": ""
+   }
+  }
+ ]
+}

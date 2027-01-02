@@ -9,7 +9,8 @@ created: 2026-12-25
 ## Where it stands
 
 - **Done:** the clones of 1 January at `5df70f4c1`: http://localhost:8141 (Mama's), 8189 (Eye Care), 8179 (Indus); the ones before (29 December) are 8180, 8182, 8181. Differences from the draft fell from 695 to 520; 53 faults are left, nine worse than on 29 December (`.claude/causes/2027-01-02-clone-results.json`, approved by Bean).
-- **Being built (2 January, from 03:45):** the 53, and support for Claude Design's newer file format, tested on a draft the tool has never seen. Seven builders in `A:/sgs-tmp/b30/next/<A to G>/` (rules `next/BRIEF.md`).
+- **Being built (2 January):** the 53, and support for Claude Design's newer file format. Builders work in `A:/sgs-tmp/b30/next/<letter>/`; finished ones are joined in `next/J/wt` (A, E, F and the format are in; B, C and D are not). EC-1 was stopped: as approved it would have spoilt Mama's checkout.
+- **Next list for Bean (one list, nothing built before the yes):** seven movement faults, EC-1's changed rule, and the causes of what two unseen drafts showed (`next/list/`, `next/G/causes`, `next/I/causes`).
 - **Next:** join, one check of everything together, a run on private copies compared with the draft and today's clones, movement included, then results to Bean. After that the shared symbol reader, WooCommerce's stock rule and Eye Care's amber line.
 - **Open records:** the 77, 153, 150 and 37 are built and pushed; `close` needs each fault's `after`, and changing a cause or fix drops its approval. `A:\sgs-tmp\reseed-1219h\fw23.db` stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
