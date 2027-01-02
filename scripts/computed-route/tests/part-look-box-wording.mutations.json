@@ -1,0 +1,38 @@
+[
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": " && namesPicked( textOf( el ), a )",
+		"replace": "",
+		"why": "any line with a number under a row is read as the box's summary"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "! ( /\\d/.test( textOf( el ) ) && ",
+		"replace": "! ( ",
+		"why": "a line that names a pick and counts nothing is read as the summary"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "! Object.values( locators.surfaces ).some( ( o ) => o.block === loc.block && template && o.template === template ) && out.push",
+		"replace": "out.push",
+		"why": "the product page is also read by the wording finders"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "w.mode && settings.includes( w.attr )",
+		"replace": "settings.includes( w.attr )",
+		"why": "a look is handed on under a wording setting's name"
+	},
+	{
+		"file": "lib/fill-part-look-modes.mjs",
+		"find": "settings.includes( g.setting )",
+		"replace": "true",
+		"why": "a layout setting's gap is reported from a wording read"
+	},
+	{
+		"file": "data/part-locators.json",
+		"find": "\"beforeAnchor\": \"pickSummaryLine\"",
+		"replace": "\"afterAnchor\": \"pickSummaryLine\"",
+		"why": "the row of options after the line is taken for the one it sums up"
+	}
+]

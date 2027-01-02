@@ -122,6 +122,8 @@
 // several anchors, and the match holds one element of each),
 // spansAnchor (inside an anchor's element and as wide as its inside: a bar across a panel, never a row its padding insets),
 // followsAnchor (the match comes after an anchor's element in the same row or parent), lacksAnchor (holds none of an anchor's elements),
+// sumsUpAnchor (the words hold a number, and hold the words of a picked control of an anchor's element the match follows in the same
+// row or parent: the line under a row of options that counts and names the shopper's picks),
 // labelFor (an anchor name: the element's `for` names one of that anchor's elements by id: a label beside its field),
 // ariaExpanded (has an aria-expanded attribute: a disclosure's button), ariaOn (aria-pressed, aria-checked or aria-selected is true),
 // oddPaint (at least two siblings share its tag, they all have one background and border colour, and it differs: the chosen
@@ -198,6 +200,19 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		return r.width > 0 && r.height > 0 && 'none' !== styleOf( el ).display;
 	};
 	const textOf = ( el ) => norm( el.textContent );
+	// Whether the line holds, as whole words in any case, words a picked control of the row shows (`sumsUpAnchor`): each of its text
+	// nodes with two letters or more, so a tick or a count beside the name is not a name.
+	const PICKED = '[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]';
+	const namesPicked = ( line, row ) => [ ...row.querySelectorAll( PICKED ) ].some( ( picked ) => {
+		const walker = document.createTreeWalker( picked, NodeFilter.SHOW_TEXT );
+		for ( let node = walker.nextNode(); node; node = walker.nextNode() ) {
+			const word = norm( node.textContent );
+			if ( /\p{L}{2}/u.test( word ) && new RegExp( `(^|[^\\p{L}])${ word.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }($|[^\\p{L}])`, 'iu' ).test( line ) ) {
+				return true;
+			}
+		}
+		return false;
+	} );
 	const kindOf = ( el ) => {
 		const t = textOf( el );
 		if ( ! t ) {
@@ -578,6 +593,9 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			return false;
 		}
 		if ( m.followsAnchor && ! anchorEls( m.followsAnchor ).some( ( a ) => a !== el && ( a.parentElement === el.parentElement || a.parentElement?.parentElement === el.parentElement ) && ( el.compareDocumentPosition( a ) & Node.DOCUMENT_POSITION_PRECEDING ) && ! a.contains( el ) ) ) {
+			return false;
+		}
+		if ( m.sumsUpAnchor && ! ( /\d/.test( textOf( el ) ) && anchorEls( m.sumsUpAnchor ).some( ( a ) => a !== el && ( a.parentElement === el.parentElement || a.parentElement?.parentElement === el.parentElement ) && ( el.compareDocumentPosition( a ) & Node.DOCUMENT_POSITION_PRECEDING ) && ! a.contains( el ) && namesPicked( textOf( el ), a ) ) ) ) {
 			return false;
 		}
 		if ( m.lacksAnchor && anchorEls( m.lacksAnchor ).some( ( a ) => el.contains( a ) ) ) {

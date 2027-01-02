@@ -26,14 +26,18 @@ const db = openDb();
 // with none (the account page, the header's basket) on the surface part-look reads it on.
 const placeOf = ( surface, loc ) => ( loc.template || loc.fillTemplate ? { template: loc.template || loc.fillTemplate, surfaceKey: `template-${ loc.template || loc.fillTemplate }` } : { template: null, surfaceKey: loc.entryOf || surface } );
 
+// For a surface that lists the settings it decides (`settings`: wording only), the last of them, as its rule writes it.
+const listedSetting = ( loc ) => ( loc.settings ? db.prepare( 'SELECT attr_name, attr_type FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( loc.block, loc.settings.at( -1 ) ) : null );
+
 // A setting of the block that paints, read from the framework database (never a made-up name).
 const settingOf = ( block ) => db.prepare( "SELECT attr_name, attr_type FROM block_attributes WHERE block_slug = ? AND css_property IS NOT NULL AND css_property NOT LIKE 'input:%' AND source IN ( 'sgs', 'sgs-ext' ) AND attr_type IN ( 'string', 'boolean', 'number' ) ORDER BY attr_name" ).get( block );
 
 for ( const [ surface, loc ] of Object.entries( locators.surfaces ) ) {
 	test( `MUST FAIL: a planted ${ surface } setting is written by Fill onto the ${ loc.block } node and Solve's trial verdict reaches it`, async () => {
-		const setting = settingOf( loc.block );
-		assert.ok( setting, `the framework database holds a painting setting of ${ loc.block }` );
-		const value = 'string' === setting.attr_type ? 'planted' : ( 'boolean' === setting.attr_type ? true : 7 );
+		const listed = listedSetting( loc );
+		const setting = loc.settings ? listed : settingOf( loc.block );
+		assert.ok( setting, `the framework database holds ${ loc.settings ? 'the listed setting' : 'a painting setting' } of ${ loc.block }` );
+		const value = listed ? 'lowercase' : ( 'string' === setting.attr_type ? 'planted' : ( 'boolean' === setting.attr_type ? true : 7 ) );
 		const node = { name: loc.block, attributes: {}, innerBlocks: [], ...( loc.loopCards ? { itemTemplate: true } : {} ), ...( loc.nodeParts ? { [ loc.nodeParts ]: { planted: { dc: 'Root', tpl: '1' } } } : {} ) };
 		const tree = [ { name: 'sgs/container', attributes: {}, innerBlocks: [ node ] } ];
 		const nodesOf = skeletonNodes( tree );
@@ -42,16 +46,20 @@ for ( const [ surface, loc ] of Object.entries( locators.surfaces ) ) {
 		const { template, surfaceKey } = placeOf( surface, loc );
 		const wanted = partLookSurfacesFor( { locators, template, nodes: nodesOf, surfaceKey } );
 		assert.ok( wanted.some( ( w ) => w.surface === surface ), `${ surface } is Fill's to read on ${ template ? `the ${ template } template` : surfaceKey }` );
-		const planted = { attr: setting.attr_name, value, part: 'planted', property: 'planted', draft: { 1440: value } };
-		const report = { surfaces: { [ surface ]: { block: loc.block, build: { writes: [ planted ], gaps: [], noSetting: [ { part: 'planted', property: 'planted', draft: { 1440: 'x' } } ] } } }, refusals: [], unread: [], failures: [], notes: [] };
+		const planted = { attr: setting.attr_name, value, part: 'planted', property: 'planted', draft: { 1440: value }, ...( listed ? { mode: true } : {} ) };
+		// A wording-only surface hands on nothing it does not list: a look planted beside its wording is not written.
+		const look = listed ? settingOf( loc.block ) : null;
+		const writes = [ planted, ...( look ? [ { attr: look.attr_name, value: 'planted', part: 'planted', property: 'planted', draft: { 1440: 'planted' } } ] : [] ) ];
+		const report = { surfaces: { [ surface ]: { block: loc.block, build: { writes, gaps: [], noSetting: [ { part: 'planted', property: 'planted', draft: { 1440: 'x' } } ] } } }, refusals: [], unread: [], failures: [], notes: [] };
 		const entry = { target: { template }, draftDir: 'sites/x/handoff', draftIndex: 'Index.dc.html' };
 		const out = await partLookModeWrites( { client: 'x', repo: 'R', entry, surfaceKey, nodes: nodesOf, flat, refOf, db, pairedByFill: () => false, out: 'O', run: async () => ( { report } ) } );
 		assert.equal( out.writes.filter( ( w ) => w.attr === setting.attr_name ).length, 1, `${ surface }: one write of ${ setting.attr_name }` );
 		assert.equal( node.attributes[ setting.attr_name ], value );
+		look && assert.equal( node.attributes[ look.attr_name ], undefined, `${ surface }: a look is not written` );
 		assert.equal( out.writes[ 0 ].node, refOf( node ) );
 		// What no setting holds is a Fill row, on the first node of the block.
 		// The loop cards of the product page read the shop's cards, whose gaps the shop surface reports once.
-		assert.equal( out.unmapped.some( ( u ) => 'planted' === u.slot && u.node === refOf( node ) && /^part-look /.test( u.reason ) ), ! loc.loopCards, `${ surface }: the look no setting holds is a Fill row${ loc.loopCards ? ' only on the surface that owns the read' : '' }` );
+		assert.equal( out.unmapped.some( ( u ) => 'planted' === u.slot && u.node === refOf( node ) && /^part-look /.test( u.reason ) ), ! loc.loopCards && ! loc.settings, `${ surface }: the look no setting holds is a Fill row${ loc.loopCards || loc.settings ? ' only on the surface that owns the read' : '' }` );
 		// Solve rebuilds from this tree, so the setting is there to be judged: a rejecting verdict takes it back out.
 		const start = structuredClone( tree );
 		delete nodeByRef( start, refOf( node ) ).attributes[ setting.attr_name ];

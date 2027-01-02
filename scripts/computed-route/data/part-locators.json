@@ -1,6 +1,16 @@
 {
 	"_comment": "How to find each shop look part's element in a client draft (lib/fill-part-look.mjs). A part is keyed by the framework database's css_element for the group's blocks (block_attributes.css_element), so the look table's rows and the older named settings are covered the same way. A locator names structure only: input type, ARIA role, autocomplete token, tag, position, repeated siblings, the kind of text an element holds (currency, count, words, none), what it holds and where it sits; the grammar is documented in lib/fill-part-look-page.mjs. Wording is never a signal. A part with no entry has no locator and shows in the report as such. `pages` roles are filled from the client's page map at run time (the file each WooCommerce page's draft lives in).",
 	"surfaces": {
+		"buybox-words": {
+			"_comment": "A buy box on a page other than the one its look is read on (a box builder on the home page): only the wording of its summary line is read there (`settings`), never a look or a layout.",
+			"group": "boxwords",
+			"block": "sgs/buybox",
+			"anyPage": true,
+			"settings": [
+				"summaryTextOne",
+				"pickSummaryNameCase"
+			]
+		},
 		"cart": {
 			"group": "wc",
 			"block": "woocommerce/cart",
@@ -180,6 +190,111 @@
 		}
 	},
 	"groups": {
+		"boxwords": {
+			"_comment": "A box builder's summary line and the names it lists, found by what they are, for a buy box on a page other than its own: the product page's finders (group buybox) rest on that page's layout. The line under a row of options that holds a number and the words of a picked one; the names are the picked options of that row.",
+			"anchors": {
+				"packTiles": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"button"
+						],
+						"text": "words",
+						"hasAmount": true,
+						"minChildren": 3,
+						"onlyChild": false
+					}
+				},
+				"pickButtons": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"button"
+						],
+						"repeats": true,
+						"text": "words"
+					}
+				},
+				"pickGroups": {
+					"from": "page",
+					"match": {
+						"parentOfAnchor": "pickButtons"
+					}
+				},
+				"pickSummaryLine": {
+					"from": "page",
+					"match": {
+						"tag": [
+							"div",
+							"p"
+						],
+						"text": "words",
+						"control": false,
+						"lacks": {
+							"control": true
+						},
+						"sumsUpAnchor": "pickGroups"
+					},
+					"pick": "last"
+				},
+				"pickMulti": {
+					"_comment": "The buttons of the group that line sums up: the options several of which may be picked.",
+					"from": "pickGroups",
+					"self": true,
+					"match": {
+						"beforeAnchor": "pickSummaryLine"
+					},
+					"rel": "self",
+					"pick": "last"
+				}
+			},
+			"parts": {
+				"pick-summary": {
+					"sameAs": "pickSummaryLine"
+				},
+				"pick-chosen-label": {
+					"_comment": "The words of the options picked in the group that takes several: the element inside a picked button that holds them, or the button itself where it holds them directly.",
+					"from": "pickMulti",
+					"match": {
+						"text": "words",
+						"anyOf": [
+							{
+								"inside": {
+									"tag": [
+										"button"
+									],
+									"ariaOn": true
+								},
+								"lacks": {
+									"square": true
+								}
+							},
+							{
+								"tag": [
+									"button"
+								],
+								"ariaOn": true,
+								"lacks": {
+									"text": "words"
+								}
+							}
+						]
+					},
+					"smallest": true
+				},
+				"pick-pack-chosen": {
+					"_comment": "The number on the chosen pack.",
+					"from": "packTiles",
+					"self": true,
+					"match": {
+						"ariaOn": true
+					},
+					"rel": {
+						"childIndex": 0
+					}
+				}
+			}
+		},
 		"wc": {
 			"probe": "choose",
 			"anchors": {

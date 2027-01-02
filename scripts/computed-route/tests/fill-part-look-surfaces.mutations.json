@@ -52,5 +52,6 @@
 		"find": "const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'walk', 'check', SITE_CHECK ];",
 		"replace": "const ALL_STAGES = [ 'inventory', 'propose', 'fill', 'build', 'toast', 'solve', 'apply', 'shop-look', 'walk', 'check', SITE_CHECK ];",
 		"why": "the shop-look stage is back in the list of stages"
-	}
+	},
+	{"file": "lib/fill-part-look-modes.mjs", "find": "settings && report.surfaces?.[ surface ] && ( report.surfaces[ surface ] = listedOnly( report.surfaces[ surface ], settings ) );", "replace": "", "why": "a wording-only read's looks are written on the page"}
 ]

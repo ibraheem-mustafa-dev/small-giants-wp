@@ -84,7 +84,8 @@ export const ruleSettingsOf = ( modes, block ) => new Set( ( modes?.blocks?.[ bl
 
 // The part-look surfaces a Fill surface reads: [ { surface, block, cross } ] (`cross`: the rules apply to the block's loop cards only: a
 // block whose own page is another template, or a surface whose locator says `loopCards`, the related row's cards on the product page,
-// so a lone card there takes no rule read from the row). nodes: lib/fill-skeleton.mjs::skeletonNodes; template: the surface's target template; surfaceKey:
+// so a lone card there takes no rule read from the row). A locator marked `anyPage` is read on every page that is not the block's own
+// template, and only for the settings it lists (listedOnly). nodes: lib/fill-skeleton.mjs::skeletonNodes; template: the surface's target template; surfaceKey:
 // its surfaces.json key.
 export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = null } ) {
 	const out = [];
@@ -99,6 +100,10 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 			const named = of.filter( ( r ) => r.node[ loc.nodeParts ] ).map( ( r ) => r.index );
 			const at = loc.nth ?? 0;
 			named.length > at && out.push( { surface, block: loc.block, cross: false, node: named[ at ], ...( named.length > 1 && ! loc.eachNode ? { unread: named.slice( 1 ) } : {} ) } );
+			continue;
+		}
+		if ( loc.anyPage ) {
+			! Object.values( locators.surfaces ).some( ( o ) => o.block === loc.block && template && o.template === template ) && out.push( { surface, block: loc.block, cross: false } );
 			continue;
 		}
 		const own = loc.template || loc.fillTemplate;
@@ -117,6 +122,13 @@ export function partLookSurfacesFor( { locators, template, nodes, surfaceKey = n
 	}
 	return out;
 }
+
+// A read whose locator lists the settings it decides (`settings`: a box's wording on a page other than its own) hands on those
+// settings' mode values and gaps and nothing else of the read: the block's looks and layout stay as they are on that page.
+export const listedOnly = ( read, settings ) => ( { block: read.block, build: {
+	writes: ( read.build?.writes || [] ).filter( ( w ) => w.mode && settings.includes( w.attr ) ),
+	gaps: ( read.build?.gaps || [] ).filter( ( g ) => settings.includes( g.setting ) ),
+} } );
 
 // The locators with one surface for each node that names its own draft elements, where the surface is read for `eachNode` of its block
 // (a page's rows of filter chips): the first keeps the surface's name, the next are `<surface>-2` and on.
@@ -499,6 +511,10 @@ export async function partLookModeWrites( o ) {
 		return { ...empty, notes: [ `part-look (${ surface }): ${ why }` ], unread: [ { surface, why } ] };
 	}
 	const refused = [ ...( report.refusals || [] ), ...( report.failures || [] ) ];
+	for ( const { surface } of wanted ) {
+		const { settings } = locators.surfaces[ surface ];
+		settings && report.surfaces?.[ surface ] && ( report.surfaces[ surface ] = listedOnly( report.surfaces[ surface ], settings ) );
+	}
 	// A refused surface's read is not evidence: its rules are not written.
 	const ok = wanted.filter( ( w ) => ! refused.some( ( f ) => f.startsWith( `${ w.surface }:` ) ) );
 	const got = modeWrites( { results: report.surfaces, wanted: ok, nodes: o.nodes, flat: o.flat, refOf: o.refOf, attrExists: o.attrExists ?? settingDeclared( o.db ), attrType: o.attrType ?? ( o.db ? settingType( o.db ) : undefined ), attrShape: o.attrShape ?? ( o.db ? settingShape( o.db ) : undefined ), pairedByFill: o.pairedByFill, drawnAt: o.drawnAt, instanceOf: o.instanceOf ?? instanceOfLocators( { locators, db: o.db } ) } );

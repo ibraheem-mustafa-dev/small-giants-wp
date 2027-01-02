@@ -21,7 +21,8 @@ export function unlocatedParts() {
 	const out = {};
 	for ( const s of Object.values( L.surfaces ) ) {
 		const key = `${ s.group } ${ s.block }`;
-		if ( key in out ) {
+		// A surface that lists the settings it decides writes no looks, so its group need not locate the block's parts.
+		if ( s.settings || key in out ) {
 			continue;
 		}
 		const { rows, names } = blockRows( s.block );

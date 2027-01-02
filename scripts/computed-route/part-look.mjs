@@ -322,7 +322,7 @@ export async function runPartLook( { readCache = null, client, repo = REPO, entr
 		}
 		// The elements a node of the tree names for a surface any page can draw (an accordion's own filter): Root is the served page's component.
 		Object.entries( nodeParts[ surface ] || {} ).forEach( ( [ id, at ] ) => ( shopParts[ id ] = at.map( ( k ) => ( { ...k, dc: 'Root' === k.dc ? String( mainFile ).replace( /\.dc\.html$/, '' ) : k.dc } ) ) ) );
-		const builtin = declaredButtons( loc.block );
+		const builtin = loc.settings ? [] : declaredButtons( loc.block );
 		let spec = { anchors: group.anchors, parts: sharedReadFlags( group.parts ), shopParts, routeHandlers, rootName: String( mainFile ).replace( /\.dc\.html$/, '' ), ...( group.emptyPins ? { emptyPins: group.emptyPins } : {} ), ...( group.conditional ? { conditional: group.conditional } : {} ), ...( group.probe ? { probe: group.probe } : {} ), ...( group.probePart ? { probePart: group.probePart } : {} ) };
 		const also = ( loc.alsoRead || [] ).map( ( role ) => pages[ role ] ).filter( Boolean );
 		const { rows: blockRowsOf, names } = blockRows( loc.block, db );
