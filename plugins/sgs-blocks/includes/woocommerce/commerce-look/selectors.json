@@ -2074,6 +2074,15 @@
 				"basket": "filled"
 			}
 		},
+		"before_first_step_without_express": {
+			"checkout": ".wc-block-checkout__form:not(:has(.wc-block-components-express-payment-continue-rule)) > :has(+ .wc-block-components-checkout-step:nth-child(1 of .wc-block-components-checkout-step))",
+			"wc_version": "11.2.1",
+			"state": "basket filled; guest; any width; no wallet button shows, so no wallet divider is drawn and the part is the element before the first step",
+			"needs": {
+				"basket": "filled",
+				"action": "optional"
+			}
+		},
 		"login_prompt": {
 			"checkout": ".wc-block-checkout__login-prompt,.sgs-checkout-login-prefix,.sgs-checkout-login-line,.sgs-checkout-login-link,.sgs-checkout-signed-in",
 			"label": "Sign in prompt",

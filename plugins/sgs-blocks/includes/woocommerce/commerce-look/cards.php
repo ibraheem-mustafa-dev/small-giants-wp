@@ -227,6 +227,7 @@ function sgs_commerce_look_cards_css( array $attrs, string $block, string $root 
 		. sgs_commerce_look_step_connector_css( $attrs, $block, $root )
 		. sgs_commerce_look_step_number_css( $attrs, $block, $root )
 		. sgs_commerce_look_step_title_hug_css( $attrs, $block, $root )
+		. sgs_commerce_look_first_step_overhang_css( $attrs, $block, $root )
 		. sgs_commerce_look_lifted_login_css( $attrs, $block, $root )
 		. sgs_commerce_look_spread_label_css( $attrs, $block, $root )
 		. sgs_commerce_look_edit_link_row_css( $attrs, $block, $root )
@@ -402,6 +403,43 @@ function sgs_commerce_look_step_title_hug_css( array $attrs, string $block, stri
 	$css     .= sgs_emit_responsive_css( $split, array( $layers ) );
 	$own      = sgs_commerce_look_selector( 'summary_stacked_title', $block, $root . $root . $root );
 	return $css . ( '' === $own ? '' : $own . '{background-image:none;}' );
+}
+
+/**
+ * The first checkout step's room for a heading that sits on its top line. A step title pulled up onto the line
+ * (a negative top value of `sgsStepHeadingContainerMargin`) stands above the step's box by that pull, less the step's top
+ * border and padding. Each later step has that room in the space under the step before it, and the first one in the space
+ * under WooCommerce's wallet divider, which is drawn only with the wallet buttons. Without the divider the element before the
+ * first step holds the overhang as its bottom padding: padding, because a margin there merges with the margin above it in a
+ * checkout laid out in two columns. Prints nothing where no width lifts the title.
+ *
+ * @param array<string, mixed> $attrs Set attributes.
+ * @param string               $block 'cart' or 'checkout'.
+ * @param string               $root  Scope selector.
+ * @return string CSS text.
+ */
+function sgs_commerce_look_first_step_overhang_css( array $attrs, string $block, string $root ): string {
+	$before = sgs_commerce_look_selector( 'before_first_step_without_express', $block, $root );
+	if ( '' === $before ) {
+		return '';
+	}
+	$names  = array( 'sgsStepHeadingContainerMargin', 'sgsStepBorderWidth', 'sgsStepPadding' );
+	$now    = array_fill_keys( $names, '0px' );
+	$values = array();
+	// Widest width first: a narrower one keeps each value it does not set itself.
+	foreach ( array( 'desktop', 'tablet', 'mobile' ) as $tier ) {
+		foreach ( $names as $name ) {
+			$own = $attrs[ $name ][ $tier ]['top'] ?? '';
+			$own = is_numeric( $own ) ? $own . 'px' : (string) $own;
+			if ( '' !== $own && ! sgs_css_value_has_breakout( $own ) ) {
+				$now[ $name ] = $own;
+			}
+		}
+		if ( array() !== $values || (float) $now['sgsStepHeadingContainerMargin'] < 0 ) {
+			$values[ $tier ] = vsprintf( 'max(0px,-1 * %s - %s - %s)', array_values( $now ) );
+		}
+	}
+	return array() === $values ? '' : sgs_emit_responsive_css( $before, array( array( 'value' => $values, 'css' => 'padding-bottom' ) ) );
 }
 
 /**
