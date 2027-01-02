@@ -10,7 +10,7 @@ created: 2026-12-25
 
 - **Done (2027-01-01):** the final clone of all three sites at `5df70f4c1`, with all 37 approved corrections (`.claude/causes/2026-12-31-foundations.json`). Clones: http://localhost:8141 (Mama's), 8189 (Eye Care), 8179 (Indus); as they were before: 8180, 8182, 8181.
 - **Measured before and after** (`A:/sgs-tmp/b30/res/`): things that differ from the draft fell 252 to 204 (Mama's), 258 to 169 (Eye Care), 185 to 147 (Indus); 107 readings are new or worse.
-- **Found so far:** every difference is sorted; six causes are proved and tried (below, "What the results have shown so far"), the rest are being traced.
+- **Found so far:** every difference is sorted; 42 faults have a cause (`A:/sgs-tmp/b30/cause2/`), 25 of them checked by someone else. The items the tool cannot judge (about 740 checklist lines, not 740 faults) are being checked by hand, one helper per site (`b30/check/BRIEF.md`, answers in `<site>.answers.json`).
 - **Next:** finish the causes, have them checked, bring Bean the results with pictures on 2 January, tell the "Radeon 7900 XTX local AI" session it may start, then clear the A: folders. Steps: the end of `A:/sgs-tmp/b30/fix/join-notes.md`.
 - **Open records:** the 77, 153, 150 and 37 are built and pushed; `close` needs each fault's `after`, and changing a cause or fix drops its approval. `A:\sgs-tmp\reseed-1219h\fw23.db` stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
@@ -1007,6 +1007,13 @@ Method lesson to put to Bean as wording for root `CLAUDE.md` "Finding a cause": 
 - A dropped connection to Google Fonts or unpkg stopped three pages in Apply (Indus home and ordering-ahead-for-eid, Eye Care's checkout; all redone). The draft's outside files are fetched afresh on every page load, and `draft-boot.mjs::loadDraft` tries twice with no pause: keep one stored copy per run and serve it.
 - `site-settings` writes toast and scrollbar tokens to the snapshot after Fill and does not sync the site's `theme.json`, so a page redone later is refused and the site runs the old value until the next sync (Eye Care's thin scrollbar, 10px for 8px).
 - Site check: "Every Custom CSS rule matches" counts rules for states not open at rest; the menu check refuses brand archive links the page map does not hold; the WooCommerce check stops on the selector `.sgs-commerce-look :has(> input[value=""])) label`; Mama's `/gifts/` redirect to its first filter is the finished site's behaviour too.
+
+**State of the results list (2 January, 00:58):**
+
+- Records: `A:/sgs-tmp/b30/cause2/{lead,in,mm,mm2,ec}.record.json`, joined by `join.py <out.json>`; the lead's is written by `lead/write.py`, never by hand. Checkers' answers: `ver1/`, `ver2/`, `ver3/` `verdicts.json`.
+- What the checkers changed: the Indus home photo needs one change, Fill using the late step's own part picker (the safety step stays as it is); the "filters reload" and "Add a Taster Trio" faults date from 23 and 13 December; wording rulings go into each site's `divergences.json`, which can already write words; the photo-tint ruling must name the whole product card (naming the picture part is refused); a part is named so that no other kind answers to it, both ways round (`lead2/kind3.mjs`, 4 of 4,965 names change, all four rightly); the phone bar's words need a place for the product's name.
+- Not faults: the upload icon (IN-8) belongs to the approved shared symbol reader; the brown placeholder text (MM-18), by the written rule that a browser's own grey is not copied; the gift card heading "Choose an amount" (MM-15), because one word in one place earns no new setting (rule of 27 December).
+- Next: `ver3` for MM-9 to MM-19 and EC-1 to EC-7, the hand checks, then join, `causes.py check`, commit as `.claude/causes/2027-01-02-clone-results.json`, `propose`, and Bean's list with pictures (`b30/res/bean/*.jpg`). Bean was told on 2 January that 740 is checklist lines, 520 is differences (695 before) and about 31 real faults so far.
 
 **What the results have shown so far (1 January, 23:50; nothing here is built before Bean's yes to the results list):**
 
