@@ -559,11 +559,11 @@ select.sgs-form-field__input {
 
 /* A filled field's label takes the theme text colour unless a Label colour is set: these weigh no more than the resting
    rule, so the form's and the field's own scoped Label colour win. */
-.sgs-form-field--text:where(:not(.sgs-form-field--static-label):has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label,
-.sgs-form-field--email:where(:not(.sgs-form-field--static-label):has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label,
-.sgs-form-field--phone:where(:not(.sgs-form-field--static-label):has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label,
-.sgs-form-field--number:where(:not(.sgs-form-field--static-label):has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label,
-.sgs-form-field--textarea:where(:not(.sgs-form-field--static-label):has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label {
+.sgs-form-field--text:where(:not(.sgs-form-field--static-label)):where(:has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label,
+.sgs-form-field--email:where(:not(.sgs-form-field--static-label)):where(:has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label,
+.sgs-form-field--phone:where(:not(.sgs-form-field--static-label)):where(:has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label,
+.sgs-form-field--number:where(:not(.sgs-form-field--static-label)):where(:has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label,
+.sgs-form-field--textarea:where(:not(.sgs-form-field--static-label)):where(:has(.sgs-form-field__input:not(:placeholder-shown))) .sgs-form-field__label {
 	color: var(--wp--preset--color--text, #1e1e1e);
 }
 
