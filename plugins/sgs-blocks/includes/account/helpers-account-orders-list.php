@@ -10,6 +10,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/cart-line-summary/functions.php';
+
 require_once __DIR__ . '/helpers-account-button-icon.php';
 
 if ( ! function_exists( 'sgs_account_order_status_name' ) ) {
@@ -104,24 +106,6 @@ if ( ! function_exists( 'sgs_account_money' ) ) {
 	}
 }
 
-if ( ! function_exists( 'sgs_account_order_line_name' ) ) {
-	/**
-	 * The name an order line goes by in a one-line summary: the product's name when the line still carries its variation's
-	 * own name (which lists the attributes), else the line's name (a simple product, or a name the shop's wording set).
-	 *
-	 * @param \WC_Order_Item_Product $item The order line.
-	 * @return string Plain text.
-	 */
-	function sgs_account_order_line_name( $item ): string {
-		$name    = (string) $item->get_name();
-		$product = method_exists( $item, 'get_product' ) ? $item->get_product() : null;
-		if ( ! $product || ! method_exists( $product, 'is_type' ) || ! $product->is_type( 'variation' ) || (string) $product->get_name() !== $name ) {
-			return $name;
-		}
-		return (string) $product->get_title();
-	}
-}
-
 if ( ! function_exists( 'sgs_account_order_names_line' ) ) {
 	/**
 	 * An order's item names as one line, comma-separated. An order holding an item with add-ons ends with the shop's words
@@ -160,7 +144,7 @@ if ( ! function_exists( 'sgs_account_order_summary' ) ) {
 		foreach ( $order->get_items() as $item ) {
 			$brands  = function_exists( 'wp_get_post_terms' ) ? wp_get_post_terms( (int) $item->get_product_id(), 'product_brand', array( 'fields' => 'names' ) ) : array();
 			$brand   = is_array( $brands ) && isset( $brands[0] ) ? (string) $brands[0] : '';
-			$names[] = trim( $brand . ' ' . sgs_account_order_line_name( $item ) );
+			$names[] = trim( $brand . ' ' . \SGS\Blocks\sgs_order_line_name( $item ) );
 		}
 		return sgs_account_order_names_line( $order, $names );
 	}

@@ -501,3 +501,22 @@ if ( ! function_exists( __NAMESPACE__ . '\\sgs_cart_line_summary_for_order_item'
 		return $lines;
 	}
 }
+
+if ( ! \function_exists( __NAMESPACE__ . '\\sgs_order_line_name' ) ) {
+	/**
+	 * The name an order line goes by wherever we print it: the product's name when the line still carries its variation's
+	 * own name (which lists the choices, printed in the line beneath), else the line's name (a simple product, or a name the
+	 * shop's wording set).
+	 *
+	 * @param \WC_Order_Item_Product $item The order line.
+	 * @return string Plain text.
+	 */
+	function sgs_order_line_name( $item ): string {
+		$name    = (string) $item->get_name();
+		$product = \method_exists( $item, 'get_product' ) ? $item->get_product() : null;
+		if ( ! $product || ! \method_exists( $product, 'is_type' ) || ! $product->is_type( 'variation' ) || (string) $product->get_name() !== $name ) {
+			return $name;
+		}
+		return (string) $product->get_title();
+	}
+}

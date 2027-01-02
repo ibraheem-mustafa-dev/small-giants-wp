@@ -11,6 +11,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once dirname( __DIR__ ) . '/cart-line-summary/functions.php';
+
 if ( ! function_exists( 'sgs_order_items_image_id' ) ) {
 	/**
 	 * The attachment id of an order line's picture: the variation's own, else the product's.
@@ -56,7 +58,10 @@ if ( ! function_exists( 'sgs_order_items_data' ) ) {
 		$lines    = array();
 		foreach ( $order->get_items() as $item ) {
 			$meta = array();
-			foreach ( $item->get_formatted_meta_data() as $entry ) {
+			$name = \SGS\Blocks\sgs_order_line_name( $item );
+			// WooCommerce leaves a choice out of the rows when the line's stored name says it, so a line shown by the
+			// product's name asks for all its rows.
+			foreach ( $item->get_formatted_meta_data( '_', (string) $item->get_name() !== $name ) as $entry ) {
 				$meta[] = array(
 					'label' => wp_strip_all_tags( (string) $entry->display_key ),
 					'value' => wp_strip_all_tags( (string) $entry->display_value ),
@@ -64,7 +69,7 @@ if ( ! function_exists( 'sgs_order_items_data' ) ) {
 			}
 			$lines[] = array(
 				'qty'      => (int) $item->get_quantity(),
-				'name'     => wp_strip_all_tags( (string) $item->get_name() ),
+				'name'     => wp_strip_all_tags( $name ),
 				'meta'     => $meta,
 				'price'    => (string) $order->get_formatted_line_subtotal( $item ),
 				'image_id' => sgs_order_items_image_id( $item ),

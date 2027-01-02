@@ -85,7 +85,7 @@ if ( ! function_exists( 'sgs_account_order_item_names' ) ) {
 	function sgs_account_order_item_names( $order ): string {
 		$names = array();
 		foreach ( $order->get_items() as $item ) {
-			$names[] = sgs_account_order_line_name( $item );
+			$names[] = \SGS\Blocks\sgs_order_line_name( $item );
 		}
 		return sgs_account_order_names_line( $order, $names );
 	}
@@ -146,7 +146,7 @@ if ( ! function_exists( 'sgs_account_order_items_html' ) ) {
 				. ( $image ? '<img src="' . esc_url( (string) $image ) . '" alt="" loading="lazy">' : '' )
 				. '</div><div class="sgs-account__od-item-info">'
 				. ( '' !== $brand ? '<div class="sgs-account__od-item-brand">' . esc_html( $brand ) . '</div>' : '' )
-				. '<div class="sgs-account__od-item-name">' . ( $qty ? '<span class="sgs-account__od-item-qty">' . esc_html( (string) (int) $item->get_quantity() ) . ' &times; </span>' : '' ) . esc_html( (string) $item->get_name() ) . '</div>'
+				. '<div class="sgs-account__od-item-name">' . ( $qty ? '<span class="sgs-account__od-item-qty">' . esc_html( (string) (int) $item->get_quantity() ) . ' &times; </span>' : '' ) . esc_html( \SGS\Blocks\sgs_order_line_name( $item ) ) . '</div>'
 				. ( '' !== $meta ? '<div class="sgs-account__od-item-meta">' . esc_html( $meta ) . '</div>' : '' )
 				. '</div><div class="sgs-account__od-item-total">' . sgs_account_money( (float) $item->get_total() + (float) $item->get_total_tax(), $attributes ) . '</div></div>';
 		}
