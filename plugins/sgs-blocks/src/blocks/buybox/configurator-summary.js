@@ -55,7 +55,7 @@ export function perUnitText( pence, pack, currency ) {
 		'string' === typeof currency
 			? { currency_prefix: currency }
 			: currency;
-	return `${ formatMoney( each, format, false ) } each`;
+	return `${ formatMoney( each, format ) } each`;
 }
 
 /**

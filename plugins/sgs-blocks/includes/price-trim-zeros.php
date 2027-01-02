@@ -15,10 +15,10 @@
  * (HTML and plain, whatever request sends it), the checkout page with its
  * order-received endpoint, and the account's order views.
  *
- * Prices formatted in the browser follow the same switch: the product card
- * through its Interactivity context (`trimZeros`), the bag and wishlist panel
- * through the `sgs-trim-zeros` body class. Their symbol side and thousand and
- * decimal marks come from `sgs_currency_format()` or the Store API totals.
+ * Prices formatted in the browser follow the same switch: the product card, the
+ * buy box, the bag and the wishlist panel read the `sgs-trim-zeros` body class.
+ * Their symbol side and thousand and decimal marks come from
+ * `sgs_currency_format()` or the Store API totals.
  *
  * @package SGS\Blocks
  */

@@ -1,0 +1,50 @@
+{
+ "productId": "385",
+ "decimals": 2,
+ "currencySymbol": "£",
+ "priceDisplay": "£139",
+ "selectedKey": "pa_colour:gold|pa_size:m",
+ "selectedAxes": {
+  "pa_colour": "gold",
+  "pa_size": "m"
+ },
+ "taxDisplayMode": "auto",
+ "combos": {
+  "pa_colour:gold|pa_size:s": {
+   "variationId": 499,
+   "priceMinor": 13900,
+   "regularMinor": 13900,
+   "saleMinor": null,
+   "pctOff": 0,
+   "pctDisplay": "",
+   "inStock": true,
+   "imageUrl": "https://example.test/wp-content/uploads/2026/12/photo-to-come-300x300.avif",
+   "imageId": 498,
+   "hasOwnImage": false,
+   "exMinor": 13900,
+   "taxMinor": 0,
+   "regularExMinor": 13900,
+   "unitDivisor": 0,
+   "unitLabel": "",
+   "discountLabel": ""
+  },
+  "pa_colour:black|pa_size:s": {
+   "variationId": 500,
+   "priceMinor": 13900,
+   "regularMinor": 13900,
+   "saleMinor": null,
+   "pctOff": 0,
+   "pctDisplay": "",
+   "inStock": true,
+   "imageUrl": "https://example.test/wp-content/uploads/2026/12/photo-to-come-300x300.avif",
+   "imageId": 498,
+   "hasOwnImage": false,
+   "exMinor": 13900,
+   "taxMinor": 0,
+   "regularExMinor": 13900,
+   "unitDivisor": 0,
+   "unitLabel": "",
+   "discountLabel": ""
+  }
+ }
+}

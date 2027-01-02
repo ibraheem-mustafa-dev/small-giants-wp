@@ -401,18 +401,12 @@ function recordDemandAttempt( ctx, comboKey, reason ) {
  * @return {string}      Formatted price string, e.g. "£9.99".
  */
 function formatPrice( minor, ctx ) {
-	return formatMoney(
-		minor,
-		{
-			currency_minor_unit:
-				typeof ctx.decimals === 'number' ? ctx.decimals : 2,
-			currency_prefix: ctx.currencySymbol || '',
-			...ctx.currency,
-		},
-		// Whole amounts drop ".00" when the card is set to (context.trimZeros,
-		// includes/price-trim-zeros.php), as wc_trim_zeros() does server-side.
-		!! ctx.trimZeros
-	);
+	return formatMoney( minor, {
+		currency_minor_unit:
+			typeof ctx.decimals === 'number' ? ctx.decimals : 2,
+		currency_prefix: ctx.currencySymbol || '',
+		...ctx.currency,
+	} );
 }
 
 /**
