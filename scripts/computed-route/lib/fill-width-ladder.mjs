@@ -38,7 +38,7 @@ import { sameCanonical } from './css-equivalence/values.mjs';
 import { copyClassSlot, paintsPart } from './fill-loop-copy.mjs';
 import { tracksSetting } from './normalise.mjs';
 import { autoTrackList } from './fill-auto-tracks.mjs';
-import { onRootClass, scopedSelector } from './fill-scoped-selector.mjs';
+import { blockNamed, onRootClass, scopedSelector } from './fill-scoped-selector.mjs';
 import { needsArgument } from './needs-argument.mjs';
 
 // The gap rows this pass reads: the one-value-every-width shape gap, a value the setting's enum does not hold, a keyword a
@@ -184,7 +184,7 @@ export const safeCss = ( prop, slot, values ) => /^[a-z-]+$/.test( prop ) && saf
 
 // Rung 4: the scoped @media rules. Returns { ranges, css, snaps } or null when the value cannot be written as safe CSS. `companion`:
 // declarations written in every rule beside the property (a grid's tracks beside its flow direction).
-function cssRules( { prop, slot, state, widths, read = widths, values, series, skip = null, companion = '' } ) {
+function cssRules( { prop, slot, naming, state, widths, read = widths, values, series, skip = null, companion = '' } ) {
 	const pseudo = state ? STATE_PSEUDO[ state ] : '';
 	if ( undefined === pseudo || ! safeCss( prop, slot, widths.map( ( w ) => values[ w ] ) ) ) {
 		return null;
@@ -192,7 +192,7 @@ function cssRules( { prop, slot, state, widths, read = widths, values, series, s
 	const { ranges: all, snaps } = widthSpans( { widths: read, values, series } );
 	// The range whose value a setting already holds is not repeated as a rule (`skip`, lib/fill-width-ladder.mjs::restingHeld).
 	const merged = null === skip ? all : all.filter( ( s ) => s.value !== skip );
-	const sel = scopedSelector( slot, pseudo || '' );
+	const sel = scopedSelector( slot, pseudo || '', naming );
 	return { ranges: merged, css: merged.map( ( s ) => mediaRule( s.range, `${ sel } { ${ prop }: ${ s.value };${ companion ? ` ${ companion }` : '' } }` ) ).join( ' ' ), snaps };
 }
 
@@ -467,10 +467,10 @@ function ladder( { row, hit, nodes, flat, ctx, out, scope, entries, date, collap
 	const flowed = ( proportional || !! auto ) && widths.every( ( w ) => [ undefined, '', 'row' ].includes( reads.declared?.[ w ]?.[ home.id ]?.[ 'grid-auto-flow' ] ) );
 	const companion = flowed ? 'grid-auto-flow: row;' : '';
 	const css = auto && safeCss( prop, cssSlot, [ auto ] )
-		? { ranges: [ { range: [ 0, Infinity ], value: auto } ], css: `&${ cssSlot ? ` ${ cssSlot }` : '' } { ${ prop }: ${ auto };${ companion ? ` ${ companion }` : '' } }`, snaps: [] }
+		? { ranges: [ { range: [ 0, Infinity ], value: auto } ], css: `&${ cssSlot ? ` ${ blockNamed( cssSlot, { block: rec.name, cal } ) }` : '' } { ${ prop }: ${ auto };${ companion ? ` ${ companion }` : '' } }`, snaps: [] }
 		// The ranges are cut among every width the element is read at: a width the value is blank at has no rule, unless the
 		// sweep states the property (it then knows the value between the read widths).
-		: cssRules( { prop, slot: cssSlot, state, widths, read: ruleSeries?.length ? widths : WIDTHS.filter( ( w ) => widths.includes( w ) || ( reads.widths?.[ w ]?.[ home.id ] && ! reads.widths[ w ][ home.id ].missing ) ), values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null, companion } );
+		: cssRules( { prop, slot: cssSlot, naming: { block: rec.name, cal }, state, widths, read: ruleSeries?.length ? widths : WIDTHS.filter( ( w ) => widths.includes( w ) || ( reads.widths?.[ w ]?.[ home.id ] && ! reads.widths[ w ][ home.id ].missing ) ), values: ruleValues, series: ruleSeries, skip: holds ? ruleValues[ widest ] : null, companion } );
 	if ( ! css ) {
 		return false;
 	}

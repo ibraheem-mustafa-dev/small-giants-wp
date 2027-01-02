@@ -1377,7 +1377,7 @@ export function residualCssWrites( { nodes, flat, refOf, reads, db, unmapped, wr
 		// Rules at every width first, then the @media rules from the narrowest range up; resting before a state.
 		const order = ( g ) => ( 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? -1 : g.range[ 0 ] );
 		const rules = [ ...groups.values() ].sort( ( a, b ) => order( a ) - order( b ) || a.slot.localeCompare( b.slot ) || ( a.pseudo || '' ).localeCompare( b.pseudo || '' ) || ( a.guard || '' ).localeCompare( b.guard || '' ) ).map( ( g ) => {
-			const at = undefined === g.over ? scopedSelector( g.slot, `${ g.guard || '' }${ g.pseudo || '' }` ) : `&${ g.over ? ` ${ g.over }` : '' }${ g.pseudo || '' }${ g.slot.slice( g.over.length ).replace( /^(?=[^ ])/, ' ' ) }${ g.guard || '' }`;
+			const at = undefined === g.over ? scopedSelector( g.slot, `${ g.guard || '' }${ g.pseudo || '' }`, { block: rec.name, cal } ) : `&${ g.over ? ` ${ g.over }` : '' }${ g.pseudo || '' }${ g.slot.slice( g.over.length ).replace( /^(?=[^ ])/, ' ' ) }${ g.guard || '' }`;
 			const body = `${ onRootClass( at, rec.name ) } { ${ g.decls.map( ( x ) => `${ x.prop }: ${ x.value };` ).join( ' ' ) } }`;
 			return { ...g, css: 0 === g.range[ 0 ] && Infinity === g.range[ 1 ] ? body : mediaRule( g.range, body ) };
 		} );

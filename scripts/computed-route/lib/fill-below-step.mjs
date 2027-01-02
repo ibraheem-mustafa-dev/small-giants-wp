@@ -89,7 +89,7 @@ export function belowStepWrites( { nodes, flat, refOf, db, settled, steps, clien
 			out.notes.push( `${ why.split( '; ' )[ 0 ] }; it cannot be written as safe CSS` );
 			continue;
 		}
-		const css = onRootClass( mediaRule( [ lo, at ], `${ scopedSelector( cssSlot, '' ) } { ${ row.property }: ${ value }; }` ), rec.name );
+		const css = onRootClass( mediaRule( [ lo, at ], `${ scopedSelector( cssSlot, '', { block: rec.name, cal } ) } { ${ row.property }: ${ value }; }` ), rec.name );
 		for ( const p of scopedCssPuts( node, { css, index: rec.index, why: `default below the step (${ row.property })`, label: `${ row.property } below ${ at }px` } ) ) {
 			put( { attr: p.attr, value: p.value }, { prop: p.prop, covers: row.property } );
 		}

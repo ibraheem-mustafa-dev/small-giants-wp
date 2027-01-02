@@ -184,7 +184,7 @@ function placeRules( members ) {
 }
 
 // held: more devices a property is already held on, by `node|slot|property` (a strip side the root holds).
-export function stepRungWrites( { db = needsArgument( 'stepRungWrites', 'db' ), nodes, flat, refOf, reads, writes, held = new Map(), scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
+export function stepRungWrites( { db = needsArgument( 'stepRungWrites', 'db' ), nodes, flat, refOf, reads, writes, held = new Map(), calFor = () => null, scope = '', entries = [], date = new Date().toISOString().slice( 0, 10 ) } ) {
 	const out = { writes: [], notes: [], ledger: [], gaps: [] };
 	const rules = new Map();
 	const sets = new Map();
@@ -250,7 +250,7 @@ export function stepRungWrites( { db = needsArgument( 'stepRungWrites', 'db' ), 
 		const rec = list[ 0 ].rec;
 		const node = flat[ rec.index ];
 		const ruleCss = ( r ) => {
-			const body = `${ onRootClass( scopedSelector( r.slot ), rec.name ) } { ${ r.decls.join( ' ' ) } }`;
+			const body = `${ onRootClass( scopedSelector( r.slot, '', { block: rec.name, cal: calFor( rec.name, rec ) } ), rec.name ) } { ${ r.decls.join( ' ' ) } }`;
 			return 0 === r.range[ 0 ] && Infinity === r.range[ 1 ] ? body : mediaRule( r.range, body );
 		};
 		const css = list.map( ruleCss ).join( ' ' );

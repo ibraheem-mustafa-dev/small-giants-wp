@@ -7,9 +7,10 @@ import { openDb } from './db.mjs';
 
 // A part's path under the block's scope `&`, with `suffix` (a guard and a state) before its pseudo-element. The root's own
 // pseudo-element is `&::before`, never a descendant's. A link or heading wrapper is printed only by an instance with a link
-// or a heading level, so a path through one holds with it and without it.
-export function scopedSelector( slot = '', suffix = '' ) {
-	const [ , path, pseudo = '' ] = /^(.*?)(::[\w-]+)?$/.exec( String( slot ?? '' ) );
+// or a heading level, so a path through one holds with it and without it. With `naming` ({ block, cal }) the path names
+// each part as the block does (blockNamed).
+export function scopedSelector( slot = '', suffix = '', naming = null ) {
+	const [ , path, pseudo = '' ] = /^(.*?)(::[\w-]+)?$/.exec( naming ? blockNamed( slot, naming ) : String( slot ?? '' ) );
 	const [ , above, wrapper, below ] = /^(?:(.*) > )?(\.sgs-[\w-]+__(?:link|heading)) > (.+)$/.exec( path ) || [];
 	let at = `&${ path ? ` ${ path }` : '' }`;
 	if ( wrapper ) {
@@ -19,6 +20,46 @@ export function scopedSelector( slot = '', suffix = '' ) {
 }
 
 const BLOCKS_DIR = path.join( path.dirname( fileURLToPath( import.meta.url ) ), '..', '..', '..', 'plugins', 'sgs-blocks', 'src', 'blocks' );
+const blockFile = ( short ) => path.join( BLOCKS_DIR, short, 'block.json' );
+const declared = new Map();
+// The named parts a block's block.json declares (`supports.sgs.elements`).
+function elementsOf( block ) {
+	const name = String( block );
+	if ( ! declared.has( name ) ) {
+		const file = blockFile( name.replace( /^sgs\//, '' ) );
+		declared.set( name, name.startsWith( 'sgs/' ) && fs.existsSync( file ) ? Object.values( JSON.parse( fs.readFileSync( file, 'utf8' ) ).supports?.sgs?.elements ?? {} ) : [] );
+	}
+	return declared.get( name );
+}
+
+// The positions of `.cls` (after the path `above`) that a setting was measured to paint.
+function paintedAt( setting, above, cls ) {
+	const head = `${ above }.${ cls }:nth-of-type(`;
+	const slots = setting?.slots?.length ? setting.slots : [ setting?.slot ];
+	return new Set( slots.filter( ( s ) => String( s ?? '' ).startsWith( head ) ).map( ( s ) => Number.parseInt( s.slice( head.length ), 10 ) ) );
+}
+
+// A calibrated path counts a repeated part on the calibration's own instance, which another instance need not share (a form
+// of one step prints its Send button alone, not third). So a position becomes a name where the block gives one: the modifier
+// part it declares (`.sgs-x__y--z`) whose settings paint that position and no other, and, for a child block's item found
+// under the shared wrapper class, the child block's own class. Every other position is the block's own order and stays.
+export function blockNamed( slot, { block, cal = null } ) {
+	const items = String( slot ?? '' ).replace( /\.sgs-container:nth-of-type\(\d+\)(?=(?::[\w-]+)? > \.sgs-([\w-]+?)__)/g, ( found, child ) => ( 'container' !== child && `sgs/${ child }` !== block && fs.existsSync( blockFile( child ) ) ? `.sgs-${ child }` : found ) );
+	return items.replace( /\.(sgs-[\w-]+?__[A-Za-z0-9-]+):nth-of-type\((\d+)\)/g, ( found, cls, n, at, whole ) => {
+		const painted = new Map();
+		for ( const e of elementsOf( block ).filter( ( x ) => x.selector?.startsWith( `.${ cls }--` ) && /^\.[\w-]+$/.test( x.selector ) ) ) {
+			for ( const attr of Object.values( e.attrMap ?? {} ) ) {
+				const positions = paintedAt( cal?.settings?.[ attr ], whole.slice( 0, at ), cls );
+				if ( 1 === positions.size ) {
+					painted.set( e.selector, ( painted.get( e.selector ) ?? new Set() ).add( ...positions ) );
+				}
+			}
+		}
+		const names = [ ...painted ].filter( ( [ , positions ] ) => 1 === positions.size && positions.has( Number( n ) ) );
+		return 1 === names.length ? names[ 0 ][ 0 ] : found;
+	} );
+}
+
 const roots = new Map();
 // The classes a block can carry on its own root element: its name's (`sgs-<slug>`), WordPress's for the block, and the class of
 // an element its block.json declares as the surface with no selector of its own (a media element printed with no wrapper).

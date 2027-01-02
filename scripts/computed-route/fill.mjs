@@ -570,7 +570,7 @@ export async function fillSurface( o ) {
 		// A px band cap the generic path wrote from a draft wrapper counts the band's side padding too, which is written by now (lib/fill-band.mjs::fillBorderBoxBand).
 		nodes.forEach( ( rec ) => fillBorderBoxBand( { db, flat, reads, out: result }, rec, refOf( flat[ rec.index ] ), nodeCal( rec.name, rec ) ) );
 		// A step between the read widths that a written per-device setting cannot hold, as a scoped @media rule at the draft's threshold (lib/fill-step-rungs.mjs).
-		const stepRungs = stepRungWrites( { db, nodes, flat, refOf, reads, writes: result.writes, held: stripSidesHeld( { nodes, flat, refOf, rule: stripRule() } ), scope: o.surface, entries: divergenceLedger.entries() } );
+		const stepRungs = stepRungWrites( { db, nodes, flat, refOf, reads, writes: result.writes, held: stripSidesHeld( { nodes, flat, refOf, rule: stripRule() } ), calFor: nodeCal, scope: o.surface, entries: divergenceLedger.entries() } );
 		divergenceLedger.add( stepRungs.ledger );
 		result.writes.push( ...stepRungs.writes );
 		result.notes.push( ...stepRungs.notes );
@@ -838,6 +838,7 @@ export async function fillSurface( o ) {
 		// A slider moves on by the cards the draft's own arrow press does, per device (lib/fill-slider-step.mjs).
 		const sliderStep = await sliderStepWrites( { cache: readCache, nodes, flat, refOf, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } );
 		result.writes.push( ...sliderStep.writes );
+		result.notes.push( ...cardHeights.notes );
 		const arrowIcons = arrowIconWrites( { nodes, flat, refOf, reads, declares: ( b, a ) => !! db.prepare( 'SELECT 1 FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a ), defaultOf: ( b, a ) => {
 			const row = db.prepare( 'SELECT default_value FROM block_attributes WHERE block_slug = ? AND attr_name = ?' ).get( b, a );
 			try {
