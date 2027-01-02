@@ -2244,13 +2244,15 @@ body:where(.post-type-archive-product) :where(.sgs-shop-layout) .product-card {
 
 /* Chevron drawn in CSS rather than shipped as an icon — it is two borders, and
    an inline SVG per group would be bytes for no gain. currentColor so it tracks
-   the heading colour on any palette. */
+   the heading colour on any palette. It keeps the same empty room on both sides
+   of the drawing, as a drawn arrow picture does, so the row's gap is measured
+   to that room and not to the lines. */
 .sgs-shop-filters__group-summary::after {
 	content: "";
 	flex: 0 0 auto;
 	width: var(--sgs-filter-group-arrow-side, 0.34em);
 	height: var(--sgs-filter-group-arrow-side, 0.34em);
-	margin-right: 0.25em;
+	margin-inline: 0.25em;
 	border-right: 1px solid currentColor;
 	border-bottom: 1px solid currentColor;
 	transform: rotate(45deg) translate(calc(var(--sgs-filter-group-arrow-side, 0.34em) * -0.25), calc(var(--sgs-filter-group-arrow-side, 0.34em) * -0.25));
@@ -3469,7 +3471,7 @@ body.sgs-shop-active-bar .sgs-shop-filters .wp-block-woocommerce-product-filter-
 	order: 2;
 	width: var(--sgs-filter-group-arrow-side, 0.34em);
 	height: var(--sgs-filter-group-arrow-side, 0.34em);
-	margin-right: 0.25em;
+	margin-inline: 0.25em;
 	border-right: 1px solid currentColor;
 	border-bottom: 1px solid currentColor;
 	transform: rotate(45deg) translate(calc(var(--sgs-filter-group-arrow-side, 0.34em) * -0.25), calc(var(--sgs-filter-group-arrow-side, 0.34em) * -0.25));
