@@ -829,7 +829,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		return /^(inline|contents)/.test( getComputedStyle( el ).display ) || ( /flex$/.test( box?.display ?? '' ) && box.flexDirection.startsWith( 'row' ) );
 	}
 
-	function lines( hits ) {
+	function ownLines( hits ) {
 		return hits.filter( ( a ) => {
 			for ( let el = a; el.parentElement && inLine( el ); ) {
 				el = el.parentElement;
@@ -855,7 +855,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 				out = out.slice( 1 );
 			} else if ( pick && undefined !== pick.index ) {
 				// A position among text elements counts lines of words, not the elements inside one.
-				out = ( true === loc.match?.ownText ? lines( out ) : out ).slice( pick.index, pick.index + 1 );
+				out = ( true === loc.match?.ownText ? ownLines( out ) : out ).slice( pick.index, pick.index + 1 );
 			}
 		}
 		const tpl = 'first' === loc.pick && out[ 0 ]?.getAttribute( 'data-dc-tpl' );
@@ -1538,7 +1538,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 								tries.push( { fromPart: L, match: m, perRoot: true, ...( plain ? { expect: counts[ 0 ] } : {} ) } );
 							}
 							// A position is counted as pickFrom counts it; `expect` stays the count of every element that matches.
-							const index = per.map( ( g ) => ( true === m.ownText ? lines( g ) : g ).flatMap( ( el, i ) => ( want.includes( el ) ? [ i ] : [] ) ) ).find( ( a ) => a.length );
+							const index = per.map( ( g ) => ( true === m.ownText ? ownLines( g ) : g ).flatMap( ( el, i ) => ( want.includes( el ) ? [ i ] : [] ) ) ).find( ( a ) => a.length );
 							if ( one && index && 1 === index.length ) {
 								tries.push( { fromPart: L, match: m, perRoot: true, expect: counts[ 0 ], pick: { index: index[ 0 ] } } );
 							}
