@@ -49,6 +49,11 @@ EXEMPT = {
         "the same site; the contact sources (phone, email, WhatsApp, map) have no meaning in a breadcrumb trail, "
         "and the BreadcrumbList JSON-LD needs a plain page URL."
     ),
+    ("src/blocks/form/EmailSettingsPanel.js", "Button link"): (
+        "The button in the confirmation email: the form keeps its email settings for the submit handler when it is saved, "
+        "outside any page render, so there is no render to resolve a source in; the email's footer already carries the "
+        "site's phone and email from Site Info."
+    ),
 }
 
 OPEN_TAG = re.compile(r"<LinkPopoverField\b")

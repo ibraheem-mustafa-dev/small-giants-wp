@@ -152,6 +152,12 @@
 			"contains": "$sgs_form_print_border( $sgs_actions_top",
 			"category": "shared-state",
 			"reason": "The buttons row divider: $sgs_form_print_border() places the border assembler's result and pairs the divider's hover colour with ':focus-visible' through sgs_hover_state_rules(). A border colour only; the focus system stays the indicator."
+		},
+		{
+			"path": "plugins/sgs-consent/includes/class-holder.php",
+			"contains": "button:focus-visible,a:focus-visible{outline:3px solid",
+			"category": "allow",
+			"reason": "The stand-in shown inside an embed's own frame until the visitor says yes (Holder): the frame is a separate document that loads no stylesheet of the page, so focus.css cannot reach its button and link, and the plugin also runs on sites without the SGS theme."
 		}
 	]
 }

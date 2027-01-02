@@ -1079,7 +1079,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1346 scripts
+#### `scripts/` — 1347 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -2290,6 +2290,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `local-wp/mirror_theme_json.py` | script-call | : write the theme.json a local mirror must run, the same bytes a deploy ships to the test site it copies. |
 | `local-wp/mu-plugins/sgs-calibration-context.php` | — | Plugin Name: SGS calibration render context (local mirror only) Description: Lets a render measure sgs/mega-panel as the drawer renders it (written… |
 | `local-wp/mu-plugins/sgs-local-no-tracking.php` | — | Plugin Name: SGS local copies load no tag manager or analytics plugin (local mirror only) Description: A local copy is made from a client's site and… |
+| `local-wp/mu-plugins/sgs-local-no-update-calls.php` | — | Plugin Name: SGS local copies ask no outside service for updates (local mirror only) Description: The dashboard, the profile screen and the block… |
 | `local-wp/mu-plugins/sgs-unsaved-drawing.php` | script-call | Plugin Name: SGS unsaved drawing (local mirror only) Description: Draws one request with trial block settings, nothing saved, so Solve can judge a… |
 | `local-wp/patch-block-attrs.php` | script-call | Patches the block settings of one post on a local mirror, by block className, without touching anything else. |
 | `local-wp/patch-block-attrs.py` | script-call+skill | Patch block settings in one post on a local WSL mirror, by block className (scripts/local-wp/patch-block-attrs.php). |

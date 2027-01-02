@@ -154,6 +154,8 @@ require_once $sgs_blocks_dir . '/includes/conditional-field.php';
 require_once $sgs_blocks_dir . '/includes/forms/field-render-helpers.php';
 // sgs/form keeps its email settings for the submit handler through this class (Form_Mailer::settings_from()).
 require_once $sgs_blocks_dir . '/includes/forms/class-form-mailer.php';
+// A block shown only for some visitors tells the page cache so (conditional-visibility.php) through this class.
+require_once $sgs_blocks_dir . '/includes/class-litespeed-compat.php';
 
 // Real SGS code: sgs/trustpilot-reviews calls sgs_trustpilot_score_label(), which the plugin
 // bootstrap loads from this file (sgs-blocks.php), not the render.php itself.
