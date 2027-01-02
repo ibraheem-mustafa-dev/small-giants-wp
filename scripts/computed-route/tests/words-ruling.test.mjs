@@ -12,7 +12,7 @@ import { specHit } from '../lib/skeleton-facts.mjs';
 import { ledgerIndex } from '../lib/apply-ledger.mjs';
 import { proposeDetail } from '../site-run.mjs';
 import { draftRuling, readDraftText, ruleDraftText, rulingStamp } from '../../parity/lib/text-colour-ruling.mjs';
-import { unansweredFills } from '../../parity/lib/words-ruling.mjs';
+import { noteRules, unansweredFills } from '../../parity/lib/words-ruling.mjs';
 import { N, run } from './fixtures/skeleton-widgets/build.mjs';
 
 const SITES = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../../sites' );
@@ -121,18 +121,23 @@ test( 'MUST FAIL without the pattern: a note telling the builder to swap a stand
 	}
 } );
 
-test( 'MUST FAIL without the rule: an element holding only a note to the builder is left out of the draft as read, so no reader measures its room', () => {
+test( 'MUST FAIL without the rule: an element holding only a note to the builder is emptied and not displayed, so no reader measures it and later elements keep their number', () => {
 	const folder = path.join( SITES, 'eye-care-ward-end/handoff' );
 	const file = path.join( folder, 'Eye Care Birmingham.dc.html' );
 	const written = fs.readFileSync( file, 'utf8' );
 	const read = readDraftText( file );
 	assert.doesNotMatch( read, /Sketch map|Placeholder reviews, clearly marked/ );
-	assert.equal( ( written.match( /<\/p>/g ) ?? [] ).length - ( read.match( /<\/p>/g ) ?? [] ).length, 2, 'the two notes and no other element' );
+	assert.equal( ( read.match( /display:none"><\/p>/g ) ?? [] ).length, 2, 'the two notes, emptied and not displayed' );
+	const elements = ( text ) => ( text.match( /<[a-zA-Z][^<>]*>/g ) ?? [] ).length;
+	assert.equal( elements( read ), elements( written ), 'no element leaves the template, so every later one keeps its number' );
 	// Invented: a draft with no ruling of its own, the note in another element and wording; an offer in like words and a filled text stay.
 	const made = site( [] );
 	const draft = [ '<div class="a">', '<span style="color:red">Swap it for a real photo of your shop</span>', '<p>Swap for a larger size free</p>', '<p>{{ mapNote }} on the live site</p>', '<div><em>Opening hours</em> on the live site</div>', '</div>' ].join( '' );
 	fs.writeFileSync( path.join( made.folder, 'Shop.dc.html' ), draft );
-	assert.equal( ruleDraftText( draft, 'Shop.dc.html', draftRuling( made.folder ) ), draft.replace( '<span style="color:red">Swap it for a real photo of your shop</span>', '' ) );
+	assert.equal( ruleDraftText( draft, 'Shop.dc.html', draftRuling( made.folder ) ), draft.replace( '<span style="color:red">Swap it for a real photo of your shop</span>', '<span style="color:red;display:none"></span>' ) );
+	// A note whose element is laid out by its own display, and one with no style of its own.
+	assert.deepEqual( noteRules( '<div style="display:flex;gap:4px">Swap for a real photo</div><small class="n">Swap for a real photo</small>' ).map( ( r ) => r[ 1 ] ),
+		[ '<div style="gap:4px;display:none"></div>', '<small class="n" style="display:none"></small>' ] );
 	assert.ok( rulingStamp( made.folder ), 'a saved read of the draft with the note is not reused' );
 	made.done();
 } );
