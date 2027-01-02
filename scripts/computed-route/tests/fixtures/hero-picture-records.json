@@ -1,0 +1,506 @@
+{
+	"indus": {
+		"rootComponent": "Indus Foods Website v2",
+		"node": {
+			"name": "sgs/hero",
+			"attributes": {
+				"variant": "split",
+				"splitSource": {
+					"desktop": {
+						"kind": "image",
+						"url": "https://lavender-dinosaur-183533.hostingersite.com/wp-content/uploads/2026/10/stock-1716816211590-c15a328a5ff0.jpg",
+						"width": 1078,
+						"height": 760,
+						"id": 275
+					},
+					"tablet": {
+						"kind": "image",
+						"url": "https://lavender-dinosaur-183533.hostingersite.com/wp-content/uploads/2026/10/stock-1716816211590-c15a328a5ff0.jpg",
+						"width": 1388,
+						"height": 979,
+						"id": 275
+					},
+					"mobile": {
+						"kind": "image",
+						"url": "https://lavender-dinosaur-183533.hostingersite.com/wp-content/uploads/2026/10/stock-1716816211590-c15a328a5ff0.jpg",
+						"width": 650,
+						"height": 458,
+						"id": 275
+					}
+				}
+			},
+			"draftRef": {
+				"tpl": "Root/203#0"
+			},
+			"draftSlots": {
+				".sgs-bg-media > .sgs-media-stack > .sgs-media-el": {
+					"tpl": "Root/216#0"
+				}
+			}
+		},
+		"template": {
+			"elements": {
+				"Indus Foods Website v2/215": {
+					"tag": "div",
+					"parent": "Indus Foods Website v2/204"
+				},
+				"Indus Foods Website v2/216": {
+					"tag": "div",
+					"parent": "Indus Foods Website v2/215",
+					"style": {
+						"static": [
+							[
+								"background-image",
+								"initial"
+							]
+						]
+					}
+				},
+				"Indus Foods Website v2/217": {
+					"tag": "image-slot",
+					"parent": "Indus Foods Website v2/216"
+				}
+			}
+		},
+		"records": [
+			{
+				"id": "A-27",
+				"name": "Web Animation in floatIt from setFloatEl on ref setFloatEl",
+				"mechanism": "waapi",
+				"element": {
+					"dc": "Indus Foods Website v2",
+					"template_tpl_id": "215",
+					"selector": "ref setFloatEl",
+					"description": "animated element: ref setFloatEl"
+				},
+				"source": {
+					"file": "Indus Foods Website v2.dc.html",
+					"function": "floatIt",
+					"ref": "setFloatEl",
+					"line": 1338,
+					"code": "el.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-12px)' }], { duration: 4200, delay: delay || 0, iterations: Infinity, direction: 'alternat…"
+				},
+				"trigger": {
+					"type": "mount",
+					"detail": "ref callback setFloatEl on Indus Foods Website v2:215"
+				},
+				"properties": [
+					{
+						"property": "transform",
+						"from": "translateY(0)",
+						"to": "translateY(-12px)"
+					}
+				],
+				"duration_ms": 4200,
+				"delay_ms": "delay || 0",
+				"stagger": null,
+				"easing": "ease-in-out",
+				"iterations": "infinite",
+				"direction": "alternate",
+				"fill": "auto",
+				"reduced_motion": {
+					"behaviour": "skip",
+					"detail": "guarded by el && !el._anim && !this.rm"
+				},
+				"status": "active",
+				"trace": {
+					"observed": "yes",
+					"note": "reached in the census runtime pass"
+				},
+				"notes": "called from setFloatEl (line 1339): this.floatIt(el, 0)"
+			},
+			{
+				"id": "A-35",
+				"name": "Web Animation in animateEntrance on img && img.parentElement",
+				"mechanism": "waapi",
+				"element": {
+					"dc": "Indus Foods Website v2",
+					"template_tpl_id": [
+						"216",
+						"341"
+					],
+					"selector": "img && img.parentElement",
+					"selection_rule": "resolved at runtime",
+					"description": "animated element: img && img.parentElement",
+					"named_by": "A-22"
+				},
+				"source": {
+					"file": "Indus Foods Website v2.dc.html",
+					"function": "animateEntrance",
+					"ref": null,
+					"line": 1407,
+					"code": "box.animate([{ clipPath: 'inset(8% 8% 8% 8% round 26px)', opacity: 0, transform: 'scale(.94)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', opacity: 1, transf…"
+				},
+				"trigger": {
+					"type": "mount",
+					"detail": "componentDidMount via animateEntrance"
+				},
+				"properties": [
+					{
+						"property": "clip-path",
+						"from": "inset(8% 8% 8% 8% round 26px)",
+						"to": "inset(0% 0% 0% 0% round 22px)"
+					},
+					{
+						"property": "opacity",
+						"from": 0,
+						"to": 1
+					},
+					{
+						"property": "transform",
+						"from": "scale(.94)",
+						"to": "none"
+					}
+				],
+				"duration_ms": 1100,
+				"delay_ms": 200,
+				"stagger": null,
+				"easing": "cubic-bezier(.16,.84,.32,1)",
+				"iterations": 1,
+				"direction": "normal",
+				"fill": "backwards",
+				"reduced_motion": {
+					"behaviour": "skip",
+					"detail": "returns early under !main || this.rm"
+				},
+				"status": "active",
+				"trace": {
+					"observed": "yes",
+					"note": "reached in the census runtime pass"
+				}
+			},
+			{
+				"id": "A-36",
+				"name": "Web Animation in animateEntrance on img && img.parentElement",
+				"mechanism": "waapi",
+				"element": {
+					"dc": "Indus Foods Website v2",
+					"template_tpl_id": [
+						"216",
+						"341"
+					],
+					"selector": "img && img.parentElement",
+					"selection_rule": "resolved at runtime",
+					"description": "animated element: img && img.parentElement",
+					"named_by": "A-22"
+				},
+				"source": {
+					"file": "Indus Foods Website v2.dc.html",
+					"function": "animateEntrance",
+					"ref": null,
+					"line": 1407,
+					"code": "box.animate([{ clipPath: 'inset(8% 8% 8% 8% round 26px)', opacity: 0, transform: 'scale(.94)' }, { clipPath: 'inset(0% 0% 0% 0% round 22px)', opacity: 1, transf…"
+				},
+				"trigger": {
+					"type": "route",
+					"detail": "componentDidUpdate when page changes (set by a hash-route listener) via animatePage via animateEntrance",
+					"state_keys": [
+						"page"
+					]
+				},
+				"properties": [
+					{
+						"property": "clip-path",
+						"from": "inset(8% 8% 8% 8% round 26px)",
+						"to": "inset(0% 0% 0% 0% round 22px)"
+					},
+					{
+						"property": "opacity",
+						"from": 0,
+						"to": 1
+					},
+					{
+						"property": "transform",
+						"from": "scale(.94)",
+						"to": "none"
+					}
+				],
+				"duration_ms": 1100,
+				"delay_ms": 200,
+				"stagger": null,
+				"easing": "cubic-bezier(.16,.84,.32,1)",
+				"iterations": 1,
+				"direction": "normal",
+				"fill": "backwards",
+				"reduced_motion": {
+					"behaviour": "skip",
+					"detail": "returns early under !main || this.rm"
+				},
+				"status": "active",
+				"trace": {
+					"observed": "yes",
+					"note": "reached in the census runtime pass"
+				}
+			},
+			{
+				"id": "A-37",
+				"name": "Web Animation in animateEntrance on image-slot",
+				"mechanism": "waapi",
+				"element": {
+					"dc": "Indus Foods Website v2",
+					"template_tpl_id": [
+						"217",
+						"342",
+						"372",
+						"396",
+						"452",
+						"460",
+						"484",
+						"496",
+						"503",
+						"608"
+					],
+					"selector": "image-slot",
+					"description": "animated element: image-slot"
+				},
+				"source": {
+					"file": "Indus Foods Website v2.dc.html",
+					"function": "animateEntrance",
+					"ref": null,
+					"line": 1408,
+					"code": "img.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 1600, delay: 200, easing: E, fill: 'backwards' })"
+				},
+				"trigger": {
+					"type": "mount",
+					"detail": "componentDidMount via animateEntrance"
+				},
+				"properties": [
+					{
+						"property": "transform",
+						"from": "scale(1.18)",
+						"to": "scale(1)"
+					}
+				],
+				"duration_ms": 1600,
+				"delay_ms": 200,
+				"stagger": null,
+				"easing": "cubic-bezier(.16,.84,.32,1)",
+				"iterations": 1,
+				"direction": "normal",
+				"fill": "backwards",
+				"reduced_motion": {
+					"behaviour": "skip",
+					"detail": "returns early under !main || this.rm"
+				},
+				"status": "active",
+				"trace": {
+					"observed": "yes",
+					"note": "reached in the census runtime pass"
+				}
+			},
+			{
+				"id": "A-38",
+				"name": "Web Animation in animateEntrance on image-slot",
+				"mechanism": "waapi",
+				"element": {
+					"dc": "Indus Foods Website v2",
+					"template_tpl_id": [
+						"217",
+						"342",
+						"372",
+						"396",
+						"452",
+						"460",
+						"484",
+						"496",
+						"503",
+						"608"
+					],
+					"selector": "image-slot",
+					"description": "animated element: image-slot"
+				},
+				"source": {
+					"file": "Indus Foods Website v2.dc.html",
+					"function": "animateEntrance",
+					"ref": null,
+					"line": 1408,
+					"code": "img.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 1600, delay: 200, easing: E, fill: 'backwards' })"
+				},
+				"trigger": {
+					"type": "route",
+					"detail": "componentDidUpdate when page changes (set by a hash-route listener) via animatePage via animateEntrance",
+					"state_keys": [
+						"page"
+					]
+				},
+				"properties": [
+					{
+						"property": "transform",
+						"from": "scale(1.18)",
+						"to": "scale(1)"
+					}
+				],
+				"duration_ms": 1600,
+				"delay_ms": 200,
+				"stagger": null,
+				"easing": "cubic-bezier(.16,.84,.32,1)",
+				"iterations": 1,
+				"direction": "normal",
+				"fill": "backwards",
+				"reduced_motion": {
+					"behaviour": "skip",
+					"detail": "returns early under !main || this.rm"
+				},
+				"status": "active",
+				"trace": {
+					"observed": "yes",
+					"note": "reached in the census runtime pass"
+				}
+			},
+			{
+				"id": "J-14",
+				"name": "js-style-write in updateHeader on this._mainEl && this._mainEl.querySelector('[data-hero-img]')",
+				"mechanism": "js-style-write",
+				"element": {
+					"dc": "Indus Foods Website v2",
+					"template_tpl_id": [
+						"216",
+						"341"
+					],
+					"selector": "this._mainEl && this._mainEl.querySelector('[data-hero-img]')",
+					"selection_rule": "resolved at runtime",
+					"description": "written element: this._mainEl && this._mainEl.querySelector('[data-hero-img]')",
+					"named_by": "J-03"
+				},
+				"source": {
+					"file": "Indus Foods Website v2.dc.html",
+					"function": "updateHeader",
+					"ref": null,
+					"line": 1107,
+					"code": "hi.style.translate = '0 ' + Math.round(window.scrollY * -0.06) + 'px'"
+				},
+				"trigger": {
+					"type": "scroll-position",
+					"detail": "scroll listener on window (this._scroll) via updateHeader"
+				},
+				"properties": [
+					{
+						"property": "translate",
+						"from": null,
+						"to": null,
+						"formula": "'0 ' + Math.round(window.scrollY * -0.06) + 'px'"
+					}
+				],
+				"duration_ms": 0,
+				"delay_ms": 0,
+				"stagger": null,
+				"easing": null,
+				"iterations": 1,
+				"direction": null,
+				"fill": null,
+				"reduced_motion": {
+					"behaviour": "skip",
+					"detail": "guarded by hi && !this.rm"
+				},
+				"status": "active",
+				"trace": {
+					"observed": "not-instrumented",
+					"note": "the census does not trace style writes; timer and frame writers are sampled (inventory.samples)"
+				}
+			}
+		]
+	},
+	"mamas": {
+		"rootComponent": "Contact",
+		"node": {
+			"name": "sgs/hero",
+			"attributes": {
+				"variant": "split",
+				"splitSource": {
+					"desktop": {
+						"kind": "image",
+						"url": "https://mamasmunches.com/wp-content/uploads/2026/11/logo-round-light.png",
+						"mime": "image/png",
+						"width": 727,
+						"height": 692,
+						"id": 6015
+					}
+				}
+			},
+			"draftRef": {
+				"tpl": "Root/9#0"
+			},
+			"draftSlots": {
+				".sgs-bg-media > .sgs-media-stack > .sgs-media-el": {
+					"tpl": "Root/15#0"
+				}
+			}
+		},
+		"template": {
+			"elements": {
+				"Contact/14": {
+					"tag": "p",
+					"parent": "Contact/11"
+				},
+				"Contact/15": {
+					"tag": "img",
+					"parent": "Contact/10"
+				}
+			}
+		},
+		"records": [
+			{
+				"id": "A-10",
+				"name": "Web Animation in motion on e.target",
+				"mechanism": "waapi",
+				"element": {
+					"dc": "Contact",
+					"template_tpl_id": [
+						"12",
+						"13",
+						"14",
+						"15",
+						"19",
+						"26",
+						"34",
+						"42",
+						"75",
+						"87"
+					],
+					"selector": "e.target",
+					"selection_rule": "the elements handed to this.io.observe(): [data-reveal]",
+					"description": "animated element: e.target"
+				},
+				"source": {
+					"file": "Contact.dc.html",
+					"function": "motion",
+					"ref": null,
+					"line": 112,
+					"code": "e.target.animate([{ opacity: 0, translate: '0 28px' }, { opacity: 1, translate: '0 0' }], { duration: 750, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards'…"
+				},
+				"trigger": {
+					"type": "scroll-into-view",
+					"detail": "IntersectionObserver callback"
+				},
+				"properties": [
+					{
+						"property": "opacity",
+						"from": 0,
+						"to": 1
+					},
+					{
+						"property": "translate",
+						"from": "0 28px",
+						"to": "0 0"
+					}
+				],
+				"duration_ms": 750,
+				"delay_ms": 0,
+				"stagger": null,
+				"easing": "cubic-bezier(.2,.7,.2,1)",
+				"iterations": 1,
+				"direction": "normal",
+				"fill": "backwards",
+				"reduced_motion": {
+					"behaviour": "skip",
+					"detail": "returns early under !r || this.io || matchMedia('(prefers-reduced-motion: reduce)').matches"
+				},
+				"status": "active",
+				"trace": {
+					"observed": "yes",
+					"note": "reached in the census runtime pass"
+				}
+			}
+		]
+	}
+}

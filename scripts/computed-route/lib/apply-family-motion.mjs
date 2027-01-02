@@ -16,14 +16,14 @@ import { openWords } from './motion-states.mjs';
 import { clientPalette, clientTokens, tokenTypes } from './motion-tokens.mjs';
 import { validateMotionWrite, verdictProblems } from './motion-validate.mjs';
 import { stateRows } from './state-vocab.mjs';
-import { carriesHook, recordsFor, siblingTpl } from './apply-records.mjs';
+import { carriesHook, recordsFor, siblingTpl, templateKeyOn } from './apply-records.mjs';
 import { callsAt, recordsOf, triggerFor } from './apply-motion-calls.mjs';
 import { behaviourWrites } from './apply-motion-behaviours.mjs';
 import { changesInPlace, draftEntrance, sameEntrance } from './apply-motion-entrance.mjs';
 import { overRest } from './fill-rest-rotate.mjs';
 import { ENTRANCE_PROPS, reconcileDefault } from './apply-motion-default.mjs';
 import { loopOp, ringScale } from './apply-motion-loops.mjs';
-import { splitParts } from './apply-motion-parts.mjs';
+import { movesPicture, splitParts } from './apply-motion-parts.mjs';
 import { claimedElsewhere, groupsOf, ownsGroup, placeGroup, siblingClaim, staggerFor } from './apply-motion-items.mjs';
 import { changeAnimation, heroSvgParts, svgRecordsOf } from './apply-motion-rules.mjs';
 import { innerIdsOf, isOpenRecord, recordsIn } from './apply-drawer-core.mjs';
@@ -100,7 +100,7 @@ export const motion = {
 		const checks = [];
 		const calls = callsAt( animate, key );
 		const own = recordsOf( recordsIndex, target );
-		const parts = splitParts( { block, saved, mdb, calls } );
+		const parts = splitParts( { block, saved, mdb, calls, picture: ( tpl ) => movesPicture( input.template, templateKeyOn( siblingTpl( target.tpl, tpl ), input.surface ) ) } );
 		const heroParts = Object.keys( parts ).length > 1;
 		// Descendant calls the block's own parts hold: the printed items of a list, a described line; a wrapper alias of the same
 		// draft ids hands its calls to the descendant block that places them, and takes theirs where it is that block.

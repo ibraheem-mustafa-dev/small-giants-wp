@@ -9,6 +9,12 @@ export function draftId( tpl ) {
 	return m ? { dc: m[ 1 ], id: m[ 2 ], instance: Number( m[ 3 ] ) } : null;
 }
 
+// The fact record's key of a surface target's tpl: `Root` is the surface's own draft component.
+export function templateKeyOn( tpl, surface ) {
+	const at = draftId( tpl );
+	return at && templateKey( { dc: 'Root' === at.dc ? String( surface?.draftIndex ?? '' ).split( '/' ).pop().replace( /\.dc\.html$/, '' ) : at.dc, tpl: at.id } );
+}
+
 // The tpl of draft element `id` in the same component (and mount) as a target's own element: ids are numbers of one
 // component, so `74` of a header mounted as `Root>SiteHeader@7#0` is that component's 74, never the main draft's.
 export const siblingTpl = ( tpl, id ) => `${ /^(.*\/)\d+#\d+$/.exec( String( tpl ?? '' ) )?.[ 1 ] ?? 'Root/' }${ id }#0`;

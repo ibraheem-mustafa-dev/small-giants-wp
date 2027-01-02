@@ -77,11 +77,14 @@ test( 'a marquee wrapper mask gives the edge fade width', () => {
 	assert.equal( fadeWidth( 'none' ), null );
 } );
 
-test( 'a hero descendant call becomes the split hero media parts, the media column for the frame and the image element (split-media) for the innermost', () => {
+// A hero picture as its draft draws it: a frame (216) round the picture (217).
+const HERO_DRAFT = { template: { elements: { 'Home/216': { tag: 'div', parent: 'Home/203' }, 'Home/217': { tag: 'image-slot', parent: 'Home/216' } } }, surface: { draftIndex: 'Home.dc.html', pairs: [ target ] } };
+
+test( 'a hero descendant call becomes the split hero media parts, the media column for the frame and the image element (split-media) for the picture', () => {
 	const mk = ( tpl, frames, options ) => ( { key: target.ref, own: false, tpl, frames, options } );
 	const frame = mk( '216', [ { opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' } ], { duration: 1100, delay: 200, easing: 'ease' } );
 	const image = mk( '217', [ { transform: 'scale(1.18)' }, { transform: 'scale(1)' } ], { duration: 1600, delay: 200, easing: 'ease' } );
-	const items = motion.decide( { target, block: 'sgs/hero', saved: { variant: 'split' }, draft: at( { box: { y: 100 } } ), animate: at( [ frame, image ] ), recordsIndex: new Map(), records: [], db, rawSnapshot } );
+	const items = motion.decide( { target, block: 'sgs/hero', saved: { variant: 'split' }, draft: at( { box: { y: 100 } } ), animate: at( [ frame, image ] ), recordsIndex: new Map(), records: [], db, rawSnapshot, ...HERO_DRAFT } );
 	const doc = items.find( ( i ) => 'op' === i.status ).writes[ 0 ].value;
 	assert.deepEqual( Object.keys( doc.elements ).sort(), [ 'media', 'split-media' ] );
 	assert.equal( doc.elements[ 'split-media' ].entrance.base.values.duration, 1600 );
@@ -91,11 +94,11 @@ test( 'a hero descendant call becomes the split hero media parts, the media colu
 	assert.deepEqual( none, [] );
 } );
 
-test( 'splitParts: the innermost one-shot goes to split-image where the block offers it, else to split-media; a lone one-shot stays the frame', () => {
+test( 'splitParts: the picture\'s one-shot goes to split-image where the block offers it, else to split-media, and the frame\'s to media, one movement or several', () => {
 	const one = ( tpl, duration ) => ( { tpl, frames: [ { opacity: 0 }, { opacity: 1 } ], options: { duration } } );
 	const at3 = ( list ) => ( { 1440: { one: [], loops: [], inner: list }, 768: { one: [], loops: [], inner: [] }, 375: { one: [], loops: [], inner: [] } } );
 	const offered = ( ...names ) => ( { targetsOf: () => names.map( ( target ) => ( { target } ) ) } );
-	const run = ( names, list ) => splitParts( { block: 'sgs/hero', saved: { variant: 'split' }, mdb: offered( ...names ), calls: at3( list ) } );
+	const run = ( names, list ) => splitParts( { block: 'sgs/hero', saved: { variant: 'split' }, mdb: offered( ...names ), calls: at3( list ), picture: ( tpl ) => '217' === tpl } );
 	const both = [ one( '216', 1100 ), one( '217', 1600 ) ];
 	assert.deepEqual( Object.keys( run( [ 'media', 'split-media' ], both ) ).sort(), [ 'media', 'root', 'split-media' ] );
 	assert.deepEqual( [ ...run( [ 'media', 'split-media' ], both )[ 'split-media' ].tpls ].sort(), [ '216', '217' ] );
@@ -105,13 +108,16 @@ test( 'splitParts: the innermost one-shot goes to split-image where the block of
 	const lone = run( [ 'media', 'split-media' ], [ one( '216', 1100 ) ] );
 	assert.equal( lone.media.calls[ 1440 ].one.length, 1 );
 	assert.equal( lone[ 'split-media' ].calls[ 1440 ].one.length, 0 );
+	const photo = run( [ 'media', 'split-media' ], [ one( '217', 1600 ) ] );
+	assert.equal( photo.media, undefined );
+	assert.equal( photo[ 'split-media' ].calls[ 1440 ].one.length, 1 );
 } );
 
 test( 'a frame entrance saved on the image element moves to the media column, and a second run is equal', () => {
 	const mk = ( tpl, frames, options ) => ( { key: target.ref, own: false, tpl, frames, options } );
 	const frame = mk( '216', [ { opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' } ], { duration: 1100, delay: 200, easing: 'ease' } );
 	const image = mk( '217', [ { transform: 'scale(1.18)' }, { transform: 'scale(1)' } ], { duration: 1600, delay: 200, easing: 'ease' } );
-	const args = ( saved ) => ( { target, block: 'sgs/hero', saved, draft: at( { box: { y: 100 } } ), animate: at( [ frame, image ] ), recordsIndex: new Map(), records: [], db, rawSnapshot } );
+	const args = ( saved ) => ( { target, block: 'sgs/hero', saved, draft: at( { box: { y: 100 } } ), animate: at( [ frame, image ] ), recordsIndex: new Map(), records: [], db, rawSnapshot, ...HERO_DRAFT } );
 	const first = motion.decide( args( { variant: 'split' } ) ).find( ( i ) => 'op' === i.status ).writes[ 0 ].value;
 	const stale = structuredClone( first );
 	stale.elements[ 'split-media' ] = { entrance: structuredClone( first.elements.media.entrance ) };

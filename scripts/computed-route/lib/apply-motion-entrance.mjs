@@ -3,9 +3,8 @@
 // preset-named as a build writes it, so an equal entrance compares equal.
 import { elementMotion } from './fill-motion-element.mjs';
 import { callRecord, TIER } from './apply-motion-calls.mjs';
-import { draftId } from './apply-records.mjs';
+import { templateKeyOn } from './apply-records.mjs';
 import { attrRow } from './db.mjs';
-import { templateKey } from './fact-key.mjs';
 import { startLine } from './fill-entrance-default.mjs';
 import { partWidth } from './per-width.mjs';
 
@@ -24,11 +23,7 @@ export function changesInPlace( { target, surface, blocks, template, draft, db }
 	if ( box?.w > 0 && box.h > 0 && box.x < at && box.x + box.w > 0 && 'hidden' !== styles?.visibility && '0' !== styles?.opacity ) {
 		return true;
 	}
-	const main = String( surface.draftIndex ?? '' ).split( '/' ).pop().replace( /\.dc\.html$/, '' );
-	const keyOf = ( tpl ) => {
-		const at = draftId( tpl );
-		return at && templateKey( { dc: 'Root' === at.dc ? main : at.dc, tpl: at.id } );
-	};
+	const keyOf = ( tpl ) => templateKeyOn( tpl, surface );
 	const around = new Set( template?.elements?.[ keyOf( target.tpl ) ]?.parentChain ?? [] );
 	return ( surface.pairs ?? [] ).some( ( p ) => p.ref !== target.ref && around.has( keyOf( p.tpl ) ) && blocks[ p.ref ] && attrRow( db, blocks[ p.ref ].block, 'changeTransition' ) );
 }

@@ -34,6 +34,7 @@ import { exactHome } from './fill-part-pairing.mjs';
 import { effectCssItems } from './effect-css-equivalent.mjs';
 import { svgIdsOf } from './svg-parts-from-records.mjs';
 import { splitPartRecords, writePartMotion, rehomeParts } from './fill-motion-parts.mjs';
+import { movesPicture, placeLayers } from './apply-motion-parts.mjs';
 import { carriedTurn } from './fill-motion-carried-turn.mjs';
 import { defaultTicker } from './fill-default-ticker.mjs';
 import { homeTargets } from './fill-motion-home.mjs';
@@ -750,9 +751,11 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 				delete m.element.hover;
 				pending.push( painter );
 			}
-			if ( Object.keys( m.element ).length ) {
-				doc.elements[ target ] = { ...( doc.elements[ target ] || {} ), ...m.element };
-				pending.push( target );
+			for ( const [ part, layers ] of placeLayers( { block: n.name, saved: flat[ n.index ].attributes, mdb, target, layers: m.element, picture: () => movesPicture( template, key ) } ) ) {
+				if ( Object.keys( layers ).length ) {
+					doc.elements[ part ] = { ...( doc.elements[ part ] || {} ), ...layers };
+					pending.push( part );
+				}
 			}
 			// A part the draft moves on hover that is itself a painted circle moves whole: the block's `<part>SlideMoves` setting says so.
 			const slides = slideMovesAttr( target );
