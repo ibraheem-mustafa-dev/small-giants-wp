@@ -133,6 +133,27 @@ export function readChoices( [ choiceWords, submitWords, props ] ) {
 		const background = { fit: 'contain' === size || ( null !== share && share < 100 ) ? 'contain' : 'cover', pad: null !== share && share < 100 ? `${ ( 100 - share ) / 2 }%` : '0px' };
 		const frame = [ picture, picture.parentElement ].find( ( e ) => ! /^(transparent|rgba\(.*, 0\))$/.test( getComputedStyle( e ).backgroundColor ) );
 		photo = { ...( 'IMG' === picture.tagName ? { fit: s.objectFit, pad: s.padding } : background ), ground: frame ? getComputedStyle( frame ).backgroundColor : null };
+		// Room the picture's own column keeps under it, where that column stands above the choices and holds nothing further
+		// down: an empty thumbnail row, its gap, the column's padding. A box that only wraps the picture counts as the picture.
+		let column = picture;
+		while ( column.parentElement && ! column.parentElement.contains( group ) ) {
+			column = column.parentElement;
+		}
+		let box = picture;
+		while ( box !== column && box.parentElement !== column && 1 === [ ...box.parentElement.children ].filter( shown ).length ) {
+			box = box.parentElement;
+		}
+		const holds = ( e ) => e.textContent.trim() || [ e, ...e.querySelectorAll( '*' ) ].some( ( x ) => x.matches( 'img,svg,video,iframe,input,button' ) || /url\(/.test( getComputedStyle( x ).backgroundImage ) );
+		let bare = true;
+		for ( let at = box; at !== column; at = at.parentElement ) {
+			for ( let next = at.nextElementSibling; next; next = next.nextElementSibling ) {
+				bare = bare && ! ( shown( next ) && holds( next ) );
+			}
+		}
+		const below = Math.round( column.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom );
+		if ( bare && below > 0 && column.getBoundingClientRect().bottom <= group.getBoundingClientRect().top ) {
+			photo.below = below;
+		}
 	}
 	// The fields the view draws itself: those in the box that holds its choices and its add button.
 	let own = null;
@@ -387,6 +408,8 @@ const under = ( selector ) => `& ${ selector }`;
 // The buy box's photo frame and its picture (blocks/buybox/render.php).
 const PHOTO_FRAME = '.product-card__media';
 const PHOTO = '.sgs-buybox__main-photo';
+// The buy box's picture column when its product has one picture: the thumbnail row is printed hidden (gallery-col.php).
+const LONE_PHOTO_COLUMN = '.sgs-buybox__gallery-col:has(> .product-card__thumbs[hidden])';
 // Whether a view draws its photo other than cut to fill its frame.
 const framed = ( photo ) => !! photo && ( 'cover' !== photo.fit || parseFloat( photo.pad ) > 0 );
 
@@ -420,6 +443,10 @@ function rulesAt( form, view, snapshot, fields = {}, frame = false, composed = f
 	}
 	if ( view.photo?.ground ) {
 		out[ onType( PHOTO_FRAME ) ] = declarations( { 'background-color': view.photo.ground }, snapshot );
+	}
+	// The block drops the thumbnail row's room with the row, so the column keeps the room the draft leaves under one picture.
+	if ( view.photo?.below ) {
+		out[ onType( LONE_PHOTO_COLUMN ) ] = { 'margin-bottom': `${ view.photo.below }px` };
 	}
 	const { gap, space, ...looks } = fields;
 	for ( const [ kind, style ] of Object.entries( looks ) ) {
@@ -487,7 +514,7 @@ export async function discoverTypeForms( { nodes, record, records = [], catalogu
 		// A handed-over view is tried against every entry, so a second view of a type already found counts as read.
 		for ( const form of TYPE_FORMS.filter( ( f ) => handed.has( query ) || ! out.some( ( o ) => o.form === f ) ) ) {
 			const readIt = () => withDraftPage( { ...read, url }, ( page ) => readTypeView( page, form ) );
-			const views = cache ? await cache.run( 'type form view', { inputs: { ...pageInputs( { ...read, url } ), form, read: 2 }, read: readIt } ) : await readIt();
+			const views = cache ? await cache.run( 'type form view', { inputs: { ...pageInputs( { ...read, url } ), form, read: 3 }, read: readIt } ) : await readIt();
 			const known = out.find( ( o ) => o.form === form );
 			if ( views && known ) {
 				( known.also ||= [] ).push( query );

@@ -1,0 +1,6 @@
+{
+ "_source": "The photo the type form reader recorded at each width for a one-picture product in a draft on this handoff format (1 January clone).",
+ "desktop": { "fit": "contain", "pad": "17%", "ground": "rgb(249, 213, 211)" },
+ "tablet": { "fit": "contain", "pad": "17%", "ground": "rgb(249, 213, 211)" },
+ "mobile": { "fit": "contain", "pad": "17%", "ground": "rgb(249, 213, 211)", "below": 24 }
+}

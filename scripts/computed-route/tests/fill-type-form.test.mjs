@@ -8,6 +8,7 @@ import { TYPE_FORMS, otherViews, handedOverViews, unreadTypeViews, readChoices, 
 
 const VIEWS = JSON.parse( fs.readFileSync( new URL( './fixtures/fill-type-form/money-view.json', import.meta.url ), 'utf8' ) );
 const FORM = TYPE_FORMS[ 0 ];
+const LONE = JSON.parse( fs.readFileSync( new URL( './fixtures/lone-picture-space-reads.json', import.meta.url ), 'utf8' ) );
 const PROPS = { control: [ 'font-size', 'background-color', 'box-shadow', 'min-height' ], box: [ 'background-color', 'border-top-width' ], head: [ 'font-size', 'text-transform' ] };
 
 let browser;
@@ -233,6 +234,30 @@ test( 'the view photo is read as its fit, its padding and its ground, and only a
 	assert.deepEqual( image.photo, { fit: 'contain', pad: '20px', ground: 'rgb(238, 238, 238)' } );
 	const none = await readView( view( '<div style="width:600px;height:600px;background:#f00"></div>' ) );
 	assert.equal( none.photo, null );
+} );
+
+test( 'the room a column keeps under a single picture is read only where the column stands above the choices and holds nothing more', async () => {
+	const dot = 'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%224%22%20height=%223%22/%3E';
+	const shot = `<div style="width:300px;height:300px;background:url(${ dot }) center/cover"></div>`;
+	const stacked = async ( column ) => ( await readView( `${ column }<div>${ CHOICE_VIEW }<button>Add to basket</button></div>` ) ).photo.below;
+	const column = ( inner, css = '' ) => `<div style="display:flex;flex-direction:column;gap:14px;${ css }">${ inner }</div>`;
+	assert.equal( await stacked( column( `${ shot }<div style="display:flex;padding:4px 2px 6px"></div>` ) ), 24, 'the empty thumbnail row and its gap' );
+	assert.equal( await stacked( column( `<div style="padding:0">${ shot }</div>`, 'padding-bottom:31px' ) ), 31, 'a column that only pads under a wrapped picture' );
+	assert.equal( await stacked( column( shot ) ), undefined, 'no room kept' );
+	assert.equal( await stacked( column( `${ shot }<div><button>Photo 2</button></div>` ) ), undefined, 'a drawn thumbnail row is the block row' );
+	assert.equal( await stacked( column( `${ shot }<p>Baked to order</p>` ) ), undefined, 'words under the picture are not room' );
+	const beside = await readView( `<div style="display:grid;grid-template-columns:300px 300px">${ column( shot, 'padding-bottom:20px' ) }<div>${ CHOICE_VIEW }<button>Add to basket</button></div></div>` );
+	assert.equal( beside.photo.below, undefined, 'beside the choices the room moves nothing' );
+} );
+
+test( 'the room under a single picture is written as the picture column margin at the widths that keep it', () => {
+	const views = Object.fromEntries( Object.entries( VIEWS ).map( ( [ k, v ] ) => [ k, 'hover' === k ? v : { ...v, photo: LONE[ k ] } ] ) );
+	const css = typeFormCss( FORM, views );
+	const column = `&:has(${ FORM.form }) .sgs-buybox__gallery-col:has(> .product-card__thumbs[hidden]) { margin-bottom: 24px; }`;
+	assert.equal( css.split( column ).length, 2, 'written once' );
+	const before = css.slice( 0, css.indexOf( column ) );
+	assert.match( before.slice( before.lastIndexOf( '@media' ) ), /^@media \(max-width: 767px\) \{/ );
+	assert.doesNotMatch( typeFormCss( FORM, VIEWS ), /gallery-col/, 'a view that keeps no room writes none' );
 } );
 
 test( 'the photo is written for the type page only, and a picture cut to fill writes no fit', () => {
