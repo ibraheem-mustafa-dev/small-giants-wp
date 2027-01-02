@@ -2,8 +2,8 @@
 
 /**
  * The binary gate for check-focus-system.js (plan §3, "Gate"): --check fails on any finding in a
- * target category, on `unrecognised`, on a stale allow or registry entry, and on any
- * corpus-control failure. There is no baseline and no ceiling; a zero is the only pass.
+ * target category, on `unrecognised`, on a stale allow or registry entry, on a hidden control
+ * that hands its ring to nothing, and on any corpus-control failure. There is no baseline and no ceiling; a zero is the only pass.
  *
  * @package SGS\Blocks
  */
@@ -35,6 +35,7 @@ function runCheck( census, opts ) {
 	}
 	const failures = [
 		...fresh.map( ( f ) => `new focus finding: ${ f }` ),
+		...( census.unhanded || [] ).map( ( u ) => `hidden control with no ring handed on: ${ u }` ),
 		...census.staleAllow.map( ( a ) => `stale allow entry (matches no rule): ${ a }` ),
 		...census.staleRegistry.map( ( r ) => `stale emitter-registry entry: ${ r }` ),
 		...census.control.failures.map( ( c ) => `corpus control: ${ c }` ),

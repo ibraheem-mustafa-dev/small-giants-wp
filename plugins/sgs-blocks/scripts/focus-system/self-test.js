@@ -28,6 +28,7 @@ const { buildCensus } = require( './census.js' );
 const { runCheck } = require( './check.js' );
 const { listCorpus } = require( './corpus.js' );
 const { EXCLUDE } = require( './config.js' );
+const { unhandedControls } = require( './hidden-controls.js' );
 
 const FIXTURES = path.join( __dirname, 'fixtures' );
 
@@ -239,6 +240,19 @@ function caseCorpus( repoRoot, allow ) {
 	return errors;
 }
 
+function caseHiddenControls() {
+	const errors = [];
+	const found = ( css, php ) => unhandedControls( { 'src/blocks/x/style.css': css, 'src/blocks/x/render.php': php } ).length;
+	const hidden = '.x__pick{position:absolute;opacity:0}';
+	expectEqual( 'a see-through control with no ring handed on', found( hidden, '<label class="x"><input type="radio" class="x__pick" /></label>' ), 1, errors );
+	expectEqual( 'one that hands its ring to its label', found( hidden, '<label class="x sgs-focus-card"><input type="radio" class="x__pick sgs-focus-source" /></label>' ), 0, errors );
+	expectEqual( 'one out of the tab order', found( hidden, '<input type="text" class="x__pick" tabindex="-1" />' ), 0, errors );
+	expectEqual( 'one reached through an element selector', found( '.x__row input[type="checkbox"]{clip-path:inset(50%)}', '<div class="x__row"><input type="checkbox" /></div>' ), 1, errors );
+	expectEqual( 'one hidden for screen readers only', found( '', '<input type="file" class="screen-reader-text" />' ), 1, errors );
+	expectEqual( 'a see-through part that is no control', found( '.x__veil{opacity:0}', '<input type="text" class="x__name" /><span class="x__veil"></span>' ), 0, errors );
+	return errors;
+}
+
 /**
  * @param {string} repoRoot
  * @param {Array<{path:string,selector:string,reason:string}>} allow
@@ -255,6 +269,7 @@ function runSelfTest( repoRoot, allow ) {
 		[ 'emitter-outline', () => caseEmitterOutline() ],
 		[ 'exclude-anchoring', () => caseExcludeAnchoring() ],
 		[ 'malformed-json', () => caseMalformedJson() ],
+		[ 'hidden-controls', () => caseHiddenControls() ],
 		[ 'binary-gate', () => caseBinaryGate() ],
 		[ 'corpus-control-and-plant', () => caseCorpus( repoRoot, allow ) ],
 	];

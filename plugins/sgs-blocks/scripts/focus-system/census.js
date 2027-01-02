@@ -19,6 +19,7 @@ const { analyseCode, analyseJson } = require( './emitters.js' );
 const { countFocus } = require( './selector.js' );
 
 const { loadRegistry } = require( './json-io.js' );
+const { unhandedControls } = require( './hidden-controls.js' );
 
 function bump( obj, key, n ) {
 	obj[ key ] = ( obj[ key ] || 0 ) + ( undefined === n ? 1 : n );
@@ -139,6 +140,7 @@ function buildCensus( { root, files, allow } ) {
 		control,
 		staleRegistry,
 		staleAllow,
+		unhanded: unhandedControls( texts ),
 	};
 }
 
