@@ -401,17 +401,38 @@ export function slideSlots( { cfg, wraps = {}, fields = [], slide, m, entry, fin
 }
 
 // The draft element a drawn card draws its picture on: the first `img`, or element painting a `url()` background, in the
-// card itself, else in the first copy of the card's loop that draws one (a card with no photo draws a placeholder). Returns
-// null when no copy draws a picture.
+// card itself, else in the first other use of the card's draft element that draws one, its own loop's copies first (a card
+// with no photo draws a placeholder). Returns null when no use draws a picture.
 const isPicture = ( e ) => 'img' === e.tag || /background(-image)?\s*:[^;]*url\(/.test( String( e.attrs?.style || '' ) );
 
 export function cardPicture( { card, m } ) {
 	const same = copylessKey( card.key );
-	for ( const copy of [ card, ...m.els.filter( ( x ) => x !== card && same && copylessKey( x.key ) === same ) ] ) {
-		const picture = withinTree( m, copy ).find( isPicture );
+	const isCopy = ( x ) => !! same && copylessKey( x.key ) === same;
+	const uses = m.els.filter( ( x ) => x !== card && ( isCopy( x ) || ( undefined !== card.tpl && x.template === card.template && x.tpl === card.tpl ) ) );
+	for ( const use of [ card, ...uses.filter( isCopy ), ...uses.filter( ( x ) => ! isCopy( x ) ) ] ) {
+		const picture = withinTree( m, use ).find( isPicture );
 		if ( picture ) {
 			return picture;
 		}
 	}
 	return null;
+}
+
+// Names the picture element of every product card node that has none yet (`rule`: rules.productTile, its block and
+// `pictureSlot`), so what the draft does to the photo (its hover zoom) reaches that part. `nodes`: draft key => node
+// (lib/skeleton-paint-conservation.mjs::nodesByRef); `cardOf`: the key of the card element a node's key stands for.
+// Changes the nodes in place and returns [ { key, slot, finder } ] for each one named.
+export function nameCardPictures( { nodes, m, rule, cardOf = ( key ) => key } ) {
+	const slot = rule?.pictureSlot;
+	const named = [];
+	for ( const [ key, node ] of slot ? nodes : [] ) {
+		const card = rule.block === node.name && ! node.draftSlots?.[ slot ] ? m.byKey[ cardOf( key ) ] : null;
+		const drawn = card ? cardPicture( { card, m } ) : null;
+		const finder = drawn ? m.tplFinder( drawn ) : null;
+		if ( finder ) {
+			node.draftSlots = { ...node.draftSlots, [ slot ]: finder };
+			named.push( { key, slot, finder } );
+		}
+	}
+	return named;
 }

@@ -62,6 +62,9 @@ import { piecesPass } from './lib/template-pieces-context.mjs';
 import { railPass, listPass } from './lib/skeleton-filter-rail.mjs';
 import { lookContext } from './lib/written-look.mjs';
 import { panelGiftPass, panelUpsellPass } from './lib/skeleton-panel-gift.mjs';
+import { nameCardPictures } from './lib/skeleton-child-slots.mjs';
+import { nodesByRef } from './lib/skeleton-paint-conservation.mjs';
+import { inventoryModel } from './lib/skeleton-model.mjs';
 import { catalogueProducts } from './lib/site-build-cart-content.mjs';
 import { readTargets, recordSites } from './lib/site-targets.mjs';
 import { readDraftText } from '../parity/lib/text-colour-ruling.mjs';
@@ -234,6 +237,8 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	const panelUpsell = panelUpsellPass( { tree: r.skeleton, records: handoffRecords( { repo, client } ), draftDir: p.draftDir, mainFile: p.draftIndex, products: () => catalogueProducts( catalogue, site ? recordSites( site, readTargets() ) : [] ) } );
 	r.proposal.templatePieces.placed.push( ...panelUpsell.placed );
 	r.proposal.templatePieces.notes.push( ...panelUpsell.notes.map( ( n ) => `${ surface }: ${ n }` ) );
+	// A product card a piece placed names its picture as the proposed cards do.
+	nameCardPictures( { nodes: nodesByRef( r.skeleton ), m: inventoryModel( inventory ), rule: facts.decisions.rules?.productTile } );
 	markSiteTrailOf( { r, repo, client, surface, inventory, facts } );
 	// A text the draft's code fills is saved as fixed words only with an answer in the site's register.
 	const register = path.join( repo, 'sites', client, 'build', 'qa', 'divergences.json' );

@@ -17,7 +17,7 @@ import { makeClassifier, overrideFor, W } from './skeleton-classify.mjs';
 import { shownAt } from './fill-width-gate.mjs';
 import { blockMediaSlots } from './media/slots.mjs';
 import { itemSource } from './media/write.mjs';
-import { collapsePoint, childSlots, unitSlots, trailSlots, cardPicture } from './skeleton-child-slots.mjs';
+import { collapsePoint, childSlots, unitSlots, trailSlots, nameCardPictures } from './skeleton-child-slots.mjs';
 import { itemFieldSlots } from './skeleton-item-field-slots.mjs';
 import { pinnedTracks, panelRowFor, trackReads, stripElements, stripHints } from './skeleton-pinned-track.mjs';
 import { peekReveals } from './skeleton-peek-layer.mjs';
@@ -1079,17 +1079,8 @@ export function proposeSkeleton( { inventory, facts, surface, singlePost = false
 			rowOf[ card.key ] && ( rowOf[ card.key ].slots = { ...rowOf[ card.key ].slots, [ REVEAL_IMAGE_SLOT ]: finder( picture ) } );
 		}
 	}
-	// The picture a drawn product card draws is read at its image part (rules.productTile.pictureSlot), so what the draft does to
-	// the photo (its hover zoom) reaches that part.
-	const picture = R.productTile?.pictureSlot;
-	for ( const [ key, node ] of picture ? refNodes : [] ) {
-		const card = R.productTile.block === node.name && ! node.draftSlots?.[ picture ] ? m.byKey[ rowOf[ key ]?.cardAt ?? key ] : null;
-		const drawn = card ? cardPicture( { card, m } ) : null;
-		if ( drawn ) {
-			node.draftSlots = { ...node.draftSlots, [ picture ]: finder( drawn ) };
-			rowOf[ key ] && ( rowOf[ key ].slots = { ...rowOf[ key ].slots, [ picture ]: finder( drawn ) } );
-		}
-	}
+	// The picture each drawn product card draws is read at its image part.
+	nameCardPictures( { nodes: refNodes, m, rule: R.productTile, cardOf: ( key ) => rowOf[ key ]?.cardAt ?? key } ).forEach( ( { key, slot, finder: at } ) => rowOf[ key ] && ( rowOf[ key ].slots = { ...rowOf[ key ].slots, [ slot ]: at } ) );
 	// The field each draft element prints, which tells a block's words parts apart (lib/skeleton-part-content.mjs).
 	const fieldOf = ( e ) => printedField( view.entry( e )?.template, e.key );
 	const pairProblems = [];
