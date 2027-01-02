@@ -34,3 +34,33 @@ export function homeTargets( targets, keyOf ) {
 	}
 	return owners;
 }
+
+// A link that is the whole draft row (a row part of the link's name reads the same draft element, and every item links) is
+// drawn here as two boxes: the row, which stands for the draft's link, and the words inside it. The row part's name, else
+// null. `partOf( slot )`: the motion part a slot is.
+export function rowOfLink( { link, key, targets, keyOf, partOf, items } ) {
+	const row = /^(.+)-link$/.exec( link ?? '' )?.[ 1 ];
+	const linked = ! Array.isArray( items ) || items.every( ( i ) => i?.url );
+	return row && linked && targets.some( ( t ) => row === partOf( t.slot ) && keyOf( t ) === key ) ? row : null;
+}
+
+// The movement of a hover state and its timing; what it paints stays with the part that draws the words.
+const MOVES = /^translate[XY]$/;
+const WITH_THE_MOVE = /^(?:translate[XY]|duration|easing|delay)$/;
+
+// A whole-row link's hover layer as [ the row's, the link's ]: the row takes the move and its timing. [ null, hover ] when it
+// moves nothing.
+export function splitRowMove( hover ) {
+	const { values = {}, devices = {}, ...state } = hover?.state ?? {};
+	const tiers = [ values, ...Object.values( devices ) ];
+	if ( ! tiers.some( ( v ) => Object.keys( v ).some( ( k ) => MOVES.test( k ) ) ) ) {
+		return [ null, hover ];
+	}
+	const take = ( v, keep ) => Object.fromEntries( Object.entries( v ).filter( ( [ k ] ) => keep === WITH_THE_MOVE.test( k ) ) );
+	const layer = ( keep ) => {
+		const held = take( values, keep );
+		const tiered = Object.fromEntries( Object.entries( devices ).map( ( [ tier, v ] ) => [ tier, take( v, keep ) ] ).filter( ( [ , v ] ) => Object.keys( v ).length ) );
+		return Object.keys( held ).length || Object.keys( tiered ).length ? { ...hover, state: { ...state, values: held, ...( Object.keys( tiered ).length ? { devices: tiered } : {} ) } } : null;
+	};
+	return [ layer( true ), layer( false ) ];
+}

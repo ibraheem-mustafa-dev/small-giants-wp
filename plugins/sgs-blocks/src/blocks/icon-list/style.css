@@ -125,6 +125,34 @@
 	inset: 0;
 }
 
+/* A movement (translate) on a link would make the link the box its ::after covers, and the row would stop pressing past the
+   words. So a linked row's link stays put and its words take the movement, reading the link's own values as they change. */
+.sgs-icon-list__link-words {
+	display: contents;
+}
+
+.sgs-icon-list__item--linked .sgs-icon-list__item-link[data-sgs-mc~="translate"] {
+	translate: none;
+}
+
+.sgs-icon-list__item--linked .sgs-icon-list__item-link[data-sgs-mc~="translate"] > .sgs-icon-list__link-words {
+	display: inline-block;
+	text-decoration: inherit;
+	--sgs-me-tx: inherit;
+	--sgs-mh-tx: inherit;
+	--sgs-mag-x: inherit;
+	--sgs-plx-x: inherit;
+	--sgs-float-x: inherit;
+	--sgs-kb-x: inherit;
+	--sgs-me-ty: inherit;
+	--sgs-mh-ty: inherit;
+	--sgs-mag-y: inherit;
+	--sgs-plx-y: inherit;
+	--sgs-float-y: inherit;
+	--sgs-kb-y: inherit;
+	translate: calc(var(--sgs-me-tx) + var(--sgs-mh-tx) + var(--sgs-mag-x) + var(--sgs-plx-x) + var(--sgs-float-x) + var(--sgs-kb-x)) calc(var(--sgs-me-ty) + var(--sgs-mh-ty) + var(--sgs-mag-y) + var(--sgs-plx-y) + var(--sgs-float-y) + var(--sgs-kb-y));
+}
+
 /* Individual item */
 .sgs-icon-list__item {
 	display: flex;

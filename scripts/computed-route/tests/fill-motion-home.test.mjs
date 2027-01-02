@@ -6,7 +6,7 @@ import { openDb } from '../lib/db.mjs';
 import { motionDb } from '../lib/motion-db.mjs';
 import { loadMotionSchema } from '../lib/motion-schema.mjs';
 import { motionWrites } from '../lib/fill-motion.mjs';
-import { homeTargets } from '../lib/fill-motion-home.mjs';
+import { homeTargets, splitRowMove } from '../lib/fill-motion-home.mjs';
 
 const keyOf = ( t ) => t.finder?.tpl ?? null;
 const t = ( id, slot, tpl ) => ( { id, slot, finder: { tpl } } );
@@ -53,4 +53,41 @@ test( 'motionWrites: a part that shares the root\'s element takes no layer of it
 	const out = motionWrites( { nodes: [ node ], flat, refOf: ( x ) => x.ref, records: [ slide ], sampled: {}, loops: {}, mdb: motionDb( db ), schema: loadMotionSchema(), rawSnapshot: { settings: { custom: {} } }, db } );
 	assert.deepEqual( Object.keys( flat[ 0 ].attributes.sgsMotion?.elements ?? {} ), [ 'root' ] );
 	assert.ok( ! out.unmapped.some( ( u ) => 'A-36' === u.value && /body/.test( u.slot ) ), 'the body target raises no row for the record the root holds' );
+} );
+
+// A footer link list as the proposer and the reader wrote it: a row per link, the row and its link reading one draft <a>.
+const LINK = '.sgs-icon-list > .sgs-icon-list__item:nth-of-type(1) > .sgs-icon-list__text > .sgs-icon-list__item-link';
+const ROW = '.sgs-icon-list > .sgs-icon-list__item:nth-of-type(1)';
+const A_TAG = { tpl: 'Root>SiteFooter@250#0/30#0' };
+const PRESS_RIGHT = { id: 'TR-051', name: 'Transition on <a> SiteFooter:30', mechanism: 'css-transition', status: 'active', element: { dc: 'SiteFooter', template_tpl_id: '30' }, trigger: { type: 'hover', detail: 'style-hover rule on the same element (!important)' },
+	properties: [ { property: 'transform', from: null, to: 'translateX(4px)' } ], duration_ms: 200, delay_ms: 0, easing: 'ease', iterations: 1, direction: null, fill: null };
+const linkList = ( { items = [ { text: 'All Zookies', url: '/shop/' }, { text: 'Gifts', url: '/gifts/' } ], row = A_TAG, record = PRESS_RIGHT } = {} ) => {
+	const targets = [ [ '', { tpl: 'Root>SiteFooter@250#0/29#0' } ], [ LINK, A_TAG ], [ ROW, row ] ].map( ( [ slot, finder ] ) => ( { id: `0:${ slot }`, slot, finder } ) );
+	const flat = [ { name: 'sgs/icon-list', attributes: { items }, ref: 'r0' } ];
+	const db = openDb();
+	motionWrites( { nodes: [ { index: 0, name: 'sgs/icon-list', targets } ], flat, refOf: ( x ) => x.ref, records: [ record ], mdb: motionDb( db ), schema: loadMotionSchema(), rawSnapshot: { settings: { custom: {} } }, db } );
+	return flat[ 0 ].attributes.sgsMotion?.elements ?? {};
+};
+
+test( 'a hover move of a link that is the whole row is saved on the row', () => {
+	const elements = linkList();
+	assert.deepEqual( Object.keys( elements ), [ 'item' ] );
+	assert.equal( elements.item.hover.state.values.translateX, 4 );
+	assert.ok( elements.item.hover.state.values.duration, 'the move keeps its timing' );
+} );
+
+test( 'a link that does not fill its row, and a list with an unlinked row, keep the move on the link', () => {
+	assert.deepEqual( Object.keys( linkList( { row: { tpl: 'Root>SiteFooter@250#0/29#0/0#0' } } ) ), [ 'item-link' ] );
+	assert.deepEqual( Object.keys( linkList( { items: [ { text: 'All Zookies', url: '/shop/' }, { text: 'Since 2019', url: '' } ] } ) ), [ 'item-link' ] );
+} );
+
+test( 'a link list nobody built: an upward move in one tier goes to the row, what the hover paints stays on the link', () => {
+	const [ row, link ] = splitRowMove( { state: { values: { translateY: -2, duration: 'token:duration.fast', paintDuration: 300 }, devices: { tablet: { translateY: -1 } } } } );
+	assert.deepEqual( row, { state: { values: { translateY: -2, duration: 'token:duration.fast' }, devices: { tablet: { translateY: -1 } } } } );
+	assert.deepEqual( link, { state: { values: { paintDuration: 300 } } } );
+} );
+
+test( 'a hover that only repaints the link is left where it is', () => {
+	const hover = { state: { values: { paintDuration: 300 } } };
+	assert.deepEqual( splitRowMove( hover ), [ null, hover ] );
 } );

@@ -57,6 +57,18 @@ final class IconListLinkFillsRowTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/sgs-icon-list__item--linked[^{]*:hover[^{]*\{transform:none;margin-left:6px;margin-right:-6px;\}/', $css );
 	}
 
+	public function test_a_moved_links_words_take_the_movement_so_the_link_keeps_the_row(): void {
+		$moves = array( 'sgsMotion' => array( 'v' => 1, 'elements' => array( 'item-link' => array( 'hover' => array( 'state' => array( 'values' => array( 'translateX' => 4 ) ) ) ) ) ) );
+		$this->assertStringContainsString( '<span class="sgs-icon-list__link-words">Opticians</span></a>', $this->list( $moves )['html'] );
+		$this->assertStringNotContainsString( 'sgs-icon-list__link-words', $this->list( $moves, false )['html'] );
+		$this->assertStringContainsString( '>Opticians</a>', $this->list( array() )['html'], 'a link with no motion is drawn as before' );
+
+		$style = (string) file_get_contents( dirname( __DIR__, 2 ) . '/src/blocks/icon-list/style.css' );
+		$moved = '\.sgs-icon-list__item--linked \.sgs-icon-list__item-link\[data-sgs-mc~="translate"\]';
+		$this->assertMatchesRegularExpression( '/' . $moved . '\s*\{\s*translate:\s*none;/', $style );
+		$this->assertMatchesRegularExpression( '/' . $moved . ' > \.sgs-icon-list__link-words\s*\{[^}]*--sgs-mh-tx:\s*inherit;[^}]*translate:\s*calc\(/', $style );
+	}
+
 	public function test_an_unlinked_row_has_no_linked_class(): void {
 		$out = $this->list( array( 'itemPaddingBlock' => '12px' ), false );
 

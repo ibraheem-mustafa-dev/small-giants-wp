@@ -37,7 +37,7 @@ import { splitPartRecords, writePartMotion, rehomeParts } from './fill-motion-pa
 import { movesPicture, placeLayers } from './apply-motion-parts.mjs';
 import { carriedTurn } from './fill-motion-carried-turn.mjs';
 import { defaultTicker } from './fill-default-ticker.mjs';
-import { homeTargets } from './fill-motion-home.mjs';
+import { homeTargets, rowOfLink, splitRowMove } from './fill-motion-home.mjs';
 import { boundTransition } from './fill-motion-bound.mjs';
 import { drawnCarries } from './fill-reveal-marks.mjs';
 import { painterPart, splitTimingLayer } from './fill-motion-painters.mjs';
@@ -750,6 +750,14 @@ export function motionWrites( { facts = null, nodes, flat, refOf, records: read,
 				doc.elements[ painter ] = { ...( doc.elements[ painter ] || {} ), hover: m.element.hover };
 				delete m.element.hover;
 				pending.push( painter );
+			}
+			// A hover move of a link that is the whole draft row is the row part's: the words' box holds less than the link did.
+			const row = m.element.hover?.state && rowOfLink( { link: target, key, targets: n.targets, keyOf: ( x ) => elementKey( x.finder, rootComponent ), partOf: ( slot ) => partForSlot( n.name, slot, targets, home ), items: flat[ n.index ].attributes.items } );
+			const [ rowHover, linkHover ] = row && targets.some( ( x ) => x.target === row ) ? splitRowMove( m.element.hover ) : [ null ];
+			if ( rowHover ) {
+				doc.elements[ row ] = { ...( doc.elements[ row ] || {} ), hover: rowHover };
+				linkHover ? ( m.element.hover = linkHover ) : delete m.element.hover;
+				pending.push( row );
 			}
 			for ( const [ part, layers ] of placeLayers( { block: n.name, saved: flat[ n.index ].attributes, mdb, target, layers: m.element, picture: () => movesPicture( template, key ) } ) ) {
 				if ( Object.keys( layers ).length ) {

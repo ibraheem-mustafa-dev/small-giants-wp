@@ -798,6 +798,8 @@ $render_marker_icon = in_array( $marker_type, array( 'icon', 'emoji' ), true );
 // Wave 3C U-6 + U-7: sibling dim, the label roll and the numbered list's number style. The
 // list is the root element or sits inside a wrapper, so it is matched both ways.
 $sgs_ilist_roll     = sgs_label_roll_value( $attributes['labelRoll'] ?? '' );
+// A link with motion of its own draws its words in a span, which takes the link's movement (style.css).
+$sgs_ilist_link_words = empty( $attributes['sgsMotion']['elements']['item-link'] ) ? '%s' : '<span class="sgs-icon-list__link-words">%s</span>';
 $sgs_ilist_list_sel = ':is(' . $root_sel . '.sgs-icon-list, ' . $root_sel . ' .sgs-icon-list)';
 // Lines between the items: the shared Separators setting, drawn by the items
 // (includes/helpers-separators-line-css.php). Rows only; `edges` boxes the list.
@@ -1064,7 +1066,7 @@ foreach ( $resolved_items as $item ) {
 			( $item_new_tab ? ' target="_blank" rel="noopener noreferrer"' : '' ) . sgs_link_source_attrs_html( is_string( $item['linkSource'] ?? null ) ? $item['linkSource'] : '' ),
 			// The label roll (M-25) wraps the text INSIDE the link, so the link
 			// stays the one focus target; unchanged when the roll is off.
-			sgs_label_roll_wrap_html( wp_kses( $item_text, $linked_allowed ), $sgs_ilist_roll ) . $item_description_html
+			sprintf( $sgs_ilist_link_words, sgs_label_roll_wrap_html( wp_kses( $item_text, $linked_allowed ), $sgs_ilist_roll ) . $item_description_html )
 		);
 	} else {
 		$text_content = sgs_label_roll_wrap_html( wp_kses_post( $item_text ), $sgs_ilist_roll ) . $item_description_html;
