@@ -199,6 +199,23 @@ class Form_Upload {
 	}
 
 	/**
+	 * The name a file had on the visitor's computer. Read from the attachment itself: get_the_title() puts "Private: "
+	 * in front of a private post's title outside wp-admin.
+	 *
+	 * @param int    $file_id  Attachment ID.
+	 * @param string $fallback Name to use when the attachment is gone.
+	 * @return string
+	 */
+	public static function original_name( int $file_id, string $fallback = '' ): string {
+		$post = get_post( $file_id );
+		$name = $post instanceof \WP_Post ? $post->post_title : '';
+		if ( '' === $name ) {
+			$name = '' !== $fallback ? $fallback : basename( (string) get_attached_file( $file_id ) );
+		}
+		return sanitize_file_name( $name );
+	}
+
+	/**
 	 * Unique_filename_callback for wp_handle_upload(): ignore the client's
 	 * original name entirely and generate a random one, preserving only
 	 * the (already type-checked) extension.

@@ -2,9 +2,8 @@
 /**
  * Admin settings page for SGS Forms.
  *
- * Provides:
- * - Webhook URL configuration (stored server-side in wp_options, never exposed to REST API)
- * - Basic form submissions viewer with capability gate (manage_options)
+ * Holds the webhook URL (stored server-side in wp_options, never exposed to the REST API). Submissions have their own
+ * screen: Form_Submissions_Admin.
  *
  * @package SGS\Blocks\Forms
  */
@@ -132,65 +131,8 @@ class Form_Admin {
 		submit_button();
 		echo '</form>';
 
-		// Submissions table.
-		self::render_submissions_table();
+		echo '<p><a href="' . esc_url( Form_Submissions_Admin::list_url() ) . '">' . esc_html__( 'See form submissions', 'sgs-blocks' ) . '</a></p>';
 
 		echo '</div>';
-	}
-
-	/**
-	 * Render a basic table of recent form submissions.
-	 *
-	 * Requires manage_options capability (enforced by the parent page).
-	 */
-	private static function render_submissions_table(): void {
-		global $wpdb;
-
-		$table_name = $wpdb->prefix . 'sgs_form_submissions';
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-		$table_exists = $wpdb->get_var(
-			$wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name )
-		);
-
-		if ( ! $table_exists ) {
-			echo '<h2>' . esc_html__( 'Recent Submissions', 'sgs-blocks' ) . '</h2>';
-			echo '<p>' . esc_html__( 'No submissions table found. The form system has not been activated yet.', 'sgs-blocks' ) . '</p>';
-			return;
-		}
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-		$submissions = $wpdb->get_results(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wpdb->prepare( "SELECT id, form_id, status, ip_address, created_at FROM {$table_name} ORDER BY created_at DESC LIMIT %d", 50 )
-		);
-
-		echo '<h2>' . esc_html__( 'Recent Submissions', 'sgs-blocks' ) . '</h2>';
-
-		if ( empty( $submissions ) ) {
-			echo '<p>' . esc_html__( 'No submissions yet.', 'sgs-blocks' ) . '</p>';
-			return;
-		}
-
-		echo '<table class="widefat fixed striped">';
-		echo '<thead><tr>';
-		echo '<th>' . esc_html__( 'ID', 'sgs-blocks' ) . '</th>';
-		echo '<th>' . esc_html__( 'Form', 'sgs-blocks' ) . '</th>';
-		echo '<th>' . esc_html__( 'Status', 'sgs-blocks' ) . '</th>';
-		echo '<th>' . esc_html__( 'IP Address', 'sgs-blocks' ) . '</th>';
-		echo '<th>' . esc_html__( 'Date', 'sgs-blocks' ) . '</th>';
-		echo '</tr></thead><tbody>';
-
-		foreach ( $submissions as $row ) {
-			echo '<tr>';
-			echo '<td>' . absint( $row->id ) . '</td>';
-			echo '<td>' . esc_html( $row->form_id ) . '</td>';
-			echo '<td>' . esc_html( $row->status ) . '</td>';
-			echo '<td>' . esc_html( $row->ip_address ) . '</td>';
-			echo '<td>' . esc_html( $row->created_at ) . '</td>';
-			echo '</tr>';
-		}
-
-		echo '</tbody></table>';
 	}
 }

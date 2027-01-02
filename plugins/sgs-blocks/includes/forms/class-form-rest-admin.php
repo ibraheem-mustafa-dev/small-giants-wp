@@ -197,10 +197,8 @@ class Form_REST_Admin {
 			);
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-		$deleted = $wpdb->delete( $table_name, [ 'id' => $submission_id ], [ '%d' ] );
-
-		if ( false === $deleted ) {
+		// The submission's uploaded files go with it.
+		if ( 1 !== Form_Submission_Store::delete( [ $submission_id ] )['submissions'] ) {
 			return new \WP_Error(
 				'delete_failed',
 				__( 'Failed to delete submission.', 'sgs-blocks' )
@@ -213,83 +211,23 @@ class Form_REST_Admin {
 	/**
 	 * Export all submissions for a given form as CSV.
 	 *
-	 * Streams CSV directly so large data sets don't exhaust PHP memory.
+	 * Every status is included, unlike the submissions screen's own export, which follows its filters.
 	 *
 	 * @param \WP_REST_Request $request REST API request.
 	 * @return void Outputs CSV and exits.
 	 */
 	public static function export_submissions( \WP_REST_Request $request ): void {
-		global $wpdb;
-
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Permission denied.', 'sgs-blocks' ), 403 );
 		}
 
-		$table_name = $wpdb->prefix . 'sgs_form_submissions';
-		$form_id    = sanitize_key( $request->get_param( 'formId' ) );
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM $table_name WHERE form_id = %s ORDER BY created_at ASC",
-				$form_id
-			),
-			ARRAY_A
+		$form_id = sanitize_key( $request->get_param( 'formId' ) );
+		Form_Submissions_Admin::send_csv(
+			[
+				'form_id'      => $form_id,
+				'every_status' => true,
+			],
+			$form_id
 		);
-
-		// Set CSV response headers.
-		header( 'Content-Type: text/csv; charset=utf-8' );
-		header( 'Content-Disposition: attachment; filename="sgs-form-' . sanitize_file_name( $form_id ) . '-' . gmdate( 'Y-m-d' ) . '.csv"' );
-		header( 'Pragma: no-cache' );
-		header( 'Expires: 0' );
-
-		$output = fopen( 'php://output', 'w' );
-
-		if ( empty( $rows ) ) {
-			fputcsv( $output, [ __( 'No submissions found.', 'sgs-blocks' ) ] );
-			fclose( $output );
-			exit;
-		}
-
-		// Build unified column list from all submissions' JSON data.
-		$field_keys = [];
-		foreach ( $rows as $row ) {
-			$data = json_decode( $row['data'], true );
-			if ( is_array( $data ) ) {
-				foreach ( array_keys( $data ) as $key ) {
-					if ( ! in_array( $key, $field_keys, true ) ) {
-						$field_keys[] = $key;
-					}
-				}
-			}
-		}
-
-		// CSV header row: metadata columns then dynamic field columns.
-		$meta_cols = [ 'id', 'form_id', 'status', 'payment_status', 'payment_amount', 'ip_address', 'user_id', 'created_at' ];
-		fputcsv( $output, array_merge( $meta_cols, $field_keys ) );
-
-		// Data rows.
-		foreach ( $rows as $row ) {
-			$data    = json_decode( $row['data'], true );
-			$csv_row = [];
-
-			foreach ( $meta_cols as $col ) {
-				$csv_row[] = $row[ $col ] ?? '';
-			}
-
-			foreach ( $field_keys as $key ) {
-				$val = $data[ $key ] ?? '';
-				// Flatten arrays (e.g. checkboxes) to comma-separated strings.
-				if ( is_array( $val ) ) {
-					$val = implode( ', ', $val );
-				}
-				$csv_row[] = $val;
-			}
-
-			fputcsv( $output, $csv_row );
-		}
-
-		fclose( $output );
-		exit;
 	}
 }

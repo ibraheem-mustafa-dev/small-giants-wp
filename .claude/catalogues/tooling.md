@@ -19,7 +19,7 @@ Searching one directory and concluding a tool does not exist is a live failure m
 
 | Directory | Runnable files | Holds |
 |---|---|---|
-| `scripts/` | 3321 | repo-wide tooling (naming lint, site utilities) |
+| `scripts/` | 3323 | repo-wide tooling (naming lint, site utilities) |
 | `plugins/sgs-blocks/scripts/` | 1101 | **the bulk** — every gate, audit, codemod, DB and pipeline tool |
 | `.claude/hooks/` | 11 | session + commit hooks (handoff preflight, doc gates) |
 | `.claude/skills/wp-sgs-deploy/scripts/` | 0 | deploy-skill helpers |
@@ -129,7 +129,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 
 ⚠ The naming is not consistent — the same idea appears as `census-*`, `survey-*`, `audit-*`, `check-*`, `scan-*`, `probe-*` and `report-*`. Grep for the SUBJECT (colour, gradient, token, element, inline, parity), never for the verb you happen to have in mind.
 
-#### `plugins/sgs-blocks/scripts/` — 943 scripts
+#### `plugins/sgs-blocks/scripts/` — 942 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -415,7 +415,6 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `deploy_delta.py` | script-call | what a deploy ships, what the live site already holds, and a package of only the difference. |
 | `deploy_editor_check.py` | script-call | build-deploy.py's opt-in editor-crash check (`--editor-check local-<site>`). |
 | `deploy_guards.py` | script-call | build-deploy.py's checks before anything ships: the scoped dirty-file gate, the |
-| `deploy_litespeed_probe.py` | script-call | read-only post-deploy probe: LiteSpeed Cache's own lazy load and image optimisation |
 | `deploy_media_guard.py` | script-call | Spec 49 §13 deploy refusal: a post-cutover build never ships to a target whose saved content still holds old media attributes. |
 | `deploy_minify.py` | script-call | minify the hand-written CSS and JavaScript a deploy ships. |
 | `deploy_multi.py` | script-call | build-deploy.py's multi-site run: one build and gate:full, then every site at once. |
@@ -1077,7 +1076,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `wiring-fingerprint/wf_tokens.py` | manifest+script-call | Channel tokens: what one PHP statement emits. |
 | `wp_slug.py` | manifest+script-call | : WordPress's own naming of a preset slug (`_wp_to_kebab_case`), ported for the pipeline and its gates. |
 
-#### `scripts/` — 1341 scripts
+#### `scripts/` — 1342 scripts
 
 | Script | Wired | Purpose (its own words) |
 |---|---|---|
@@ -1137,6 +1136,7 @@ Every runnable script, with the purpose its own author wrote and HOW IT RUNS - n
 | `computed-route/lib/after-clone-judge.mjs` | manifest+script-call | Turns the views the check after a clone read (after-clone-surface.mjs) into its list: one row per fault, on the thing whose own value is wrong, with… |
 | `computed-route/lib/after-clone-list.mjs` | manifest+script-call | The list a person works through: one row for each thing that looks wrong, holding every value of it that differs. `faults` stays the full record, one… |
 | `computed-route/lib/after-clone-looks.mjs` | manifest+script-call | What a picture or an icon looks like, as a small drawing two pages can be compared by: the clone keeps a picture under another file name and size… |
+| `computed-route/lib/after-clone-motion.mjs` | manifest+script-call | What moves on a page while a visitor scrolls it, read the same way on the draft and on the clone, and how the two are held against each other. What… |
 | `computed-route/lib/after-clone-own.mjs` | manifest+script-call | The own-value rule of the check after a clone: two full readings of one page in one state (parity/lib/visitor-read.mjs with `full`) become the faults… |
 | `computed-route/lib/after-clone-reach.mjs` | manifest+script-call | What the check did not read, said in full: what was left unpressed and why, what is read at one width only, and the states the walker can set in the… |
 | `computed-route/lib/after-clone-read.mjs` | manifest+script-call | Opens a page of the draft and the same page of the clone in one state, and reads both as a visitor sees them (parity/lib/visitor-read.mjs). |

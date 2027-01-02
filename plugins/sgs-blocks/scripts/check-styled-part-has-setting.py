@@ -1530,7 +1530,7 @@ ATTR_READ = re.compile(r'\$(?:attributes|attrs|atts|attr|args|opts|options|setti
 
 TEXT_ROLES = ('text-content', 'content', 'a11y-text', 'link-content', 'glyph')
 TEXT_NAME = re.compile(r'(?:Label|Text|Title|Heading|Message|Prefix|Suffix|Caption|Note|Hint|Copy|Wording|Placeholder|Name)$')
-ADMIN_SCREEN = re.compile(r'add_menu_page|add_submenu_page|add_options_page|add_settings_section|register_setting\(|settings_fields\(|admin_menu')
+ADMIN_SCREEN = re.compile(r'add_menu_page|add_submenu_page|add_options_page|add_settings_section|register_setting\(|settings_fields\(|admin_menu|extends\s+\\?WP_List_Table')
 
 
 def is_text_attr(r):
@@ -2303,6 +2303,10 @@ $nav .= helper( 'prev', __( 'Previous', 'sgs-blocks' ) );
           not ({'Skip ahead', 'Something failed', 'Close', 'Fallback', 'Commented'} & set(strs)))
     check('unmapped (b) edge: a word assigned to a variable that is printed as element text is found; one appended to a markup accumulator is not',
           'Sale' in strs and 'Previous' not in strs)
+    lt_word = "<?php\necho '<a>' . esc_html__( 'Zebra', 'sgs-blocks' ) . '</a>';\n"
+    lt = lambda head: {s['stem'] for s in run_unmapped(Corpus(dict(u_files, **{'plugins/sgs-blocks/src/blocks/um/list.php': lt_word + head})), u_cfg, u_attrs)[0]}
+    check('unmapped (b) edge: words in an admin list table (extends WP_List_Table) are not findings, the same words elsewhere are',
+          'Zebra' not in lt('class T extends \\WP_List_Table {}') and 'Zebra' in lt('class T {}'))
     check('unmapped idempotence: survey twice gives the same keys', [s['key'] for s in run_unmapped(uc, u_cfg, u_attrs)[0]] == [s['key'] for s in usites])
     check('unmapped negative control: survey does not modify the corpus', uc.files['plugins/sgs-blocks/src/blocks/um/render.php'] == UM_PHP)
     u_cfg_ex = dict(u_cfg, unmapped_exemptions=[{'id': 'um-back', 'kind': 'string', 'string': '^Back$', 'reason': 'fixture'}])
