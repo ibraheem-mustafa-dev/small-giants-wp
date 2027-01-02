@@ -57,9 +57,18 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 		$this->assertStringContainsString( 'data-sgs-pick', $html );
 		$this->assertStringContainsString( 'role="group" aria-labelledby=', $html );
 		$this->assertStringContainsString( 'Flavour, choose up to 3', $html );
-		$this->assertMatchesRegularExpression( '/<input class="sgs-buybox-pick__input" type="checkbox" form="[^"]+" name="sgs_picks\[flavour\]\[\]" value="mango"/', $html );
+		$this->assertMatchesRegularExpression( '/<input class="sgs-buybox-pick__input sgs-focus-source" type="checkbox" form="[^"]+" name="sgs_picks\[flavour\]\[\]" value="mango"/', $html );
 		$this->assertMatchesRegularExpression( '/value="vanilla"[^>]*checked/', $html, 'Start with pre-checks Vanilla server-side' );
 		$this->assertDoesNotMatchRegularExpression( '/value="mango"[^>]*checked/', $html );
+	}
+
+	public function test_every_see_through_pick_input_hands_its_focus_ring_to_its_option(): void {
+		$html   = self::html();
+		$picks  = substr_count( $html, 'class="sgs-buybox-pick__input sgs-focus-source"' );
+		$labels = substr_count( $html, 'sgs-buybox__pick-option sgs-focus-card"' );
+		$this->assertGreaterThan( 1, $picks );
+		$this->assertSame( substr_count( $html, 'class="sgs-buybox-pick__input' ), $picks );
+		$this->assertSame( $picks, $labels );
 	}
 
 	public function test_colours_print_as_scoped_rules_and_nothing_is_inline(): void {

@@ -369,8 +369,8 @@ if ( ! function_exists( 'sgs_buybox_configurator_group_html' ) ) {
 			$slug    = (string) $term['slug'];
 			$checked = $slug === (string) $flags['startWith'];
 			$has_dot = '' !== $term['colour'] || $term['image'] > 0;
-			$out    .= '<label class="sgs-buybox-pick__option sgs-buybox__pick-option">';
-			$out    .= '<input class="sgs-buybox-pick__input" type="checkbox" form="' . esc_attr( $form_id ) . '" name="sgs_picks[' . esc_attr( $key ) . '][]" value="' . esc_attr( $slug ) . '" data-label="' . esc_attr( (string) $term['label'] ) . '" data-colour="' . esc_attr( (string) $term['colour'] ) . '"' . ( $term['image'] > 0 ? ' data-has-image="1"' : '' ) . ( $checked ? ' checked' : '' ) . ' />';
+			$out    .= '<label class="sgs-buybox-pick__option sgs-buybox__pick-option sgs-focus-card">';
+			$out    .= '<input class="sgs-buybox-pick__input sgs-focus-source" type="checkbox" form="' . esc_attr( $form_id ) . '" name="sgs_picks[' . esc_attr( $key ) . '][]" value="' . esc_attr( $slug ) . '" data-label="' . esc_attr( (string) $term['label'] ) . '" data-colour="' . esc_attr( (string) $term['colour'] ) . '"' . ( $term['image'] > 0 ? ' data-has-image="1"' : '' ) . ( $checked ? ' checked' : '' ) . ' />';
 			$out    .= '<span class="sgs-buybox-pick__option-body">';
 			if ( $swatches && ( $has_dot || 'tile' === $style ) ) {
 				$out .= '<span class="sgs-buybox-pick__swatch' . ( '' !== $term['colour'] && '#ffffff' === strtolower( $term['colour'] ) ? ' sgs-buybox-pick__swatch--light' : '' ) . '" data-sgs-swatch="' . esc_attr( $key . ':' . $slug ) . '" aria-hidden="true"></span>';

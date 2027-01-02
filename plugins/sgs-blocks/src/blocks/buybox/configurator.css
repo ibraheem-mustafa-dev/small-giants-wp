@@ -1,7 +1,7 @@
 /* ===================================================================
    sgs/buybox, "Pick a set" mode (buyboxLayout configurator).
    Tokens only: colours, spacing, radius and motion come from the theme.
-   Hover brightens; keyboard focus is drawn by the unified focus system (theme focus.css), the checkbox input covers its whole tile so the ring surrounds the tile; nothing animates under
+   Hover brightens; keyboard focus is drawn by the unified focus system (theme focus.css): the see-through checkbox hands its ring to its option's label; nothing animates under
    prefers-reduced-motion.
    ================================================================= */
 
