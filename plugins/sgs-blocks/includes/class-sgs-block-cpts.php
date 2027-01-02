@@ -469,9 +469,9 @@ final class Sgs_Block_CPTs {
 
 	/**
 	 * Add "Advanced Headers", "Advanced Footers", "Menu drawers", "Mega Menu
-	 * Panels", "Modals", "Forms" and "Choice Flows" submenus under the SGS
-	 * top-level menu. All link to the built-in post-type list table — no
-	 * custom screen required.
+	 * Panels", "Modals", "Forms", "Form submissions" and "Choice Flows" submenus under the SGS
+	 * top-level menu. All but "Form submissions" link to the built-in
+	 * post-type list table.
 	 *
 	 * "Mega Menu Panels" is registered here (calling
 	 * {@see Sgs_Mega_Menu_CPT::register_submenu()} directly) rather than on
@@ -532,6 +532,9 @@ final class Sgs_Block_CPTs {
 			'edit.php?post_type=' . self::FORM_CPT,
 			''
 		);
+
+		// What those forms received. Registered here so it sits directly below Forms.
+		Forms\Form_Submissions_Admin::register_submenu();
 
 		// `sgs_choice_flow` shares the SAME capability as `sgs_form`
 		// ('edit_sgs_forms') — Spec 43 FR-43-8: one capability

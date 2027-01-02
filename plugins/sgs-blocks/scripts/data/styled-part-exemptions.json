@@ -282,6 +282,15 @@
     "plugins/sgs-blocks/src/components/*": "Inspector and editor UI components (the block editor interface a site owner uses): not part of what a visitor sees."
   },
   "unmapped_exemptions": [
+    {
+      "id": "form-owner-email-link-words",
+      "kind": "string",
+      "files": [
+        "plugins/sgs-blocks/includes/forms/class-form-mailer.php"
+      ],
+      "string": "^Open this submission on the website$",
+      "reason": "The link to the submission in the email the site owner gets (Form_Mailer::render_files_and_link). No visitor sees it, so it is not a form setting."
+    },
     {"id": "buybox-dot-tick-pale-conditional", "block": "buybox", "attr": "^pickerDotTickPaleColour$", "reason": "A second tick colour that replaces pickerDotTickColour only on a dot the tick can hardly be seen on (contrast under 1.5 to 1, buybox/configurator.php). The pick-dot-tick element's css:color already holds pickerDotTickColour, and no element selector expresses the contrast condition, so the route cannot place it."},
     {
       "id": "brand-strip-item-border-hover-legacy",

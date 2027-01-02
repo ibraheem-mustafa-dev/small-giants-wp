@@ -306,7 +306,7 @@ class Form_REST_Submission {
 	 * @param string $slug   The saved form's slug.
 	 * @return array|null The block, or null when the post holds no form of its own.
 	 */
-	private static function find_own_form( array $blocks, string $slug ): ?array {
+	public static function find_own_form( array $blocks, string $slug ): ?array {
 		foreach ( $blocks as $block ) {
 			if ( 'sgs/form' === $block['blockName'] ) {
 				$target = (string) ( $block['attrs']['formId'] ?? '' );
