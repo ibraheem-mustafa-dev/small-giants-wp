@@ -843,6 +843,9 @@ function isPageScrollLocked() {
 			return row.scrollAwayTiers.length > 0;
 		} );
 		if ( scrollAwayRows.length ) {
+			// Set at once: a jump to part of a page can be worked out before
+			// the observer first reports.
+			syncScrollAway();
 			window.addEventListener( 'resize', syncScrollAway, {
 				passive: true,
 			} );
@@ -851,8 +854,6 @@ function isPageScrollLocked() {
 				scrollAwayRows.forEach( function ( row ) {
 					observer.observe( row.el );
 				} );
-			} else {
-				syncScrollAway();
 			}
 		}
 
@@ -1010,6 +1011,12 @@ function isPageScrollLocked() {
 	 * Boot F1, F2 (header-level) and per-row behaviours after the DOM is ready.
 	 */
 	function boot() {
+		// Per-row (Phase 1) — independent of header presence; also serves
+		// footer rows. No-ops when no `.sgs-row-behaviour` row exists. First,
+		// because it sets where a sticky header with rows that scroll away
+		// pins, and the height published below is measured from there.
+		initRowBehaviours();
+
 		const headers = getHeaderEls();
 
 		// A page with no site-header block still publishes its banner header's height (see getBannerHeader()).
@@ -1047,10 +1054,6 @@ function isPageScrollLocked() {
 			// never a gate, and silent unless sticky was actually requested.
 			warnIfStickyIsSilentlyBroken( header );
 		} );
-
-		// Per-row (Phase 1) — independent of header presence; also serves
-		// footer rows. No-ops when no `.sgs-row-behaviour` row exists.
-		initRowBehaviours();
 	}
 
 	if (
