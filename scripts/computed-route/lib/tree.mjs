@@ -148,10 +148,12 @@ export function assertWritable( target, manifests ) {
 // also carries `--editor-check`, which overwrites a local mirror's plugin and theme.
 const PYTHON_SCRIPT = /^"?[^"\s]*python[^"\s]*"?\s+"?([^"\s]+)/i;
 const scriptOf = ( l ) => String( PYTHON_SCRIPT.exec( l )?.[ 1 ] || '' ).split( /[\\/]/ ).pop().toLowerCase();
+// The option with which build-deploy.py opens a local copy in the block editor.
+const EDITOR_CHECK = /\s--editor-check(?=[\s=]|$)/;
 export function busyCommands( lines ) {
 	return String( lines || '' ).split( /\r?\n/ ).map( ( l ) => l.trim() ).filter( ( l ) => {
 		const name = scriptOf( l );
-		if ( 'build-deploy.py' === name && /\s--gate-only(?=\s|$)/.test( l ) && ! /\s--editor-check(?=[\s=]|$)/.test( l ) ) {
+		if ( 'build-deploy.py' === name && /\s--gate-only(?=\s|$)/.test( l ) && ! EDITOR_CHECK.test( l ) ) {
 			return false;
 		}
 		return /^(?:build-deploy\.py|sgs-update[\w-]*\.py|seed[-_][\w-]*\.py)$/.test( name );
@@ -187,11 +189,12 @@ const samePath = ( a, b ) => {
 
 // R-47-11: the command lines among `procs` ({ pid, ppid, cmd }) that can change what this process reads: every deploy
 // busyCommands names, and a reseed whose database (reseedTarget) is ownDb. A reseed of another database copy (a builder
-// proving a fix on its own copy) changes nothing this process reads, so it holds nothing.
-export function busyProcesses( procs, ownDb, sharedDb ) {
+// proving a fix on its own copy) changes nothing this process reads, so it holds nothing. build-deploy.py writes hosted sites,
+// so where the site read is a local copy (hosted false) it holds nothing, unless it also opens a local copy in the editor.
+export function busyProcesses( procs, ownDb, sharedDb, { hosted = true } = {} ) {
 	const byPid = new Map( procs.map( ( p ) => [ p.pid, p ] ) );
 	return procs.filter( ( p ) => busyCommands( p.cmd ).length
-		&& ( 'build-deploy.py' === scriptOf( p.cmd.trim() ) || samePath( reseedTarget( p, byPid, sharedDb ), ownDb ) ) )
+		&& ( 'build-deploy.py' === scriptOf( p.cmd.trim() ) ? hosted || EDITOR_CHECK.test( p.cmd ) : samePath( reseedTarget( p, byPid, sharedDb ), ownDb ) ) )
 		.map( ( p ) => p.cmd.trim() );
 }
 
@@ -214,8 +217,8 @@ function localProcesses() {
 }
 
 // R-47-11: no deploy or reseed running on the host. build-deploy.py keeps no lock file, so this reads the host's
-// process list for its tar/rsync/wp steps and the local one for a running build-deploy.py or a reseed of this process's
-// framework database (busyProcesses).
+// process list for its tar/rsync/wp steps and the local one for a running build-deploy.py (when the site read is a hosted
+// one) or a reseed of this process's framework database (busyProcesses).
 export function assertQuiet( sshArgs = [ '-i', path.join( process.env.HOME || process.env.USERPROFILE, '.ssh', 'id_ed25519' ), '-p', '65002', '-o', 'ConnectTimeout=20', 'u945238940@141.136.39.73' ], run = execFileSync ) {
 	// sshArgs null: a local mirror, no remote host to check.
 	null !== sshArgs && assertSiteContact( { readOnly: true } );
@@ -223,7 +226,7 @@ export function assertQuiet( sshArgs = [ '-i', path.join( process.env.HOME || pr
 	if ( remote ) {
 		throw new Error( `R-47-11: the host is busy (a deploy is unpacking):\n${ remote }` );
 	}
-	const local = busyProcesses( localProcesses(), frameworkDbPath(), sharedFrameworkDbPath() ).join( '\n' );
+	const local = busyProcesses( localProcesses(), frameworkDbPath(), sharedFrameworkDbPath(), { hosted: null !== sshArgs } ).join( '\n' );
 	if ( local ) {
 		throw new Error( `R-47-11: a deploy or reseed is running on this machine:\n${ local }` );
 	}

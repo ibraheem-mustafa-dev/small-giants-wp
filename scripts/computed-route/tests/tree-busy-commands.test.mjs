@@ -94,3 +94,12 @@ test( 'MUST FAIL: a raw control character in a command line still parses, and th
 	assert.deepEqual( parseWinProcesses( '' ), [] );
 	assert.equal( parseWinProcesses( '{"ProcessId":9,"ParentProcessId":1,"CommandLine":"one"}' ).length, 1, 'a lone process is one row' );
 } );
+
+// On 2027-01-02 an update of a hosted test site stopped 39 pages of a clone that measured a copy on this computer.
+test( 'a deploy to a hosted site holds a run on a hosted site, never one on a local copy; one that opens a local copy holds both', () => {
+	const deploy = { pid: 1, ppid: 0, cmd: 'python build-deploy.py --target some-test' };
+	const editor = { pid: 2, ppid: 0, cmd: 'python build-deploy.py --target some-test --editor-check local-some' };
+	const seed = { pid: 3, ppid: 0, cmd: 'python sgs-update-v2.py' };
+	assert.deepEqual( busyProcesses( [ deploy, editor, seed ], SHARED, SHARED ).length, 3 );
+	assert.deepEqual( busyProcesses( [ deploy, editor, seed ], SHARED, SHARED, { hosted: false } ), [ editor.cmd, seed.cmd ] );
+} );
