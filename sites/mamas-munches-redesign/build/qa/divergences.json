@@ -801,5 +801,213 @@
       "distance": 16
     },
     "by": "fill"
+  },
+  {
+    "id": "W-1",
+    "scope": "confirmation: the bake date pill",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "Baking on <b>{{ bakeDate }}</b> · with you from {{ arrive }}",
+      "written": "Baked fresh for your order · with you in <b>3 to 5 days</b>"
+    },
+    "reason": "Bean: no bake date anywhere. The finished shop's words are used.",
+    "decided": "2026-11-17 Bean"
+  },
+  {
+    "id": "W-2",
+    "scope": "confirmation: the baking step",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "'Zainab bakes it fresh on ' + bake.date",
+      "written": "'Zainab bakes your order from scratch'"
+    },
+    "reason": "Bean: no bake date anywhere. The finished shop's words are used.",
+    "decided": "2026-11-17 Bean"
+  },
+  {
+    "id": "W-3",
+    "scope": "confirmation: the account card",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "Create an account to see bake dates and past orders",
+      "written": "Create an account to see your past orders"
+    },
+    "reason": "Bean: no bake date anywhere. The finished shop's words are used.",
+    "decided": "2026-11-17 Bean"
+  },
+  {
+    "id": "W-4",
+    "scope": "sign-in: the first reason to have an account",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "Every order and bake date",
+      "written": "Every order in one place"
+    },
+    "reason": "Bean: no bake date anywhere. The finished shop's words are used.",
+    "decided": "2026-11-17 Bean"
+  },
+  {
+    "id": "W-5",
+    "scope": "sign-in: the first reason's line",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "See when Zainab bakes your box and when it’s posted.",
+      "written": "See each order and when it’s posted."
+    },
+    "reason": "Bean: no content with bake days in it. The finished shop's words are used.",
+    "decided": "2026-11-18 Bean"
+  },
+  {
+    "id": "W-6",
+    "scope": "account: the line under the greeting",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "Your orders, bake dates, subscriptions and saved addresses live here.",
+      "written": "Your orders and saved addresses live here."
+    },
+    "reason": "Bean: nothing about subscriptions on the account pages. The finished shop's words are used.",
+    "decided": "2026-11-17 Bean"
+  },
+  {
+    "id": "W-7",
+    "scope": "checkout: the account tick box",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "See your bake dates and manage subscriptions online.",
+      "written": "See your past orders online."
+    },
+    "reason": "Bean: no bake date anywhere. The finished shop's words are used.",
+    "decided": "2026-11-17 Bean"
+  },
+  {
+    "id": "W-8",
+    "scope": "sign-in: the news tick box",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "Email me about new flavours and bake days (optional)",
+      "written": "Email me about new products, new flavours and offers (optional)"
+    },
+    "reason": "Bean: no content with bake days in it. The finished shop's words are used.",
+    "decided": "2026-11-18 Bean"
+  },
+  {
+    "id": "W-9",
+    "scope": "sign-in: the reason about subscriptions, left out",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "{ t: 'Subscriptions on your terms', d: 'Skip a delivery, pause, change how often or cancel, all online.' },",
+      "written": ""
+    },
+    "reason": "Bean: nothing about subscriptions on the account pages. The finished shop's words are used.",
+    "decided": "2026-11-17 Bean"
+  },
+  {
+    "id": "W-10",
+    "scope": "blog: a card's date",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "fill": "{{ p.date }}",
+      "answer": "keep"
+    },
+    "reason": "The post's date as the draft shows it.",
+    "decided": "2027-01-02 the clone results list (LEAD-4)"
+  },
+  {
+    "id": "W-11",
+    "scope": "blog: a card's reading time",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "fill": "· {{ p.mins }} min read",
+      "answer": "keep"
+    },
+    "reason": "The reading time as the draft shows it.",
+    "decided": "2027-01-02 the clone results list (LEAD-4)"
+  },
+  {
+    "id": "W-12",
+    "scope": "confirmation: the order number",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "real-data"
+    },
+    "wording": {
+      "fill": "{{ no }}",
+      "answer": "data"
+    },
+    "reason": "The order's own number is bound to it.",
+    "decided": "2027-01-02 the clone results list (LEAD-4)"
+  },
+  {
+    "id": "W-13",
+    "scope": "account: the news tick box in the account details",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "draft": "Email me about new flavours and bake days</label>",
+      "written": "Email me about new products, new flavours and offers</label>"
+    },
+    "reason": "Bean: no content with bake days in it. The finished shop's words are used.",
+    "decided": "2026-11-18 Bean"
   }
 ]

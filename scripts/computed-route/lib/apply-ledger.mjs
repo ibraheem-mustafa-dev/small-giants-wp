@@ -17,8 +17,8 @@ const blockOf = ( r ) => r.block ?? ( BLOCK_SLUG.test( String( r.node ?? '' ).tr
 
 export function ledgerIndex( rows = [], { surfaces = null, writable = null } = {} ) {
 	// An entry about what the group sweep saw (lib/sweep-verdict.mjs, `seen`) names no element and rules no write; neither does a
-	// text colour not copied (`textColour`), which changes what Fill reads off the draft.
-	const index = rows.filter( ( r ) => undefined === r.seen && undefined === r.textColour ).map( ( r ) => ( {
+	// text colour not copied (`textColour`) or ruled words (`wording`), which change what Fill reads off the draft.
+	const index = rows.filter( ( r ) => undefined === r.seen && undefined === r.textColour && undefined === r.wording ).map( ( r ) => ( {
 		id: r.id,
 		refs: String( r.node ?? '' ).match( /cr-ref-[\w-]+/g ) || [],
 		scope: words( r.scope ),

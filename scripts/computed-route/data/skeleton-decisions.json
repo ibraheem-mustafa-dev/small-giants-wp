@@ -77,6 +77,15 @@
 			],
 			"flags": "i",
 			"reason": "a note that the draft's photographs are stand-ins exists only for the design review; the live site uses the client's own photographs"
+		},
+		{
+			"id": "swap-note",
+			"patterns": [
+				"\\bswap (?:it |this |them )?(?:in|for|with) (?:the real|an? (?:\\w+ )?(?:embedded|real|live))\\b",
+				"\\bon the live site\\b"
+			],
+			"flags": "i",
+			"reason": "a note telling the builder to swap a stand-in for the real thing exists only for whoever builds the site"
 		}
 	],
 	"siteInfoPatterns": {

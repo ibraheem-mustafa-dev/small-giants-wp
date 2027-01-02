@@ -258,7 +258,7 @@ test( 'MUST FAIL: Mama\'s account page: the prompt card, the sign-in page\'s wor
 	assert.deepEqual( node.attributes, {
 		signedOutView: 'card', showGuestLine: false, signedOutHeading: 'Sign in to see your orders', signedOutCopy: 'Your orders, bake dates, subscriptions and saved addresses live here.', signedOutSignInLabel: 'Sign in →', signedOutRegisterLabel: 'Create an account', signedOutRegisterUrl: '/sign-in/?mode=register', signedOutSignInUrl: '/sign-in/',
 		strings: { signIn: 'Sign in →', usernameLabel: 'Email', lostPassword: 'Forgotten your password?', register: 'Create account →', registerEmailLabel: 'Email', signOut: 'Sign out' },
-		hideRememberMe: true, registerShowFirstName: true, registerShowLastName: true, registerShowMarketingOptIn: true, registerMarketingOptInLabel: 'Email me about new flavours and bake days (optional)',
+		hideRememberMe: true, registerShowFirstName: true, registerShowLastName: true, registerShowMarketingOptIn: true, registerMarketingOptInLabel: 'Email me about new products, new flavours and offers (optional)',
 		authLayout: 'tabs', authTabSignInLabel: 'Sign in', authTabRegisterLabel: 'Create account', lostPasswordOnSignInPage: true,
 		addressesTabHeading: 'Addresses', accountDetailsTabHeading: 'Account details', ordersTabHeading: 'Your orders', tabHeadings: true,
 	} );

@@ -65,6 +65,7 @@ import { panelGiftPass, panelUpsellPass } from './lib/skeleton-panel-gift.mjs';
 import { catalogueProducts } from './lib/site-build-cart-content.mjs';
 import { readTargets, recordSites } from './lib/site-targets.mjs';
 import { readDraftText } from '../parity/lib/text-colour-ruling.mjs';
+import { unansweredFills } from '../parity/lib/words-ruling.mjs';
 
 const FINALISER_PROMPT = 'scripts/computed-route/prompts/skeleton-finaliser.md';
 
@@ -234,6 +235,10 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	r.proposal.templatePieces.placed.push( ...panelUpsell.placed );
 	r.proposal.templatePieces.notes.push( ...panelUpsell.notes.map( ( n ) => `${ surface }: ${ n }` ) );
 	markSiteTrailOf( { r, repo, client, surface, inventory, facts } );
+	// A text the draft's code fills is saved as fixed words only with an answer in the site's register.
+	const register = path.join( repo, 'sites', client, 'build', 'qa', 'divergences.json' );
+	const unanswered = unansweredFills( r.skeleton, fs.existsSync( register ) ? JSON.parse( fs.readFileSync( register, 'utf8' ) ) : [] );
+	r.problems.push( ...unanswered.map( ( text ) => `the draft's code fills ${ JSON.stringify( text ) } and it would be saved as fixed words: answer it in sites/${ client }/build/qa/divergences.json with a wording entry (fill: 'keep' or 'data'; draft and written for other words)` ) );
 	const withoutLook = assertSkeletonPaints( { skeleton: r.skeleton, client, what: `skeleton propose ${ surface }`, cache, allow: allowMissingPaint } );
 	// The draft hashes the inventory was read from: Fill refuses a skeleton whose records do not match the draft (lib/freshness.mjs).
 	inventory.sources && ( r.proposal.sources = inventory.sources );
@@ -242,7 +247,7 @@ export function proposeSurface( { client, surface, repo = REPO, siteName = null,
 	// The run ledger (lib/run-ledger.mjs, a writer from openRunLedger): what the proposal did with each painted element it does
 	// not carry on, appended after the proposal and skeleton are written (lib/run-ledger-skeleton.mjs).
 	runLedger?.append( skeletonRunRows( { surface, inventory, proposal: r.proposal, skeleton: r.skeleton, calTags: calTagsFor( client, cache ) } ) );
-	return { ...r, paths: p, facts, inventory, clientDecisions, withoutLook };
+	return { ...r, paths: p, facts, inventory, clientDecisions, withoutLook, unanswered };
 }
 
 export async function main( argv, { read = readInventory, repo = REPO, cache = undefined } = {} ) {

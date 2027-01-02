@@ -523,7 +523,7 @@ export function proposeDetail( r, { strict = false } = {} ) {
 		return counts;
 	}
 	const said = `${ r.problems.length } proposal problem${ 1 === r.problems.length ? '' : 's' }: ${ r.problems.join( '; ' ) }`.slice( 0, 500 );
-	if ( strict ) {
+	if ( strict || r.unanswered?.length ) {
 		throw new Error( said );
 	}
 	return `${ counts }; ${ said }`;

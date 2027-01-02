@@ -1,0 +1,58 @@
+// A site's register may rule the draft's words (Spec 48 FR-48-137): an entry holding `wording`, in one of two shapes.
+//   { draft, written }  the draft's own source text, and what is written in its place ("" leaves it out).
+//   { fill, answer }    a text the draft's code fills, and what stands in the clone: 'keep' (its rendered words) or 'data' (real data).
+// A `draft` ruling is applied where the draft is read (lib/text-colour-ruling.mjs::ruleDraftText), so no reader holds a rule of its own.
+
+// The `property` of a register entry holding `wording`.
+const WORDING = 'wording';
+const ANSWERS = [ 'keep', 'data' ];
+const filled = ( v ) => 'string' === typeof v && '' !== v.trim();
+
+// What is wrong with an entry's `wording`, one line each.
+export function wordingProblems( entry ) {
+	const w = entry.wording;
+	if ( undefined === w ) {
+		return [];
+	}
+	const out = [];
+	const words = undefined !== w?.draft;
+	if ( words === ( undefined !== w?.fill ) ) {
+		out.push( `entry ${ entry.id } wording needs exactly one of draft or fill` );
+	} else if ( words && ( ! filled( w.draft ) || 'string' !== typeof w.written ) ) {
+		out.push( `entry ${ entry.id } wording.draft must be the draft's text and wording.written the words written in its place ("" leaves it out)` );
+	} else if ( ! words && ( ! String( w.fill ).includes( '{{' ) || ! ANSWERS.includes( w.answer ) ) ) {
+		out.push( `entry ${ entry.id } wording.fill must be a text the draft's code fills and wording.answer one of ${ ANSWERS.join( ', ' ) }` );
+	}
+	// No CSS property is named so, and no reader matching entries by property takes this one.
+	if ( WORDING !== entry.property || '*' !== entry.node ) {
+		out.push( `entry ${ entry.id } holds wording, so its property must be "${ WORDING }" and its node "*"` );
+	}
+	return out;
+}
+
+// The register's word rulings as [ draft text, written text ] pairs, the longest draft text first.
+export const wordingRules = ( entries ) => entries.filter( ( e ) => undefined !== e.wording?.draft ).map( ( e ) => [ e.wording.draft, e.wording.written ] ).sort( ( a, b ) => b[ 0 ].length - a[ 0 ].length );
+
+// A draft file's text with every ruled text written as ruled, in one pass so written words are never ruled again.
+export function ruleWords( text, rules ) {
+	if ( ! rules.length ) {
+		return text;
+	}
+	const written = new Map( rules );
+	const found = new RegExp( rules.map( ( [ draft ] ) => draft.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) ).join( '|' ), 'g' );
+	return text.replace( found, ( draft ) => written.get( draft ) );
+}
+
+// The texts the draft's code fills that a skeleton saves as fixed words (a handover row's `fills`) and no register entry answers.
+export function unansweredFills( tree, entries ) {
+	const answered = new Set( entries.map( ( e ) => e.wording?.fill ).filter( Boolean ) );
+	const out = new Set();
+	const walk = ( node ) => {
+		if ( node && 'object' === typeof node ) {
+			( node.fills ?? [] ).forEach( ( text ) => answered.has( text ) || out.add( text ) );
+			Object.values( node ).forEach( walk );
+		}
+	};
+	walk( tree );
+	return [ ...out ];
+}

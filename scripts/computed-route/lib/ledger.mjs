@@ -6,6 +6,7 @@ import { CONTEXT_PROPS } from '../../parity/lib/collect.mjs';
 import { blockClass as slugClass, partCovers } from '../../parity/lib/divergences.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
 import { textColourProblems } from '../../parity/lib/text-colour-ruling.mjs';
+import { wordingProblems } from '../../parity/lib/words-ruling.mjs';
 import { replaceFile, withFileLock } from './file-lock.mjs';
 
 // Rule names an entry may use instead of a value, each with its meaning. An unknown rule name fails the run.
@@ -50,7 +51,7 @@ export function validate( entries ) {
 		if ( undefined !== e.register && ( ! Array.isArray( e.register ) || ! e.register.length || e.register.some( ( id ) => 'string' !== typeof id || ! id ) ) ) {
 			problems.push( `entry ${ e.id } register must be a non-empty list of register item ids` );
 		}
-		problems.push( ...textColourProblems( e ) );
+		problems.push( ...textColourProblems( e ), ...wordingProblems( e ) );
 		if ( ! /^\d{4}-\d{2}-\d{2} \S/.test( e.decided || '' ) ) {
 			problems.push( `entry ${ e.id } decided must be "YYYY-MM-DD <source>"` );
 		}

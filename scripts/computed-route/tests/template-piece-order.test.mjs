@@ -427,11 +427,11 @@ test( "Mama's confirmation: one sgs/order-items, the number, gift name, gift not
 	assert.equal( find( got.tree, 'Root/28#0' ).attributes.sgsConditionLoggedIn, undefined );
 	assert.deepEqual( got.placed.find( ( p ) => 'sgs/order-items' === p.block ).attributes, { showThumbnail: true, showMeta: true, showSubtotal: false, showDelivery: false, showDiscount: false, showGiftCard: false, showTotal: true, totalLabel: 'Paid' } );
 	assert.deepEqual( checkPieces( { key: 'order-confirmation', tree: got.tree, data: loadPieces() } ), [] );
-	// What no key holds: the bake and arrival dates and the step that reads the bake date (the second step only) keep the draft's
-	// sample words (Bean's D-2), each noted. The eyebrow chosen by createAccount is none of them: it picks one of
+	// What no key holds: the bake and arrival dates keep the draft's sample words (Bean's D-2), each noted. The step the draft writes
+	// with the bake date is ruled to fixed words (the register's wording entry), so it reads no order value and needs no note. The eyebrow chosen by createAccount is none of them: it picks one of
 	// two fixed phrases by whether the order made an account, so it is split (above) and no problem row is left.
 	assert.deepEqual( got.problems, [] );
-	assert.deepEqual( got.notes.filter( ( n ) => /keeps the draft's sample words/.test( n ) ).map( ( n ) => /\{\{ ([\w.]+) \}\}/.exec( n )[ 1 ] ), [ 'arrive', 'bakeDate', 's.d' ] );
+	assert.deepEqual( got.notes.filter( ( n ) => /keeps the draft's sample words/.test( n ) ).map( ( n ) => /\{\{ ([\w.]+) \}\}/.exec( n )[ 1 ] ), [ 'arrive', 'bakeDate' ] );
 	assert.deepEqual( [ 'Root/27#0', 'Root/27#1', 'Root/27#2', 'Root/27#3' ].map( ( t ) => find( got.tree, t ).attributes.metadata ), [ undefined, undefined, undefined, undefined ] );
 	// The draft's other blocks are kept: only the line row's nodes and the total row's went, for one block.
 	const refs = ( t ) => JSON.stringify( t ).match( /"tpl":"[^"]+"/g ).map( ( x ) => x.slice( 7, -1 ) );

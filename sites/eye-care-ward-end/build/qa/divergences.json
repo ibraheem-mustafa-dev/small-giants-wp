@@ -263,5 +263,53 @@
         "showQuantity": false
       }
     }
+  },
+  {
+    "id": "W-1",
+    "scope": "checkout: the payment step's number",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "fill": "{{ payStepNo }}",
+      "answer": "keep"
+    },
+    "reason": "The step number as the draft shows it.",
+    "decided": "2027-01-02 the clone results list (LEAD-4)"
+  },
+  {
+    "id": "W-2",
+    "scope": "product: the lens diagram's text",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "fill": "{{ diagEye }}▫{{ diagBridge }} {{ diagTemple }}",
+      "answer": "keep"
+    },
+    "reason": "The example sizes the draft shows; no block or data key holds a product's lens sizes.",
+    "decided": "2027-01-02 the clone results list (LEAD-4)"
+  },
+  {
+    "id": "W-3",
+    "scope": "product: the lens diagram's text",
+    "node": "*",
+    "state": "*",
+    "property": "wording",
+    "expected": {
+      "rule": "bean-choice"
+    },
+    "wording": {
+      "fill": "— lens width, bridge, then temple length. Lens height ({{ diagHeight }} mm here) matters for varifocals, which need depth to work. Compare them against a pair you already wear and you'll know instantly whether these will fit.",
+      "answer": "keep"
+    },
+    "reason": "The example sizes the draft shows; no block or data key holds a product's lens sizes.",
+    "decided": "2027-01-02 the clone results list (LEAD-4)"
   }
 ]

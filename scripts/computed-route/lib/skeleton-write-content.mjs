@@ -416,7 +416,8 @@ export function makeContent( ctx ) {
 		return { render, renderAll, handover, filled, formats, lostRow, ownText, weights };
 	}
 	// The row of a text holding words the draft's code fills.
-	const filledRow = ( e, words, filled ) => ( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds words the draft's code fills (${ filled.join( ', ' ) }): its rendered words are written` } );
+	// `fills` is each such text, which the site's register must answer before a clone (parity/lib/words-ruling.mjs::unansweredFills).
+	const filledRow = ( e, words, filled ) => ( { owner: 'content-page', kind: 'text', detail: `the ${ noun( e ) } "${ words }" holds words the draft's code fills (${ filled.join( ', ' ) }): its rendered words are written`, fills: filled } );
 	// Whether a block can say what its bold words weigh (its Custom CSS), and the settings that say it on the block of `key`.
 	// `held`: the settings the block already has (lib/skeleton-inline-weight.mjs::weightSettings).
 	const weighs = ( block ) => !! block && attrExists( block, 'sgsCustomCss' );

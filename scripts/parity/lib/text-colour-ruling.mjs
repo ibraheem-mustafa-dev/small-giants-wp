@@ -6,10 +6,12 @@
 // later passes, Solve, the walk and the page comparison) meets the written colour and no reader holds a rule of its own.
 //   lib/draft.mjs::serveDraft serves a draft through ruleDraftText, for everything read in a browser.
 //   readDraftText() is how draft source is read off disk, for everything read as text.
+// The register's ruled words (lib/words-ruling.mjs) are written at the same point.
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { parseColour } from '../../computed-route/lib/normalise.mjs';
+import { ruleWords, wordingRules } from './words-ruling.mjs';
 
 // The `property` of a register entry holding `textColour`.
 const TEXT_COLOUR = 'text-colour';
@@ -63,11 +65,13 @@ export function rulesTextColour( entry, { property, draft, live } ) {
 const registerOf = ( folder ) => path.join( folder, '..', 'build', 'qa', 'divergences.json' );
 const listed = ( dir ) => ( fs.existsSync( dir ) ? fs.readdirSync( dir ).sort().map( ( f ) => path.join( dir, f ) ) : [] );
 
-// What the site beside a draft folder (`sites/<client>/handoff`) rules: { ruling, names (custom property -> written colour) }, or null.
+// What the site beside a draft folder (`sites/<client>/handoff`) rules: { ruling, names (custom property -> written colour), words }, or null.
 export function draftRuling( folder ) {
 	const file = registerOf( folder );
-	const ruling = fs.existsSync( file ) ? textColourRuling( JSON.parse( fs.readFileSync( file, 'utf8' ) ) ) : null;
-	if ( ! ruling ) {
+	const entries = fs.existsSync( file ) ? JSON.parse( fs.readFileSync( file, 'utf8' ) ) : [];
+	const ruling = textColourRuling( entries ) ?? new Map();
+	const words = wordingRules( entries );
+	if ( ! ruling.size && ! words.length ) {
 		return null;
 	}
 	// The draft's own names for those colours, and the names that only point at one of them.
@@ -82,7 +86,7 @@ export function draftRuling( folder ) {
 			written && names.set( name, written );
 		}
 	}
-	return { ruling, names };
+	return { ruling, names, words };
 }
 
 // Where a declaration's value ends, from just past its colon. A quote opening a script string (after `:`, `?`, `(` and the like)
@@ -147,12 +151,16 @@ function ruleRecords( node, rule, ofWords = false ) {
 	return changed;
 }
 
-// One draft file's text with every text colour the site does not copy written as ruled. Unchanged where nothing rules.
+// One draft file's text with its ruled words, and every text colour the site does not copy written as ruled. Unchanged where nothing rules.
 export function ruleDraftText( text, file, rule ) {
 	if ( ! rule || ! DRAFT_TEXT.test( file ) ) {
 		return text;
 	}
-	const declared = ruleDeclarations( text, rule );
+	const worded = ruleWords( text, rule.words );
+	if ( ! rule.ruling.size ) {
+		return worded;
+	}
+	const declared = ruleDeclarations( worded, rule );
 	if ( ! /\.json$/i.test( file ) ) {
 		return declared;
 	}
@@ -183,7 +191,7 @@ export function readDraftText( file ) {
 // What the ruling adds to a draft folder's hash, so a read saved without it, or under another one, is never reused. '' where nothing rules.
 export function rulingStamp( folder ) {
 	const rule = draftRuling( folder );
-	return rule ? crypto.createHash( 'sha256' ).update( JSON.stringify( [ [ ...rule.ruling ], [ ...rule.names ] ] ) ).update( fs.readFileSync( new URL( import.meta.url ) ) ).digest( 'hex' ) : '';
+	return rule ? [ './words-ruling.mjs', import.meta.url ].reduce( ( h, f ) => h.update( fs.readFileSync( new URL( f, import.meta.url ) ) ), crypto.createHash( 'sha256' ).update( JSON.stringify( [ [ ...rule.ruling ], [ ...rule.names ], rule.words ] ) ) ).digest( 'hex' ) : '';
 }
 
 // A hint row's value is the placeholder's colour and opacity, "rgb(1, 2, 3) 1": the colour, and the opacity the ruling leaves alone.
