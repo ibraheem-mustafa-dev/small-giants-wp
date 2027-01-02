@@ -9,9 +9,9 @@ created: 2026-12-25
 ## Where it stands
 
 - **Done:** the clones of 1 January at `5df70f4c1`: http://localhost:8141 (Mama's), 8189 (Eye Care), 8179 (Indus); the ones before (29 December) are 8180, 8182, 8181. Differences from the draft fell from 695 to 520; 53 faults are left, nine worse than on 29 December (`.claude/causes/2027-01-02-clone-results.json`, approved by Bean).
-- **Built (2 January):** 50 of the 53 and Claude Design's newer file format, joined in `A:/sgs-tmp/b30/next/J/wt`; MM-23 is in `next/B/wt`, being tried. EC-1 and MM-11 stopped before building: as approved, one spoilt Mama's checkout and the other misplaced the count under a name that wraps.
+- **Built and on main (2 January):** 51 of the 53, and Claude Design's newer file format. EC-1 and MM-11 stopped before building: as approved, one spoilt Mama's checkout and the other misplaced the count under a name that wraps.
 - **With Bean, waiting for the yes (nothing on it is built):** `.claude/causes/2027-01-02-new-faults.json`, 33: seven movement, 24 from two unseen drafts, EC-1 and MM-11 changed.
-- **Next:** join, one check of everything together, a run on private copies compared with the draft and today's clones, movement included, then results to Bean. After that the shared symbol reader, WooCommerce's stock rule and Eye Care's amber line.
+- **Next:** the clone of all three sites with the 51 (`A:/sgs-tmp/b30/clone/README.md`), compared with the draft and the clones of 1 January, movement included, then results to Bean. After that the shared symbol reader, WooCommerce's stock rule and Eye Care's amber line.
 - **Open records:** the 77, 153, 150 and 37 are built and pushed; `close` needs each fault's `after`, and changing a cause or fix drops its approval. `A:\sgs-tmp\reseed-1219h\fw23.db` stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
 
@@ -26,6 +26,13 @@ Each has a recommendation, taken when Bean says yes to the list and names no oth
 5. Eye Care's amber "Ordered in from the brand, 3–5 working days" for a frame not in stock: after the clone.
 
 Left for after the clone: the pictures in Indus's About and Trade menus have 12px corners inside a square frame. It needs Fill to read the picture element and both 12px defaults lowered (`mega-panel/render.php` and `style.css`; `mega-aside/style.css` and `editor.css`).
+
+## Before the clone of 2 January
+
+- **One joined check of all 51 fixes** (`A:/sgs-tmp/b30/next/J/scratch/all`, 47 of 81 pages and parts changed; `scratch/seven`, the parts `--reread` cannot compare): every changed value traces to an approved fix. It found one knock-on, cured before release: MM-10 counted the note under "Create an account" on Eye Care's checkout as part of the line above, so its seven settings were lost; a text element now counts as the next line when it draws as a box of its own (`fill-part-look-page.mjs::lines`).
+- **`value-check.mjs --reread` reads each draft with `intake.mjs` alone**, a shorter reading than the run's own inventory stage, so headers, drawers, product and order pages come back with fewer blocks and are refused: compare those with `--only` and without `--reread`.
+- **For Bean's next list (nothing built): a scroll-in delay can be saved longer than the draft ever waits.** Eye Care's draft staggers by 70ms a card, at most 490ms (`Math.min(i,7)*70`); `motion-layers.mjs::delayOf` snaps the time the page took to start onto the same steps and the record carries no maximum, so 770ms was saved for two home page parts (`Root/174`, `Root/218`) at tablet width in the clone of 1 January, and a fresh reading gives 840 and 910 on two product page parts. Needs its cause record (which change made it show; how many computed delays on all sites; a width's own delay only where two readings agree and within the code's maximum).
+- **The unseen design is Securate** (Bean: "you can use one of the recent drafts we built in the lead session"). Its finished handoff is `C:/Users/Bean/Projects/small-giants-business/05-clients/prospects/securate-consulting/handoff` (the intake check passes: 92 files, 306 movements, 28 surfaces, 14 pages). Faults of the draft itself: two fields on Training share `id="email"`; hover tilts and presses still run under reduced motion.
 
 ## Before the clone (1 January)
 
