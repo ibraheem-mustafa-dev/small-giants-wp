@@ -22,6 +22,8 @@
 
 	const CATEGORIES = [ 'statistics', 'marketing', 'embedded' ];
 	const loadedKey = config.key + '_loaded';
+	// Worked out here, not read from the page: a page cached by an earlier version carries no such setting.
+	const tracking = config.ask.some( ( category ) => category !== 'embedded' );
 	const choices = document.getElementById( 'sgs-consent-choices' );
 	const now = banner.querySelector( '[data-sgs-consent-now]' );
 	const boxes = choices
@@ -192,7 +194,7 @@
 
 	/* Tell the shared consent system, which is what other plugins listen to. */
 	function tellPlugins( choice ) {
-		if ( ! config.tracking || typeof window.wp_set_consent !== 'function' ) {
+		if ( ! tracking || typeof window.wp_set_consent !== 'function' ) {
 			return;
 		}
 		const set = ( category, on ) =>
@@ -316,7 +318,7 @@
 			window.localStorage.setItem( config.key, JSON.stringify( choice ) );
 		} catch ( e ) {} // `memory` still holds it for this page.
 
-		if ( config.tracking ) {
+		if ( tracking ) {
 			window.gtag( 'consent', 'update', config.google( choice ) );
 			tellPlugins( choice );
 		}
@@ -327,7 +329,7 @@
 		// does no tracking of its own asks leaves the tracking cookies to whoever set them.
 		const refused = CATEGORIES.filter(
 			( category ) =>
-				! choice[ category ] && ( config.tracking || category === 'embedded' )
+				! choice[ category ] && ( tracking || category === 'embedded' )
 		);
 		refused.forEach( clearCookies );
 		// An answer to the banner also covers what was loaded by its own button.
@@ -468,7 +470,7 @@
 				( category ) => choice[ category ] && ! running[ category ]
 			)
 		) {
-			if ( config.tracking ) {
+			if ( tracking ) {
 				window.gtag( 'consent', 'update', config.google( choice ) );
 				tellPlugins( choice );
 				// The tabs share cookies, so the shared consent system sees no change here: this has listeners read it again.
@@ -510,7 +512,7 @@
 			// WooCommerce files its order source under marketing, which this site may not ask about.
 			window.wc_order_attribution.params.consentCategory = config.order;
 		}
-		if ( config.tracking ) {
+		if ( tracking ) {
 			tellPlugins( choice );
 			window.wp_consent_type = 'optin';
 			document.dispatchEvent( new CustomEvent( 'wp_consent_type_defined' ) );

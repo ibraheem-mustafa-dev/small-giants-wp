@@ -48,6 +48,18 @@ class Holder {
 	 */
 	public static function register(): void {
 		add_action( 'template_redirect', array( __CLASS__, 'start' ), 1 );
+		add_filter( 'show_admin_bar', array( __CLASS__, 'admin_bar' ), 99 );
+	}
+
+	/**
+	 * A page the scan opens goes without the admin bar, whose own pictures and scripts visitors never see.
+	 *
+	 * @param bool $show Whether the bar shows.
+	 * @return bool
+	 */
+	public static function admin_bar( $show ): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- It only hides the bar.
+		return isset( $_GET['sgs_consent_scan'] ) ? false : (bool) $show;
 	}
 
 	/**
@@ -150,7 +162,7 @@ class Holder {
 		} elseif ( '-js-after' === substr( $id, -9 ) && isset( $handles[ substr( $id, 0, -9 ) ] ) ) {
 			$key = $handles[ substr( $id, 0, -9 ) ];
 		} else {
-			$key = Services::for_code( $tags->get_modifiable_text() );
+			$key = Services::for_code( $tags->get_modifiable_text(), self::$held );
 		}
 		if ( ! isset( self::$held[ $key ] ) ) {
 			return;
@@ -303,6 +315,9 @@ class Holder {
 			if ( '' === $to && preg_match( '/!3d(-?[0-9.]+)/', $pb, $lat ) && preg_match( '/!2d(-?[0-9.]+)/', $pb, $lng ) ) {
 				$to = $lat[1] . ',' . $lng[1];
 			}
+			// An address stored line by line can arrive with a comma at a line's end and another from the break.
+			$address = trim( (string) preg_replace( '/(\s*,)+/', ',', $address ), ' ,' );
+			$to      = trim( (string) preg_replace( '/(\s*,)+/', ',', $to ), ' ,' );
 			return array(
 				'address' => $address,
 				'url'     => '' === $to ? 'https://www.google.com/maps' : 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode( $to ),
@@ -344,16 +359,16 @@ class Holder {
 		$button = $labels[ $kind ] ?? __( 'Load content', 'sgs-consent' );
 		$link   = self::plain_link( $key, $source );
 		/* translators: %s: a company or service, such as Google Maps. */
-		$note  = sprintf( __( 'Nothing is fetched from %s until you ask. It may then set cookies, and this device remembers your choice.', 'sgs-consent' ), $name );
+		$note  = sprintf( __( '%s may set cookies. Loading it is remembered on this device.', 'sgs-consent' ), $name );
 		$back  = self::$colours['background'];
 		$ink   = self::$colours['text'];
 		$style = 'html,body{height:100%;margin:0}'
 			. "body{display:flex;overflow:auto;background:{$back};color:{$ink};font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center}"
-			. "main{margin:auto;padding:12px 16px;max-width:34em;box-sizing:border-box;border:0}p{margin:0 0 8px}.address{font-weight:700}.note{font-size:14px}"
+			. 'main{margin:auto;padding:8px 12px;max-width:34em;box-sizing:border-box;border:0}p{margin:0 0 4px}.address{font-size:15px;font-weight:700}.note{font-size:13px}'
 			. "button{min-width:44px;min-height:44px;padding:8px 28px;border:2px solid {$ink};border-radius:999px;background:{$ink};color:{$back};font:inherit;font-weight:700;cursor:pointer}"
 			. "a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:{$ink};font-weight:700;text-decoration:underline}"
 			. "button:focus-visible,a:focus-visible{outline:3px solid {$ink};outline-offset:3px}"
-			. '@media (max-height:260px){.note{display:none}}@media (max-height:130px){.address,.link{display:none}main{padding:4px}p{margin:0}}';
+			. '@media (max-height:199px){.note{display:none}}@media (max-height:130px){.address,.link{display:none}main{padding:4px}p{margin:0}}';
 
 		$html = '<!doctype html><html lang="' . esc_attr( get_bloginfo( 'language' ) ) . '"><head><meta charset="utf-8">'
 			. '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' . esc_html( $name ) . '</title>'

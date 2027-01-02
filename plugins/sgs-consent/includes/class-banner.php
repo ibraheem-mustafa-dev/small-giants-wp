@@ -17,9 +17,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class Banner {
 
-	const STORAGE_KEY  = 'sgs_consent_v1';
-	const CHOICE_DAYS  = 182;
-	const HANDLE       = 'sgs-consent';
+	const STORAGE_KEY = 'sgs_consent_v1';
+	const CHOICE_DAYS = 182;
+	const HANDLE      = 'sgs-consent';
 
 	/**
 	 * The cookies each category's trackers set, deleted when it is refused. A name ending in * covers every cookie that
@@ -188,10 +188,9 @@ class Banner {
 (function(w,k){w.dataLayer=w.dataLayer||[];w.gtag=w.gtag||function(){w.dataLayer.push(arguments);};
 k.read=function(){var c;try{c=JSON.parse(localStorage.getItem(k.key));}catch(e){}
 return c&&c.asked&&Date.now()-c.at<k.days*864e5&&k.ask.every(function(a){return c.asked.indexOf(a)>-1;})?c:null;};
-k.tracking=k.ask.indexOf('statistics')>-1||k.ask.indexOf('marketing')>-1;
 k.google=function(c){var s=c&&c.statistics?'granted':'denied',m=c&&c.marketing?'granted':'denied';
 return{analytics_storage:s,ad_storage:m,ad_user_data:m,ad_personalization:m};};
-if(k.tracking){w.gtag('consent','default',k.google(null));var c=k.read();if(c)w.gtag('consent','update',k.google(c));}
+if(k.ask.indexOf('statistics')>-1||k.ask.indexOf('marketing')>-1){w.gtag('consent','default',k.google(null));var c=k.read();if(c)w.gtag('consent','update',k.google(c));}
 })(window,window.sgsConsentConfig);
 JS;
 		wp_print_inline_script_tag(

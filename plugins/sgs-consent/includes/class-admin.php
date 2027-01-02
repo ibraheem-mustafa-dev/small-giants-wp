@@ -38,6 +38,10 @@ class Admin {
 		add_action( 'admin_init', array( __CLASS__, 'setting' ) );
 		add_action( 'admin_init', array( __CLASS__, 'privacy_text' ) );
 		add_action( 'admin_post_' . self::DOWNLOAD, array( __CLASS__, 'download' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'wp_ajax_' . Scanner::ACTION, array( Scanner::class, 'save' ) );
+		add_action( 'update_option_' . Rules::OPTION, array( __CLASS__, 'purge_cache' ) );
+		add_action( 'add_option_' . Rules::OPTION, array( __CLASS__, 'purge_cache' ) );
 		add_action( 'update_option_' . Settings::OPTION, array( __CLASS__, 'purge_cache' ) );
 		add_action( 'add_option_' . Settings::OPTION, array( __CLASS__, 'purge_cache' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( SGS_CONSENT_FILE ), array( __CLASS__, 'action_link' ) );
@@ -66,6 +70,29 @@ class Admin {
 				'sanitize_callback' => array( Settings::class, 'sanitise' ),
 			)
 		);
+		register_setting(
+			Scanner::GROUP,
+			Rules::OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( Rules::class, 'sanitise' ),
+			)
+		);
+	}
+
+	/**
+	 * The scan's script and the table's styles, on this page only.
+	 *
+	 * @param string $hook The admin page being shown.
+	 * @return void
+	 */
+	public static function assets( $hook ): void {
+		if ( 'settings_page_' . self::PAGE !== $hook ) {
+			return;
+		}
+		wp_enqueue_style( 'sgs-consent-admin', SGS_CONSENT_URL . 'assets/admin.css', array(), (string) filemtime( SGS_CONSENT_PATH . 'assets/admin.css' ) );
+		wp_enqueue_script( 'sgs-consent-scan', SGS_CONSENT_URL . 'assets/scan.js', array(), (string) filemtime( SGS_CONSENT_PATH . 'assets/scan.js' ), array( 'in_footer' => true ) );
+		wp_add_inline_script( 'sgs-consent-scan', 'window.sgsConsentScan=' . wp_json_encode( Scanner::config(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES ) . ';', 'before' );
 	}
 
 	/**
@@ -130,11 +157,19 @@ class Admin {
 			$warnings[] = sprintf( __( 'Google for WooCommerce is linked to the Tag Manager container %s. Enter that number as the Google tag here, so it loads after a visitor accepts.', 'sgs-consent' ), $linked );
 		}
 
+		$new = Scanner::undecided();
+		if ( $new ) {
+			/* translators: %s: how many things. */
+			$warnings[] = sprintf( _n( '%s thing the last scan found needs a decision, below. It is not held back until you make one.', '%s things the last scan found need a decision, below. None is held back until you make one.', $new, 'sgs-consent' ), number_format_i18n( $new ) );
+		}
+
 		if ( Settings::categories() ) {
 			if ( '' === Settings::privacy_url() ) {
 				$warnings[] = __( 'The banner has no privacy policy link: publish the page chosen under Settings, Privacy, or enter an address below.', 'sgs-consent' );
 			}
-			if ( 0 === strpos( $settings['tag_id'], 'G-' ) && ! in_array( 'statistics', Settings::categories(), true ) ) {
+			if ( ! Settings::tracking_categories() && '' !== $settings['tag_id'] ) {
+				$warnings[] = __( 'The Google tag is not loading, because neither Analytics nor Marketing is ticked.', 'sgs-consent' );
+			} elseif ( 0 === strpos( $settings['tag_id'], 'G-' ) && ! in_array( 'statistics', Settings::categories(), true ) ) {
 				$warnings[] = __( 'The Google tag is not loading: an Analytics number (G-…) needs Analytics ticked.', 'sgs-consent' );
 			}
 		} elseif ( '' !== $settings['tag_id'] ) {
@@ -208,12 +243,13 @@ class Admin {
 				self::tick( 'statistics', __( 'Analytics: counting visits, which pages are useful, and where shop orders came from', 'sgs-consent' ) );
 				self::tick( 'marketing', __( 'Marketing: adverts. Where shop orders came from then counts as marketing', 'sgs-consent' ) );
 				?>
-				<p class="description"><?php esc_html_e( 'Tick only what this site uses. With neither ticked there is no banner.', 'sgs-consent' ); ?></p></fieldset></td></tr>
+				<p class="description"><?php esc_html_e( 'Tick only what this site uses. Holding something back, below, adds its category by itself. With neither ticked and nothing held back there is no banner.', 'sgs-consent' ); ?></p></fieldset></td></tr>
 			<?php
 			self::text_row( 'tag_id', __( 'Google tag', 'sgs-consent' ), __( 'A Tag Manager number (GTM-…) or an Analytics one (G-…). It loads only after a visitor accepts, and never for an administrator who is signed in. Remove it from anywhere else on the site.', 'sgs-consent' ) );
 			self::text_row( 'heading', __( 'Heading', 'sgs-consent' ), __( 'Blank uses the wording shown.', 'sgs-consent' ), $defaults['heading'] );
 			self::text_row( 'statistics_text', __( 'About analytics', 'sgs-consent' ), __( 'Name the company that receives the data. The banner adds: They stay off unless you say yes.', 'sgs-consent' ), $defaults['statistics_text'] );
 			self::text_row( 'marketing_text', __( 'About marketing', 'sgs-consent' ), __( 'Name every advertising company the site uses, such as Google or Meta.', 'sgs-consent' ), $defaults['marketing_text'] );
+			self::text_row( 'embedded_text', __( 'About embedded content', 'sgs-consent' ), __( 'Shown when a map, video or other content is held back. Blank names the companies held back.', 'sgs-consent' ), $defaults['embedded_text'] );
 			self::text_row( 'privacy_url', __( 'Privacy policy address', 'sgs-consent' ), __( 'Blank uses the page chosen under Settings, Privacy.', 'sgs-consent' ), (string) get_privacy_policy_url() );
 			self::text_row( 'colour_background', __( 'Background colour', 'sgs-consent' ), __( 'Blank follows the theme. Otherwise a code such as #0B3A3C, with a text colour below.', 'sgs-consent' ) );
 			self::text_row( 'colour_text', __( 'Text colour', 'sgs-consent' ), __( 'Also colours the buttons and link.', 'sgs-consent' ) );
@@ -224,6 +260,7 @@ class Admin {
 		<?php if ( Settings::categories() ) : ?>
 	<p><a href="<?php echo esc_url( home_url( '/#cookie-settings' ) ); ?>"><?php esc_html_e( 'See the banner on the site', 'sgs-consent' ); ?></a></p>
 		<?php endif; ?>
+		<?php Scanner::section(); ?>
 	<h2><?php esc_html_e( 'Consent record', 'sgs-consent' ); ?></h2>
 	<p>
 		<?php
@@ -266,14 +303,14 @@ class Admin {
 		header( 'Content-Disposition: attachment; filename="consent-record-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		$wordings = Log::wordings();
 		$out      = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Streams the download.
-		fputcsv( $out, array( 'Time (UTC)', 'Reference', 'Analytics', 'Marketing', 'Wording shown' ), ',', '"', '' );
+		fputcsv( $out, array( 'Time (UTC)', 'Reference', 'Analytics', 'Marketing', 'Embedded content', 'Wording shown' ), ',', '"', '' );
 		$after = 0;
 		do {
 			$rows = Log::rows( $after, 1000 );
 			foreach ( $rows as $row ) {
 				$after = (int) $row->id;
 				$words = self::cell( (string) ( $wordings[ $row->wording ]['words'] ?? $row->wording ) );
-				fputcsv( $out, array( $row->created_gmt, $row->reference, $row->statistics ? 'yes' : 'no', $row->marketing ? 'yes' : 'no', $words ), ',', '"', '' );
+				fputcsv( $out, array( $row->created_gmt, $row->reference, $row->statistics ? 'yes' : 'no', $row->marketing ? 'yes' : 'no', $row->embedded ? 'yes' : 'no', $words ), ',', '"', '' );
 			}
 		} while ( $rows );
 		exit;

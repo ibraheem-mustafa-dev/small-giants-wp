@@ -38,6 +38,7 @@ Banner::register();
 Holder::register();
 
 if ( is_admin() ) {
+	require_once SGS_CONSENT_PATH . 'includes/class-scanner.php';
 	require_once SGS_CONSENT_PATH . 'includes/class-admin.php';
 	Admin::register();
 }

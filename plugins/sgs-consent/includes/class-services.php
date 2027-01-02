@@ -37,7 +37,7 @@ class Services {
 		if ( null !== $known ) {
 			return $known;
 		}
-		$rows = array(
+		$rows  = array(
 			// id                  => name, kind, usual category, addresses, inline marks, cookies.
 			'google-maps'        => array( 'Google Maps', 'map', 'embedded', array( 'maps.google.*', 'google.*/maps', 'maps.googleapis.com', 'maps.gstatic.com' ), array( 'google.maps.', 'maps.googleapis.com/maps/api/js' ), array( 'NID' ) ),
 			'youtube'            => array( 'YouTube', 'video', 'embedded', array( 'youtube.com', 'youtube-nocookie.com', 'youtu.be', 'ytimg.com' ), array( 'youtube.com/iframe_api' ), array( 'YSC', 'VISITOR_INFO1_LIVE' ) ),
@@ -78,7 +78,9 @@ class Services {
 		$known = array();
 		foreach ( $rows as $id => $row ) {
 			list( $name, $kind, $usual, $urls, $code, $cookies ) = $row;
-			$known[ $id ] = compact( 'name', 'kind', 'usual', 'urls', 'code', 'cookies' );
+			$entry = compact( 'name', 'kind', 'usual', 'urls', 'code', 'cookies' );
+
+			$known[ $id ] = $entry;
 		}
 		/**
 		 * Filters the services known by name.
@@ -147,13 +149,14 @@ class Services {
 	}
 
 	/**
-	 * Which known service an inline script belongs to, or ''.
+	 * Which of some known services an inline script belongs to, or ''.
 	 *
-	 * @param string $code The script's text.
+	 * @param string                   $code  The script's text.
+	 * @param array<string,string|int> $among Only these services, by key.
 	 * @return string Service key.
 	 */
-	public static function for_code( string $code ): string {
-		foreach ( self::known() as $id => $service ) {
+	public static function for_code( string $code, array $among ): string {
+		foreach ( array_intersect_key( self::known(), $among ) as $id => $service ) {
 			foreach ( $service['code'] as $mark ) {
 				if ( false !== strpos( $code, $mark ) ) {
 					return (string) $id;
