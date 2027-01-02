@@ -162,3 +162,41 @@ test( 'MUST FAIL: a width with no snapshot is not read for the resting line, and
 	const knownState = statePass( { hover: { 'text-decoration': 'underline solid rgb(1, 2, 3)', 'text-decoration-thickness': '2px', 'text-underline-offset': '4px' } } );
 	assert.equal( knownState.attrs.linkUnderlineThickness, '2px', 'the same look with its line named through the shorthand' );
 } );
+
+// The draft reader's own record of a footer link: at rest it reads every underline property as 'none'.
+const READ = JSON.parse( fs.readFileSync( new URL( './fixtures/rest-line-none/footer-link.json', import.meta.url ), 'utf8' ) );
+const recordPass = ( id, change = ( r ) => r ) => {
+	const reads = change( JSON.parse( JSON.stringify( READ ) ) );
+	const tree = [ { name: 'sgs/button', attributes: { className: 'cr-ref-x-0' }, innerBlocks: [] } ];
+	const out = fillStates( { tree, nodes: [ { index: 0, name: 'sgs/button', targets: [ { id, slot: '' } ] } ], reads, calFor: () => CAL, db, snapshot } );
+	return { out, attrs: tree[ 0 ].attributes };
+};
+const details = ( attrs ) => [ attrs.linkUnderlineThickness, attrs.linkUnderlineOffset ];
+
+test( 'MUST FAIL: the reader\'s own record of a plain link underlined on hover writes the thickness and offset to the resting settings', () => {
+	for ( const id of [ '20:', '23:' ] ) {
+		assert.deepEqual( details( recordPass( id ).attrs ), [ '2px', '4px' ], id );
+	}
+} );
+
+test( 'the same record with the link underlined at rest writes neither', () => {
+	const { attrs } = recordPass( '20:', ( reads ) => {
+		for ( const w of WIDTHS ) {
+			Object.assign( reads.widths[ w ][ '20:' ].styles, { 'text-decoration-line': 'underline', 'text-decoration-thickness': '1px', 'text-underline-offset': '2px' } );
+		}
+		return reads;
+	} );
+	assert.deepEqual( details( attrs ), [ undefined, undefined ] );
+} );
+
+test( 'an invented draft: a dotted line drawn only on focus, at another offset, over a rest read as none', () => {
+	const focus = { 'text-decoration-line': 'underline', 'text-decoration-style': 'dotted', 'text-underline-offset': '7px' };
+	const { attrs } = recordPass( '23:', ( reads ) => {
+		for ( const w of WIDTHS ) {
+			reads.states[ w ].looks[ '23:' ] = [ { states: [ 'focus' ], declared: focus, rendered: focus, read: 'entered' } ];
+		}
+		return reads;
+	} );
+	assert.equal( attrs.linkUnderlineOffset, '7px' );
+	assert.equal( attrs.linkUnderlineThickness, undefined, 'no thickness set in the state' );
+} );

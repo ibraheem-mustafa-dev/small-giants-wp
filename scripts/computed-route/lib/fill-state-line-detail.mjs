@@ -78,7 +78,8 @@ export function lineConflict( { attr, value, current, earlier, prop = null } ) {
 //   - the draft draws no line at rest at any width it is read (`restLine`: { width: line }, restLineOf), a resting line is
 //     read at every width the state is read, and the state draws one there (`stateLine`), so the resting value of `prop`
 //     paints nothing;
-//   - the draft rests `prop` at its initial value at every read width (`rest`), so the write replaces no value of its own.
+//   - the draft rests `prop` at its initial value at every read width (`rest`), or reads 'none', the reader's word for a link
+//     that draws no line, so the write replaces no value of its own.
 // settingsIn( state ): the block's settings of `prop` in a state (null for rest), from the framework DB by default.
 export function lineDetailAtRest( { db, block, prop, state, rest = {}, restLine = {}, stateLine = {}, settingsIn = ( s ) => candidates( db, block, prop, s ) } ) {
 	if ( ! state || ! LINE_DETAILS.includes( prop ) ) {
@@ -94,5 +95,5 @@ export function lineDetailAtRest( { db, block, prop, state, rest = {}, restLine 
 	}
 	const initial = initialOf( prop );
 	const values = Object.values( rest );
-	return null !== initial && undefined !== initial && values.length > 0 && values.every( ( v ) => String( v ).trim().toLowerCase() === String( initial ).toLowerCase() );
+	return null !== initial && undefined !== initial && values.length > 0 && values.every( ( v ) => drawsNoLine( v ) || String( v ).trim().toLowerCase() === String( initial ).toLowerCase() );
 }

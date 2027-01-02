@@ -1,0 +1,385 @@
+{
+	"_from": "The draft reader's own record of the first link in each of the two footer lists (Mama's Munches footer draft, read 2027-01-01), cut to the underline properties.",
+	"widths": {
+		"375": {
+			"20:": {
+				"tag": "a",
+				"href": "Shop.dc.html",
+				"styles": {
+					"text-decoration-line": "none",
+					"text-decoration-color": "none",
+					"text-decoration-thickness": "none",
+					"text-underline-offset": "none"
+				}
+			},
+			"23:": {
+				"tag": "a",
+				"href": "Help.dc.html",
+				"styles": {
+					"text-decoration-line": "none",
+					"text-decoration-color": "none",
+					"text-decoration-thickness": "none",
+					"text-underline-offset": "none"
+				}
+			}
+		},
+		"768": {
+			"20:": {
+				"tag": "a",
+				"href": "Shop.dc.html",
+				"styles": {
+					"text-decoration-line": "none",
+					"text-decoration-color": "none",
+					"text-decoration-thickness": "none",
+					"text-underline-offset": "none"
+				}
+			},
+			"23:": {
+				"tag": "a",
+				"href": "Help.dc.html",
+				"styles": {
+					"text-decoration-line": "none",
+					"text-decoration-color": "none",
+					"text-decoration-thickness": "none",
+					"text-underline-offset": "none"
+				}
+			}
+		},
+		"1440": {
+			"20:": {
+				"tag": "a",
+				"href": "Shop.dc.html",
+				"styles": {
+					"text-decoration-line": "none",
+					"text-decoration-color": "none",
+					"text-decoration-thickness": "none",
+					"text-underline-offset": "none"
+				}
+			},
+			"23:": {
+				"tag": "a",
+				"href": "Help.dc.html",
+				"styles": {
+					"text-decoration-line": "none",
+					"text-decoration-color": "none",
+					"text-decoration-thickness": "none",
+					"text-underline-offset": "none"
+				}
+			}
+		}
+	},
+	"states": {
+		"375": {
+			"looks": {
+				"20:": [
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": ".scpp:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					},
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": "a:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					}
+				],
+				"23:": [
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": ".scpp:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					},
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": "a:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					}
+				]
+			}
+		},
+		"768": {
+			"looks": {
+				"20:": [
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": ".scpp:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					},
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": "a:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					}
+				],
+				"23:": [
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": ".scpp:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					},
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": "a:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					}
+				]
+			}
+		},
+		"1440": {
+			"looks": {
+				"20:": [
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": ".scpp:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					},
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": "a:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					}
+				],
+				"23:": [
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": ".scpp:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					},
+					{
+						"states": [
+							"hover"
+						],
+						"family": "pointer-keyboard",
+						"selector": "a:hover",
+						"tokens": [
+							":hover"
+						],
+						"read": "entered",
+						"declared": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						},
+						"rendered": {
+							"text-decoration-color": "rgb(255, 250, 240)",
+							"text-decoration-line": "underline",
+							"text-decoration-style": "solid",
+							"text-decoration-thickness": "2px",
+							"text-underline-offset": "4px"
+						}
+					}
+				]
+			}
+		}
+	}
+}
