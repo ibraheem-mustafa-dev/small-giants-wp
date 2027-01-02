@@ -1,0 +1,173 @@
+{
+	"from": "the form steps reader on a trade application draft: each control's count of row mates and the width it stacks them below",
+	"controls": [
+		{
+			"step": 0,
+			"part": "0:1",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 0,
+			"part": "0:2",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 0,
+			"part": "0:3",
+			"tag": "select",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 0,
+			"part": "0:4",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 0,
+			"part": "0:5",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 0,
+			"part": "0:6",
+			"tag": "select",
+			"mates": 0,
+			"stacksBelow": null
+		},
+		{
+			"step": 1,
+			"part": "1:0",
+			"tag": "input",
+			"mates": 0,
+			"stacksBelow": null
+		},
+		{
+			"step": 1,
+			"part": "1:1",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 1,
+			"part": "1:2",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 1,
+			"part": "1:4",
+			"tag": "input",
+			"mates": 0,
+			"stacksBelow": null
+		},
+		{
+			"step": 1,
+			"part": "1:5",
+			"tag": "input",
+			"mates": 0,
+			"stacksBelow": null
+		},
+		{
+			"step": 1,
+			"part": "1:7",
+			"tag": "textarea",
+			"mates": 0,
+			"stacksBelow": null
+		},
+		{
+			"step": 2,
+			"part": "2:0",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 2,
+			"part": "2:1",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 2,
+			"part": "2:2",
+			"tag": "select",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 2,
+			"part": "2:3",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 2,
+			"part": "2:4",
+			"tag": "input",
+			"mates": 0,
+			"stacksBelow": null
+		},
+		{
+			"step": 2,
+			"part": "2:6",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 2,
+			"part": "2:7",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 3,
+			"part": "3:2",
+			"tag": "select",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 3,
+			"part": "3:3",
+			"tag": "select",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 3,
+			"part": "3:5",
+			"tag": "select",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 3,
+			"part": "3:6",
+			"tag": "input",
+			"mates": 1,
+			"stacksBelow": 768
+		},
+		{
+			"step": 3,
+			"part": "3:7",
+			"tag": "input",
+			"mates": 0,
+			"stacksBelow": null
+		}
+	]
+}

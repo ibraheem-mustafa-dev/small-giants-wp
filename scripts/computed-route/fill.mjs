@@ -361,7 +361,7 @@ export async function fillSurface( o ) {
 		appearing.notes.forEach( ( n ) => log( n ) );
 		// The fields of a multi-step form's later steps are read on the step that shows them (lib/fill-form-steps-read.mjs).
 		const draftFolder = formDraftFolder( { draftDir: o.draftDir, repo, entryDraftDir: entry.draftDir, client: o.client } );
-		const formSteps = await laps.lap( 'form steps', () => discoverFormSteps( { cache: readCache, nodes, calFor, records: handoffRecords, facts, rootComponent: intakeParts.rootComponent, folder: draftFolder, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
+		const formSteps = await laps.lap( 'form steps', () => discoverFormSteps( { cache: readCache, nodes, calFor, records: handoffRecords, breakpoints: intakeData?.breakpoints, facts, rootComponent: intakeParts.rootComponent, folder: draftFolder, opener, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
 		withSteps( origin, nodes, flat.map( ( n ) => refOf( n ) ) );
 		const formSent = await laps.lap( 'form sent view', () => discoverFormSent( { cache: readCache, nodes, facts, rootComponent: intakeParts.rootComponent, opener, folder: draftFolder, read: { url: readUrl, open: o.open || null, external: !! o.external, mirror: o.mirror || {}, branches: branchesShown( inventory ), headless: o.headless ?? true }, log } ) );
 		// Another view of this page may draw a product type's own form, which the buy box hands to WooCommerce (lib/fill-type-form.mjs).

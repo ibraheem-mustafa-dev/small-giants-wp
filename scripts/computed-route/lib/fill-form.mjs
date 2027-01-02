@@ -38,6 +38,7 @@ import { colourValue } from './apply-probe-items.mjs';
 import { successWrites, validationDisplayWrites, requiredFromCopy, requiredMarkWrites, drawsStar, starGapOf, chipPickOf, chipStateOf, labelLookWrites, questionPlacementWrites, questionLine } from './fill-form-behaviour.mjs';
 import { sentViewWrites, sentFrameCss, holeValue, madeUpPrefix, SENT_SETTINGS } from './fill-form-sent.mjs';
 import { scopedCssPuts } from './scoped-css-puts.mjs';
+import { mediaRule } from './fill-width-gate.mjs';
 import { templateKeyOf } from './form-scif-fields.mjs';
 import { blockSchema } from './resolve.mjs';
 import { isFormFieldBlock } from './db.mjs';
@@ -286,6 +287,21 @@ export function schemaControl( db, block, f ) {
 		attrDef( db, block, 'tiles' ) ? ( el.chips = options.map( ( label ) => ( { label } ) ) ) : ( el.options = options.map( ( o ) => ( { value: o, label: o } ) ) );
 	}
 	return el;
+}
+
+// The Custom CSS that stacks a form's paired fields below the width the draft stacks them at: [ { field, css } ], `field` null for the
+// form's own rule. `fields`: [ { field, below } ], `below` that width (lib/fill-form-steps-read.mjs): 0 where the draft keeps the pair
+// at every width, undefined where not read. Only a width above `from`, the form width the block pairs at (its `fieldColumnsFrom`),
+// needs a rule. One rule on the form takes every half and third field where all that were read stack at the same width; else each
+// stacked field takes its own, so no field is found by name or position.
+export function stackedRows( fields, from = 560 ) {
+	const read = fields.filter( ( f ) => undefined !== f.below );
+	const stacked = read.filter( ( f ) => f.below > from );
+	const rule = ( selector, w ) => mediaRule( [ 0, w ], `${ selector } { grid-column: 1 / -1; }` );
+	if ( stacked.length && stacked.length === read.length && 1 === new Set( read.map( ( f ) => f.below ) ).size ) {
+		return [ { field: null, css: rule( '& .sgs-form-field--half, & .sgs-form-field--third', read[ 0 ].below ) } ];
+	}
+	return stacked.map( ( f ) => ( { field: f.field, css: rule( '&.sgs-form-field', f.below ) } ) );
 }
 
 // A single node's write: the attribute onto the tree node and a content write record for the report.
@@ -567,6 +583,13 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 		r.writes.forEach( ( w ) => apply( out, node, refOf( node ), owner, w ) );
 		out.unmapped.push( ...r.unmapped.map( ( u ) => ( { node: refOf( node ), block: owner.name, ...u } ) ) );
 		out.notes.push( ...r.notes.map( ( n ) => `${ refOf( node ) } ${ owner.name }: ${ n }` ) );
+		const paired = nodes.filter( ( rec ) => isFormFieldBlock( rec.name ) && [ 'half', 'third' ].includes( flat[ rec.index ].attributes?.width ) && formOf( rec ) === form )
+			.map( ( rec ) => ( { field: rec, below: rec.stacksBelow } ) );
+		for ( const { field, css } of stackedRows( paired, Number( node.attributes?.fieldColumnsFrom ?? 560 ) ) ) {
+			const rec = field ?? owner;
+			has( rec.name, 'sgsCustomCss' ) && scopedCssPuts( flat[ rec.index ], { css, index: rec.index, why: 'paired fields the draft stacks', label: 'Fields take a row each where the draft stacks them' } )
+				.forEach( ( { attr, value } ) => apply( out, flat[ rec.index ], refOf( flat[ rec.index ] ), rec, { attr, value, merge: 'replace' } ) );
+		}
 	}
 	return out;
 }

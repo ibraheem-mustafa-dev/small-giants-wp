@@ -165,7 +165,17 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], n
 			const key = tplKeyOf( el );
 			inside[ key.replace( /#\d+$/, '' ) ] ??= key;
 		}
-		out[ n ] = { key: tplKeyOf( control ), tag: control.tagName.toLowerCase(), inside, marks: found, ...( padded.length ? { padded } : {} ), ...( w.tick ? { tick: true, box: box && tplKeyOf( box ) } : {} ) };
+		// How many other fields stand on a text control's row: its field group is the outermost element holding this control alone.
+		let mates;
+		if ( control.matches( 'input, select, textarea' ) ) {
+			let cell = control;
+			while ( cell.parentElement && cell.parentElement.querySelectorAll( 'input, select, textarea' ).length < 2 ) {
+				cell = cell.parentElement;
+			}
+			const top = cell.getBoundingClientRect().top;
+			mates = [ ...( cell.parentElement?.children ?? [] ) ].filter( ( c ) => c !== cell && shown( c ) && c.querySelector( 'input, select, textarea' ) && Math.abs( c.getBoundingClientRect().top - top ) < 2 ).length;
+		}
+		out[ n ] = { key: tplKeyOf( control ), tag: control.tagName.toLowerCase(), inside, marks: found, ...( undefined === mates ? {} : { mates } ), ...( padded.length ? { padded } : {} ), ...( w.tick ? { tick: true, box: box && tplKeyOf( box ) } : {} ) };
 	} );
 	// `Root>Apply@9#0/81#0` is the fact record's `Apply/81`.
 	const factKey = ( key ) => `${ key.split( '/' )[ 0 ].split( '>' ).pop().split( /[@#]/ )[ 0 ] }/${ key.split( '/' ).pop().replace( /#\d+$/, '' ) }`;
@@ -349,6 +359,30 @@ async function readUnshown( page, { component, ticked = [], found, args } ) {
 	return out;
 }
 
+// Which controls that share their row stand alone just under each of the draft's own width thresholds (ascending), with the
+// draft as it is set: `stacksBelow` on a hit is the width under which the draft gives the control a row of its own, 0 where it
+// keeps its row at every one. A control not found at a narrow width (one shown by a press) says nothing.
+async function readNarrow( page, found, args, thresholds ) {
+	let open = Object.keys( found ).filter( ( n ) => found[ n ]?.mates > 0 );
+	if ( ! open.length || ! thresholds.length ) {
+		return;
+	}
+	const size = page.viewportSize();
+	try {
+		for ( const at of thresholds ) {
+			await page.setViewportSize( { width: at - 1, height: size.height } );
+			await settleAnimations( page, { floor: 300, cap: 3000 } );
+			const narrow = await page.evaluate( stepControls, args );
+			open = open.filter( ( n ) => narrow[ n ] );
+			open.forEach( ( n ) => ( found[ n ].stacksBelow = narrow[ n ].mates ? ( found[ n ].stacksBelow ?? 0 ) : at ) );
+			open = open.filter( ( n ) => ! narrow[ n ].mates );
+		}
+	} finally {
+		await page.setViewportSize( size );
+		await settleAnimations( page, { floor: 60, cap: 3000 } );
+	}
+}
+
 // The border and fill colours of the part named `name` while the pointer is on it; the pointer is put away after.
 async function hoveredBox( page, name ) {
 	const at = page.locator( `[data-sgs-part="${ name }"]` ).first();
@@ -481,8 +515,10 @@ export function addStepMarks( form, seen, cal, rules = markRules() ) {
 }
 
 // The whole step for Fill. Returns { notes }.
-export async function discoverFormSteps( { nodes, calFor, records, facts = null, rootComponent = null, folder = null, opener = null, read, cache = null, log = () => {} } ) {
+export async function discoverFormSteps( { nodes, calFor, records, breakpoints = [], facts = null, rootComponent = null, folder = null, opener = null, read, cache = null, log = () => {} } ) {
 	const notes = [];
+	// The widths the draft's own layout changes at, each as the first width above its narrower range.
+	const narrowAt = [ ...new Set( breakpoints.flatMap( ( b ) => b.thresholds || [] ).map( ( t ) => ( /^(<=|>)$/.test( t.operator ) ? t.value + 1 : t.value ) ).filter( ( w ) => w > 320 && w <= 1440 ) ) ].sort( ( a, b ) => a - b );
 	for ( const { form, steps, heads, review } of opener ? [] : steppedForms( nodes ) ) {
 		const name = componentOfKey( form.node.draftRef.tpl );
 		const keys = stepKeys( records, name );
@@ -512,7 +548,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		const helpOf = ( list ) => list.map( ( r ) => squash( r.node.attributes?.helpText ) ).filter( Boolean );
 		const hinted = steps.findIndex( ( list ) => helpOf( list ).length );
 		hinted >= 0 && partSteps.push( { group: 'hint', keys: hinted ? keys[ hinted ] : null, want: { hint: helpOf( steps[ hinted ] ) }, shown: ! hinted || !! keys[ hinted ] } );
-		if ( ! later.length && ! steps[ 0 ].some( ( r ) => ! r.targets.length ) && ! back.length && ! row && ! next.length && ! conditional.length && ! reviewKeys && ! partSteps.length ) {
+		if ( ! later.length && ! steps[ 0 ].some( ( r ) => ! r.targets.length ) && ! back.length && ! row && ! next.length && ! conditional.length && ! reviewKeys && ! partSteps.length && ! ( narrowAt.length && fields.length > 1 ) ) {
 			continue;
 		}
 		const component = name === rootComponent ? ROOT_HOST : name;
@@ -544,6 +580,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 					const words = step.wanted.map( ( w ) => w.tick ).filter( Boolean );
 					const shown = found && words.length ? await page.evaluate( tickedRowPaint, words ) : {};
 					found && Object.assign( found, await readUnshown( page, { component, ticked: step.keys ? found.ticked : [], found, args } ) );
+					found && await readNarrow( page, found, args, narrowAt );
 					delete found?.ticked;
 					if ( found && words.length ) {
 						Object.assign( shown, await readPressedTicks( page, words.filter( ( w ) => ! shown[ w ] ) ) );
@@ -593,7 +630,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 			}
 		}
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'both', heads: 6, upload: 1, counter: 1, ring: 1, named, asks, answers: 2, reviewKeys }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'both', heads: 7, narrowAt, upload: 1, counter: 1, ring: 1, named, asks, answers: 2, reviewKeys }, read: readIt } ) : await readIt();
 		form.unanswered = reviewKeys ? unansweredWord( seen.pop() ) : null;
 		const hits = new Map();
 		const seenMarks = [];
@@ -627,6 +664,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		steps[ 0 ].forEach( ( rec, f ) => {
 			first?.on?.[ f ] && ( rec.tickedRow = first.on[ f ] );
 			const hit = first?.[ f ];
+			undefined !== hit?.stacksBelow && ( rec.stacksBelow = hit.stacksBelow );
 			hit?.keys && ! rec.targets.length && fieldFound( rec, hit, null );
 		} );
 		later.forEach( ( s, n ) => {
@@ -638,6 +676,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 			s.list.forEach( ( rec, f ) => {
 				rest[ n ].on?.[ f ] && ( rec.tickedRow = rest[ n ].on[ f ] );
 				const hit = rest[ n ][ f ];
+				undefined !== hit?.stacksBelow && ( rec.stacksBelow = hit.stacksBelow );
 				if ( hit?.upload ) {
 					rec.upload = hit.upload;
 				} else if ( hit && ! isField( rec.name ) ) {
@@ -678,6 +717,22 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 			const on = paint?.[ fieldWords( r.node ).tick ];
 			on && ( r.tickedRow = on );
 		} );
+	}
+	// A form with no steps has its fields' rows read on the page as it opens.
+	const inSteps = new Set( steppedForms( nodes ).map( ( f ) => f.form ) );
+	const under = ( rec ) => rec.children.flatMap( ( i ) => [ nodes[ i ], ...under( nodes[ i ] ) ] );
+	const flatForms = opener || ! narrowAt.length ? [] : nodes.filter( ( r ) => 'sgs/form' === r.name && ! inSteps.has( r ) ).map( ( f ) => under( f ).filter( ( r ) => isField( r.name ) ) ).filter( ( list ) => list.length > 1 );
+	for ( const list of flatForms ) {
+		const args = [ PAINT_SRC, list.map( ( r ) => fieldWords( r.node ) ), [] ];
+		const readRows = async ( page ) => {
+			const found = await page.evaluate( stepControls, args );
+			await readNarrow( page, found, args, narrowAt );
+			return found;
+		};
+		const { withDraftPage } = await import( './fill-read.mjs' );
+		const readIt = () => withDraftPage( read, readRows );
+		const found = cache ? await cache.run( 'form rows', { inputs: { ...pageInputs( read ), args: args[ 1 ], narrowAt }, read: readIt } ) : await readIt();
+		list.forEach( ( r, n ) => undefined !== found?.[ n ]?.stacksBelow && ( r.stacksBelow = found[ n ].stacksBelow ) );
 	}
 	return { notes };
 }
