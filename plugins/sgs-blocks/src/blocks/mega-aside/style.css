@@ -33,6 +33,12 @@
 .sgs-mega-aside > .wp-block-sgs-media video {
 	max-height: 170px;
 	width: 100%;
+}
+
+/* The panel's 12px corner is a default for a picture placed straight in the
+   aside, with no weight (`:where()`), so a corner set on the picture wins; a
+   picture inside a card keeps its own. */
+:where(.sgs-mega-aside > .wp-block-sgs-media) :where(img, video) {
 	border-radius: 12px;
 }
 
