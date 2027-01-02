@@ -219,6 +219,14 @@
 	background-color: transparent;
 }
 
+/* With no badge round it the tick itself fills the box, as an icon does: 6 x 10 at 14px, scaled with the size. */
+:where(.sgs-form-field--tiles-check-inline-start) .sgs-form-tile__check::after {
+	top: calc(var(--sgs-tile-check-size, 14px) * 0.05);
+	left: calc(var(--sgs-tile-check-size, 14px) * 0.26);
+	width: calc(var(--sgs-tile-check-size, 14px) * 3 / 7);
+	height: calc(var(--sgs-tile-check-size, 14px) * 5 / 7);
+}
+
 /* Tiles on a narrow container fall back to 2 columns (1 below 300px). No !important: a tiles field's own
    columns setting (its instance rule, specificity 0,2,0) wins at every container width. */
 @container sgs-form (max-width: 480px) {
