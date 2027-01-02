@@ -32,7 +32,7 @@ export const RECORD_READERS = Object.freeze( {
 			[ 'lib/skeleton-context.mjs', [ 'assertSkeletonPaints', 'calKeysFor' ] ],
 			[ 'lib/intake-pagemap.mjs', [ 'proposePageMap' ] ],
 		],
-		parts: { 'skeleton-decisions.json': [ 'structural.handoffOpenItems', 'rules.revealReach' ] },
+		parts: { 'skeleton-decisions.json': [ 'structural.handoffOpenItems', 'rules.revealReach', 'briefOnlyLines' ] },
 	},
 } );
 

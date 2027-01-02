@@ -38,7 +38,8 @@ export const wordingRules = ( entries ) => entries.filter( ( e ) => undefined !=
 // A note to whoever builds the site (data/skeleton-decisions.json briefOnlyLines `swap-note`) is no part of the design: an element
 // holding nothing but such a note is emptied and not displayed in the draft as read, so no reader measures its words or the room it
 // takes. The element itself stays: every later element keeps its template number, which site records name. Rules, as above.
-const NOTE = JSON.parse( fs.readFileSync( new URL( '../../computed-route/data/skeleton-decisions.json', import.meta.url ), 'utf8' ) ).briefOnlyLines.find( ( l ) => 'swap-note' === l.id );
+const BRIEF_ONLY = JSON.parse( fs.readFileSync( new URL( '../../computed-route/data/skeleton-decisions.json', import.meta.url ), 'utf8' ) ).briefOnlyLines;
+const NOTE = BRIEF_ONLY.find( ( l ) => 'swap-note' === l.id );
 const isNote = ( text ) => NOTE.patterns.some( ( p ) => new RegExp( p, NOTE.flags ).test( text ) );
 const LEAF = /<(p|div|span|small|em|figcaption)\b([^<>]*)>([^<>{}]*)<\/\1>/g;
 // An opening tag's attributes with `display:none` as its one display declaration.

@@ -7,9 +7,9 @@
 	},
 	{
 		"file": "lib/fill-row-controls.mjs",
-		"find": "px( above + ROW_CLEARANCE )",
-		"replace": "px( above )",
-		"why": "the bar sits under the row's own negative margin"
+		"find": "px( above )",
+		"replace": "px( above + 8 )",
+		"why": "the bar stands further below the row than the draft draws it"
 	},
 	{
 		"file": "lib/fill-row-controls.mjs",

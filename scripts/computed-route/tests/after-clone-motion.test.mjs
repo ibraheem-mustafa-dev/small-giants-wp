@@ -68,7 +68,7 @@ test( 'a page is read as a visitor sees it move: rules, scripts, parts drawn by 
 		<script>
 			const seen = new IntersectionObserver( ( l ) => l.forEach( ( e ) => e.isIntersecting && ( 'up' === e.target.id ? e.target.classList.add( 'in' ) : 'rule' === e.target.id ? e.target.classList.add( 'in2' ) : 'long' === e.target.id ? e.target.classList.add( 'in3' ) : ( () => { let n = 0; const go = () => { e.target.style.transform = 'translateX(' + Math.min( 50, n++ * 5 ) + 'px)'; n < 12 && requestAnimationFrame( go ); }; go(); } )() ) ) );
 			for ( const id of [ 'up', 'rule', 'script', 'long' ] ) { seen.observe( document.getElementById( id ) ); }
-			setTimeout( () => { document.getElementById( 'loop' ).insertAdjacentHTML( 'beforeend', '<p class=slide>The next slide</p>' ); document.querySelector( '.slide' ).animate( [ { translate: '26px 0' }, { translate: '0 0' } ], 300 ); }, 2100 );
+			const slide = () => { if ( ! window.__movesRead ) { return setTimeout( slide, 50 ); } document.getElementById( 'loop' ).insertAdjacentHTML( 'beforeend', '<p class=slide>The next slide</p>' ); document.querySelector( '.slide' ).animate( [ { translate: '26px 0' }, { translate: '0 0' } ], 300 ); }; slide();
 		</script>` } ) );
 		await page.goto( 'http://page.test/' );
 		const rows = await readMovement( page );

@@ -157,7 +157,7 @@
 	},
 	{
 		"file": "lib/fill-part-css.mjs",
-		"find": "if ( ! SAFE_SLOT.test( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {",
+		"find": "if ( ! safeSlot( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {",
 		"replace": "if ( ! ( mark?.w > 0 ) ) {",
 		"why": "an unsafe selector or a flat box is written"
 	},
