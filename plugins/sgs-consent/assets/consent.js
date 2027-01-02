@@ -30,7 +30,7 @@
 		? Array.from( choices.querySelectorAll( 'input' ) )
 		: [];
 	let memory = null; // The choice for this page only, in a browser that refuses storage.
-	let loadedMemory = {}; // The same for the services loaded by their own button.
+	let loadedMemory = null; // The same for the services loaded by their own button.
 	const released = []; // The held things put back in this page: { key, category }.
 	let queue = Promise.resolve(); // Held scripts run one at a time, in page order.
 	let running = {}; // The categories switched on in this page, which only a reload can stop.
@@ -52,11 +52,13 @@
 
 	/* The services this visitor loaded by their button, and have not since refused: { service: { at, category } }. */
 	function loaded() {
-		let stored = null;
-		try {
-			stored = JSON.parse( window.localStorage.getItem( loadedKey ) );
-		} catch ( e ) {}
-		const all = Object.assign( {}, stored, loadedMemory );
+		let stored = loadedMemory;
+		if ( ! stored ) {
+			try {
+				stored = JSON.parse( window.localStorage.getItem( loadedKey ) );
+			} catch ( e ) {}
+		}
+		const all = Object.assign( {}, stored );
 		Object.keys( all ).forEach( ( key ) => {
 			if ( ! all[ key ] || Date.now() - all[ key ].at > config.days * 864e5 ) {
 				delete all[ key ];
@@ -66,10 +68,12 @@
 	}
 
 	function keepLoaded( all ) {
-		loadedMemory = all;
 		try {
 			window.localStorage.setItem( loadedKey, JSON.stringify( all ) );
-		} catch ( e ) {} // `loadedMemory` still holds it for this page.
+			loadedMemory = null; // Storage is read each time, so another tab's withdrawal is seen.
+		} catch ( e ) {
+			loadedMemory = all;
+		}
 	}
 
 	const allowed = ( key, category ) =>
@@ -450,7 +454,6 @@
 	/* The choice was changed in another tab, or before the Back button brought this page back: follow it here. */
 	function follow() {
 		const choice = current();
-		loadedMemory = {};
 		if (
 			CATEGORIES.some(
 				( category ) =>
