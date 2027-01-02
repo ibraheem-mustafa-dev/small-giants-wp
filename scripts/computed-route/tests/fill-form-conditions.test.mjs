@@ -99,6 +99,15 @@ test( 'MUST FAIL: each condition names the field it waits on as the built form n
 	assert.equal( submissionName( 'Ta-Field_2!' ), 'ta-field_2' );
 } );
 
+test( 'MUST FAIL: a field required whenever it is shown is written required, with the draft\'s words; any other is not', () => {
+	const source = SOURCE.replace( 'show: ltd }', 'req: ltd, show: ltd }' ).replace( 'show: ghost }', 'req: ghost, show: ghost }' )
+		+ "\nif (f.req && empty) errs[f.name] = 'This field is required';";
+	const { at } = run( source );
+	assert.deepEqual( [ at( 'co' ).required, at( 'co' ).msgRequired ], [ true, 'This field is required' ] );
+	assert.equal( at( 'del' ).required, undefined, 'NEGATIVE: shown on a condition and never required by the draft' );
+	assert.equal( at( 'access' ).required, undefined, 'NEGATIVE: a field whose condition the form cannot hold is always shown, so it is not required' );
+} );
+
 test( 'MUST FAIL: a ticked start of a one-option tick is that option checked', () => {
 	assert.deepEqual( run().at( 'same' ).options, [ { value: 'Deliver to this address', label: 'Deliver to this address', checked: true } ] );
 } );

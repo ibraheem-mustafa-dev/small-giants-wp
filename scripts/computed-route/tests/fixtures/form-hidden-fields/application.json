@@ -1,0 +1,411 @@
+{
+	"from": "the intake reader's facts.json (logic.statics) and the draft script's own lines, a trade application form",
+	"steps": [
+		{
+			"key": "business",
+			"label": "Business",
+			"title": "Tell us about your business",
+			"intro": "The basics we need to set up your account and check your details.",
+			"fields": [
+				{
+					"name": "bizType",
+					"label": "What kind of business are you?",
+					"type": "chips",
+					"req": true,
+					"options": [
+						"Restaurant or takeaway",
+						"Caterer or events",
+						"Retailer or convenience",
+						"Wholesaler or cash & carry",
+						"Food manufacturer",
+						"Other"
+					]
+				},
+				{
+					"name": "tradingName",
+					"label": "Trading name",
+					"req": true,
+					"ph": "e.g. Spice Garden",
+					"ac": "organization"
+				},
+				{
+					"name": "legalName",
+					"label": "Registered business name",
+					"ph": "If different from trading name"
+				},
+				{
+					"name": "structure",
+					"label": "Business structure",
+					"type": "select",
+					"req": true,
+					"options": [
+						"Sole trader",
+						"Partnership",
+						"Limited company",
+						"LLP",
+						"Charity or other"
+					]
+				},
+				{
+					"name": "companyNo",
+					"label": "Companies House number",
+					"req": false,
+					"show": false,
+					"ph": "8 digits",
+					"rxMsg": "Company numbers are 8 characters"
+				},
+				{
+					"name": "vat",
+					"label": "VAT number",
+					"ph": "GB123456789",
+					"hint": "Leave blank if you are not VAT registered."
+				},
+				{
+					"name": "years",
+					"label": "Time trading",
+					"type": "select",
+					"req": true,
+					"options": [
+						"New business",
+						"Under 1 year",
+						"1–3 years",
+						"3–10 years",
+						"10+ years"
+					]
+				},
+				{
+					"name": "fhrs",
+					"label": "Food hygiene rating",
+					"type": "chips",
+					"options": [
+						"5",
+						"4",
+						"3",
+						"Awaiting inspection",
+						"Not applicable"
+					],
+					"hint": "From your local authority (Food Standards Agency scheme)."
+				}
+			]
+		},
+		{
+			"key": "premises",
+			"label": "Premises",
+			"title": "Where are you based?",
+			"intro": "We deliver across the UK and Europe. Tell us where and how to reach you.",
+			"fields": [
+				{
+					"name": "addr1",
+					"label": "Business address",
+					"req": true,
+					"full": true,
+					"ph": "Building and street",
+					"ac": "address-line1"
+				},
+				{
+					"name": "city",
+					"label": "Town or city",
+					"req": true,
+					"ac": "address-level2"
+				},
+				{
+					"name": "postcode",
+					"label": "Postcode",
+					"req": true,
+					"ac": "postal-code",
+					"rxMsg": "Enter a valid UK postcode"
+				},
+				{
+					"name": "sameDelivery",
+					"type": "check",
+					"full": true,
+					"text": "Deliver to this address",
+					"dflt": true
+				},
+				{
+					"name": "delHead",
+					"label": "Delivery address",
+					"type": "heading",
+					"show": false
+				},
+				{
+					"name": "delAddr",
+					"label": "Delivery address",
+					"req": false,
+					"show": false,
+					"full": true
+				},
+				{
+					"name": "delPostcode",
+					"label": "Delivery postcode",
+					"req": false,
+					"show": false
+				},
+				{
+					"name": "delWindow",
+					"label": "Preferred delivery window",
+					"type": "chips",
+					"options": [
+						"Early (6–9am)",
+						"Morning (9am–12pm)",
+						"Afternoon (12–5pm)",
+						"Any time"
+					]
+				},
+				{
+					"name": "access",
+					"label": "Access notes for drivers",
+					"type": "textarea",
+					"full": true,
+					"ph": "Parking, loading bay, height limits, key contact on site…"
+				}
+			]
+		},
+		{
+			"key": "contact",
+			"label": "Contact",
+			"title": "Who should we speak to?",
+			"intro": "Your main contact and the person responsible for the business.",
+			"fields": [
+				{
+					"name": "firstName",
+					"label": "First name",
+					"req": true,
+					"ac": "given-name"
+				},
+				{
+					"name": "lastName",
+					"label": "Last name",
+					"req": true,
+					"ac": "family-name"
+				},
+				{
+					"name": "role",
+					"label": "Your role",
+					"type": "select",
+					"req": true,
+					"options": [
+						"Owner or director",
+						"Manager",
+						"Head chef",
+						"Buyer or purchasing",
+						"Accounts",
+						"Other"
+					]
+				},
+				{
+					"name": "email",
+					"label": "Email",
+					"type": "email",
+					"req": true,
+					"ac": "email",
+					"rxMsg": "Enter a valid email address"
+				},
+				{
+					"name": "phone",
+					"label": "Phone",
+					"type": "tel",
+					"req": true,
+					"ac": "tel",
+					"rxMsg": "Enter a valid phone number"
+				},
+				{
+					"name": "contactPref",
+					"label": "Best way to reach you",
+					"type": "chips",
+					"options": [
+						"Phone",
+						"Email",
+						"WhatsApp"
+					]
+				},
+				{
+					"name": "ownerHead",
+					"label": "Owner or director",
+					"type": "heading"
+				},
+				{
+					"name": "ownerName",
+					"label": "Full name",
+					"req": true,
+					"ph": "As it appears on official documents"
+				},
+				{
+					"name": "ownerPostcode",
+					"label": "Home postcode",
+					"req": false,
+					"opt": true,
+					"hint": "Only needed for credit accounts."
+				}
+			]
+		},
+		{
+			"key": "ordering",
+			"label": "Ordering",
+			"title": "How will you order?",
+			"intro": "This helps us set up the right pricing, ranges and payment terms.",
+			"fields": [
+				{
+					"name": "cats",
+					"label": "Ranges you’re interested in",
+					"type": "chips",
+					"multi": true,
+					"req": true,
+					"full": true,
+					"options": [
+						"Rice",
+						"Flour & atta",
+						"Spices & seasonings",
+						"Lentils & pulses",
+						"Oils & ghee",
+						"Frozen",
+						"Snacks & sweets",
+						"Drinks",
+						"Sauces & pastes",
+						"Packaging & disposables"
+					]
+				},
+				{
+					"name": "brands",
+					"label": "Brands you stock or use",
+					"type": "chips",
+					"multi": true,
+					"full": true,
+					"options": [
+						"Sanam",
+						"Shan",
+						"Green Leaf",
+						"The Lemon Tree",
+						"Others"
+					]
+				},
+				{
+					"name": "spend",
+					"label": "Estimated weekly spend",
+					"type": "select",
+					"req": true,
+					"options": [
+						"Under £250",
+						"£250–£500",
+						"£500–£1,000",
+						"£1,000–£2,500",
+						"£2,500+"
+					]
+				},
+				{
+					"name": "freq",
+					"label": "How often will you order?",
+					"type": "select",
+					"req": true,
+					"options": [
+						"Several times a week",
+						"Weekly",
+						"Fortnightly",
+						"Monthly"
+					]
+				},
+				{
+					"name": "payment",
+					"label": "How would you like to pay?",
+					"type": "chips",
+					"req": true,
+					"full": true,
+					"options": [
+						"Card or cash on delivery",
+						"Direct debit",
+						"Credit account (30 days)"
+					]
+				},
+				{
+					"name": "creditHead",
+					"label": "Credit account details",
+					"type": "heading",
+					"show": false
+				},
+				{
+					"name": "creditLimit",
+					"label": "Credit limit requested",
+					"type": "select",
+					"req": false,
+					"show": false,
+					"options": [
+						"£1,000",
+						"£2,500",
+						"£5,000",
+						"£10,000",
+						"£10,000+"
+					]
+				},
+				{
+					"name": "ref1",
+					"label": "Trade reference 1",
+					"req": false,
+					"show": false,
+					"ph": "Supplier name and contact"
+				},
+				{
+					"name": "ref2",
+					"label": "Trade reference 2",
+					"show": false,
+					"ph": "Supplier name and contact"
+				},
+				{
+					"name": "creditOk",
+					"type": "check",
+					"full": true,
+					"show": false,
+					"req": false,
+					"text": "I agree to Indus Foods carrying out a credit check on the business and its directors."
+				},
+				{
+					"name": "docs",
+					"label": "Supporting document",
+					"type": "file",
+					"full": true,
+					"hint": "Optional: VAT certificate, food business registration or a recent utility bill speeds up approval."
+				}
+			]
+		},
+		{
+			"key": "review",
+			"label": "Review",
+			"title": "Check and submit",
+			"intro": "Make sure everything looks right. You can edit any section before submitting.",
+			"fields": []
+		}
+	],
+	"script": [
+		"const ltd = ['Limited company', 'LLP'].includes(v.structure);",
+		"const credit = v.payment === 'Credit account (30 days)';",
+		"const diffDel = v.sameDelivery === false;",
+		"{ name: 'bizType', label: 'What kind of business are you?', type: 'chips', req: true, options: ['Restaurant or takeaway', 'Caterer or events', 'Retailer or convenience', 'Wholesaler or cash & carry', 'Food manufacturer', 'Other'] },",
+		"{ name: 'tradingName', label: 'Trading name', req: true, ph: 'e.g. Spice Garden', ac: 'organization' },",
+		"{ name: 'structure', label: 'Business structure', type: 'select', req: true, options: ['Sole trader', 'Partnership', 'Limited company', 'LLP', 'Charity or other'] },",
+		"{ name: 'companyNo', label: 'Companies House number', req: ltd, show: ltd, ph: '8 digits', rx: /^[A-Z0-9]{8}$/i, rxMsg: 'Company numbers are 8 characters' },",
+		"{ name: 'years', label: 'Time trading', type: 'select', req: true, options: ['New business', 'Under 1 year', '1–3 years', '3–10 years', '10+ years'] },",
+		"{ name: 'addr1', label: 'Business address', req: true, full: true, ph: 'Building and street', ac: 'address-line1' },",
+		"{ name: 'city', label: 'Town or city', req: true, ac: 'address-level2' },",
+		"{ name: 'postcode', label: 'Postcode', req: true, ac: 'postal-code', rx: /^[A-Z]{1,2}\\d[A-Z\\d]?\\s*\\d[A-Z]{2}$/i, rxMsg: 'Enter a valid UK postcode' },",
+		"{ name: 'delHead', label: 'Delivery address', type: 'heading', show: diffDel },",
+		"{ name: 'delAddr', label: 'Delivery address', req: diffDel, show: diffDel, full: true },",
+		"{ name: 'delPostcode', label: 'Delivery postcode', req: diffDel, show: diffDel },",
+		"{ name: 'firstName', label: 'First name', req: true, ac: 'given-name' },",
+		"{ name: 'lastName', label: 'Last name', req: true, ac: 'family-name' },",
+		"{ name: 'role', label: 'Your role', type: 'select', req: true, options: ['Owner or director', 'Manager', 'Head chef', 'Buyer or purchasing', 'Accounts', 'Other'] },",
+		"{ name: 'email', label: 'Email', type: 'email', req: true, ac: 'email', rx: /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/, rxMsg: 'Enter a valid email address' },",
+		"{ name: 'phone', label: 'Phone', type: 'tel', req: true, ac: 'tel', rx: /^[+\\d\\s()-]{10,}$/, rxMsg: 'Enter a valid phone number' },",
+		"{ name: 'ownerName', label: 'Full name', req: true, ph: 'As it appears on official documents' },",
+		"{ name: 'ownerPostcode', label: 'Home postcode', req: credit, opt: !credit, hint: credit ? 'Needed for the credit check.' : 'Only needed for credit accounts.' }",
+		"{ name: 'cats', label: 'Ranges you’re interested in', type: 'chips', multi: true, req: true, full: true, options: ['Rice', 'Flour & atta', 'Spices & seasonings', 'Lentils & pulses', 'Oils & ghee', 'Frozen', 'Snacks & sweets', 'Drinks', 'Sauces & pastes', 'Packaging & disposables'] },",
+		"{ name: 'spend', label: 'Estimated weekly spend', type: 'select', req: true, options: ['Under £250', '£250–£500', '£500–£1,000', '£1,000–£2,500', '£2,500+'] },",
+		"{ name: 'freq', label: 'How often will you order?', type: 'select', req: true, options: ['Several times a week', 'Weekly', 'Fortnightly', 'Monthly'] },",
+		"{ name: 'payment', label: 'How would you like to pay?', type: 'chips', req: true, full: true, options: ['Card or cash on delivery', 'Direct debit', 'Credit account (30 days)'] },",
+		"{ name: 'creditHead', label: 'Credit account details', type: 'heading', show: credit },",
+		"{ name: 'creditLimit', label: 'Credit limit requested', type: 'select', req: credit, show: credit, options: ['£1,000', '£2,500', '£5,000', '£10,000', '£10,000+'] },",
+		"{ name: 'ref1', label: 'Trade reference 1', req: credit, show: credit, ph: 'Supplier name and contact' },",
+		"{ name: 'ref2', label: 'Trade reference 2', show: credit, ph: 'Supplier name and contact' },",
+		"{ name: 'creditOk', type: 'check', full: true, show: credit, req: credit, text: 'I agree to Indus Foods carrying out a credit check on the business and its directors.' },",
+		"if (f.req && empty) errs[f.name] = f.type === 'chips' ? 'Please choose at least one option' : f.type === 'check' ? 'Please confirm to continue' : 'This field is required';",
+		"else if (!empty && f.rx && !f.rx.test(String(val).trim())) errs[f.name] = f.rxMsg;"
+	]
+}

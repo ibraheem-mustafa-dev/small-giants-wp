@@ -461,8 +461,11 @@ export function formWrites( { nodes, flat, refOf, reads, facts, flags = [], db, 
 			// The other state names the draft's own words can know this field by (lib/fill-form-sent.mjs): its control's name, id or
 			// last id part.
 			[ control.name, control.id, control.id?.split( /[-_]/ ).pop() ].forEach( ( n ) => n && ! form.picks.has( n ) && form.picks.set( n, node ) );
-			const copy = copyFor( copies[ componentOf( target, Object.keys( copies ) ) || schema?.component ], [ control.name, control.id, hit?.field?.name, pick?.key ], hit?.field || null );
-			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, inFormGrid: [ 'sgs/form', 'sgs/form-step' ].includes( nodes.find( ( n ) => n.index === rec.parent )?.name ), el: control, field: hit, params, condition: hit ? namedCondition( form, conditions[ hit.field.name ] ) : null, copy, pick, snapshot } );
+			const waits = hit ? namedCondition( form, conditions[ hit.field.name ] ) : null;
+			// A field required whenever it is shown is a required one: the form asks nothing of a hidden field (blocks/form/view.js).
+			const asks = waits?.required && ! waits.reason ? { ...hit.field, req: true } : hit?.field || null;
+			const copy = copyFor( copies[ componentOf( target, Object.keys( copies ) ) || schema?.component ], [ control.name, control.id, hit?.field?.name, pick?.key ], asks );
+			const made = formFieldWrites( { db, block: rec.name, attributes: node.attributes || {}, inFormGrid: [ 'sgs/form', 'sgs/form-step' ].includes( nodes.find( ( n ) => n.index === rec.parent )?.name ), el: control, field: hit, params, condition: waits, copy, pick, snapshot } );
 			take( made );
 			take( requiredFromCopy( { block: rec.name, attributes: node.attributes || {}, copy, has } ) );
 			// Whether the draft draws the required star on a field written required: the form shows or hides the block's star as a whole.

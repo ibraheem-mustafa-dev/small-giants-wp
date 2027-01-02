@@ -3,7 +3,7 @@
 // stacked tiles where the draft draws rounded filled boxes and pills. The handoff records each step as a `form-step` state with
 // the state key that shows it. This reader sets that key, finds each field's control by the words of its label (the control the
 // label names, else the element after it; a tick box by its own words) and gives the field node targets read in that state
-// (lib/fill-read.mjs::readRevealed). A field no step shows (one that waits on another's value) reads the control of the first
+// (lib/fill-read.mjs::readRevealed). A field no step shows even after its press reads the control of the first
 // read field of its own block, which the draft's one template draws the same. A tick box is read at its option row and the box
 // drawn in it; one the draft shows ticked is pressed first, so the look read is the one it rests in. The targets are for the look alone (`lookOnly`):
 // what a field asks, requires and offers stays the schema's (lib/fill-form.mjs).
@@ -11,8 +11,8 @@
 // The draft's Back button shows from the second step on, so the form's Previous button is read there too: from the element the
 // fact record says is Back (lib/fill-form-buttons.mjs::navButtons), never from the Next button beside it.
 //
-// A sub-heading that waits on another field's value is read after pressing that field's own control (the tick box unticked, or
-// the choice with the condition's words). The draft's Next button drawn on the last step is its Submit button, so the form's
+// A field or sub-heading that waits on another field's value is read after pressing that field's own control (the tick box
+// unticked, or the choice with the condition's words). The draft's Next button drawn on the last step is its Submit button, so the form's
 // Submit is read there. Neither Next nor Submit is ever pressed: a step is shown by setting its state key.
 //
 // The draft page is opened only when the skeleton holds such a field on a later step, the draft has a Back button the opening
@@ -200,13 +200,14 @@ export function stepControls( [ paintSrc, wanted, marks, back = [], next = [], n
 	return out;
 }
 
-// How the sub-heading with these words is shown by the draft's own control, from the condition the draft's form schema sets on
-// it (lib/fill-form-schema.mjs::conditionsFromSource): { tick } unticks the tick box with those words (the condition asks for
-// an empty value), { label, value } chooses `value` in the field so labelled. null when no single condition names these words
-// or no one press meets it.
-export function conditionPress( words, schema, conditions = {} ) {
+// How a field or sub-heading that waits on another field is shown by the draft's own control, from the condition the draft's
+// form schema sets on it (lib/fill-form-schema.mjs::conditionsFromSource): { tick } unticks the tick box with those words (the
+// condition asks for an empty value), { label, value } chooses `value` in the field so labelled (for a `contains` condition
+// the first listed option holding its words). The one asking is a field, by the `name` the form saves it under, or a
+// sub-heading, by its `words`. null when no single condition names it or no one press meets it.
+export function conditionPress( { words, name }, schema, conditions = {} ) {
 	const fields = schema?.steps?.flatMap( ( s ) => s.fields ) || [];
-	const held = fields.filter( ( f ) => 'heading' === f.type && conditions[ f.name ] && squash( f.label ) === words );
+	const held = fields.filter( ( f ) => conditions[ f.name ] && ( name ? f.name === name : 'heading' === f.type && squash( f.label ) === words ) );
 	const c = 1 === held.length ? conditions[ held[ 0 ].name ] : null;
 	const field = c && fields.find( ( f ) => f.name === c.field );
 	if ( ! field ) {
@@ -215,7 +216,8 @@ export function conditionPress( words, schema, conditions = {} ) {
 	if ( 'is_empty' === c.op ) {
 		return 'check' === field.type ? { tick: squash( field.text ?? field.label ) } : null;
 	}
-	return 'equals' === c.op && field.label && squash( c.value ) ? { label: squash( field.label ), value: squash( c.value ) } : null;
+	const value = 'contains' === c.op ? ( field.options || [] ).map( String ).find( ( o ) => o.includes( c.value ) ) : 'equals' === c.op && c.value;
+	return field.label && squash( value ) ? { label: squash( field.label ), value: squash( value ) } : null;
 }
 
 // In-page: makes each press (see conditionPress) on the draft's controls, never on a submit button; `{ tick, on: true }` ticks
@@ -322,8 +324,8 @@ async function readPressed( page, { component, presses, args } ) {
 	return { again, keys };
 }
 
-// The ticked tick boxes of a step, pressed once and read again, then the sub-headings not shown whose condition one press
-// meets: { [ n ]: hit with the `keys` that show it }.
+// The ticked tick boxes of a step, pressed once and read again, then what is not shown and one press meets: each press is made
+// and read on its own, so two conditions on one field never undo each other: { [ n ]: hit with the `keys` that show it }.
 async function readUnshown( page, { component, ticked = [], found, args } ) {
 	const wanted = args[ 1 ];
 	const out = {};
@@ -334,8 +336,16 @@ async function readUnshown( page, { component, ticked = [], found, args } ) {
 		}
 	};
 	await take( ticked, ticked.map( ( n ) => ( { tick: wanted[ n ].tick } ) ) );
-	const waiting = wanted.map( ( w, n ) => n ).filter( ( n ) => wanted[ n ].press && ! found[ n ] );
-	await take( waiting, waiting.map( ( n ) => wanted[ n ].press ) );
+	const waiting = new Map();
+	wanted.forEach( ( w, n ) => {
+		if ( w.press && ! found[ n ] ) {
+			const press = JSON.stringify( w.press );
+			waiting.set( press, [ ...( waiting.get( press ) || [] ), n ] );
+		}
+	} );
+	for ( const [ press, indexes ] of waiting ) {
+		await take( indexes, [ JSON.parse( press ) ] );
+	}
 	return out;
 }
 
@@ -502,17 +512,19 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		const helpOf = ( list ) => list.map( ( r ) => squash( r.node.attributes?.helpText ) ).filter( Boolean );
 		const hinted = steps.findIndex( ( list ) => helpOf( list ).length );
 		hinted >= 0 && partSteps.push( { group: 'hint', keys: hinted ? keys[ hinted ] : null, want: { hint: helpOf( steps[ hinted ] ) }, shown: ! hinted || !! keys[ hinted ] } );
-		if ( ! later.length && ! back.length && ! row && ! next.length && ! conditional.length && ! reviewKeys && ! partSteps.length ) {
+		if ( ! later.length && ! steps[ 0 ].some( ( r ) => ! r.targets.length ) && ! back.length && ! row && ! next.length && ! conditional.length && ! reviewKeys && ! partSteps.length ) {
 			continue;
 		}
 		const component = name === rootComponent ? ROOT_HOST : name;
 		const marks = markRules().marks || [];
 		const schema = facts ? formSchemaOf( facts, name ) : null;
 		const conditions = schema ? conditionsFromSource( formSources( folder, facts, schema.component )[ schema.component ], schema ) : {};
-		const headOf = ( words ) => ( { head: words, press: conditionPress( words, schema, conditions ) } );
-		const wantedOf = ( list ) => list.map( ( r ) => ( isField( r.name ) ? fieldWords( r.node ) : headOf( squash( r.node.attributes?.content ) ) ) );
+		const headOf = ( words ) => ( { head: words, press: conditionPress( { words }, schema, conditions ) } );
+		// A field no element stands for is pressed into view where it waits on another's value.
+		const pressOf = ( r ) => ( r.targets.length ? null : conditionPress( { name: r.node.attributes?.fieldName }, schema, conditions ) );
+		const wantedOf = ( list ) => list.map( ( r ) => ( isField( r.name ) ? { ...fieldWords( r.node ), press: pressOf( r ) } : headOf( squash( r.node.attributes?.content ) ) ) );
 		// The first step is asked which marks it draws (a mark it draws is read there by the ordinary read) and for its
-		// sub-headings that wait on a field.
+		// fields and sub-headings that wait on a field.
 		const opening = conditional.filter( ( r ) => headOf( squash( r.node.attributes.content ) ).press );
 		const asked = [ { keys: null, wanted: wantedOf( [ ...steps[ 0 ], ...opening ] ) }, ...later.map( ( s ) => ( { keys: keys[ s.i ], wanted: wantedOf( s.list ) } ) ) ];
 		// The Back button is read on a later step already asked, else on the second step.
@@ -581,7 +593,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 			}
 		}
 		const readIt = () => withDraftPage( read, readSteps );
-		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'both', heads: 5, upload: 1, counter: 1, ring: 1, named, asks, answers: 2, reviewKeys }, read: readIt } ) : await readIt();
+		const seen = cache ? await cache.run( 'form steps', { inputs: { ...pageInputs( read ), component, asked, marks, back, row, next, ticks: 'both', heads: 6, upload: 1, counter: 1, ring: 1, named, asks, answers: 2, reviewKeys }, read: readIt } ) : await readIt();
 		form.unanswered = reviewKeys ? unansweredWord( seen.pop() ) : null;
 		const hits = new Map();
 		const seenMarks = [];
@@ -592,7 +604,8 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		second?.pills && ( form.pills = second.pills );
 		second?.ring && ( form.ring = second.ring );
 		narrow?.count && second?.count && ( form.counter = { wide: second.count, narrow: narrow.count, name: named?.[ 1 ] } );
-		const drawnFirst = new Set( Object.values( first || {} ).flatMap( ( h ) => h.marks?.map( ( m ) => m.name ) ?? [] ) );
+		// The marks the opening step draws as it stands, never after a press.
+		const drawnFirst = new Set( Object.values( first || {} ).filter( ( h ) => ! h.keys ).flatMap( ( h ) => h.marks?.map( ( m ) => m.name ) ?? [] ) );
 		// A sub-heading found only after its press is read in the state the press made.
 		const headTarget = ( rec, hit, reveal ) => {
 			const shown = hit.keys ? { component, keys: hit.keys } : reveal;
@@ -605,8 +618,16 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 			const hit = first?.[ steps[ 0 ].length + f ];
 			hit?.keys && headTarget( rec, hit, null );
 		} );
+		// A field found is given its control, read with the state its step (or its press) shows.
+		const fieldFound = ( rec, hit, reveal ) => {
+			const shown = hit.keys ? { component, keys: hit.keys } : reveal;
+			hits.set( rec, { hit, reveal: shown } );
+			seenMarks.push( ...hit.marks.map( ( m ) => ( { ...m, reveal: shown } ) ) );
+		};
 		steps[ 0 ].forEach( ( rec, f ) => {
 			first?.on?.[ f ] && ( rec.tickedRow = first.on[ f ] );
+			const hit = first?.[ f ];
+			hit?.keys && ! rec.targets.length && fieldFound( rec, hit, null );
 		} );
 		later.forEach( ( s, n ) => {
 			const reveal = { component, keys: asked[ n + 1 ].keys };
@@ -622,9 +643,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 				} else if ( hit && ! isField( rec.name ) ) {
 					headTarget( rec, hit, reveal );
 				} else if ( hit ) {
-					// An unticked tick box is shown by the keys its press set.
-					hits.set( rec, { hit, reveal: hit.keys ? { component, keys: hit.keys } : reveal } );
-					seenMarks.push( ...hit.marks.map( ( m ) => ( { ...m, reveal } ) ) );
+					fieldFound( rec, hit, reveal );
 				}
 			} );
 		} );
@@ -635,7 +654,7 @@ export async function discoverFormSteps( { nodes, calFor, records, facts = null,
 		submit && form.targets.push( { id: `${ form.index }:${ submitSlot }`, index: form.index, slot: submitSlot, finder: { tpl: submit.key }, scoped: true, state: null, drop: longhandsOf( 'flex' ), lookOnly: true, reveal: { component, keys: final } } );
 		addStepTargets( fields, hits );
 		addStepMarks( form, seenMarks.filter( ( m ) => ! drawnFirst.has( m.name ) ), calFor( form.name, form ) );
-		notes.push( `form steps: ${ hits.size } field control(s) of ${ name } read on later steps; ${ fields.filter( ( r ) => r.targets.some( ( t ) => t.lookOnly ) ).length } field(s) take their look from a draft element` );
+		notes.push( `form steps: ${ hits.size } field control(s) of ${ name } read with their step or press; ${ fields.filter( ( r ) => r.targets.some( ( t ) => t.lookOnly ) ).length } field(s) take their look from a draft element` );
 		log( notes[ notes.length - 1 ] );
 	}
 	// A tick row no step above read (a form with one step) has its ticked look read on the page as it opens.

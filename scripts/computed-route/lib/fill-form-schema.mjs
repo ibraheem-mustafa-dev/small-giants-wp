@@ -82,7 +82,8 @@ export function separatingPart( shown, others ) {
 // hold (`conditionalField`, `conditionalOperator`, `conditionalValue`). A list is one too where the schema (formSchemaOf's
 // result) gives the watched field's options: the `contains` test on the words every listed option holds and no other option
 // holds (separatingPart: `Limited company` and `LLP` out of five structures share `L`); a list no such words tell apart, or
-// naming a value the field does not offer, is a reason.
+// naming a value the field does not offer, is a reason. A condition also says `required: true` where the field's `req` names the
+// same test as its `show`: it is required whenever it is shown.
 export function conditionsFromSource( src, schema = null ) {
 	const tests = {};
 	for ( const m of String( src || '' ).matchAll( /\bconst\s+(\w+)\s*=\s*([^;\n]+);/g ) ) {
@@ -108,7 +109,8 @@ export function conditionsFromSource( src, schema = null ) {
 			continue;
 		}
 		const t = tests[ s[ 2 ] ];
-		out[ n[ 1 ] ] = t.reason ? { field: t.field, reason: t.reason } : s[ 1 ] ? { field: t.field, reason: `shown while ${ t.field } is not ${ t.value || 'empty' }` } : t;
+		const required = new RegExp( `\\breq:\\s*${ s[ 2 ] }\\b` ).test( line );
+		out[ n[ 1 ] ] = t.reason ? { field: t.field, reason: t.reason } : s[ 1 ] ? { field: t.field, reason: `shown while ${ t.field } is not ${ t.value || 'empty' }` } : { ...t, ...( required ? { required } : {} ) };
 	}
 	return out;
 }
