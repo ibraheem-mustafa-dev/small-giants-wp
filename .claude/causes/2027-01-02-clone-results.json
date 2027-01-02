@@ -24,42 +24,43 @@
   "P11": "The error line under the message box",
   "P12": "The Send button's lean towards the pointer",
   "P13": "Where 'Apply for this role' stops",
-  "P14": "Bottom bar shows the product's own name",
-  "P15": "Gift card logo is the draft's size",
-  "P16": "Space above the Taster Trio offer is the draft's",
-  "P17": "Gift arrows sit where the draft puts them",
-  "P18": "The checkout heading does not touch the first box",
-  "P19": "The button says it was added",
-  "P20": "Each card tilts the draft's way",
-  "P21": "Space under the gift card picture is the draft's",
-  "P22": "Home badge icons are the draft's size on phones and tablets",
-  "P23": "Checkout summary option line is the draft's size on phones",
-  "P24": "Quantity in the checkout summary reads as the draft's on phones",
-  "P25": "Order confirmation line names the pack as the draft does",
-  "P26": "Testimonial arrows sit where the draft puts them at every width",
-  "P27": "Basket is one column wherever the draft is",
-  "P28": "Gift card amount heading says the draft's word",
-  "P29": "Gift card amounts show a pointer",
-  "P30": "Classic oat swatch is the draft's colour",
-  "P31": "Contact placeholder text is the draft's colour",
-  "P32": "Footer link press box is the draft's size",
-  "P33": "The picked tick on the palest flavours",
-  "P34": "The buttons of the gift cards",
-  "P35": "The Instagram photos in the footer",
-  "P36": "The basket's summary card with the gift box ticked",
-  "P37": "The gift note hint words at checkout",
-  "P38": "The line under a footer link on hover",
-  "P39": "The summary words of the home page box builder",
-  "P40": "review card stars/date crowding on phones (worse tonight)",
-  "P41": "signed-in thank-you line missing (57)",
-  "P42": "order progress bars stop at 60% (117)",
-  "P43": "related cards price gap (worse 14-16, 9)",
-  "P44": "£139.00 after a colour (120)",
-  "P45": "related photo hover zoom (6)",
-  "P46": "Send it later, tab underline, back to sign in, checkout phones, option and summary pictures (84, worse 8, 7, 23)",
-  "P47": "contact hint, +2 bubble, no matching options (1, 88-90, 164)",
-  "P48": "The count and arrow on the filter headings (EC-253)",
-  "P49": "My account, an order opened: the item's name"
+  "P14": "How far the sideways timeline travels",
+  "P15": "Bottom bar shows the product's own name",
+  "P16": "Gift card logo is the draft's size",
+  "P17": "Space above the Taster Trio offer is the draft's",
+  "P18": "Gift arrows sit where the draft puts them",
+  "P19": "The checkout heading does not touch the first box",
+  "P20": "The button says it was added",
+  "P21": "Each card tilts the draft's way",
+  "P22": "Space under the gift card picture is the draft's",
+  "P23": "Home badge icons are the draft's size on phones and tablets",
+  "P24": "Checkout summary option line is the draft's size on phones",
+  "P25": "Quantity in the checkout summary reads as the draft's on phones",
+  "P26": "Order confirmation line names the pack as the draft does",
+  "P27": "Testimonial arrows sit where the draft puts them at every width",
+  "P28": "Basket is one column wherever the draft is",
+  "P29": "Gift card amount heading says the draft's word",
+  "P30": "Gift card amounts show a pointer",
+  "P31": "Classic oat swatch is the draft's colour",
+  "P32": "Contact placeholder text is the draft's colour",
+  "P33": "Footer link press box is the draft's size",
+  "P34": "The picked tick on the palest flavours",
+  "P35": "The buttons of the gift cards",
+  "P36": "The Instagram photos in the footer",
+  "P37": "The basket's summary card with the gift box ticked",
+  "P38": "The gift note hint words at checkout",
+  "P39": "The line under a footer link on hover",
+  "P40": "The summary words of the home page box builder",
+  "P41": "review card stars/date crowding on phones (worse tonight)",
+  "P42": "signed-in thank-you line missing (57)",
+  "P43": "order progress bars stop at 60% (117)",
+  "P44": "related cards price gap (worse 14-16, 9)",
+  "P45": "£139.00 after a colour (120)",
+  "P46": "related photo hover zoom (6)",
+  "P47": "Send it later, tab underline, back to sign in, checkout phones, option and summary pictures (84, worse 8, 7, 23)",
+  "P48": "contact hint, +2 bubble, no matching options (1, 88-90, 164)",
+  "P49": "The count and arrow on the filter headings (EC-253)",
+  "P50": "My account, an order opened: the item's name"
  },
  "found": [
   {
@@ -289,6 +290,12 @@
    "what": "Careers on a tablet or phone: after 'Apply for this role' the form card stops 145px down the screen, not 99px, leaving a 46px gap under the menu bar. Links to a part of another page do the same, on desktop too, some of the time.",
    "where": "careers, and every link to a part of another page",
    "to": "IN-13"
+  },
+  {
+   "what": "About and Our story on a desktop: the sideways timeline travels 130px further than the draft (110px at 1100), so the last card ends in the middle of the screen, not at the draft's side margin.",
+   "where": "about and our story, desktop",
+   "to": "not a fault",
+   "proof": "deliberate, and the finished site does the same (270px left beside the last card at 1440, the draft 140): the row holds until the last card is centred, built for Bean's Indus review round 11 on 8 November (commit f579fdb33, horizontal-panel-geometry.js); measured by cause2/lead3/end.mjs on the draft, both clones and the finished site"
   },
   {
    "what": "X1: Phone bottom bar on the care bundle, gift box and Taster Trio product pages reads 'Zookies' instead of the product's name (375, scrolled).",
@@ -594,7 +601,14 @@
   },
   {
    "points": [
-    "P20"
+    "P14"
+   ],
+   "what": "About and Our story on a desktop: the sideways timeline travels 130px further than the draft (110px at 1100), so the last card ends in the middle of the screen, not at the draft's side margin.",
+   "why": "deliberate, and the finished site does the same (270px left beside the last card at 1440, the draft 140): the row holds until the last card is centred, built for Bean's Indus review round 11 on 8 November (commit f579fdb33, horizontal-panel-geometry.js)"
+  },
+  {
+   "points": [
+    "P21"
    ],
    "what": "Gift card page related cards and Gifts filtered by 'Baby shower' tilt the other way from the draft.",
    "why": "the cards lean by their place in the row, so a new product leans too; the draft sets each lean by hand per product"
@@ -606,21 +620,21 @@
   },
   {
    "points": [
-    "P25"
+    "P26"
    ],
    "what": "Order confirmation line drops the pack from the product name and lists it among the options.",
    "why": "the order looked at was placed on 19 December, four days before the feature that writes the name; an order made with today's code, in memory and not saved, carries the draft's name and options"
   },
   {
    "points": [
-    "P28"
+    "P29"
    ],
    "what": "Gift card amount heading says 'Choose an amount'; the draft says 'Amount'.",
    "why": "the heading covers our own extra choice, 'Other amount', and one word in one place earns no new setting (Bean's rule of 27 December)"
   },
   {
    "points": [
-    "P31"
+    "P32"
    ],
    "what": "Contact form placeholder text is a brown; the draft's is the browser grey.",
    "why": "the draft states no colour for it, so what shows there is the browser's pale grey; the written rule (part-locators.json field-placeholder) does not copy that, and ours is the darker, easier to read"
@@ -647,35 +661,35 @@
   },
   {
    "points": [
-    "P36"
+    "P37"
    ],
    "what": "Mama's basket: the summary card is 113px taller than the draft's before any tick",
    "why": "the discount code and gift card rows (they stay, FR-48-87 and Bean's ruling on 'Discount code'), the name of the delivery method, and the payment provider's own box, which is empty on a local copy (small/sumrows.mjs)"
   },
   {
    "points": [
-    "P41"
+    "P42"
    ],
    "what": "signed-in thank-you line missing",
    "why": "seeded test order without shipping; see found"
   },
   {
    "points": [
-    "P47"
+    "P48"
    ],
    "what": "'+2' bubble, monospace message box, hint grey, empty-search message",
    "why": "draft slips, browser default or accessibility message; see found"
   },
   {
    "points": [
-    "P49"
+    "P50"
    ],
    "what": "The fifth star of the Google rating is part filled; the draft fills all five",
    "why": "the rating is 4.7, and the draft writes the same 4.7 beside five typed stars; ours shows the real rating, as Google does"
   },
   {
    "points": [
-    "P49"
+    "P50"
    ],
    "what": "'Write a review' does not tint on hover (one hand check)",
    "why": "it does: the painted colour is 241,246,254 on the draft and on the clones of 29 December and 1 January (lead2/wr3.mjs reads the picture); the colour is drawn on a layer the hand check did not read"
@@ -732,8 +746,8 @@
     "rollback": "the safety step stays as it is: 8 of the 10 kept a hover movement that a late write would have dropped, and one kept the photo's only movement where it plays right (Mama's Contact)"
    },
    "fix": {
-    "rule": "Fill asks the same part picker the late step uses, so a movement is written on the part it belongs to in the first place: a frame's entrance on the frame, a photo's on the photo. A hero whose picture has one movement only keeps it on the element that moves, as today. The late step then has nothing to move, and the safety step is left alone.",
-    "reuses": "lib/apply-motion-parts.mjs::splitParts, called by Fill as well; no new rule",
+    "rule": "Both steps ask one part picker, and it goes by the element the draft moves: a movement on the photo itself belongs to the photo, one on the frame round it belongs to the frame, whether the picture has one movement or several. Today the picker guesses by counting, and gives a single movement to the frame always; on Mama's Contact page, where the single movement is the photo's own, only the safety step stops that. The late step then has nothing to move, and the safety step is left alone. Contact's photo is part of the test.",
+    "reuses": "lib/apply-motion-parts.mjs::splitParts, called by Fill as well; its count (a photo's own only when there are two or more) is replaced by asking which element moves",
     "home": {
      "kind": "motion",
      "name": "the hero's motion parts 'media' and 'split-media'",
@@ -753,7 +767,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Mechanism and refusal confirmed in the 1 Jan home plan, and 8179 has no float or 1.18 zoom (8181 and 8083 do). Corrections: (1) the clone photo is not 'still', it still plays a 1100ms fade/clip/0.94-to-1 reveal on the image; (2) the change that made it show is bcb86bdb0 (31 Dec); 0820d2d0a (1 Jan 2027) did not touch Fill's motion or the safety step; (3) the proposed safety rule has a hole: run on lead/new.mjs, a real drop of a heading entrance or root hover is WRITTEN when another part holds equal values; require the value to be newly written on the receiving part; (4) the reach count has no script (mot.py reads no late-write rows; no 851): the 1 Jan plans hold 10 'would lose' motion refusals and Mama's Contact hero is the same split-media entrance move, so '9 right, 1 wrong' is not established. The Fill half of the fix was not trialled."
+    "said": "Mechanism and refusal confirmed in the 1 Jan home plan, and 8179 has no float or 1.18 zoom (8181 and 8083 do). Corrections: (1) the clone photo is not 'still', it still plays a 1100ms fade/clip/0.94-to-1 reveal on the image; (2) the change that made it show is bcb86bdb0 (31 Dec); 0820d2d0a (1 Jan 2027) did not touch Fill's motion or the safety step; (3) the proposed safety rule has a hole: run on lead/new.mjs, a real drop of a heading entrance or root hover is WRITTEN when another part holds equal values; require the value to be newly written on the receiving part; (4) the reach count has no script (mot.py reads no late-write rows; no 851): the 1 Jan plans hold 10 'would lose' motion refusals and Mama's Contact hero is the same split-media entrance move, so '9 right, 1 wrong' is not established. The Fill half of the fix was not trialled. | Read with the whole list (ver8): too broad as first worded: splitParts gives a single movement to the frame, so Mama's Contact photo, right today, would have changed; the fix now goes by the element that moves, with Contact in the test."
    },
    "after": {
     "onPage": "",
@@ -833,7 +847,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Confirmed: pressing a filter reloads 8141 and 8189 at 375 and 1440 while 8131/8133/8084/8130 change in place, and WooCommerce's is_block_compatible does exactly what is said. Corrections: Mama's catalogue lists no brands, so 969c897a4 (23 Dec) wrote nothing there; its message came from 7396f8d7e (23 Dec, 'on every shop'), and on Mama's it is a text and a button, no heading. Only text and container were added by hand to meet this problem; the other 9 declare interactivity:true as part of their own build. The fix's 'no script of its own means safe' ignores framework-wide extension scripts (motion) on swapped-in content; not tested."
+    "said": "Confirmed: pressing a filter reloads 8141 and 8189 at 375 and 1440 while 8131/8133/8084/8130 change in place, and WooCommerce's is_block_compatible does exactly what is said. Corrections: Mama's catalogue lists no brands, so 969c897a4 (23 Dec) wrote nothing there; its message came from 7396f8d7e (23 Dec, 'on every shop'), and on Mama's it is a text and a button, no heading. Only text and container were added by hand to meet this problem; the other 9 declare interactivity:true as part of their own build. The fix's 'no script of its own means safe' ignores framework-wide extension scripts (motion) on swapped-in content; not tested. | Read with the whole list (ver8): its test also presses MM-6's button in a filtered list."
    },
    "after": {
     "onPage": "",
@@ -1126,7 +1140,7 @@
     "rollback": "a real photo effect a designer meant on another block must still be copied; it is"
    },
    "fix": {
-    "rule": "A tint on a picture that comes from a product is the draft's stand-in and is never copied, on any page of any site: the ruling names the product card and the filter property, on every page, and stands in the one list of rulings that hold for every site. The writing step reads that list too; today only the after-clone check does. An entry there says whether it is for writing or only for comparing, and one for writing that no writing step can match is refused.",
+    "rule": "A tint on a picture that comes from a product is the draft's stand-in and is never copied, on any page of any site: the ruling names the product card and the filter property, on every page, and stands in the one list of rulings that hold for every site. The writing step reads that list too; today only the after-clone check does. An entry there says whether it is for writing or only for comparing, and one for writing that no writing step can match is refused. Bean's ruling of 11 December was given for one site; this makes it the rule for every site, so it needs Bean's yes as such.",
     "reuses": "lib/fill-rulings.mjs::unruledRows, data/agreed-everywhere.json and the existing check for rulings that match nothing",
     "home": {
      "kind": "none",
@@ -1147,7 +1161,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Symptom, dates (no tint in 25 Dec 07:21 run, 4 from 26 Dec 02:32), 881a7e78f and B-7's unmatchable wording are confirmed. The fix as tried does not work: on the framework DB, a ruling naming the picture by its slot selector makes fill.mjs throw 'agreed differences that match nothing' (the trial called only unruledRows); part 'image' or no part holds nothing; only part '*' works, which rules every filter on the product card. There is no every-site register a writer reads (agreed-everywhere.json is after-clone only). Refusing rulings whose property is not CSS would reject live comparison rulings (EC B-6, B-8, B-10; Mama's 'tab count of nought')."
+    "said": "Symptom, dates (no tint in 25 Dec 07:21 run, 4 from 26 Dec 02:32), 881a7e78f and B-7's unmatchable wording are confirmed. The fix as tried does not work: on the framework DB, a ruling naming the picture by its slot selector makes fill.mjs throw 'agreed differences that match nothing' (the trial called only unruledRows); part 'image' or no part holds nothing; only part '*' works, which rules every filter on the product card. There is no every-site register a writer reads (agreed-everywhere.json is after-clone only). Refusing rulings whose property is not CSS would reject live comparison rulings (EC B-6, B-8, B-10; Mama's 'tab count of nought'). | Read with the whole list (ver8): built before or with EC-6; it makes an Eye Care ruling one for every site, which Spec 48 FR-48-137 gives only on Bean's words."
    },
    "after": {
     "onPage": "",
@@ -1386,7 +1400,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "12px against 6px confirmed at 375 and 1440, and the draft mounts as Root at '/' and SignIn at its own address. Reach '18 places, 1 right, 17 wrong' has nothing behind it: STAGES-4B.json says 6 places, 1 right, 2 wrong, and found a new rule only for the gift box (sign-in, basket, contact etc: no new rule, not merely 'no wrong rule'), so 'account, sign-in, basket never put right' overstates what a visitor sees. The same file says header surfaces are never walked at all, a separate cause: header's 0 states must not be grouped under the naming fault."
+    "said": "12px against 6px confirmed at 375 and 1440, and the draft mounts as Root at '/' and SignIn at its own address. Reach '18 places, 1 right, 17 wrong' has nothing behind it: STAGES-4B.json says 6 places, 1 right, 2 wrong, and found a new rule only for the gift box (sign-in, basket, contact etc: no new rule, not merely 'no wrong rule'), so 'account, sign-in, basket never put right' overstates what a visitor sees. The same file says header surfaces are never walked at all, a separate cause: header's 0 states must not be grouped under the naming fault. | Read with the whole list (ver8): built after EC-8, IN-11 and EC-1: it opens new states for the same pass."
    },
    "after": {
     "onPage": "",
@@ -1441,7 +1455,7 @@
    },
    "fix": {
     "rule": "The table also takes two parts side by side: the space between them is read from the draft at each width and written where it differs from the block's own. Two entries use it: the name pair (beside each other on wide screens, one under the other on phones, which the table can already say) and Save with Cancel.",
-    "reuses": "data/part-layouts.json and lib/fill-part-layout.mjs, which already read and write 20 arrangements of this block",
+    "reuses": "data/part-layouts.json and lib/fill-part-layout.mjs (its `abreastOf` already handles two fields side by side and is extended with the space between them), which already read and write 20 arrangements of this block",
     "home": {
      "kind": "custom-css",
      "name": "the account block's Custom CSS, where this table already writes",
@@ -1461,7 +1475,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "16px names and 8px Cancel confirmed on 8141 (draft 14 and 12). Reach is wrong: Eye Care's register form has only a First name (draft and 8189), so there is no name pair there: 3 places, 1 right, 2 wrong, not 4/2/2."
+    "said": "16px names and 8px Cancel confirmed on 8141 (draft 14 and 12). Reach is wrong: Eye Care's register form has only a First name (draft and 8189), so there is no name pair there: 3 places, 1 right, 2 wrong, not 4/2/2. | Read with the whole list (ver8): extends the existing side-by-side kind, never a second one."
    },
    "after": {
     "onPage": "",
@@ -1614,7 +1628,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Confirmed on 8179: delivery postcode, company number, credit limit and references are hidden, full width, floating label, not required; only headings are given a press (ceea1421e, 26 Dec). Corrections: delAddr and the credit tick are full:true in the draft, so full width is right for them; ref2 has no req, so it should stay not required; the trial shows 6 fields, 5 with a star, and never checked the credit tick; 'returns null for 6 of 7' is moot, fields are never given a press at all. Mama's 3 conditional fields are not 'read right': they are draftUnrendered and borrow Root/53#0's look (lib/form-scif-fields.mjs, fill-skeleton.mjs)."
+    "said": "Confirmed on 8179: delivery postcode, company number, credit limit and references are hidden, full width, floating label, not required; only headings are given a press (ceea1421e, 26 Dec). Corrections: delAddr and the credit tick are full:true in the draft, so full width is right for them; ref2 has no req, so it should stay not required; the trial shows 6 fields, 5 with a star, and never checked the credit tick; 'returns null for 6 of 7' is moot, fields are never given a press at all. Mama's 3 conditional fields are not 'read right': they are draftUnrendered and borrow Root/53#0's look (lib/form-scif-fields.mjs, fill-skeleton.mjs). | Read with the whole list (ver8): built before IN-2."
    },
    "after": {
     "onPage": "",
@@ -1688,7 +1702,7 @@
    },
    "verifier": {
     "verdict": "confirmed",
-    "said": "Reran the trial on 8179: half fields 268/298/332px at 640/700/767 (554/614/681 with the injected rule), unchanged at 375 and 768; 8181 (29 Dec) was already two-up. The draft stacks under 768 (L.fieldCols, m = w<768), the block pairs from a 560px form (form/style.css), fieldColumnsFrom only offers lower points, and the field's width setting has no per-device value. 131d01a84 and ecbb2a370 are both 28 Dec."
+    "said": "Reran the trial on 8179: half fields 268/298/332px at 640/700/767 (554/614/681 with the injected rule), unchanged at 375 and 768; 8181 (29 Dec) was already two-up. The draft stacks under 768 (L.fieldCols, m = w<768), the block pairs from a 560px form (form/style.css), fieldColumnsFrom only offers lower points, and the field's width setting has no per-device value. 131d01a84 and ecbb2a370 are both 28 Dec. | Read with the whole list (ver8): built after IN-1, whose widths its count of 14 depends on."
    },
    "after": {
     "onPage": "",
@@ -2195,7 +2209,7 @@
     "rollback": "the message line goes back to 12.5px"
    },
    "fix": {
-    "rule": "A part's space is measured from the nearest part that is above it or beside it, never from one drawn over the same line.",
+    "rule": "One neighbour rule, shared with the review card's fault on phones: a part's space is measured from the nearest part that is above it or beside it, never from one drawn over the same line.",
     "reuses": "apply-space.mjs::beside",
     "home": {
      "kind": "custom-css",
@@ -2216,7 +2230,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Cause and cure confirmed: logged the neighbour chosen for the message line: old = the counter '0 / 800' (neither above nor beside; top of block refused because the draft block is wider), so nothing is written; patched = the textarea, margin-top 6. Name, email and tiles unchanged. Reach is wrong: the rule acts on every paired part on every page, not three error lines. Old against patched on six readings (Indus home, Mama's home 1440 and 375, Mama's gifts, Eye Care home and product): no rule added or lost, but the set of spaces measured (the guard that rejects tries which move things) changes on five: Eye Care home swaps 42 of 279 (33 of those dropped were at 0), Mama's home 14 of 152, Indus home 10 of 78. Say it acts everywhere, changed no written rule on the six readings tried, and was not run on the rest. Material: minor (fix unchanged)."
+    "said": "Cause and cure confirmed: logged the neighbour chosen for the message line: old = the counter '0 / 800' (neither above nor beside; top of block refused because the draft block is wider), so nothing is written; patched = the textarea, margin-top 6. Name, email and tiles unchanged. Reach is wrong: the rule acts on every paired part on every page, not three error lines. Old against patched on six readings (Indus home, Mama's home 1440 and 375, Mama's gifts, Eye Care home and product): no rule added or lost, but the set of spaces measured (the guard that rejects tries which move things) changes on five: Eye Care home swaps 42 of 279 (33 of those dropped were at 0), Mama's home 14 of 152, Indus home 10 of 78. Say it acts everywhere, changed no written rule on the six readings tried, and was not run on the rest. Material: minor (fix unchanged). | Read with the whole list (ver8): one cause with EC-1: built as one change and one test, this filter first."
    },
    "after": {
     "onPage": "",
@@ -2385,7 +2399,7 @@
   {
    "id": "MM-1",
    "points": [
-    "P14"
+    "P15"
    ],
    "seen": "Phone bottom bar on the care bundle, gift box and Taster Trio product pages reads 'Zookies' instead of the product's name (375, scrolled).",
    "measured": {
@@ -2459,7 +2473,7 @@
   {
    "id": "MM-2",
    "points": [
-    "P15"
+    "P16"
    ],
    "seen": "Gift card page logo is much smaller than the draft's inside its pink circle (1440 and phone).",
    "measured": {
@@ -2533,7 +2547,7 @@
   {
    "id": "MM-3",
    "points": [
-    "P16"
+    "P17"
    ],
    "seen": "Filled basket panel: too much space between the gift box and the Taster Trio offer.",
    "measured": {
@@ -2607,7 +2621,7 @@
   {
    "id": "MM-4",
    "points": [
-    "P17"
+    "P18"
    ],
    "seen": "Home page on a phone: the gift row's arrows sit 8px lower than the draft.",
    "measured": {
@@ -2681,7 +2695,7 @@
   {
    "id": "MM-5",
    "points": [
-    "P18"
+    "P19"
    ],
    "seen": "Mama's checkout where no wallet button shows, phone and computer: the 'Checkout' heading touches the '1 - Your details' box.",
    "measured": {
@@ -2755,7 +2769,7 @@
   {
    "id": "MM-6",
    "points": [
-    "P19"
+    "P20"
    ],
    "seen": "After adding to the basket the draft's button says 'In your basket' with a tick (bottom bar 'Added'); the clone's words never change.",
    "measured": {
@@ -2818,7 +2832,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Button words unchanged after adding on 8141; no added-words setting exists on buybox or product card, so a new setting is justified. Corrections: the draft card says 'Added' for 1.6s (ProductCard.dc.html setTimeout 1600), not about 3s, so the fix 'shown until a choice changes' would leave a card stuck and needs a timed revert for cards; account reorder already works, so reach is not '4 places, 0 right'; the product card's label setting is ctaText, not addToCartLabel; the draft Home page's buy box has the same added state and is not counted."
+    "said": "Button words unchanged after adding on 8141; no added-words setting exists on buybox or product card, so a new setting is justified. Corrections: the draft card says 'Added' for 1.6s (ProductCard.dc.html setTimeout 1600), not about 3s, so the fix 'shown until a choice changes' would leave a card stuck and needs a timed revert for cards; account reorder already works, so reach is not '4 places, 0 right'; the product card's label setting is ctaText, not addToCartLabel; the draft Home page's buy box has the same added state and is not counted. | Read with the whole list (ver8): its button is pressed in a filtered list as part of LEAD-2's test."
    },
    "after": {
     "onPage": "",
@@ -2829,7 +2843,7 @@
   {
    "id": "MM-8",
    "points": [
-    "P21"
+    "P22"
    ],
    "seen": "Gift card page, stacked layout: 'for the baby shower' sits 20px under the picture instead of 44px.",
    "measured": {
@@ -2903,7 +2917,7 @@
   {
    "id": "MM-9",
    "points": [
-    "P22"
+    "P23"
    ],
    "seen": "The eight badge symbols on the home page are 18px on phones and tablets; the draft draws them 20px.",
    "measured": {
@@ -2982,7 +2996,7 @@
   {
    "id": "MM-10",
    "points": [
-    "P23"
+    "P24"
    ],
    "seen": "Phone checkout summary: the option line under the product name is bigger than the draft's.",
    "measured": {
@@ -3056,7 +3070,7 @@
   {
    "id": "MM-11",
    "points": [
-    "P24"
+    "P25"
    ],
    "seen": "Phone checkout summary shows the quantity as a round badge on the picture; the draft writes it before the name.",
    "measured": {
@@ -3130,7 +3144,7 @@
   {
    "id": "MM-13",
    "points": [
-    "P26"
+    "P27"
    ],
    "seen": "Testimonial arrows jump to the right of their row at 390 to 767 and at 1024 to about 1051; the draft keeps them after the score text there.",
    "measured": {
@@ -3204,7 +3218,7 @@
   {
    "id": "MM-14",
    "points": [
-    "P27"
+    "P28"
    ],
    "seen": "Basket page shows two columns just below 1024 where the draft shows one.",
    "measured": {
@@ -3267,7 +3281,7 @@
    },
    "verifier": {
     "verdict": "confirmed",
-    "said": "Holds as written. Own cart entry measuring the summary against the column of items: readParts on Basket.dc.html gives summary|items-column = 1024 (against 'step' it gives nothing); the injected stack under 1024 takes 1000 and 1023 to one column and leaves 1024 alone (phase 1). Reach 3 right: only Mama's has a filled basket (cart template) and checkout, Eye Care has a filled checkout only (its basket keeps the theme's sgs-cart-content part, no draft page), Indus has neither. 290be06cc dated 9 Dec. Material: no change needed."
+    "said": "Holds as written. Own cart entry measuring the summary against the column of items: readParts on Basket.dc.html gives summary|items-column = 1024 (against 'step' it gives nothing); the injected stack under 1024 takes 1000 and 1023 to one column and leaves 1024 alone (phase 1). Reach 3 right: only Mama's has a filled basket (cart template) and checkout, Eye Care has a filled checkout only (its basket keeps the theme's sgs-cart-content part, no draft page), Indus has neither. 290be06cc dated 9 Dec. Material: no change needed. | Read with the whole list (ver8): built before MM-23."
    },
    "after": {
     "onPage": "",
@@ -3278,7 +3292,7 @@
   {
    "id": "MM-16",
    "points": [
-    "P29"
+    "P30"
    ],
    "seen": "The chosen gift card amount shows the arrow cursor; the draft shows a hand on every amount.",
    "measured": {
@@ -3352,7 +3366,7 @@
   {
    "id": "MM-17",
    "points": [
-    "P30"
+    "P31"
    ],
    "seen": "Classic oat swatch dot is a different brown from the draft's.",
    "measured": {
@@ -3426,7 +3440,7 @@
   {
    "id": "MM-19",
    "points": [
-    "P32"
+    "P33"
    ],
    "seen": "Footer links: the top and bottom 6px of each row do not press; in the draft the whole row does. The look matches.",
    "measured": {
@@ -3500,7 +3514,7 @@
   {
    "id": "MM-20",
    "points": [
-    "P33"
+    "P34"
    ],
    "seen": "Product page: the tick inside a picked flavour is white on every flavour, so on Vanilla, Banana and Coconut it can hardly be seen. The draft draws it dark on those three.",
    "measured": {
@@ -3574,7 +3588,7 @@
   {
    "id": "MM-21",
    "points": [
-    "P34"
+    "P35"
    ],
    "seen": "Gifts page on a desktop: the yellow buttons of three of the four cards stand 22px higher than the Taster Trio's, so the row of buttons is out of line. Phones and tablets are right.",
    "measured": {
@@ -3653,7 +3667,7 @@
   {
    "id": "MM-22",
    "points": [
-    "P35"
+    "P36"
    ],
    "seen": "Every page: pressing one of the six Instagram photos in the footer opens the photo large in a pop-up. On the draft and on the finished shop it opens your Instagram page.",
    "measured": {
@@ -3732,7 +3746,7 @@
   {
    "id": "MM-23",
    "points": [
-    "P36"
+    "P37"
    ],
    "seen": "Tick 'This is a gift' on the basket page: the summary card grows an empty strip at its foot (603px tall for 542px of content), and it scrolls away. The draft's card keeps its own height and stays in view.",
    "measured": {
@@ -3795,7 +3809,7 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "The guard holds. Basket at 1440: our holder is a row and only a stretched box's height moves, so the line is kept and cures the card. Product cards are safe because they are stacks: measured on 8189, writing start on a card body shrinks its two parts from 296px to 105-168px, which the row-or-grid test refuses. Two wording faults. (1) reach: the signed-out card and basket are Mama's (its three are signed-out card, basket, checkout; Eye Care's five are four product-card rows and its checkout), and 'those pages look right today' includes the basket, which is the fault; say 'the other pages', and I measured only Mama's checkout among them. (2) The pin half has neither a guard nor a count: the guard sentence covers only 'start at the top', and the drafts pin other things (Mama's blog post side column, Indus full-height panel, Eye Care's bars). Say how many pins it would write and that each is checked by scrolling. Material: yes for the pin half."
+    "said": "The guard holds. Basket at 1440: our holder is a row and only a stretched box's height moves, so the line is kept and cures the card. Product cards are safe because they are stacks: measured on 8189, writing start on a card body shrinks its two parts from 296px to 105-168px, which the row-or-grid test refuses. Two wording faults. (1) reach: the signed-out card and basket are Mama's (its three are signed-out card, basket, checkout; Eye Care's five are four product-card rows and its checkout), and 'those pages look right today' includes the basket, which is the fault; say 'the other pages', and I measured only Mama's checkout among them. (2) The pin half has neither a guard nor a count: the guard sentence covers only 'start at the top', and the drafts pin other things (Mama's blog post side column, Indus full-height panel, Eye Care's bars). Say how many pins it would write and that each is checked by scrolling. Material: yes for the pin half. | Read with the whole list (ver8): built after MM-14, which changes the widths at which the basket stacks."
    },
    "after": {
     "onPage": "",
@@ -3806,7 +3820,7 @@
   {
    "id": "MM-24",
    "points": [
-    "P37"
+    "P38"
    ],
    "seen": "On the checkout, the faint example words in the gift note box are grey. The draft's are brown. On the basket page both are grey, so that page matches.",
    "measured": {
@@ -3880,7 +3894,7 @@
   {
    "id": "MM-25",
    "points": [
-    "P38"
+    "P39"
    ],
    "seen": "Point at a footer link: the line under it is thinner and closer to the words than the draft's.",
    "measured": {
@@ -3959,7 +3973,7 @@
   {
    "id": "MM-26",
    "points": [
-    "P39"
+    "P40"
    ],
    "seen": "In the build-your-own box on the home page the summary reads 'All 20 Strawberry'. The draft writes 'All 20 strawberry'.",
    "measured": {
@@ -4033,7 +4047,7 @@
   {
    "id": "EC-1",
    "points": [
-    "P40"
+    "P41"
    ],
    "seen": "Eye Care home, phones: in the Google review card the date line sits 2.5px under the '6 reviews' line (draft 12px), so the reviewer's two lines and stars crowd together.",
    "measured": {
@@ -4075,7 +4089,7 @@
     "rollback": "without the space pass's rules the card reads row-gap 12 again but every other space it closed goes with it; only the neighbour choice changes"
    },
    "fix": {
-    "rule": "A part stands over another only where they share a column. Where the neighbour drawn last does not, the space is measured from the lowest edge of everything above, on each side by its own lowest; where it does, nothing changes.",
+    "rule": "One neighbour rule, shared with the message box's error line: only a part that is really above or beside another counts as its neighbour. Where the part drawn last above it shares no column with it, the space is measured from the lowest edge of everything above, on each side by its own lowest. It acts on spaces from top to bottom only; parts side by side are measured as today.",
     "reuses": "lib/apply-space.mjs::beside and the existing nearest choice",
     "home": {
      "kind": "step",
@@ -4096,13 +4110,13 @@
    },
    "verifier": {
     "verdict": "corrected",
-    "said": "Symptom confirmed at 375 (8189 row-gap 2.5px, 29 December copy 12px). Blame the introducing commit: the neighbour choice with no shared-column test is in 8f4a2e38f (28 Dec) already, not 7d2253696; what let it show stays unproven, and note the 29 December run wrote no space rule at all on home, so that copy cannot tell. The lowest-edge rule: on Eye Care home 23 disjoint rules write the same value and 9 differ, but 'right' there only means old and new agree, and 3 of the 9 were never hand-checked. I re-ran Mama's (31 surface-widths) and Indus (51): no disjoint pair, so the rule changed nothing there; my runs hit the time limit, so neither site is complete."
+    "said": "Symptom confirmed at 375 (8189 row-gap 2.5px, 29 December copy 12px). Blame the introducing commit: the neighbour choice with no shared-column test is in 8f4a2e38f (28 Dec) already, not 7d2253696; what let it show stays unproven, and note the 29 December run wrote no space rule at all on home, so that copy cannot tell. The lowest-edge rule: on Eye Care home 23 disjoint rules write the same value and 9 differ, but 'right' there only means old and new agree, and 3 of the 9 were never hand-checked. I re-ran Mama's (31 surface-widths) and Indus (51): no disjoint pair, so the rule changed nothing there; my runs hit the time limit, so neither site is complete. | Read with the whole list (ver8): one cause with IN-11 (spaceDiffs takes the part drawn last as the neighbour): built as one change and one test, top-to-bottom spaces only."
    }
   },
   {
    "id": "EC-3",
    "points": [
-    "P42"
+    "P43"
    ],
    "seen": "Eye Care order detail (My account): the progress bars stop at about 60% of the row.",
    "measured": {
@@ -4171,7 +4185,7 @@
   {
    "id": "EC-4",
    "points": [
-    "P43"
+    "P44"
    ],
    "seen": "Eye Care related frames on phones: the gap between the price and the old price is 12px for 8px, so on the £169 card the old price drops to a second line. On the draft it stays beside the price.",
    "measured": {
@@ -4240,7 +4254,7 @@
   {
    "id": "EC-5",
    "points": [
-    "P44"
+    "P45"
    ],
    "seen": "Eye Care product page: '£139' turns into '£139.00' once a colour is picked (the buy-bar price too). The finished site does the same. Mama's Zookie buy box has the same missing value.",
    "measured": {
@@ -4309,7 +4323,7 @@
   {
    "id": "EC-6",
    "points": [
-    "P45"
+    "P46"
    ],
    "seen": "Eye Care product page: the photo on a related frame card does not zoom on hover. Shop and home cards do.",
    "measured": {
@@ -4372,13 +4386,13 @@
    },
    "verifier": {
     "verdict": "confirmed",
-    "said": "With motion allowed, shop and home card photos scale 1.06 on 8189 and the related cards' images carry no motion attribute and do not zoom. template-piece-related.mjs builds its product-card node with no draftSlots; cardPicture() is called only from skeleton-propose.mjs (881a7e78f). One slip: reach says 2 cards wrong while its check says 3 nodes fail today; make them agree."
+    "said": "With motion allowed, shop and home card photos scale 1.06 on 8189 and the related cards' images carry no motion attribute and do not zoom. template-piece-related.mjs builds its product-card node with no draftSlots; cardPicture() is called only from skeleton-propose.mjs (881a7e78f). One slip: reach says 2 cards wrong while its check says 3 nodes fail today; make them agree. | Read with the whole list (ver8): built after or with LEAD-6, or the tint could be copied onto the related cards."
    }
   },
   {
    "id": "EC-7",
    "points": [
-    "P46"
+    "P47"
    ],
    "seen": "Eye Care product page: the line under the open tab is 3px thick for 2px, at every width.",
    "measured": {
@@ -4447,7 +4461,7 @@
   {
    "id": "EC-8",
    "points": [
-    "P46"
+    "P47"
    ],
    "seen": "On the checkout the words 'Create an account' start 19px under the Mobile box's line. The draft has 17px. Same at all three screen widths.",
    "measured": {
@@ -4510,7 +4524,7 @@
    },
    "verifier": {
     "verdict": "confirmed",
-    "said": "Holds. Since 0c2a35942 (31 Dec) a field is named by the words it shows, so the draft's 'Mobile...' placeholder and WooCommerce's floating label (name 'field:') cannot pair; before it both were named by placeholder, screen-reader name or type. On the saved reads: 1 of 11 draft fields pairs today, 8 with the patch, all on the same cue. Patched pass run in a tab at 1440, 768, 375 writes .wc-block-checkout__create-account > label{padding-top:0}; applied with the block scope and no !important it takes the words from 19px to 17px at all three widths. The 2px comes from '.sgs-commerce-look-* .wc-block-components-checkbox label{padding:2px 0 0}', which the five-times scope the tool prints outranks. Material: no change."
+    "said": "Holds. Since 0c2a35942 (31 Dec) a field is named by the words it shows, so the draft's 'Mobile...' placeholder and WooCommerce's floating label (name 'field:') cannot pair; before it both were named by placeholder, screen-reader name or type. On the saved reads: 1 of 11 draft fields pairs today, 8 with the patch, all on the same cue. Patched pass run in a tab at 1440, 768, 375 writes .wc-block-checkout__create-account > label{padding-top:0}; applied with the block scope and no !important it takes the words from 19px to 17px at all three widths. The 2px comes from '.sgs-commerce-look-* .wc-block-components-checkbox label{padding:2px 0 0}', which the five-times scope the tool prints outranks. Material: no change. | Read with the whole list (ver8): built before LEAD-9; it changes which parts are paired, so the counts of IN-11 and EC-1 are run again with all three in."
    },
    "after": {
     "onPage": "",
@@ -4521,7 +4535,7 @@
   {
    "id": "EC-9",
    "points": [
-    "P48"
+    "P49"
    ],
    "seen": "Shop page filters: the little number beside a heading such as Brand stands about 4px too close to the arrow.",
    "measured": {
@@ -4600,7 +4614,7 @@
   {
    "id": "EC-10",
    "points": [
-    "P49"
+    "P50"
    ],
    "seen": "My account, one order opened: the item reads 'Aviator Classic - Gold, S'. The draft gives the name alone, 'Aviator Classic', with its details in the line under it; ours says the colour and size in both.",
    "measured": {
@@ -4671,5 +4685,6 @@
     "newlyLost": ""
    }
   }
- ]
+ ],
+ "proposed": "2027-01-02T03:16:45.000Z"
 }
