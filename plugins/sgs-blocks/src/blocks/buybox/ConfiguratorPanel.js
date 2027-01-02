@@ -386,7 +386,7 @@ export default function ConfiguratorPanel( { attributes, setAttributes } ) {
 								setAttributes( { stickyBarSummaryText: val } )
 							}
 							help={ __(
-								'The line under the price in the add-to-basket bar, with the same words in braces as the summary text, for example {pack} items, or {product} for the product's name. Empty shows the summary.',
+								"The line under the price in the add-to-basket bar, with the same words in braces as the summary text, for example {pack} items, or {product} for the product's name. Empty shows the summary.",
 								'sgs-blocks'
 							) }
 							__nextHasNoMarginBottom
