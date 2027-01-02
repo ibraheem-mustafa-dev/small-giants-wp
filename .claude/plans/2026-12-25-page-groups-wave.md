@@ -8,11 +8,9 @@ created: 2026-12-25
 
 ## Where it stands
 
-- **Done (2027-01-01):** the final clone of all three sites at `5df70f4c1`, with all 37 approved corrections (`.claude/causes/2026-12-31-foundations.json`). Clones: http://localhost:8141 (Mama's), 8189 (Eye Care), 8179 (Indus); as they were before: 8180, 8182, 8181.
-- **Measured before and after** (`A:/sgs-tmp/b30/res/`): things that differ from the draft fell 252 to 204 (Mama's), 258 to 169 (Eye Care), 185 to 147 (Indus); 107 readings are new or worse.
-- **The results list is closed and proposed:** 53 faults with cause and fix, each checked by someone else (`.claude/causes/2027-01-02-clone-results.json`); nine are worse than the clone of 29 December. Every listed item was also checked by hand on its own site.
-- **Being built (2 January, from 03:45):** Bean said yes to the 53, to the newer Claude Design file format, and to testing on a draft the tool has never seen. Seven builders, each in `A:/sgs-tmp/b30/next/<A to G>/wt` from `a138490c2`; rules in `next/BRIEF.md`, reports in `next/<letter>/report.md`. The lead builds the comparison with movement.
-- **Then:** join, one check of everything together, a run on private copies compared with the draft and today's clones, results to Bean. After that the approved extra work (shared symbol reader, WooCommerce's stock rule, Eye Care's amber line).
+- **Done:** the clones of 1 January at `5df70f4c1`: http://localhost:8141 (Mama's), 8189 (Eye Care), 8179 (Indus); the ones before (29 December) are 8180, 8182, 8181. Differences from the draft fell from 695 to 520; 53 faults are left, nine worse than on 29 December (`.claude/causes/2027-01-02-clone-results.json`, approved by Bean).
+- **Being built (2 January, from 03:45):** the 53, and support for Claude Design's newer file format, tested on a draft the tool has never seen. Seven builders in `A:/sgs-tmp/b30/next/<A to G>/` (rules `next/BRIEF.md`).
+- **Next:** join, one check of everything together, a run on private copies compared with the draft and today's clones, movement included, then results to Bean. After that the shared symbol reader, WooCommerce's stock rule and Eye Care's amber line.
 - **Open records:** the 77, 153, 150 and 37 are built and pushed; `close` needs each fault's `after`, and changing a cause or fix drops its approval. `A:\sgs-tmp\reseed-1219h\fw23.db` stays untouched until the results are in.
 - **Later faults:** once a round comes back clean, faults are fixed and reported without waiting for Bean; until then a new fault waits for a yes.
 
