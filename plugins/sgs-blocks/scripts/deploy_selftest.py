@@ -27,6 +27,7 @@ from deploy_common import posix_bash
 import deploy_media_guard
 import deploy_minify
 import deploy_multi
+import deploy_page_cache
 import deploy_qa_tier
 import deploy_timing
 import deploy_verify
@@ -374,22 +375,6 @@ def self_test_timing() -> list[str]:
         failures.extend(f"timing: {label}: {p}" for p in real_problems)
         if not planted_problems:
             failures.append(f"timing NEGATIVE CONTROL: {label}: the planted fault was not detected, so the check cannot fail")
-    return failures
-
-
-def self_test_litespeed_probe() -> list[str]:
-    """The LiteSpeed probe warns for each option that is on and stays silent when both are off or missing."""
-    from deploy_litespeed_probe import litespeed_warnings
-
-    failures: list[str] = []
-    both = litespeed_warnings({"litespeed.conf.media-lazy": "1", "litespeed.conf.img_optm-webp": "1"})
-    if len(both) != 2:
-        failures.append(f"litespeed probe: expected 2 warnings with both on, got {both}")
-    one = litespeed_warnings({"litespeed.conf.media-lazy": "1", "litespeed.conf.img_optm-webp": "0"})
-    if len(one) != 1 or "media-lazy" not in one[0]:
-        failures.append(f"litespeed probe: expected the media-lazy warning only, got {one}")
-    if litespeed_warnings({"litespeed.conf.media-lazy": "0", "litespeed.conf.img_optm-webp": ""}) or litespeed_warnings({}):
-        failures.append("litespeed probe: warned with both options off or missing")
     return failures
 
 
@@ -1392,7 +1377,7 @@ def self_test() -> int:
     failures.extend(self_test_image_sizes())
     failures.extend(self_test_shop_check())
     failures.extend(seed_stamp.self_test())
-    failures.extend(self_test_litespeed_probe())
+    failures.extend(deploy_page_cache.self_test())
     failures.extend(self_test_purge_legs())
     failures.extend(self_test_oldshape_fetch())
     failures.extend(self_test_shared_content_fetch())
@@ -1446,7 +1431,7 @@ def self_test() -> int:
           "files shipped uncommitted (dirty or --payload) count as changed, and such a run or a --skip-verify run never records a full pass; "
           "a dry run for a non-canary target reports SKIPPED as a real run does; deploy_timing.short_commit reads the given checkout; "
           "each check is proven red on a planted fault")
-    print(" 22. LiteSpeed probe: a warning for each of media-lazy and img_optm-webp that is on, none when both are off or missing")
+    print(" 22. Page cache: the settings every site holds, the reply reader, and a page that is served, never served or refused")
     print(" 23. media guard: a pre-cutover build skips, a clean export passes, an export with one old attribute is refused "
           "(negative control), an unreadable export fails closed")
     print(" 24. page-weight gate: reports by default and enforces on --page-weight or --motion-qa-tier full, its command names the target and "
