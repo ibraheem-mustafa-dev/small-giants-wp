@@ -7606,38 +7606,7 @@
 						}
 					]
 				},
-				"input-placeholder": {
-					"any": [
-						{
-							"from": "filterPanel",
-							"match": {
-								"tag": [
-									"input"
-								],
-								"inputType": [
-									"",
-									"text",
-									"search"
-								],
-								"shopPartWhenRecorded": "filter-search"
-							},
-							"pick": "first"
-						},
-						{
-							"from": "page",
-							"match": {
-								"tag": [
-									"input"
-								],
-								"shopPart": "filter-search"
-							},
-							"pick": "first"
-						}
-					],
-					"_comment": "The words inside the empty search box: the colour the draft states for them. The box shows them with or without a label.",
-					"pseudo": "::placeholder",
-					"bare": true
-				}
+				"input-placeholder": { "_comment": "The words inside the empty search box: the colour the draft states for them. The box shows them with or without a label.", "sameAs": "input", "pseudo": "::placeholder", "bare": true }
 			}
 		},
 		"orderitems": {
@@ -7832,7 +7801,7 @@
 				"chip": { "from": "filterRow", "match": { "tag": [ "button" ], "ariaOn": false }, "checkedFrom": "chipPressed" },
 				"chipPressed": { "from": "filterRow", "match": { "tag": [ "button" ], "ariaOn": true }, "pick": "first" },
 				"search": { "from": "page", "match": { "shopPart": "accordion-filter-search" } },
-				"search-placeholder": { "from": "page", "match": { "shopPart": "accordion-filter-search" }, "pseudo": "::placeholder", "bare": true },
+				"search-placeholder": { "sameAs": "search", "pseudo": "::placeholder", "bare": true },
 				"searchwrap": { "from": "page", "match": { "shopPart": "accordion-filter-box" } },
 				"searchicon": { "from": "page", "match": { "shopPart": "accordion-filter-icon" } },
 				"count": { "from": "page", "match": { "shopPart": "accordion-filter-count" } }

@@ -31,8 +31,8 @@
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "if ( ! width ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notStacked' };",
-		"replace": "if ( false ) {\n\t\t\t\tout.settings[ rule.setting ] = { code: 'notStacked' };",
+		"find": "if ( ! width ) {\n\t\t\t\t// A draft read without",
+		"replace": "if ( false ) {\n\t\t\t\t// A draft read without",
 		"why": "no stacking width is written as a length"
 	},
 	{

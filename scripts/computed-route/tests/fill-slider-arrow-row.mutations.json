@@ -13,7 +13,7 @@
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": ".filter( ( p ) => PAUSE !== p )", "replace": ".filter( () => true )", "why": "the pause control would count as an arrow" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": ".split( ' > ' ).pop()", "replace": ".split( ' > ' )[ 0 ]", "why": "an arrow nested under the slider part would not be found, and the host part would match its own children" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( ! track ) {", "replace": "if ( false ) {", "why": "a host part the draft read no element for would crash or write a gap to the wrong element" },
-	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "arrowRowOf = declaredArrowRow", "replace": "arrowRowOf = () => null", "why": "the real block.json declarations would not be read" },
+	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "arrowRowOf = declaredArrowRow, dotsRowOf", "replace": "arrowRowOf = () => null, dotsRowOf", "why": "the real block.json declarations would not be read" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "host: entry.arrowRow.host ?? null", "replace": "host: null", "why": "google-reviews would be read to its block root again" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "if ( by[ tier ].align !== current ) {", "replace": "if ( true ) {", "why": "an inherited alignment would be written again" },
 	{ "file": "lib/fill-slider-arrow-row.mjs", "find": "out.position.desktop = 'relative';", "replace": "", "why": "the insets would not move a row placed by its block" },
