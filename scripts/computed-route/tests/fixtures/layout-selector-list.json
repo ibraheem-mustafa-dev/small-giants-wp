@@ -1,0 +1,35 @@
+{
+	"_comment": "The two rules the part reader wrote for a basket list with an offer under it: one with nothing between, one after either of two boxes.",
+	"rules": [
+		{
+			"layout": "item-list",
+			"sel": ".sgs-cart__panel-upsell",
+			"css": {
+				"375": {
+					"margin-top": "-2px"
+				},
+				"768": {
+					"margin-top": "-2px"
+				},
+				"1440": {
+					"margin-top": "-2px"
+				}
+			}
+		},
+		{
+			"layout": "item-list",
+			"sel": ":is(.sgs-cart__panel-extras--after-items, .sgs-cart__panel-gift--after-items):not([hidden]) + .sgs-cart__panel-upsell",
+			"css": {
+				"375": {
+					"margin-top": "-19px"
+				},
+				"768": {
+					"margin-top": "-19px"
+				},
+				"1440": {
+					"margin-top": "-19px"
+				}
+			}
+		}
+	]
+}

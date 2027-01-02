@@ -166,9 +166,21 @@ function thresholdBetween( series, a, b ) {
 }
 
 export const SAFE_VALUE = /^[\w\s#%.,()+/"'-]*$/;
-export const SAFE_SLOT = /^(:root:has\(&\))?[\w\s.$^#>:()+~[\]="'*-]*$/;
+const SAFE_SLOT = /^(:root:has\(&\))?[\w\s.$^#>:()+~,[\]="'*-]*$/;
+// Whether an element path can be written as a safe selector. A comma stands only in the list of `:is()`, `:not()`, `:where()` or `:has()`: one
+// outside it would start a second selector.
+export const safeSlot = ( slot ) => {
+	const open = [];
+	return SAFE_SLOT.test( slot ) && [ ...slot.matchAll( /(:(?:is|not|where|has))?\(|\)|,/g ) ].every( ( [ mark, list ] ) => {
+		if ( ',' === mark ) {
+			return open.at( -1 ) === true;
+		}
+		')' === mark ? open.pop() : open.push( undefined !== list );
+		return true;
+	} );
+};
 // Whether a property, an element path and its values can be written as safe CSS.
-export const safeCss = ( prop, slot, values ) => /^[a-z-]+$/.test( prop ) && SAFE_SLOT.test( slot ) && values.every( ( v ) => ! /url\(|expression|javascript|@import/i.test( v ) && SAFE_VALUE.test( v ) );
+export const safeCss = ( prop, slot, values ) => /^[a-z-]+$/.test( prop ) && safeSlot( slot ) && values.every( ( v ) => ! /url\(|expression|javascript|@import/i.test( v ) && SAFE_VALUE.test( v ) );
 
 // Rung 4: the scoped @media rules. Returns { ranges, css, snaps } or null when the value cannot be written as safe CSS. `companion`:
 // declarations written in every rule beside the property (a grid's tracks beside its flow direction).

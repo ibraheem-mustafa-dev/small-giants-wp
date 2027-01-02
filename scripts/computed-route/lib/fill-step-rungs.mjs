@@ -15,7 +15,7 @@ import { mediaRule, scopedCssPuts, snapThreshold, snapEntry, TIER_RANGES } from 
 import { rowTarget } from './fill-regap.mjs';
 import { onRootClass, scopedSelector } from './fill-scoped-selector.mjs';
 import { PX_TOL } from './css-equivalence/tolerance.mjs';
-import { SAFE_SLOT, SAFE_VALUE } from './fill-width-ladder.mjs';
+import { safeSlot, SAFE_VALUE } from './fill-width-ladder.mjs';
 import { autoTrackRanges } from './fill-auto-tracks.mjs';
 import { declaredTracks, statedTrackList, tierValueAt, tracksSetting } from './normalise.mjs';
 import { ruleSlot } from './menu-item-box.mjs';
@@ -196,7 +196,7 @@ export function stepRungWrites( { db = needsArgument( 'stepRungWrites', 'db' ), 
 		}
 		const hit = rowTarget( { nodes, flat, refOf }, { node: g.node, slot: g.slot } );
 		const series = hit ? shownSeries( reads.sweep?.[ hit.target.id ], g.prop ) : null;
-		if ( ! series?.length || ! /^[a-z-]+$/.test( g.prop ) || ! SAFE_SLOT.test( g.slot ) ) {
+		if ( ! series?.length || ! /^[a-z-]+$/.test( g.prop ) || ! safeSlot( g.slot ) ) {
 			continue;
 		}
 		const tracks = 'grid-template-columns' === g.prop;

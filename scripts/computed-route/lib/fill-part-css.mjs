@@ -30,7 +30,7 @@ import { rootNamed } from './key-space.mjs';
 import { blockSchema } from './resolve.mjs';
 import { GLYPH, glyphRules, OWN_RULE } from './part-look-beyond.mjs';
 import { tokenised } from './fill-residual-css.mjs';
-import { SAFE_SLOT, safeCss } from './fill-width-ladder.mjs';
+import { safeCss, safeSlot } from './fill-width-ladder.mjs';
 import { blocksOn, markupOf, paints, tagOf } from './part-own-paint.mjs';
 import { parseColour, slugColourOf, snapFontFamily, toHex } from './normalise.mjs';
 import { WIDTHS, answer } from './fill-regap.mjs';
@@ -352,7 +352,7 @@ export const unlessHidden = ( sel, props ) => ( props.some( ( d ) => 'display' =
 // a part the live block draws no mark for: a box of the drawing's size on the part's own class, before or after its words, painted in the part's
 // text colour through the drawing as a mask. null where the selector cannot be written as safe CSS.
 export function iconRule( sel, mark ) {
-	if ( ! SAFE_SLOT.test( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {
+	if ( ! safeSlot( sel ) || ! ( mark?.w > 0 ) || ! ( mark?.h > 0 ) ) {
 		return null;
 	}
 	const url = `url("data:image/svg+xml,${ encodeURIComponent( mark.svg ).replace( /['()]/g, ( c ) => `%${ c.charCodeAt( 0 ).toString( 16 ).toUpperCase() }` ) }")`;
@@ -554,7 +554,7 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 				continue;
 			}
 			if ( GLYPH === look.property ) {
-				for ( const rule of SAFE_SLOT.test( look.selector ) ? glyphRules( look.selector, Object.values( look.draft )[ 0 ] ) : [] ) {
+				for ( const rule of safeSlot( look.selector ) ? glyphRules( look.selector, Object.values( look.draft )[ 0 ] ) : [] ) {
 					icons.some( ( i ) => i.rule === rule ) || icons.push( { sel: look.selector, rule, what: `a sign on ${ block } ${ look.selector }` } );
 				}
 				continue;
@@ -694,7 +694,9 @@ export function partCssWrites( { apart = new Set(), calOf = null, looks, layouts
 			into.set( key, at );
 			rows.push( { look, sel } );
 		}
-		const placing = layouts.filter( ( l ) => l.block === block ).flatMap( ( l ) => l.rules ).map( ( r ) => ( { sel: r.sel, props: layoutProps( r ) } ) ).filter( ( r ) => r.props.length );
+		const arranged = layouts.filter( ( l ) => l.block === block ).flatMap( ( l ) => l.rules ).map( ( r ) => ( { sel: r.sel, props: layoutProps( r ) } ) );
+		arranged.filter( ( r ) => ! r.props.length ).forEach( ( r ) => out.notes.push( `${ refOf( node ) } ${ block }: the arrangement of ${ r.sel } is not written, because it cannot be stated as safe CSS` ) );
+		const placing = arranged.filter( ( r ) => r.props.length );
 		if ( ! decls.size && ! narrower.size && ! hovers.size && ! presses.size && ! icons.length && ! placing.length ) {
 			continue;
 		}
