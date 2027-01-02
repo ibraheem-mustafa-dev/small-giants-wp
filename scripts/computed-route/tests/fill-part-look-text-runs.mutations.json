@@ -1,0 +1,14 @@
+[
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return /^(inline|contents)/.test( getComputedStyle( el ).display ) || ( /flex$/.test( box?.display ?? '' ) && box.flexDirection.startsWith( 'row' ) );",
+		"replace": "return true;",
+		"why": "a note set as a box of its own inside the label counts as part of the label's line"
+	},
+	{
+		"file": "lib/fill-part-look-page.mjs",
+		"find": "return /^(inline|contents)/.test( getComputedStyle( el ).display ) || ( /flex$/.test( box?.display ?? '' ) && box.flexDirection.startsWith( 'row' ) );",
+		"replace": "return /^(inline|contents)/.test( getComputedStyle( el ).display );",
+		"why": "an item beside the words of a flex row counts as the next line"
+	}
+]

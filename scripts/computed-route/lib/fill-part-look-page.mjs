@@ -822,6 +822,25 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 		return out;
 	}
 
+	// The text elements that start a line of their own. One drawn in line with the words round it (an emphasised word, an inline quantity, an
+	// item of a flex row) is part of that run; one that draws as a box of its own (a note set to display:block in the same label) is the next line.
+	function inLine( el ) {
+		const box = el.parentElement && getComputedStyle( el.parentElement );
+		return /^(inline|contents)/.test( getComputedStyle( el ).display ) || ( /flex$/.test( box?.display ?? '' ) && box.flexDirection.startsWith( 'row' ) );
+	}
+
+	function lines( hits ) {
+		return hits.filter( ( a ) => {
+			for ( let el = a; el.parentElement && inLine( el ); ) {
+				el = el.parentElement;
+				if ( hits.includes( el ) ) {
+					return false;
+				}
+			}
+			return true;
+		} );
+	}
+
 	function pickFrom( hits, loc ) {
 		let out = narrowed( hits, loc );
 		const group = out;
@@ -835,8 +854,8 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 			} else if ( 'allButFirst' === pick ) {
 				out = out.slice( 1 );
 			} else if ( pick && undefined !== pick.index ) {
-				// A position among text elements counts a run once: an element inside another that draws words is part of it.
-				out = narrowed( out, { largest: true === loc.match?.ownText } ).slice( pick.index, pick.index + 1 );
+				// A position among text elements counts lines of words, not the elements inside one.
+				out = ( true === loc.match?.ownText ? lines( out ) : out ).slice( pick.index, pick.index + 1 );
 			}
 		}
 		const tpl = 'first' === loc.pick && out[ 0 ]?.getAttribute( 'data-dc-tpl' );
@@ -1519,7 +1538,7 @@ export function findPartsInPage( { spec, names, props, pages, derive = null, pxT
 								tries.push( { fromPart: L, match: m, perRoot: true, ...( plain ? { expect: counts[ 0 ] } : {} ) } );
 							}
 							// A position is counted as pickFrom counts it; `expect` stays the count of every element that matches.
-							const index = per.map( ( g ) => narrowed( g, { largest: true === m.ownText } ).flatMap( ( el, i ) => ( want.includes( el ) ? [ i ] : [] ) ) ).find( ( a ) => a.length );
+							const index = per.map( ( g ) => ( true === m.ownText ? lines( g ) : g ).flatMap( ( el, i ) => ( want.includes( el ) ? [ i ] : [] ) ) ).find( ( a ) => a.length );
 							if ( one && index && 1 === index.length ) {
 								tries.push( { fromPart: L, match: m, perRoot: true, expect: counts[ 0 ], pick: { index: index[ 0 ] } } );
 							}
