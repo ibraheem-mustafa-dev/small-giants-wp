@@ -1,9 +1,9 @@
 <?php
 /**
- * SGS Site Info — the `logo` field's media picker (FR-36-22, logo chain tier 2).
+ * SGS Site Info — the media picker for the `logo` field (FR-36-22, logo chain tier 2) and the `share_image` field.
  *
  * Presentation + asset wiring only: it prints a media-library attachment picker
- * whose hidden input posts the chosen attachment ID as `sgs_site_info[logo]`.
+ * whose hidden input posts the chosen attachment ID as `sgs_site_info[<key>]`.
  * Saving, capability checks and sanitisation stay in
  * {@see Sgs_Site_Info_Admin::sanitise_submission()} and
  * {@see Sgs_Site_Info::with_value()}, so this class holds no write path.
@@ -25,13 +25,15 @@ final class Sgs_Site_Info_Admin_Logo {
 	const SCRIPT_HANDLE = 'sgs-site-info-logo-picker';
 
 	/**
-	 * Render the logo picker field.
+	 * Render one picture picker: the site logo, or the sharing picture.
 	 *
-	 * @param array $args Field args from add_settings_field() (unused; the key is fixed).
+	 * @param array $args Field args from add_settings_field(); `key` is 'logo' (default) or 'share_image'.
 	 */
-	public static function render_field( array $args = array() ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- signature required by add_settings_field().
-		$logo_id  = Sgs_Site_Info_Logo::get_id();
-		$logo_url = $logo_id > 0 ? (string) \wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
+	public static function render_field( array $args = array() ): void {
+		$key      = 'share_image' === ( $args['key'] ?? '' ) ? 'share_image' : 'logo';
+		$words    = self::words( $key );
+		$image_id = 'logo' === $key ? Sgs_Site_Info_Logo::get_id() : \absint( Sgs_Site_Info::get( $key, 0 ) );
+		$url      = $image_id > 0 ? (string) \wp_get_attachment_image_url( $image_id, 'medium' ) : '';
 
 		// The page is gated on `edit_theme_options`, which does not imply
 		// `upload_files`. Without the media capability the modal cannot open, so
@@ -41,43 +43,73 @@ final class Sgs_Site_Info_Admin_Logo {
 
 		printf(
 			'<div class="sgs-site-info-logo" data-title="%1$s" data-button="%2$s" data-choose-label="%3$s" data-replace-label="%4$s">',
-			\esc_attr__( 'Choose your site logo', 'sgs-blocks' ),
-			\esc_attr__( 'Use this logo', 'sgs-blocks' ),
-			\esc_attr__( 'Choose logo', 'sgs-blocks' ),
-			\esc_attr__( 'Replace logo', 'sgs-blocks' )
+			\esc_attr( $words['title'] ),
+			\esc_attr( $words['use'] ),
+			\esc_attr( $words['choose'] ),
+			\esc_attr( $words['replace'] )
 		);
 
 		printf(
-			'<input type="hidden" class="sgs-site-info-logo__input" id="sgs_site_info_logo" name="%1$s" value="%2$s" />',
-			\esc_attr( Sgs_Site_Info_Admin_Fields::dot_to_name( 'logo' ) ),
-			\esc_attr( $logo_id > 0 ? (string) $logo_id : '' )
+			'<input type="hidden" class="sgs-site-info-logo__input" id="sgs_site_info_%1$s" name="%2$s" value="%3$s" />',
+			\esc_attr( $key ),
+			\esc_attr( Sgs_Site_Info_Admin_Fields::dot_to_name( $key ) ),
+			\esc_attr( $image_id > 0 ? (string) $image_id : '' )
 		);
 
 		// An <img> with an empty src would make the browser request the page itself,
-		// so the attribute is omitted (and the element hidden) while no logo is set.
+		// so the attribute is omitted (and the element hidden) while nothing is chosen.
 		printf(
 			'<img class="sgs-site-info-logo__preview" alt="%1$s"%2$s />',
-			\esc_attr__( 'Selected site logo', 'sgs-blocks' ),
-			'' === $logo_url ? ' hidden' : ' src="' . \esc_url( $logo_url ) . '"' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute string or esc_url()-escaped value.
+			\esc_attr( $words['preview'] ),
+			'' === $url ? ' hidden' : ' src="' . \esc_url( $url ) . '"' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute string or esc_url()-escaped value.
 		);
 
 		echo '<p>';
 		if ( $can_upload ) {
 			printf(
 				'<button type="button" class="button button-secondary sgs-site-info-logo__choose">%s</button> ',
-				\esc_html( '' === $logo_url ? \__( 'Choose logo', 'sgs-blocks' ) : \__( 'Replace logo', 'sgs-blocks' ) )
+				\esc_html( '' === $url ? $words['choose'] : $words['replace'] )
 			);
 			printf(
 				'<button type="button" class="button button-link-delete sgs-site-info-logo__remove"%1$s>%2$s</button>',
-				'' === $logo_url ? ' hidden' : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute string, no user input.
-				\esc_html__( 'Remove logo', 'sgs-blocks' )
+				'' === $url ? ' hidden' : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- literal attribute string, no user input.
+				\esc_html( $words['remove'] )
 			);
 		} else {
-			echo '<em>' . \esc_html__( 'You do not have permission to upload or choose media, so the logo cannot be changed here. Ask a site administrator.', 'sgs-blocks' ) . '</em>';
+			echo '<em>' . \esc_html__( 'You do not have permission to upload or choose media, so this picture cannot be changed here. Ask a site administrator.', 'sgs-blocks' ) . '</em>';
 		}
 		echo '</p></div>';
 
-		echo '<p class="description">' . \esc_html__( 'Used by every Logo block that has no image of its own. Leave empty to use the WordPress site logo instead.', 'sgs-blocks' ) . '</p>';
+		echo '<p class="description">' . \esc_html( $words['help'] ) . '</p>';
+	}
+
+	/**
+	 * The words of one picker.
+	 *
+	 * @param string $key 'logo' or 'share_image'.
+	 * @return array<string,string>
+	 */
+	private static function words( string $key ): array {
+		if ( 'share_image' === $key ) {
+			return array(
+				'title'   => \__( 'Choose your sharing picture', 'sgs-blocks' ),
+				'use'     => \__( 'Use this picture', 'sgs-blocks' ),
+				'choose'  => \__( 'Choose picture', 'sgs-blocks' ),
+				'replace' => \__( 'Replace picture', 'sgs-blocks' ),
+				'remove'  => \__( 'Remove picture', 'sgs-blocks' ),
+				'preview' => \__( 'Selected sharing picture', 'sgs-blocks' ),
+				'help'    => \__( 'Shown when a link to a page with no featured image is pasted into WhatsApp, LinkedIn or Facebook. Best: a JPG or PNG, 1200 by 630 pixels, under 600 KB. Leave empty to use a photo from the page, then the site icon.', 'sgs-blocks' ),
+			);
+		}
+		return array(
+			'title'   => \__( 'Choose your site logo', 'sgs-blocks' ),
+			'use'     => \__( 'Use this logo', 'sgs-blocks' ),
+			'choose'  => \__( 'Choose logo', 'sgs-blocks' ),
+			'replace' => \__( 'Replace logo', 'sgs-blocks' ),
+			'remove'  => \__( 'Remove logo', 'sgs-blocks' ),
+			'preview' => \__( 'Selected site logo', 'sgs-blocks' ),
+			'help'    => \__( 'Used by every Logo block that has no image of its own. Leave empty to use the WordPress site logo instead.', 'sgs-blocks' ),
+		);
 	}
 
 	/**
@@ -104,52 +136,53 @@ final class Sgs_Site_Info_Admin_Logo {
 		return <<<'JS'
 ( function () {
 	'use strict';
-	var root = document.querySelector( '.sgs-site-info-logo' );
-	if ( ! root || ! window.wp || ! window.wp.media ) {
+	if ( ! window.wp || ! window.wp.media ) {
 		return;
 	}
-	var input = root.querySelector( '.sgs-site-info-logo__input' );
-	var preview = root.querySelector( '.sgs-site-info-logo__preview' );
-	var choose = root.querySelector( '.sgs-site-info-logo__choose' );
-	var remove = root.querySelector( '.sgs-site-info-logo__remove' );
-	var frame = null;
+	document.querySelectorAll( '.sgs-site-info-logo' ).forEach( function ( root ) {
+		var input = root.querySelector( '.sgs-site-info-logo__input' );
+		var preview = root.querySelector( '.sgs-site-info-logo__preview' );
+		var choose = root.querySelector( '.sgs-site-info-logo__choose' );
+		var remove = root.querySelector( '.sgs-site-info-logo__remove' );
+		var frame = null;
 
-	// The buttons are absent for an operator without the upload_files capability.
-	if ( ! input || ! preview || ! choose || ! remove ) {
-		return;
-	}
-
-	function show( id, url ) {
-		input.value = id ? String( id ) : '';
-		if ( url ) {
-			preview.src = url;
-		} else {
-			preview.removeAttribute( 'src' );
+		// The buttons are absent for an operator without the upload_files capability.
+		if ( ! input || ! preview || ! choose || ! remove ) {
+			return;
 		}
-		preview.hidden = ! url;
-		remove.hidden = ! url;
-		choose.textContent = url ? root.dataset.replaceLabel : root.dataset.chooseLabel;
-	}
 
-	choose.addEventListener( 'click', function () {
-		if ( ! frame ) {
-			frame = window.wp.media( {
-				title: root.dataset.title,
-				button: { text: root.dataset.button },
-				library: { type: 'image' },
-				multiple: false
-			} );
-			frame.on( 'select', function () {
-				var item = frame.state().get( 'selection' ).first().toJSON();
-				var sizes = item.sizes || {};
-				show( item.id, ( sizes.medium && sizes.medium.url ) || item.url );
-			} );
+		function show( id, url ) {
+			input.value = id ? String( id ) : '';
+			if ( url ) {
+				preview.src = url;
+			} else {
+				preview.removeAttribute( 'src' );
+			}
+			preview.hidden = ! url;
+			remove.hidden = ! url;
+			choose.textContent = url ? root.dataset.replaceLabel : root.dataset.chooseLabel;
 		}
-		frame.open();
-	} );
 
-	remove.addEventListener( 'click', function () {
-		show( 0, '' );
+		choose.addEventListener( 'click', function () {
+			if ( ! frame ) {
+				frame = window.wp.media( {
+					title: root.dataset.title,
+					button: { text: root.dataset.button },
+					library: { type: 'image' },
+					multiple: false
+				} );
+				frame.on( 'select', function () {
+					var item = frame.state().get( 'selection' ).first().toJSON();
+					var sizes = item.sizes || {};
+					show( item.id, ( sizes.medium && sizes.medium.url ) || item.url );
+				} );
+			}
+			frame.open();
+		} );
+
+		remove.addEventListener( 'click', function () {
+			show( 0, '' );
+		} );
 	} );
 }() );
 JS;

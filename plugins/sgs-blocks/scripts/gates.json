@@ -2210,6 +2210,14 @@
     "order": 316
   },
   {
+    "id": "share-tags-standalone",
+    "cmd": "php ../../theme/sgs-theme/tests/run-share-tags-standalone.php",
+    "tier": "fast",
+    "added_commit": null,
+    "budget_ms": 250,
+    "order": 412
+  },
+  {
     "id": "font-fallback-standalone",
     "cmd": "php ../../theme/sgs-theme/tests/run-font-fallback-standalone.php",
     "tier": "fast",

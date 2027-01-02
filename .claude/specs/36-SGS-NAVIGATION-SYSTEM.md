@@ -31,7 +31,7 @@ A set of blocks + a CPT that render a WordPress menu as a best-in-class navigati
 
 **This spec owns the Site-Info data store:** the `sgs_site_info` option store, the `sgs/site-info` block-bindings source (including its context-gated empty-value hints — operators see a hint, public visitors see an empty string), and the Site Info admin page with its server-side validation and reserved-key denylist. **Rationale:** the data is site-wide — an address belongs on a contact page as much as in a footer — it is delivered as a block, and all five blocks that consume it (FR-36-19…23) live here. Splitting a store from its only consumers serves nobody.
 
-**Site Info feeds `sgs/responsive-logo` as the middle tier of the logo resolution chain** (FR-36-22's first MUST): the `logo` key is resolved by `plugins/sgs-blocks/includes/class-sgs-site-info-logo.php::resolve_id`, so the logo resolves from the same store as contact and social.
+**Site Info feeds `sgs/responsive-logo` as the middle tier of the logo resolution chain** (FR-36-22's first MUST): the `logo` key is resolved by `plugins/sgs-blocks/includes/class-sgs-site-info-logo.php::resolve_id`, so the logo resolves from the same store as contact and social. The store also holds `share_image`, the site-wide sharing picture the theme offers for a shared link (Spec 01).
 
 **Does NOT own (→ Spec 37, header/footer builder):** the header/footer container blocks + row model, header behaviours (sticky/transparent/shrink/hide-on-scroll), and the CPT editing home + `Sgs_Header_Rules` binding + starter-picker. The nav adapts to these. Schema JSON-LD → `seo-schema` (FR-36-17).
 

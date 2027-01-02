@@ -43,14 +43,11 @@ function seo_plugin_prints_description(): bool {
 }
 
 /**
- * Output meta description from post excerpt or custom field.
- * Prints nothing when an SEO plugin prints the description.
+ * The words describing the page being shown: the one source for the meta description and for og:description.
+ *
+ * @return string Raw text, which may hold HTML; '' when the page has none.
  */
-function meta_description(): void {
-	if ( seo_plugin_prints_description() ) {
-		return;
-	}
-
+function page_description(): string {
 	if ( is_front_page() || is_home() ) {
 		// The page shown here: on the posts page the global post is the loop's first post, not the page itself.
 		$desc    = get_bloginfo( 'description' );
@@ -71,6 +68,20 @@ function meta_description(): void {
 	} else {
 		$desc = get_bloginfo( 'description' );
 	}
+
+	return (string) $desc;
+}
+
+/**
+ * Output the meta description.
+ * Prints nothing when an SEO plugin prints the description.
+ */
+function meta_description(): void {
+	if ( seo_plugin_prints_description() ) {
+		return;
+	}
+
+	$desc = page_description();
 
 	if ( ! empty( $desc ) ) {
 		printf(

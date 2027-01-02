@@ -117,6 +117,17 @@ final class Sgs_Site_Info_Admin {
 			'sgs_site_info_identity',
 			array( 'label_for' => 'sgs_site_info_logo' )
 		);
+		\add_settings_field(
+			'sgs_site_info_share_image',
+			\__( 'Sharing picture', 'sgs-blocks' ),
+			array( 'SGS\\Blocks\\Sgs_Site_Info_Admin_Logo', 'render_field' ),
+			self::PAGE_SLUG,
+			'sgs_site_info_identity',
+			array(
+				'label_for' => 'sgs_site_info_share_image',
+				'key'       => 'share_image',
+			)
+		);
 
 		// Contact.
 		\add_settings_section( 'sgs_site_info_contact', \__( 'Contact', 'sgs-blocks' ), array( $fields, 'render_contact_section' ), self::PAGE_SLUG );
@@ -330,7 +341,7 @@ final class Sgs_Site_Info_Admin {
 		};
 
 		// 1. Flat well-known scalar keys.
-		foreach ( array( 'phone', 'email', 'support_email', 'address', 'copyright', 'tagline', 'vat_number', 'registered_office', 'maps_cid', 'maps_url', 'google_rating', 'google_review_count', 'logo' ) as $key ) {
+		foreach ( array( 'phone', 'email', 'support_email', 'address', 'copyright', 'tagline', 'vat_number', 'registered_office', 'maps_cid', 'maps_url', 'google_rating', 'google_review_count', 'logo', 'share_image' ) as $key ) {
 			if ( \array_key_exists( $key, $raw ) ) {
 				$apply( $key, $raw[ $key ] );
 			}
