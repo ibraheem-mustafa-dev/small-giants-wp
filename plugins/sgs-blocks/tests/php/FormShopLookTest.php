@@ -89,7 +89,7 @@ final class FormShopLookTest extends TestCase {
 
 	public function test_default_value_starts_that_tile_chosen(): void {
 		$out = $this->render_block( 'sgs/form-field-tiles', $this->tiles( array( 'defaultValue' => 'order' ) ) );
-		$this->assertMatchesRegularExpression( '/<label class="sgs-form-tile sgs-form-tile--selected"[^>]*><input[^>]*value="order"[^>]* checked/', $out['html'] );
+		$this->assertMatchesRegularExpression( '/<label class="sgs-form-tile sgs-focus-card sgs-form-tile--selected"[^>]*><input[^>]*value="order"[^>]* checked/', $out['html'] );
 		$this->assertSame( 1, substr_count( $out['html'], ' checked' ) );
 	}
 

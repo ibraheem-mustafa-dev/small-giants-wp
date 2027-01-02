@@ -60,7 +60,7 @@ final class FormFieldTilesDescriptionTest extends TestCase {
 		$out = $this->render_block( 'sgs/form-field-tiles', $this->attrs( 'Trade prices on pallets' ) );
 
 		$this->assertMatchesRegularExpression(
-			'#<label class="sgs-form-tile"[^>]*>.*?<span class="sgs-form-tile__label">Wholesale</span><span class="sgs-form-tile__description">Trade prices on pallets</span><span class="sgs-form-tile__check"#s',
+			'#<label class="sgs-form-tile sgs-focus-card"[^>]*>.*?<span class="sgs-form-tile__label">Wholesale</span><span class="sgs-form-tile__description">Trade prices on pallets</span><span class="sgs-form-tile__check"#s',
 			$out['html']
 		);
 		$this->assertSame( 1, substr_count( $out['html'], 'sgs-form-tile__description' ), 'only the tile that has a description prints one' );
