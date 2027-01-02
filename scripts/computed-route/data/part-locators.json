@@ -3966,6 +3966,16 @@
 						"deepest": true
 					}
 				},
+				"product-name": {
+					"_comment": "The product's name as the page heads it.",
+					"from": "page",
+					"match": {
+						"tag": [
+							"h1"
+						]
+					},
+					"pick": "first"
+				},
 				"sticky-bar": {
 					"_comment": "The bar the client's shop record names; else the strip fixed to the screen that holds an amount and a button.",
 					"any": [

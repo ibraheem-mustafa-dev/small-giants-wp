@@ -1,0 +1,6 @@
+[
+	{"file": "data/part-look-modes.json", "find": "\"product\": \"product-name\", \"pack\": \"pick-pack-chosen\"", "replace": "\"pack\": \"pick-pack-chosen\"", "why": "the product's name is saved as a word"},
+	{"file": "data/part-look-modes.json", "find": "\"product\": \"product-name\", \"pack\": \"pick-pack-chosen\"", "replace": "\"pack\": \"pick-pack-chosen\", \"product\": \"product-name\"", "why": "a number inside the name is read as the pack size"},
+	{"file": "lib/part-look-modes.mjs", "find": "new RegExp( `(?<![\\\\p{L}\\\\p{N}])${", "replace": "new RegExp( `${", "why": "part of a longer word is read as the start of the name"},
+	{"file": "lib/part-look-modes.mjs", "find": "])`, 'iu' ).exec( text );", "replace": "])?`, 'iu' ).exec( text );", "why": "part of a longer word is read as the name"}
+]

@@ -4809,7 +4809,7 @@
 		"summaryText": {
 			"type": "string",
 			"default": "Your {pack}: {split}",
-			"description": "Pick a set only: the one-line summary under the preview. Tokens: {pack}, {pack_label}, {variation}, {split}, {picks}, {count}. Unknown tokens are removed."
+			"description": "Pick a set only: the one-line summary under the preview. Tokens: {pack}, {pack_label}, {variation}, {split}, {picks}, {count}, {product} (the product's name). Unknown tokens are removed."
 		},
 		"summaryTextOne": {
 			"type": "string",

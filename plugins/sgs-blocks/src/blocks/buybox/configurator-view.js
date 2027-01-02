@@ -280,6 +280,7 @@ function initRoot( root ) {
 				counts: countsFor( lead ),
 				sharing: 'none' !== lead.share,
 				lowerNames: 'lowercase' === shell.dataset.summaryCase,
+				productName: shell.dataset.productName || '',
 			}
 			: null;
 		const text = summaryArgs ? summaryFor( summaryArgs ) : '';

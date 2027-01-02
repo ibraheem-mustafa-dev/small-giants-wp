@@ -101,6 +101,12 @@ final class BuyboxConfiguratorRenderTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-summary-case', self::html( array( 'pickSummaryNameCase' => '' ) ) );
 	}
 
+	public function test_the_product_name_prints_only_where_a_line_asks_for_it(): void {
+		$this->assertMatchesRegularExpression( '/data-product-name="[^"]+"/', self::html( array( 'stickyBarSummaryText' => '{pack} {product}' ) ) );
+		$this->assertStringContainsString( 'data-product-name=', self::html( array( 'summaryText' => '{product}: {split}' ) ) );
+		$this->assertStringNotContainsString( 'data-product-name', self::html( array( 'stickyBarSummaryText' => '{pack} cookies' ) ) );
+	}
+
 	public function test_the_one_pick_summary_prints_only_when_set(): void {
 		$html = self::html( array( 'summaryTextOne' => '{split}' ) );
 		$this->assertStringContainsString( 'data-summary-one="{split}"', $html );

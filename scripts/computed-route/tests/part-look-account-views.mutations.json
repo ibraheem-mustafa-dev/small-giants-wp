@@ -79,7 +79,7 @@
 	},
 	{
 		"file": "lib/part-look-modes.mjs",
-		"find": "place >= 0 && ( text = `${ text.slice( 0, place ) }{${ token }}${ text.slice( place + live.length ) }` );",
+		"find": "hit && ( text = `${ text.slice( 0, hit.index ) }{${ token }}${ text.slice( hit.index + hit[ 0 ].length ) }` );",
 		"replace": "",
 		"why": "the order number stays in the order page title as fixed words"
 	},

@@ -73,6 +73,12 @@ describe( 'summary', () => {
 		expect( summaryFor( { ...base, templateOne: '', labels: [ 'Vanilla' ], counts: [ 20 ] } ) ).toBe( 'Your 20: All 20 Vanilla' );
 		expect( summaryFor( { ...base, templateOne: undefined, labels: [ 'Vanilla' ], counts: [ 20 ] } ) ).toBe( 'Your 20: All 20 Vanilla' );
 	} );
+	test( '{product} is the product\'s name, and an empty {pack} beside it leaves no gap', () => {
+		const base = { template: '{pack} {product}', variation: '', packLabel: '', labels: [ 'Vanilla' ], counts: [], sharing: false };
+		expect( summaryFor( { ...base, pack: 20, productName: 'Cookies' } ) ).toBe( '20 Cookies' );
+		expect( summaryFor( { ...base, pack: 0, productName: 'New Baby Gift Box' } ) ).toBe( 'New Baby Gift Box' );
+		expect( summaryFor( { ...base, template: '{product} · box of {pack}', pack: 12, productName: 'Biscotti Jar' } ) ).toBe( 'Biscotti Jar · box of 12' );
+	} );
 	test( 'an unknown token is removed and zero picks give no sentence', () => {
 		expect( buildSummary( 'Your {pack} {nope}: {picks}', { pack: 8, picks: 'Mango' } ) ).toBe( 'Your 8: Mango' );
 		expect( summaryFor( { template: '{split}', pack: 8, packLabel: '', variation: '', labels: [], counts: [], sharing: true } ) ).toBe( '' );

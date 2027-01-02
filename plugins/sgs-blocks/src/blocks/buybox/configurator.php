@@ -57,10 +57,12 @@ if ( ! function_exists( 'sgs_buybox_configurator_state' ) ) {
 				$active[ $key ]['flags']['most'] = min( (int) $group['flags']['most'], max( \SGS\Blocks\sgs_picks_pack_sizes( $pack ) ) );
 			}
 		}
+		$product = function_exists( 'wc_get_product' ) ? wc_get_product( $product_id ) : null;
 		return array(
 			'groups' => $active,
 			'pack'   => $pack,
 			'all'    => $all,
+			'name'   => $product ? (string) $product->get_name() : '',
 		);
 	}
 }
@@ -439,6 +441,9 @@ if ( ! function_exists( 'sgs_buybox_configurator_open' ) ) {
 		$bar_line = trim( (string) ( $attributes['stickyBarSummaryText'] ?? '' ) );
 		if ( '' !== $bar_line ) {
 			$out .= ' data-summary-bar="' . esc_attr( $bar_line ) . '"';
+		}
+		if ( str_contains( $template . $one . $bar_line, '{product}' ) ) {
+			$out .= ' data-product-name="' . esc_attr( (string) ( $state['name'] ?? '' ) ) . '"';
 		}
 		$out .= ' data-pack-axis="' . esc_attr( $pack['key'] ) . '"';
 		$out .= ' data-pack-units="' . esc_attr( (string) wp_json_encode( (object) $pack['units'] ) ) . '"';

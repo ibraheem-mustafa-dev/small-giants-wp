@@ -1,7 +1,7 @@
 /**
  * sgs/buybox "Pick a set" — the pure summary, split and per-unit rules (no DOM). Output is plain text for `textContent`.
  *
- * Tokens in the summary template: {pack}, {pack_label}, {variation}, {split}, {picks}, {count}. Unknown tokens are removed.
+ * Tokens in the summary template: {pack}, {pack_label}, {variation}, {split}, {picks}, {count}, {product}. Unknown tokens are removed.
  *
  * @package SGS\Blocks
  */
@@ -104,9 +104,10 @@ export function buildSummary( template, values ) {
  * @param {number[]} input.counts     Counts per pick, or [] for a plain list.
  * @param {boolean}  input.sharing    True when the group shares the pack.
  * @param {boolean}  [input.lowerNames] True when option names read in lower case inside the sentence.
+ * @param {string}   [input.productName] The product's name.
  * @return {string}
  */
-export function summaryFor( { template, templateOne, pack, packLabel, variation, labels, counts, sharing, lowerNames } ) {
+export function summaryFor( { template, templateOne, pack, packLabel, variation, labels, counts, sharing, lowerNames, productName = '' } ) {
 	if ( 0 === labels.length ) {
 		return '';
 	}
@@ -120,5 +121,6 @@ export function summaryFor( { template, templateOne, pack, packLabel, variation,
 		split,
 		picks: names.join( ', ' ),
 		count: labels.length,
+		product: productName,
 	} );
 }

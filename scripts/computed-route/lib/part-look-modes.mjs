@@ -66,7 +66,8 @@
 //   from.ratio              [ total part, share part ]: the whole number of shares the total is, within 2% (the number of payments
 //                           an instalments line splits the subtotal into), from their amounts
 //   from.prefix             a part whose every copy reads the same characters before a number ("MM-1031", "MM-1012"): those characters
-//   from.words              { part, tokens }: the part's first words, each token part's words found in them put back as {token}
+//   from.words              { part, tokens }: the part's first words, each token part's words found in them as whole words put back
+//                           as {token}, in the order the rule lists them
 //                           ("Order MM-1031" with { order: "order-number" } is "Order {order}"); words still holding a number or an
 //                           amount are a gap. With `needsToken`, words holding no token write nothing
 //   siteOption              { option, key }: the value is the key of a site-wide option (the order number prefix), written to the site
@@ -131,6 +132,8 @@ import { itemSource } from './media/write.mjs';
 import { HOLE, siblingWordings } from './draft-wordings.mjs';
 
 const AMOUNT = /\s*[·•|–-]?\s*[£$€]\s?\d[\d.,]*|\s*\d[\d.,]*\s?[£$€]/;
+// Where `words` stand in `text` as whole words, so a token never cuts a longer one ("Jar" is not in "Jars").
+const wordsIn = ( text, words ) => new RegExp( `(?<![\\p{L}\\p{N}])${ words.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) }(?![\\p{L}\\p{N}])`, 'iu' ).exec( text );
 const has = ( reads, part ) => WIDTHS.some( ( w ) => ( reads[ part ]?.[ w ] || [] ).length );
 const AMOUNT_IN = /[£$€]\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?[£$€]/;
 // Every amount of a text, its pence (two digits after a point or comma) captured whichever side the sign is on.
@@ -678,9 +681,8 @@ export function evaluateModes( { block, rules, rows, reads, others = null, writt
 			const { part, tokens = {} } = rule.from.words;
 			let text = String( instances( reads, part )[ 0 ]?.text ?? '' ).replace( /\s+/g, ' ' ).trim();
 			for ( const [ token, from ] of Object.entries( tokens ) ) {
-				const live = instances( reads, from ).map( ( i ) => String( i.text || '' ).trim() ).filter( Boolean ).find( ( t ) => text.toLowerCase().includes( t.toLowerCase() ) );
-				const place = live ? text.toLowerCase().indexOf( live.toLowerCase() ) : -1;
-				place >= 0 && ( text = `${ text.slice( 0, place ) }{${ token }}${ text.slice( place + live.length ) }` );
+				const hit = instances( reads, from ).map( ( i ) => String( i.text || '' ).trim() ).filter( Boolean ).map( ( t ) => wordsIn( text, t ) ).find( Boolean );
+				hit && ( text = `${ text.slice( 0, hit.index ) }{${ token }}${ text.slice( hit.index + hit[ 0 ].length ) }` );
 			}
 			if ( rule.from.words.needsToken && ! /\{[a-z]+\}/.test( text ) ) {
 				out.settings[ rule.setting ] = { code: 'noToken' };
