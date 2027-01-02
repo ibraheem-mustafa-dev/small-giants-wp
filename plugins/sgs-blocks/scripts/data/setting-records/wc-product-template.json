@@ -1719,23 +1719,23 @@
    "kind": "switched-on"
   },
   {
-   "fp": "987aff01a73e2166",
+   "fp": "0bd06012a8ffe246",
    "v": "removed"
   },
   {
-   "fp": "5bfbce1aec76988d",
+   "fp": "c781cfd07d33df6f",
    "v": "removed"
   },
   {
-   "fp": "32793e2df8ae8d77",
+   "fp": "064f325f7199e166",
    "v": "removed"
   },
   {
-   "fp": "6783d149a8606e2f",
+   "fp": "38c0ff089dbbfa69",
    "v": "removed"
   },
   {
-   "fp": "628720ec93559390",
+   "fp": "f74d0226e01fa3ed",
    "v": "removed"
   },
   {
@@ -1810,23 +1810,23 @@
    "kind": "value"
   },
   {
-   "fp": "af3b2ca608fb1507",
+   "fp": "e99d917ca659158b",
    "v": "removed"
   },
   {
-   "fp": "0c09d67eba49c48f",
+   "fp": "28b0c2e1d8f7869c",
    "v": "removed"
   },
   {
-   "fp": "2d21f1ff199b61b8",
+   "fp": "c9e9627d447cb78b",
    "v": "removed"
   },
   {
-   "fp": "8964e9135821b814",
+   "fp": "b18149090a05a3d2",
    "v": "removed"
   },
   {
-   "fp": "c99f7c1b897869bd",
+   "fp": "516873e25964513b",
    "v": "removed"
   },
   {
@@ -1886,23 +1886,23 @@
    "cause": "rule-needs-absent-markup"
   },
   {
-   "fp": "c888aeab9496d074",
+   "fp": "992ec722295299a3",
    "v": "removed"
   },
   {
-   "fp": "32750157bb9e48f3",
+   "fp": "774f51b6dc1d09b2",
    "v": "removed"
   },
   {
-   "fp": "20635242607762e2",
+   "fp": "f44c3d31a2e29e66",
    "v": "removed"
   },
   {
-   "fp": "e9aa44320a8230da",
+   "fp": "a2417172b7860eec",
    "v": "removed"
   },
   {
-   "fp": "ba0a752082586d7e",
+   "fp": "71797a59f810cba7",
    "v": "removed"
   },
   {
@@ -1972,23 +1972,23 @@
    "kind": "value"
   },
   {
-   "fp": "d53d40654fbecb6e",
+   "fp": "841bfae4345ab5d0",
    "v": "removed"
   },
   {
-   "fp": "ba9aebf713be8be8",
+   "fp": "3a31576cc30d0363",
    "v": "removed"
   },
   {
-   "fp": "57cc9abc7f465856",
+   "fp": "fc795c4f02a13920",
    "v": "removed"
   },
   {
-   "fp": "7f303f9618dc2cac",
+   "fp": "a119d4b47c27fb95",
    "v": "removed"
   },
   {
-   "fp": "52d4dab27cdac613",
+   "fp": "d4389bac6ff2031e",
    "v": "removed"
   },
   {
@@ -2376,12 +2376,13 @@
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "f04842e706f10c0e",
    "includes/woocommerce/commerce-look/buttons.php": "1c3e195639834edb",
-   "includes/woocommerce/commerce-look/cards.php": "35717b570888c3ec",
+   "includes/woocommerce/commerce-look/cards.php": "e8334f3332563f8c",
    "includes/woocommerce/commerce-look/fields.php": "f2e65715a53a613e",
    "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
    "includes/woocommerce/commerce-look/line-items.php": "54b588be0d4e04b7",
    "includes/woocommerce/commerce-look/payment-coupon.php": "6252fbe1fa07386a",
    "includes/woocommerce/commerce-look/selectors.php": "bb461965ca264d89",
+   "includes/woocommerce/commerce-look/step-title.php": "48823a4d2af2663f",
    "includes/woocommerce/commerce-look/summary.php": "b0a8bc644120ad4d",
    "includes/woocommerce/commerce-look/table.php": "2eaf0b67dc545df2",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",

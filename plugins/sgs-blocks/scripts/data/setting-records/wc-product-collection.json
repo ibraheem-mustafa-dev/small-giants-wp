@@ -532,15 +532,15 @@
    "kind": "value"
   },
   {
-   "fp": "cc1110f6e929bea1",
+   "fp": "779f5e3278435105",
    "v": "removed"
   },
   {
-   "fp": "53a69eb29dbc0c54",
+   "fp": "d03aeedc41c8178f",
    "v": "removed"
   },
   {
-   "fp": "8a440a1242a2b43d",
+   "fp": "d58c32a600733469",
    "v": "removed"
   },
   {
@@ -891,12 +891,13 @@
    "includes/trustpilot-helpers.php": "4166b2887e3c2cfc",
    "includes/wishlist/class-wishlist-cards-rest.php": "f04842e706f10c0e",
    "includes/woocommerce/commerce-look/buttons.php": "1c3e195639834edb",
-   "includes/woocommerce/commerce-look/cards.php": "35717b570888c3ec",
+   "includes/woocommerce/commerce-look/cards.php": "e8334f3332563f8c",
    "includes/woocommerce/commerce-look/fields.php": "f2e65715a53a613e",
    "includes/woocommerce/commerce-look/helpers.php": "c8d737e0d07f6918",
    "includes/woocommerce/commerce-look/line-items.php": "54b588be0d4e04b7",
    "includes/woocommerce/commerce-look/payment-coupon.php": "6252fbe1fa07386a",
    "includes/woocommerce/commerce-look/selectors.php": "bb461965ca264d89",
+   "includes/woocommerce/commerce-look/step-title.php": "48823a4d2af2663f",
    "includes/woocommerce/commerce-look/summary.php": "b0a8bc644120ad4d",
    "includes/woocommerce/commerce-look/table.php": "2eaf0b67dc545df2",
    "includes/woocommerce/commerce-look/typography.php": "a06c15a07628e13a",
