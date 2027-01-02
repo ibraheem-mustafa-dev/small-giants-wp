@@ -72,13 +72,19 @@ export const selectorKit = ( root ) => {
 		const speaks = e.matches( '[aria-live], [role="alert"], [role="status"]' ) && e.textContent.trim() ? ':not(:empty)' : '';
 		return ( /^(sgs-|wc-|wp-|woocommerce-)/.test( name ) ? ownKind( e, name ) : `${ within() } .${ name }`.trim() ) + speaks;
 	};
-	// A class the block also puts on other kinds of part is narrowed to this part's own kind: its variant class, then its tag.
+	// A class the block also puts on other kinds of part is narrowed to this part's own kind: its variant class, then its tag. Of several
+	// variants the first no other kind wears is taken; where every one is worn by another kind too, the first, with that kind's own left out.
 	const ownKind = ( e, name ) => {
 		const others = [ ...root.querySelectorAll( `.${ name }` ) ].filter( ( x ) => x !== e );
-		const mod = own( e ).find( ( n ) => n.startsWith( `${ name }--` ) );
+		const mods = own( e ).filter( ( n ) => n.startsWith( `${ name }--` ) );
+		// The other kinds of part the tag does not already tell from this one.
+		const kinds = others.filter( ( x ) => x.localName === e.localName && ! samePart( e, x ) );
+		const mod = mods.find( ( m ) => ! kinds.some( ( x ) => x.classList.contains( m ) ) ) ?? mods[ 0 ];
 		const narrow = mod && others.some( ( x ) => ! x.classList.contains( mod ) );
 		const left = narrow ? others.filter( ( x ) => x.classList.contains( mod ) ) : others;
-		return `${ left.some( ( x ) => x.localName !== e.localName ) ? e.localName : '' }.${ name }${ narrow ? `.${ mod }` : '' }`;
+		const theirs = mod ? left.filter( ( x ) => kinds.includes( x ) ).map( ( x ) => own( x ).find( ( n ) => n.startsWith( `${ name }--` ) && ! e.classList.contains( n ) ) ) : [];
+		const out = [ ...new Set( theirs.filter( Boolean ) ) ].map( ( n ) => `:not(.${ n })` ).join( '' );
+		return `${ left.some( ( x ) => x.localName !== e.localName ) ? e.localName : '' }.${ name }${ narrow ? `.${ mod }` : '' }${ out }`;
 	};
 	// The framework classes of an element, then of each element holding it: how a ruling names the part and the block that draws it. A part
 	// that carries its name only with a variant (`card__cta--primary`) goes by the name.
